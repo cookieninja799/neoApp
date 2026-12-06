@@ -111,3 +111,17 @@ Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr p
 **Merge danger.** Not a one-way door. Blast radius: every visitor of `/` when NASA is down.
 
 Left open: after a server restart with NASA down the page shows the snapshot, since the last good day is per process (the ticket's Assumption 8).
+
+## 2026-12-06: ticket 09, landed
+
+Ticket 09 (the accessible list of Today's NEOs, also the no-WebGL fallback) landed on `master` at `2e5a090` (the builder's `7647173` and fix round `eb7d99e`, rebased by `./wf land`) and was pushed. Local chief-of-staff session.
+
+Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr pane `sr09`), standards review claude sonnet, spec review claude sonnet (Herdr panes). The fix round was read by the coordinator, not re-reviewed.
+
+**Summary.** A pure formatter (`src/lib/neo/format.ts`) turns a NEO into the list's lines (Miss distance in lunar distances with kilometers below, estimated diameter range, relative speed, Close approach, the Potentially hazardous classification with its explanation and link from `src/lib/terms.ts`), each tagged `NASA`. `src/components/AccessibleNeoList.tsx` shows them as a collapsible, keyboard-reachable list on the page, and expanded in place of the Scene when WebGL is not available (one sentence says why) or the Scene fails (a neutral sentence). In either fallback the page holds one copy of the list and no "Drag to orbit" hint. Removed: `NeoList.tsx`, `Summary.tsx`, the red and green coloring, "Not Hazardous".
+
+**Evidence.** New tests failed before the change and pass after; 8 files, 69 tests at landing. `./wf check` green (builder, chief of staff in the worktree before the fix round, `./wf land`). Both reviews: no blocking finding; fixed in the fix round: the hint with no Scene, the list rendered twice, the WebGL sentence shown for any Scene error, the casing of "Potentially hazardous", a rendered test of the explanation and the stored-day notice, and tests for the untested formatter branches. Runtime, by the builder before the fix round (headless Chromium, WebGL disabled): the sentence and all 4 NEOs, zero console errors, minimum contrast 10.46:1 by script. Not shown: the page in a browser with WebGL off after the fix round (the builder's pane was signed out before its done line was read; the chief of staff read the diff); a Potentially hazardous NEO or a stored day on screen (the day had neither; covered by the rendered test).
+
+**Merge danger.** Not a one-way door. Blast radius: screen.
+
+Left open: the list sits above the Scene in the old page layout until ticket 10.
