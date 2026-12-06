@@ -26,11 +26,29 @@ Spec sections: Slice 2 (all but the key rename and wiring), Testing Decisions (s
 
 **Size:** M.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, on branch scene-rebuild-03, not merged)
 
-- [ ] Tests first: the seam-1 tests against a fake fetch, fixed clock and the committed fixture, seen failing before the module exists. Cases: good response gives the normalised NEOs for the clock's UTC date; numbers are numbers; the Close approach timestamp parses when present and is `null` when absent; a NEO with no usable approach for the day is dropped and counted; a zero-NEO day is a valid `live` day; the date asked for is the clock's UTC date when local midnight differs; the key is passed to NASA and appears in no returned value; a malformed body is a returned error value, not a thrown exception.
-- [ ] The fixture is a trimmed real NeoWs response with no API key in it; a test or pre-commit check fails if a committed file contains the key's value (builder's choice).
-- [ ] The Comments record the confirmed field names for Close approach time, lunar distance and speed.
-- [ ] `./wf check` passes.
+- [x] Tests first: the seam-1 tests against a fake fetch, fixed clock and the committed fixture, seen failing before the module exists. Cases: good response gives the normalised NEOs for the clock's UTC date; numbers are numbers; the Close approach timestamp parses when present and is `null` when absent; a NEO with no usable approach for the day is dropped and counted; a zero-NEO day is a valid `live` day; the date asked for is the clock's UTC date when local midnight differs; the key is passed to NASA and appears in no returned value; a malformed body is a returned error value, not a thrown exception.
+- [x] The fixture is a trimmed real NeoWs response with no API key in it; a test or pre-commit check fails if a committed file contains the key's value (builder's choice).
+- [x] The Comments record the confirmed field names for Close approach time, lunar distance and speed.
+- [x] `./wf check` passes.
 
 ## Comments
+
+- **Confirmed NeoWs response fields (real response for UTC date `2026-12-06`, `GET /neo/rest/v1/feed?start_date=2026-12-06&end_date=2026-12-06`, without `detailed=true`, 4 NEOs):**
+  - Top-level keys: `element_count` (number), `links` (object containing `api_key` in URLs — stripped from fixture), `near_earth_objects` (object keyed by `"YYYY-MM-DD"`).
+  - Per-NEO `links` also contains `api_key` in its `self` URL — stripped from fixture.
+  - `close_approach_data[]` (1 entry per NEO on this day, `orbiting_body: "Earth"`):
+    - `close_approach_date`: string `"YYYY-MM-DD"`, e.g. `"2026-12-06"`.
+    - `close_approach_date_full`: string `"YYYY-Mon-DD HH:MM"` (UTC, minute precision), e.g. `"2026-Dec-06 20:29"`.
+    - `epoch_date_close_approach`: number (Unix epoch milliseconds UTC), e.g. `1796588940000` (`2026-12-06T20:29:00.000Z`, matching `close_approach_date_full` to the exact minute across all 4 NEOs).
+    - `miss_distance`: `{ astronomical, kilometers, lunar, miles }` — all numeric strings; `miss_distance.lunar` is present (e.g. `"104.9574489715"`). Fallback `LUNAR_DISTANCE_KM = 384_400` is still kept in `src/lib/neo/day.ts` if `lunar` is ever omitted.
+    - `relative_velocity`: `{ kilometers_per_second, kilometers_per_hour, miles_per_hour }` — all numeric strings; `kilometers_per_second` is present (e.g. `"15.3607899611"`), with `kilometers_per_hour / 3600` fallback if omitted.
+  - `estimated_diameter.meters`: `{ estimated_diameter_min: number, estimated_diameter_max: number }`.
+- **Implementation notes:**
+  - Shared types live in `src/lib/neo/types.ts` (`Neo`, `NeoDay`, `NeoDaySource`, `NeoDayError`, `NeoDayResult`).
+  - Server NEO-day module lives in `src/lib/neo/day.ts` (`fetchNeoDay`, `formatUtcDate`, `LUNAR_DISTANCE_KM`).
+  - Trimmed, sanitized real fixture lives in `src/lib/neo/__fixtures__/neows-2026-12-06.json` (`links` removed at both top-level and per-NEO levels).
+  - Seam-1 tests live in `src/lib/neo/day.test.ts` and secret-hygiene checks live in `src/lib/neo/secret-check.test.ts`.
+  - Decided without the user: represented Close approach UTC time as `closeApproachEpochMs: number | null` (Unix epoch milliseconds UTC, matching NASA's `epoch_date_close_approach` and falling back to parsing `close_approach_date_full` when epoch is absent) so every numeric measurement is a parsed `number`, JSON-serializable across the RSC boundary, and directly usable in ticket 14's timeline math.
+  - Decided without the user: used hand-written TypeScript type guards for edge validation instead of adding a schema library dependency (keeping `package.json` and `package-lock.json` untouched while ticket 02 runs in parallel).
