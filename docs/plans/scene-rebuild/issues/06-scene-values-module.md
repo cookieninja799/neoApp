@@ -22,10 +22,16 @@ Spec sections: Slice 4 ("The mapping from data to Scene values is a pure module"
 
 **Size:** S to M.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, on branch scene-rebuild-06, not merged)
 
-- [ ] Tests first, seen failing before the module exists: one output per input; order of distance equals order of Miss distance; a larger diameter never gives a smaller size; a faster NEO never gives a slower speed; a NEO at exactly 1 lunar distance lands on the ring radius, inside inside, outside outside; the hazard flag is copied; equal inputs give equal outputs and a given id gives the same invented values every call; an empty list gives an empty list; a tiny and a huge NEO, and a Miss distance of zero or very large, stay finite and in range.
-- [ ] No import of `three` or any DOM API in the module.
-- [ ] `./wf check` passes.
+- [x] Tests first, seen failing before the module exists: one output per input; order of distance equals order of Miss distance; a larger diameter never gives a smaller size; a faster NEO never gives a slower speed; a NEO at exactly 1 lunar distance lands on the ring radius, inside inside, outside outside; the hazard flag is copied; equal inputs give equal outputs and a given id gives the same invented values every call; an empty list gives an empty list; a tiny and a huge NEO, and a Miss distance of zero or very large, stay finite and in range.
+- [x] No import of `three` or any DOM API in the module.
+- [x] `./wf check` passes.
 
 ## Comments
+
+- **Tests-first red run (2026-12-06):** wrote `src/lib/scene/values.test.ts` importing from `@/lib/scene/values` and ran Vitest; failed with `Cannot find package '@/lib/scene/values'` before `src/lib/scene/values.ts` existed.
+- **Implementation notes:**
+  - Pure module lives in `src/lib/scene/values.ts` (`mapNeosToSceneValues`, `NeoSceneValue`, `NeoInventedValues`, `SceneDirection`, and Scene-unit constants `EARTH_RADIUS`, `MIN_NEO_DISTANCE`, `MOON_ORBIT_RADIUS`, `MAX_NEO_DISTANCE`, `MIN_NEO_SIZE`, `MAX_NEO_SIZE`, `MIN_NEO_SPEED`, `MAX_NEO_SPEED`). Takes `Neo` from `src/lib/neo/types.ts` with no `three` or DOM imports.
+  - Seam-2 tests live in `src/lib/scene/values.test.ts` (10 tests).
+  - Decided without the user: placed the module at `src/lib/scene/values.ts` (mirroring `src/lib/neo/day.ts`) and exported Scene-unit constants (`EARTH_RADIUS = 1`, `MOON_ORBIT_RADIUS = 6`, `MIN_NEO_DISTANCE = 1.6`, `MAX_NEO_DISTANCE = 18`, `MIN_NEO_SIZE = 0.08`, `MAX_NEO_SIZE = 0.42`, `MIN_NEO_SPEED = 0.08`, `MAX_NEO_SPEED = 0.65`) with a piecewise distance curve (linear inside `1 LD`, bounded log-rational `ln(d)/(ln(d)+3)` outside `1 LD`), bounded `log1p`-rational curves for diameter midpoint and speed, FNV-1a + Mulberry32 deterministic hash of `neo.id` for `invented` (`shapeSeed`, `glow`, unit-vector `direction`), and output sorted by `missDistanceLunar` ascending with `id` tie-breaker.
