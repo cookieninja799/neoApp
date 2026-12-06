@@ -13,3 +13,4 @@ How the user likes to work with agents. Carried over on 2026-12-06 from the repo
 - Heavy CPU or RAM work goes to the strongest machine that is on; a small laptop runs one heavy job at a time.
 - An agent works only in this repo's Herdr workspace, never in another project's, and verifies where a dispatched pane opened.
 - General-purpose subagents run on the cheaper model, not the session's own.
+- 2026-12-06, said in neoApp: a grilling session "deserves its own session". The chief of staff offered to grill the vision inside its own session, between the branch landing and a harness question, and the user moved it out. (Chief of staff's reading: don't mix an interview with coordination work; start it fresh.)

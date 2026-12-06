@@ -25,7 +25,7 @@ How to run this project for real and look at it (a dev server and a browser, a d
 - **Look at:** open `/` in a real browser. The page is one screen: the dashboard (summary and the day's NEO list, `src/components/Dashboard/`) and the 3D globe (`src/components/OrbitalPath/`). The globe is WebGL, so `curl` only proves the status code; a check that says the globe works needs a browser screenshot.
 - **Stop:** end the `npm run dev` process you started, then confirm port 3000 is free.
 
-**Today (2026-12-06) the page does not render.** `GET /` answers 500 with `ReferenceError: window is not defined`, from `src/components/OrbitalPath/OrbitalVisualization.tsx` being rendered on the server; `npm run build` fails on the same error. Until that is fixed there is nothing to look at, so the Runtime check role stays `planned` and has no row in the Assignment.
+As of 2026-12-06 `GET /` answers 200 and `npm run build` passes (`react-globe.gl` is loaded in the browser only, in `src/components/OrbitalPath/OrbitalVisualization.tsx`: importing it on the server throws `window is not defined`). Nobody has yet looked at the page in a browser. The Runtime check role stays `planned` until the user gives it a row in the Assignment.
 
 ## Run windows
 
@@ -69,5 +69,5 @@ Add a row when a session loses time to something that will happen again.
 | Quirk | What happens | Fix |
 |---|---|---|
 | A command sent to a Herdr pane hangs on `(END)` | `git log` (and other paged git commands) in a `herdr pane run` opens `less`; anything chained after it waits. | `git --no-pager …` in panes; `herdr pane send-keys <pane> q` to free one. |
-| `./wf check` fails on `build` with no change of yours | It fails on `master` as of 2026-12-06: the build hits `window is not defined` while prerendering `/`. `build` is not a pre-commit step, so commits still go through. | Fix the repo (a ticket, not yet filed), not the config. Compare against `master` before blaming your change. |
+| The build fails with `window is not defined` while prerendering `/` | A browser-only library (`react-globe.gl`, anything WebGL) was imported at the top of a module the server renders. `'use client'` does not prevent it. | Load it with `next/dynamic` and `ssr: false`, as `OrbitalVisualization.tsx` does. |
 | Ports already busy | A server left from an earlier session holds the port, and a new server may pick another. | Check which port answers before trusting the number. |

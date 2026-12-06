@@ -20,3 +20,4 @@ One page per session retro, `retro-YYYY-MM-DD-<topic>.md`, newest last.
 ## Running threads
 
 ## Research and sources
+- [grok-and-cursor-agent](grok-and-cursor-agent.md): 2026-12-06, what the Assignment's `grok` harness is, and why the user's Cursor subscription reaches Grok 4.7 only through `cursor-agent`.

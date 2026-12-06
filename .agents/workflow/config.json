@@ -53,9 +53,7 @@
       "required": [
         "NEXT_PUBLIC_NASA_API_KEY"
       ],
-      "optional": [
-        "NEXT_PUBLIC_HORIZONS_API_KEY"
-      ]
+      "optional": []
     },
     "nodeMajor": null,
     "peers": []

@@ -53,12 +53,13 @@ To run the NEO Tracker locally, follow these steps:
 
 3. **Set up environment variables**
 
-    Rename `.env.local.example` to `.env.local` and fill in your NASA API key and Horizons API key:
+    Create a `.env.local` file in the project root with your NASA API key (free at [api.nasa.gov](https://api.nasa.gov/)):
 
     ```plaintext
     NEXT_PUBLIC_NASA_API_KEY=YOUR_NASA_API_KEY_HERE
-    NEXT_PUBLIC_HORIZONS_API_KEY=YOUR_HORIZONS_API_KEY_HERE
     ```
+
+    The Horizons API needs no key.
 
 4. **Run the development server**
 

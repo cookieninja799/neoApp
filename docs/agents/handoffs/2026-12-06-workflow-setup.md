@@ -48,3 +48,9 @@ Run on omarchy, 2026-12-06, last line of each:
 Interventions: staffing 0 · guidance 0 · product 0 · reserved 0 · counted no
 
 DONE chief-of-staff workflow-setup: kit 0.1.0 installed and adapted on branch `workflow-setup`; lint fixed, build fails on master and waits for a ticket.
+
+## Note, later on 2026-12-06
+
+To do 1 and 2 are done in the same session, at the user's request: the build passes (`react-globe.gl` loaded with `next/dynamic`, `ssr: false`), `./wf check` ends `Check OK`, `GET /` answers 200 on the dev server, and `.env.local` exists for the user to fill in. The page has not been looked at in a browser.
+
+DONE chief-of-staff workflow-setup: branch landed on master at the user's "land it" (2026-12-06); build fix and docs committed, check green.
