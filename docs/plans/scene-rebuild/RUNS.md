@@ -29,3 +29,15 @@ Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr p
 **Merge danger.** Not a one-way door: `git revert 6fdc072` undoes it. Blast radius: build and dependencies.
 
 Left open: the first run with the per-worktree agy git rules (`bc7d126`): no File access card, `git status` and `git commit` worked in the sandbox; `./wf preflight` in the worktree fails only on `fetch origin` (no network in the sandbox); `git commit` printed a non-fatal `packed-refs.lock: Read-only file system` warning. Next 16's Turbopack build fails on the `node_modules` symlink `./wf worktree:deps` makes, so the builder replaced it with an `npm ci` in the worktree.
+
+## 2026-12-06: ticket 03, landed
+
+Ticket 03 (server NEO-day module with one shared NEO type) landed on `master` at `0f63b6a` (the builder's `9a8b7d1` and fix round `5641616`, rebased by `./wf land`) and was pushed. Local chief-of-staff session.
+
+Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr pane `sr03`), standards review claude sonnet, spec review claude sonnet (Herdr panes, `./wf dispatch --model sonnet`). The fix round was read by the coordinator, not re-reviewed.
+
+**Summary.** `src/lib/neo/types.ts` (the shared `Neo`, `NeoDay` types), `src/lib/neo/day.ts` (`fetchNeoDay`: explicit UTC start and end date, key, fetch and clock as arguments, validation at the edge, the Close approach chosen by date, errors returned not thrown), a trimmed real NeoWs fixture for 2026-12-06 (4 NEOs, `links` removed at both levels because they held the key), tests. Not wired to the page (ticket 04). Removed: nothing. The NeoWs field shapes ticket 14 needs, and the fixture's request and capture time (2026-12-06T12:01:40Z), are in the ticket's Comments.
+
+**Evidence.** `src/lib/neo/day.test.ts` failed before `day.ts` existed and passes after; 3 files, 15 tests. `./wf check` green (builder, chief of staff in the worktree, `./wf land`). Both reviews: no blocking finding. Fixed in the fix round: the exact time is `null` unless the epoch falls on the requested UTC date and agrees with `close_approach_date_full` to the minute; the `orbiting_body === "Earth"` preference has a test. Left as they are, by the chief of staff's call: the km/h speed fallback, six repeated error literals, and `secret-check.test.ts` passing without checking on a machine with no key configured. The chief of staff searched the whole branch diff for the key's value twice: no match. Not shown: the module called from a running page; the reviewers could not tell the fixture from an invented one by the tests alone.
+
+**Merge danger.** Not a one-way door: no key is committed, no `NEXT_PUBLIC_` variable added or moved; `git revert` undoes it. Blast radius: a module nothing imports yet.
