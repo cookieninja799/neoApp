@@ -22,10 +22,19 @@ Spec sections: Slice 5 ("Terms explained where they appear", "Links out"), Testi
 
 **Size:** S.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, on branch scene-rebuild-08, not merged)
 
-- [ ] Tests first, seen failing before the module exists: every term shown has a non-empty explanation, every link is an `https` URL, and no explanation contains "dangerous", "threat" or "hazardous" on its own outside "Potentially hazardous".
-- [ ] The Comments list each URL with the date it was opened and that it resolved.
-- [ ] `./wf check` passes.
+- [x] Tests first, seen failing before the module exists: every term shown has a non-empty explanation, every link is an `https` URL, and no explanation contains "dangerous", "threat" or "hazardous" on its own outside "Potentially hazardous".
+- [x] The Comments list each URL with the date it was opened and that it resolved.
+- [x] `./wf check` passes.
 
 ## Comments
+
+- Implemented `src/lib/terms.ts` with `TERMS`, `TERM_LIST`, `getTerm`, and `getNeoJplLink`, tested in `src/lib/terms.test.ts` (7 tests, seen failing before `src/lib/terms.ts` existed).
+- Decided without the user: `getNeoJplLink` upgrades `http://` NASA/JPL URLs to `https://`, enforces `nasa.gov` / `*.nasa.gov` hostnames, and returns `null` for missing, malformed, or non-NASA URLs so callers never render broken or unsafe external links.
+- Verified URLs opened on 2026-12-06 (all resolved with HTTP/2 200):
+  - Potentially hazardous: `https://cneos.jpl.nasa.gov/about/neo_groups.html` (HTTP 200, 2026-12-06)
+  - Miss distance: `https://cneos.jpl.nasa.gov/ca/neo_ca_info.html` (HTTP 200, 2026-12-06)
+  - Close approach: `https://cneos.jpl.nasa.gov/ca/neo_ca_intro.html` (HTTP 200, 2026-12-06)
+  - NEO: `https://cneos.jpl.nasa.gov/about/basics.html` (HTTP 200, 2026-12-06)
+  - lunar distance: `https://cneos.jpl.nasa.gov/glossary/LD.html` (HTTP 200, 2026-12-06)
