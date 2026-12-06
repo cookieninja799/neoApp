@@ -191,6 +191,14 @@ export function readWorktreeGitDir(
   }
 }
 
+function safeRealpath(p: string): string | undefined {
+  try {
+    return fs.realpathSync(p);
+  } catch {
+    return undefined;
+  }
+}
+
 /** The resolved profile with extra allow rules appended (the deny rules stay as they are). */
 export function addAgyAllowRules(profileText: string, rules: readonly string[]): string {
   const profile = JSON.parse(profileText) as Record<string, unknown>;
@@ -210,12 +218,18 @@ export function addAgyAllowRules(profileText: string, rules: readonly string[]):
 export function agySettingsForCwd(
   resolvedProfile: string,
   cwd: string,
+  ownCommonDir: string,
   warn: (line: string) => void = (line) => console.error(line),
 ): { settings: string; name: string } | undefined {
   const found = readWorktreeGitDir(cwd);
   if (!found) return undefined;
-  if ('reason' in found) {
-    warn(`dispatch: no git allow rules for the agy agent in ${cwd}: ${found.reason}; using the shared profile`);
+  let reason: string | undefined;
+  if ('reason' in found) reason = found.reason;
+  else if (safeRealpath(ownCommonDir) !== found.commonDir) {
+    reason = `the worktree belongs to another repository (${found.commonDir}, not ${ownCommonDir})`;
+  }
+  if (reason !== undefined || 'reason' in found) {
+    warn(`dispatch: no git allow rules for the agy agent in ${cwd}: ${reason}; using the shared profile`);
     return undefined;
   }
   for (const sub of AGY_COMMON_GIT_WRITE_DIRS) fs.mkdirSync(path.join(found.commonDir, sub), { recursive: true });

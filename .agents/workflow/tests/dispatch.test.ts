@@ -1790,7 +1790,7 @@ describe('dispatch: git access for an agy agent in a linked worktree', () => {
         const r = readWorktreeGitDir(wt(name));
         expect(r).toEqual({ reason: expect.any(String) });
         const warnings: string[] = [];
-        expect(agySettingsForCwd(resolved, wt(name), (m) => warnings.push(m))).toBeUndefined();
+        expect(agySettingsForCwd(resolved, wt(name), realCommon, (m) => warnings.push(m))).toBeUndefined();
         expect(warnings).toHaveLength(1);
         expect(warnings[0]).toContain((r as { reason: string }).reason);
       });
@@ -1798,7 +1798,7 @@ describe('dispatch: git access for an agy agent in a linked worktree', () => {
 
     it('adds the rules for a worktree, names the file by the gitdir, creates the missing git dirs, and leaves a normal checkout alone', () => {
       const warnings: string[] = [];
-      const out = agySettingsForCwd(resolved, wt('wt'), (m) => warnings.push(m));
+      const out = agySettingsForCwd(resolved, wt('wt'), realCommon, (m) => warnings.push(m));
       const profile = JSON.parse(out!.settings);
       expect(out!.name).toBe('wt');
       expect(profile.permissions.allow).toContain(`read_file(${wt('wt')}/.git)`);
@@ -1808,7 +1808,16 @@ describe('dispatch: git access for an agy agent in a linked worktree', () => {
       expect(profile.permissions.deny).toEqual(['read_file(/home/u/x)']);
       expect(fs.statSync(path.join(realCommon, 'logs', 'refs', 'heads')).isDirectory()).toBe(true);
       expect(warnings).toEqual([]);
-      expect(agySettingsForCwd(resolved, wt('plain'))).toBeUndefined();
+      expect(agySettingsForCwd(resolved, wt('plain'), realCommon)).toBeUndefined();
+    });
+
+    it('refuses a valid worktree of another repository: no rules, one warning naming it', () => {
+      mkWt('other-repo', `gitdir: ${dir}/outside/worktrees/x\n`);
+      const warnings: string[] = [];
+      expect(agySettingsForCwd(resolved, wt('other-repo'), realCommon, (m) => warnings.push(m))).toBeUndefined();
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0]).toContain('belongs to another repository');
+      expect(fs.existsSync(path.join(dir, 'outside', 'logs'))).toBe(false);
     });
 
     it('creates nothing outside the common git dir', () => {
@@ -1823,8 +1832,8 @@ describe('dispatch: git access for an agy agent in a linked worktree', () => {
         fs.mkdirSync(path.join(dir, parent, 'app'), { recursive: true });
         fs.writeFileSync(path.join(dir, parent, 'app', '.git'), `gitdir: ${common}/worktrees/${g}\n`);
       }
-      const a = agySettingsForCwd(resolved, path.join(dir, 'a', 'app'));
-      const b = agySettingsForCwd(resolved, path.join(dir, 'b', 'app'));
+      const a = agySettingsForCwd(resolved, path.join(dir, 'a', 'app'), realCommon);
+      const b = agySettingsForCwd(resolved, path.join(dir, 'b', 'app'), realCommon);
       expect(a!.name).toBe('app');
       expect(b!.name).toBe('app1');
     });
