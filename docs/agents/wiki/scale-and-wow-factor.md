@@ -35,4 +35,8 @@ The chief of staff's reading of what follows (not yet confirmed by the user):
 - 2026-12-06, later the same session: the user said "yes to the vision wording". Principle 2 was reworded that day: distances are drawn in true proportion, and compressed only where the page says so.
 - A proposed split, for the spec to confirm: (1) true-proportion scene values and depth handling, with the compressed curve kept as a named mode; (2) one camera track with a distance readout, scroll and keys moving along it; (3) the opening pull-back from Earth; (4) the light ruler as a layer of the overview; (5) the view from a NEO, stepping between NEOs; (6) the art pass (bloom, atmosphere, star backdrop, rocky NEO shapes); (7) the phone's compressed mode.
 
-The user's verdict on the running prototype goes here, dated, when there is one.
+## The user's verdict on the running prototype, 2026-12-06
+
+The sixth chief-of-staff session served `prototype-scale` at `e85443b` on omarchy port 3001 (the snapshot day only: every NEO at 104 to 124 lunar distances; the close-pass demo day was still being built). After looking at all three variants the user said: "i just looked at 3001 all three are amazing for prototypes but if we can bring all three together some how we are 100% on the right track".
+
+The chief of staff's reading: the direction is confirmed (one connected system holding all three moments), and no moment is dropped. The user did not say which details of each variant to keep, did not comment on the light ruler's real-time speed, and had not read the draft spec (`docs/plans/connected-system/` on branch `spec-connected-system`, `84e8f13`) when they said it. The spec's other open questions (where the page opens, Earth under a pixel on a far day, the held art additions, ticket closures) were still unanswered.
