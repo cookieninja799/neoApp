@@ -13,13 +13,21 @@ Two companion files: [overtakes.md](overtakes.md) (what this does to scene-rebui
 
 ## Proposed tickets
 
-Not cut yet; the user reads this spec first. Detail, files and lanes are in [split.md](split.md).
+Tickets 01 to 03 are cut (wave 1, 2026-12-06: the parts the spec marks firm, with no shared files). Each carries an `Open question (user):` line for a spec default the user has not confirmed, so the plan check holds them at `needs-info`; the Coordinator builds them on the stated defaults anyway (the user's judgment call, 2026-12-06), and a later answer changes a named constant. The rest are not cut; the user reads this spec first. Detail, files and lanes are in [split.md](split.md).
+
+| # | Ticket | Blocked by | Status |
+|---|---|---|---|
+| 01 | [Space module (pure)](issues/01-space-module.md) | - | needs-info |
+| 02 | [Track module (pure)](issues/02-track-module.md) | - | needs-info |
+| 03 | [Words](issues/03-words.md) | - | needs-info |
+
+Proposed, not cut:
 
 | Proposed | What | Blocked by | Waits on the user's verdict |
 |---|---|---|---|
-| P01 | Space module (pure): true-proportion layout, compressed layout, blend, apparent size, light travel time | - | no |
-| P02 | Track module (pure): stops, pose along the track, easing, playback rate | - | choreography only |
-| P03 | Words: glossary, terms content, legend wording | - | no |
+| P01 (cut as 01) | Space module (pure): true-proportion layout, compressed layout, blend, apparent size, light travel time | - | no |
+| P02 (cut as 02) | Track module (pure): stops, pose along the track, easing, playback rate | - | choreography only |
+| P03 (cut as 03) | Words: glossary, terms content, legend wording | - | no |
 | P04 | The Scene in true proportion: depth handling, floating origin, pixel floor, camera-attached sky | P01 | no |
 | P05 | One camera track in the Scene: readout, scroll, pinch and keys, stops, the opening pull-back | P02, P04 | opening |
 | P06 | The light ruler: travel at a labeled rate, clock, arrival markers | P05 | yes |
