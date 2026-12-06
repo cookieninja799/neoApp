@@ -1,0 +1,9 @@
+You are the Spec review: read your card at docs/agents/roles/spec-review.md.
+Review branch scene-rebuild-04 (commit a58ea6a) from master. Ticket: docs/plans/scene-rebuild/issues/04-key-to-server-page-reads-day.md.
+Use the Spec axis of .agents/skills/code-review/SKILL.md.
+This ticket is a one-way door (docs/agents/merge-danger.md, "Anything that puts a key in the browser"): it moves the NASA key from the client to the server. Review it as one.
+You are in the main checkout on master, not the builder's worktree: read the change with `git diff master...scene-rebuild-04` and `git show scene-rebuild-04:<path>`. Do not check the branch out here, and edit nothing. The branch's working copy, with a build in `.next`, is at ~/Projects/neoApp-scene-rebuild-04; you may read files there.
+Answer these by your own reading, not the builder's report: can the key, or any value derived from it, reach the browser by any path (props passed from the server component to a client component, an error message or `cause` that carries the request URL, a log line, NASA's `links` fields, the RSC payload)? Is any file that reads `process.env.NASA_API_KEY` importable from a client component, and is there a guard (`server-only` or the like) that would fail the build if one did? Does any `NEXT_PUBLIC_` NASA name remain anywhere in the repo outside history and dated records? Is the cache keyed and expired as the ticket says, and can a failed fetch be cached?
+Never print the contents of `.env.local` or the key's value; to search for it, compare inside one command and print only a count.
+The ticket also edits `.agents/workflow/config.json` (`preflight.env.required`) and three docs: check the rename is complete and nothing else in those files changed. docs/agents/standards.md "Rules": product text uses American spelling.
+One shell command per call: a hook refuses chained commands.
