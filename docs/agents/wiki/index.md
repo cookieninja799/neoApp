@@ -25,6 +25,7 @@ One page per session retro, `retro-YYYY-MM-DD-<topic>.md`, newest last.
 - [retro-2026-12-06-first-cos-session](retro-2026-12-06-first-cos-session.md): 2026-12-06, the first chief-of-staff session: the Grok sign-in claim, landing and dispatch refusals, stale pane reads, the smart zone passed unseen. Candidates only.
 
 ## Running threads
+- [agy-sandbox-and-worktrees](agy-sandbox-and-worktrees.md): 2026-12-06, why Antigravity builders stopped on a `.git` card, the allow rules that fixed it, the `node_modules` symlink trap on Next 16, capacity refusals, and how panes were watched.
 
 ## Research and sources
 - [grok-and-cursor-agent](grok-and-cursor-agent.md): 2026-12-06, what the Assignment's `grok` harness is, and why the user's Cursor subscription reaches Grok 4.7 only through `cursor-agent`.
