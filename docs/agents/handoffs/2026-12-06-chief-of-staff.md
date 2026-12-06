@@ -1,6 +1,6 @@
 # Chief of staff, 2026-12-06 (omarchy)
 
-Written because the session passed the smart zone (~168k tokens measured from the transcript, against ~150k). Retro: [wiki/retro-2026-12-06-first-cos-session.md](../wiki/retro-2026-12-06-first-cos-session.md).
+Written because the session passed the smart zone. Corrected later on 2026-12-06: the "~168k tokens" first written here was read from the wrong transcript (the earlier `workflow-setup` session's). This session crossed ~150k at about 10:19 UTC and stood at about 258k when the handoff was written, so it ran well past the zone before the user asked for a size check; no hook warning was seen (the retro, candidate 2). Retro: [wiki/retro-2026-12-06-first-cos-session.md](../wiki/retro-2026-12-06-first-cos-session.md).
 
 - **Goal:** take over as chief of staff for the scene rebuild: see ticket 01 through its reviews and landing, then keep building `docs/plans/scene-rebuild/` in the order in `docs/plans/QUEUE.md`.
 - **State:**
