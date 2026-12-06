@@ -55,3 +55,15 @@ Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr p
 **Merge danger.** Not a one-way door: `git revert` undoes it. Blast radius: none yet.
 
 Left open: the Potentially hazardous explanation is one long paragraph with NASA's definition in it; ticket 11 decides how the panel shows it.
+
+## 2026-12-06: ticket 06, landed
+
+Ticket 06 (the pure scene values module) landed on `master` at `3d96408` (the builder's `d51b35f` and fix round `4ad45ff`, rebased by `./wf land`) and was pushed. Local chief-of-staff session.
+
+Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr pane `sr06`), standards review claude haiku, spec review claude sonnet (Herdr panes). The fix round changed tests and three exports only and was read by the coordinator, not re-reviewed.
+
+**Summary.** `src/lib/scene/values.ts` (`mapNeosToSceneValues`): per NEO a size, speed and distance in Scene units, the Potentially hazardous flag passed through, and invented shape seed, glow and direction from a stable hash of the id. `MOON_ORBIT_RADIUS = 6`, `MAX_NEO_DISTANCE = 18`. No `three` or DOM import. Removed: nothing. For ticket 07 (in the ticket's Comments): the default view frames at least `MAX_NEO_DISTANCE`; the output is sorted by Miss distance, so a consumer keys by id.
+
+**Evidence.** `src/lib/scene/values.test.ts` failed before the module existed and passes after; 4 files, 26 tests. `./wf check` green (builder, chief of staff in the worktree, `./wf land`). Both reviews: no blocking finding, and no input found that breaks a property after dense sweeps by both reviewers. Fixed in the fix round: the order test now compares values inside the ring, the curves are swept densely, the invented values' own bounds are asserted, and determinism is tested with the id at different indexes. Left as they are, by the chief of staff's call: the 32-bit hash (two ids can share invented values), invalid inputs clamped to the nearest distance, a Miss distance within 1e-16 of 1 lunar distance landing on the ring. Not shown: anything drawn (ticket 07).
+
+**Merge danger.** Not a one-way door: `git revert` undoes it. Blast radius: none yet.
