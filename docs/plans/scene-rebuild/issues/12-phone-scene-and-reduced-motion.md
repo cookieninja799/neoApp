@@ -32,3 +32,5 @@ Spec sections: Slice 6 (reduced motion, phone Scene, "Desktop is the showcase", 
 ## Comments
 
 - Note from ticket 10 standards review: `CameraFitter` in `src/components/Scene/SceneCanvas.tsx` currently resets the user's orbit and zoom on every viewport resize (such as a phone's address bar collapsing); fix that here so user camera interaction is preserved across resizes.
+
+- Note from ticket 11 review (2026-12-06, left for this ticket, none blocking ticket 11): on a phone the NEO panel (a sheet) does not contain keyboard focus; the sheet covers the Scene and the legend; the Potentially hazardous explanation starts below the fold; the list's "Open panel" button is 26 px tall, under the 44 px touch target.

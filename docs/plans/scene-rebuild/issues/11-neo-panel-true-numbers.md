@@ -22,7 +22,7 @@ Spec sections: Slice 5 ("NEO panel", "Terms explained where they appear", "Links
 
 **Size:** M.
 
-**Status:** done (2026-12-06, on branch scene-rebuild-11, not merged)
+**Status:** done (2026-12-06, merged to master as 4f11829)
 
 - [x] Tests first: reuse and extend ticket 09's value formatter for the panel's lines (a function shared by list and panel, not a copy); a test that the panel's lines for a NEO equal the list's lines for it; seen failing before the change.
 - [x] Runtime check with screenshots on desktop and phone width: tap opens the panel with true numbers; the Potentially hazardous explanation shows in place for a hazardous NEO; each term's note opens by touch and keyboard.
