@@ -26,7 +26,7 @@ What to build:
 
 **Removes:** Nothing.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, merged to master as abe5533 and 1f27bf5)
 
 - [x] Tests first, seen failing (in `.agents/workflow/tests/`, beside `command-shape.test.ts`): the cases in (4).
 - [x] The hook script and decision function exist, following the Bash hook's shape.

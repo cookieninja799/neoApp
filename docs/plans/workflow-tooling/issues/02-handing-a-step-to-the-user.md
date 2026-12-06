@@ -20,7 +20,7 @@ What to change (docs only): `docs/agents/roles/chief-of-staff.md`, and the hando
 
 **Removes:** Nothing. The handoff's Rules line about trust files and the working-style lines stay as the dated record; the card carries the current rule.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, merged to master as a3a03ed)
 
 - [x] The chief-of-staff card states (1), (2) and (3) above, each in one or two lines, with its reason.
 - [x] If a handoff template exists, it carries a place to state the check for each step left to the user; if none exists, Comments says so.

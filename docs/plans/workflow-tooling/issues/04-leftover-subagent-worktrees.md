@@ -21,7 +21,7 @@ What to change:
 
 **Removes:** Nothing.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, merged to master as 920dccd)
 
 - [x] Tests first, seen failing: the two cases in (2).
 - [x] `./wf push` (its decision function) treats `.claude/worktrees/` as clean; `./wf preflight` no longer warns about it, or Comments says why it still does.
