@@ -25,7 +25,7 @@ The named layout of the **Scene** that pulls far distances in so everything fits
 _Avoid_: Simplified view, schematic
 
 **Track**:
-The one camera path through the **Scene**, from Earth out to **Today's NEOs**, travelled by scroll, pinch, keys or on its own.
+The one camera path through the **Scene**, from Earth out to **Today's NEOs**, traveled by scroll, pinch, keys or on its own.
 _Avoid_: Tour, rail, flythrough
 
 **Stop**:
