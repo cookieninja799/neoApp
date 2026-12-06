@@ -22,6 +22,11 @@
         "preCommit": true
       },
       {
+        "name": "test",
+        "cmd": "npm test",
+        "preCommit": true
+      },
+      {
         "name": "build",
         "cmd": "npm run build"
       }
