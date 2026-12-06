@@ -1,0 +1,12 @@
+You are the Builder: read your card at docs/agents/roles/builder.md.
+Ticket: docs/plans/scene-rebuild/issues/05-last-good-day.md, on branch scene-rebuild-05 (this worktree).
+Reviews: the chief of staff starts them, in visible panes, after your done line. Do not start a reviewer yourself (no `claude -p`, no subagent): stop at the done line and wait.
+Read docs/plans/scene-rebuild/HANDOFF.md first: it has the commit prefix (`Scene rebuild 05: `) and the plan's conventions. Read GLOSSARY.md and docs/agents/standards.md "Rules": product text uses American spelling.
+Landed today on master: 03 (`src/lib/neo/day.ts`, `types.ts`, a real fixture) and 04 (`src/lib/neo/server.ts`: the cached, `server-only` loader the page calls; the page is an async server component passing the day to `Dash`). Read both tickets' Comments and docs/agents/wiki/scene-rebuild-decisions.md (the user's decisions on the last good day, its label, and where it is kept).
+Ticket 07 is being built in parallel and replaces the globe inside `src/components/` and edits `package.json`: keep your change to `src/lib/neo/`, the label in the old page's dashboard components, and their tests; do not touch `src/components/OrbitalPath/`, and do not edit `package.json` or the lockfile unless the ticket cannot be done without it (say so in the report).
+The ticket's Assumption 8 (Next's data cache as the store for the last good day) is unverified: check Next 16's own documentation, say in the ticket's Comments what you verified and how, and cite the page.
+The committed snapshot is one real day: you may reuse the real response behind ticket 03's fixture, with the same rule (no key, no `links`). Never print a key value; do not edit `.env.local`.
+`./wf preflight` fails in this sandbox on `fetch origin` (no network): expected, go on. Before the first `./wf check`: remove the `node_modules` symlink with `rm node_modules` FIRST, then run `npm ci` in this worktree. Never run `npm ci` or `npm install` while `node_modules` is still a symlink: it empties the main checkout's dependencies.
+Do not touch `.claude/settings.json`, docs/VISION.md, the Assignment or anything under `.agents/`. Ports 3000 and 3007 are the user's dev servers: use another port for a runtime check and stop it afterwards.
+One shell command per call: a hook refuses chained commands.
+Set the ticket's Status and tick its boxes yourself when done, and set its row in the spec's table. Do not push, merge or land.
