@@ -1,0 +1,13 @@
+You are the Builder: read your card at docs/agents/roles/builder.md.
+Ticket: docs/plans/scene-rebuild/issues/04-key-to-server-page-reads-day.md, on branch scene-rebuild-04 (this worktree).
+This ticket is a one-way door (docs/agents/merge-danger.md): build it and stop at the done line; it lands only with the user's yes. Name the door at the top of your report.
+Reviews: the chief of staff starts them, in visible panes, after your done line. Do not start a reviewer yourself (no `claude -p`, no subagent): stop at the done line and wait.
+Read docs/plans/scene-rebuild/HANDOFF.md first: it has the commit prefix (`Scene rebuild 04: `) and the plan's conventions. Read docs/agents/standards.md, "Rules": product text uses American spelling.
+Landed today on master: 01 (Next 16.5, React 19.3, ESLint 9, Vitest), 02 (dependency clean-up, package `neo-app`) and 03 (`src/lib/neo/types.ts`, `src/lib/neo/day.ts` with `fetchNeoDay`, tests and a real fixture under `src/lib/neo/`). Read ticket 03's Comments for the NeoWs field shapes. Ticket 08 (`src/lib/terms.ts`) is in review on another branch: do not create or edit that file.
+`./wf preflight` fails in this sandbox on `fetch origin` (no network): that one failure is expected, go on. Next 16's Turbopack build fails on the `node_modules` symlink `./wf worktree:deps` makes: replace it with `npm ci` in this worktree before the first `./wf check`.
+One shell command per call: a hook refuses chained commands.
+Set the ticket's Status and tick its boxes yourself when done, and set its row in the spec's table. Do not push, merge or land.
+The user has already put `NASA_API_KEY` in `.env.local` (2026-12-06), beside the old `NEXT_PUBLIC_NASA_API_KEY` line, with the same value. Do not edit `.env.local`; say in your report that the old line can be deleted once this lands. Never print either value, and never write one to a file, a log, the ticket or your report.
+This ticket is the one that may edit `.agents/workflow/config.json` (`preflight.env.required`) and the docs it names; touch nothing else under `.agents/`, and not `.claude/settings.json`, docs/VISION.md or the Assignment.
+The bundle check is the point of the ticket: after `npm run build`, search `.next/static` and `.next/server/app` output sent to the browser for the key's value (compare against the value read from the environment inside the one command; print only the match count) and for the string `NEXT_PUBLIC_NASA`, and report both counts.
+Runtime check: start the page on a free port (3000 is taken by an old server), load it, and say which NEOs you saw and where the data came from. If the sandbox blocks the request to api.nasa.gov and you cannot get it approved, report with a `NEEDS` line.
