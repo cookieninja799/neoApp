@@ -22,6 +22,8 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 One page per session retro, `retro-YYYY-MM-DD-<topic>.md`, newest last.
 
+- [retro-2026-12-06-first-cos-session](retro-2026-12-06-first-cos-session.md): 2026-12-06, the first chief-of-staff session: the Grok sign-in claim, landing and dispatch refusals, stale pane reads, the smart zone passed unseen. Candidates only.
+
 ## Running threads
 
 ## Research and sources
