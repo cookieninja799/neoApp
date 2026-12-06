@@ -1,7 +1,6 @@
-import React from 'react';
-import type { NeoDayResult } from '@/lib/neo/types';
-import Summary from './Summary';
-import NeoList from './NeoList';
+import React from "react";
+import AccessibleNeoList from "@/components/AccessibleNeoList";
+import type { NeoDayResult } from "@/lib/neo/types";
 
 interface DashboardProps {
   result: NeoDayResult;
@@ -12,25 +11,21 @@ export default function Dashboard({ result }: DashboardProps) {
     return (
       <p
         role="status"
-        className="my-4 rounded-lg border border-slate-300 bg-slate-100 px-4 py-3 text-center text-sm text-slate-800"
+        className="container my-4 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-center text-sm text-slate-100"
       >
-        Today&apos;s near-Earth object data from NASA is not available right now. Please check back shortly.
+        Today&apos;s near-Earth object data from NASA is not available right
+        now. Please check back shortly.
       </p>
     );
   }
 
   return (
-    <div>
-      {result.day.source !== 'live' && (
-        <p
-          role="status"
-          className="my-4 rounded-lg border border-slate-300 bg-slate-100 px-4 py-2 text-center text-sm text-slate-800"
-        >
-          Showing {result.day.date}: NASA&apos;s feed is not available right now.
-        </p>
-      )}
-      <Summary neos={result.day.neos} />
-      <NeoList neos={result.day.neos} />
+    <div className="container my-4">
+      <AccessibleNeoList
+        day={result.day}
+        collapsible
+        idPrefix="accessible-neo-list"
+      />
     </div>
   );
 }

@@ -22,7 +22,7 @@ Written 2026-12-06 (`to-tickets`), from the slices in "Order and dependencies". 
 | 06 | [Scene-values module (pure mapping from NEOs to Scene values)](issues/06-scene-values-module.md) | 03 | done |
 | 07 | [The Scene in react-three-fiber, replacing the satellite globe](issues/07-scene-in-react-three-fiber.md) | 01, 04, 06 | done |
 | 08 | [Terms and links content, written once](issues/08-terms-and-links-content.md) | 01 | done |
-| 09 | [The accessible list of Today's NEOs, also the no-WebGL fallback](issues/09-accessible-list-and-no-webgl-fallback.md) | 05, 07, 08 | ready-for-agent |
+| 09 | [The accessible list of Today's NEOs, also the no-WebGL fallback](issues/09-accessible-list-and-no-webgl-fallback.md) | 05, 07, 08 | done |
 | 10 | [The Scene is the page: full-screen layout, title, date, legend](issues/10-full-screen-scene-page-overlays.md) | 05, 07, 09 | ready-for-agent |
 | 11 | [Tap a NEO: the panel with its true numbers and terms](issues/11-neo-panel-true-numbers.md) | 07, 08, 10 | ready-for-agent |
 | 12 | [Phone Scene and reduced-motion Scene](issues/12-phone-scene-and-reduced-motion.md) | 10, 11 | ready-for-agent |

@@ -1,9 +1,42 @@
 "use client";
 
-import { Component, type ReactNode, useState } from "react";
+import { Component, type ReactNode, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
+import AccessibleNeoList from "@/components/AccessibleNeoList";
 import type { Neo, NeoDay, NeoDayResult } from "@/lib/neo/types";
 import { TERMS } from "@/lib/terms";
+
+const WEBGL_UNAVAILABLE_SENTENCE =
+  "The 3D Scene is not shown because WebGL is not available in this browser.";
+
+function detectWebGLSupport(): boolean {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return true;
+  }
+
+  try {
+    const canvas = document.createElement("canvas");
+    const gl =
+      canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: false }) ??
+      canvas.getContext("webgl", { failIfMajorPerformanceCaveat: false }) ??
+      canvas.getContext("experimental-webgl");
+
+    if (!gl) {
+      return false;
+    }
+
+    if ("getExtension" in gl && typeof gl.getExtension === "function") {
+      const loseContext = gl.getExtension("WEBGL_lose_context");
+      if (loseContext && typeof loseContext.loseContext === "function") {
+        loseContext.loseContext();
+      }
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function ScenePoster({
   title,
@@ -26,7 +59,7 @@ function ScenePoster({
       <p className="text-sm font-medium tracking-wide text-slate-100">
         {title}
       </p>
-      <p className="mt-1 text-xs text-slate-400">{detail}</p>
+      <p className="mt-1 text-xs text-slate-300">{detail}</p>
     </div>
   );
 }
@@ -34,6 +67,7 @@ function ScenePoster({
 interface SceneErrorBoundaryProps {
   children: ReactNode;
   fallback: ReactNode;
+  onError?: () => void;
 }
 
 interface SceneErrorBoundaryState {
@@ -48,6 +82,10 @@ class SceneErrorBoundary extends Component<
 
   static getDerivedStateFromError(): SceneErrorBoundaryState {
     return { hasError: true };
+  }
+
+  componentDidCatch(): void {
+    this.props.onError?.();
   }
 
   render() {
@@ -75,26 +113,75 @@ export interface SceneCardProps {
   result: NeoDayResult;
 }
 
+function NoWebGLFallback({ day }: { day: NeoDay }) {
+  return (
+    <div data-testid="no-webgl-fallback" className="w-full">
+      <AccessibleNeoList
+        day={day}
+        collapsible={false}
+        fallbackReason={WEBGL_UNAVAILABLE_SENTENCE}
+        idPrefix="webgl-fallback"
+      />
+    </div>
+  );
+}
+
+let cachedWebGLSupport: boolean | null = null;
+
+function subscribeNoop(): () => void {
+  return () => {};
+}
+
+function getWebGLClientSnapshot(): "supported" | "unavailable" {
+  if (cachedWebGLSupport === null) {
+    cachedWebGLSupport = detectWebGLSupport();
+  }
+  return cachedWebGLSupport ? "supported" : "unavailable";
+}
+
+function getWebGLServerSnapshot(): "checking" {
+  return "checking";
+}
+
 function SceneView({ day }: { day: NeoDay }) {
   const [selectedNeo, setSelectedNeo] = useState<Neo | null>(null);
+  const [boundaryFailed, setBoundaryFailed] = useState(false);
+  const detectedWebgl = useSyncExternalStore(
+    subscribeNoop,
+    getWebGLClientSnapshot,
+    getWebGLServerSnapshot
+  );
+  const webglStatus = boundaryFailed ? "unavailable" : detectedWebgl;
+
+  if (webglStatus === "unavailable") {
+    return <NoWebGLFallback day={day} />;
+  }
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-md bg-[#050814]">
-      <SceneErrorBoundary
-        fallback={
-          <ScenePoster
-            title="3D Scene unavailable"
-            detail="WebGL is not available in this browser, so the 3D Scene could not be shown."
-          />
-        }
-      >
-        <SceneCanvas
-          neos={day.neos}
-          selectedNeoId={selectedNeo?.id ?? null}
-          onSelectNeo={(neo) => setSelectedNeo(neo)}
-          onClearSelection={() => setSelectedNeo(null)}
+    <div className="relative h-96 w-full overflow-hidden rounded-md bg-[#050814] sm:h-[30rem]">
+      {webglStatus === "checking" ? (
+        <ScenePoster
+          title="Loading the 3D Scene of Today's NEOs"
+          detail="Preparing Earth and the Moon's orbit..."
+          showSpinner
         />
-      </SceneErrorBoundary>
+      ) : (
+        <SceneErrorBoundary
+          fallback={
+            <div className="h-full overflow-y-auto">
+              <NoWebGLFallback day={day} />
+            </div>
+          }
+          onError={() => setBoundaryFailed(true)}
+        >
+          <SceneCanvas
+            neos={day.neos}
+            selectedNeoId={selectedNeo?.id ?? null}
+            onSelectNeo={(neo) => setSelectedNeo(neo)}
+            onClearSelection={() => setSelectedNeo(null)}
+          />
+        </SceneErrorBoundary>
+      )}
 
       {day.neos.length === 0 && (
         <div className="pointer-events-none absolute inset-x-4 top-4 flex justify-center">
@@ -111,7 +198,7 @@ function SceneView({ day }: { day: NeoDay }) {
         >
           <div className="flex items-center justify-between gap-3">
             <div>
-              <span className="text-slate-400">Selected NEO: </span>
+              <span className="text-slate-300">Selected NEO: </span>
               <span className="font-semibold text-white">
                 {selectedNeo.name}
               </span>
@@ -124,13 +211,13 @@ function SceneView({ day }: { day: NeoDay }) {
             <button
               type="button"
               onClick={() => setSelectedNeo(null)}
-              className="rounded px-1.5 py-0.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+              className="rounded px-1.5 py-0.5 text-slate-200 hover:bg-slate-800 hover:text-white"
             >
               Clear
             </button>
           </div>
           {selectedNeo.isPotentiallyHazardous && (
-            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
+            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-200">
               {TERMS.potentiallyHazardous.explanation}{" "}
               <a
                 href={TERMS.potentiallyHazardous.url}
@@ -159,23 +246,23 @@ export default function SceneCard({ result }: SceneCardProps) {
           Today&apos;s NEOs Scene
         </h2>
         {result.ok && (
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-300">
             {result.day.date} UTC · Drag to orbit, scroll to zoom, click a NEO
             to select
           </p>
         )}
       </div>
 
-      <div className="h-96 w-full sm:h-[30rem]">
-        {result.ok ? (
-          <SceneView day={result.day} />
-        ) : (
+      {result.ok ? (
+        <SceneView day={result.day} />
+      ) : (
+        <div className="h-96 w-full sm:h-[30rem]">
           <ScenePoster
             title="Today's NEOs unavailable"
             detail="The Scene could not load Today's NEOs right now."
           />
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }
