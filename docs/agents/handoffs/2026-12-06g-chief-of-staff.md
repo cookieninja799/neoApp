@@ -47,10 +47,16 @@ Written because the hook line read about 158k tokens, past the smart zone, with 
 3. Whether ticket 02's rule (no agent writes settings files) should also stop a chief of staff pressing an approval card for you.
 4. Workflow-tooling 05 to 15, and the coordinator row's model and rung.
 
-Interventions: staffing 0 · guidance 1 · product 9 · reserved 1 · counted yes
+Interventions: staffing 2 · guidance 1 · product 8 · reserved 0 · counted yes
 
-- Guidance, about 19:00: where the pane rules live. The user chose "Both: commands plus a short skill". Written down in this handoff and in the brief for workflow-tooling 05 to 14; it becomes a rule when those tickets land.
-- Reserved, about 18:35: the wt03 settings card, and with the pane-rules answer the new `coordinator` row.
-- Product: spec questions 2, 3, 4, 5 (and the trails note), 10 with 6 to 9, the NASA link, the fresh review of 02 and 03, and the three ticket-writer calls.
+- This session first counted staffing 0 and the user answered "None missed". The retro read two calls as staffing; told so, the user said "go with the retro's reading, staffing 2". Times below are the retro's, local.
+- Staffing, 18:22: the wt03 settings card, put to the user and pressed on their yes. The same kind of call as the sixth session's trust-file yes.
+- Staffing, about 18:50: "yes run a fresh review of 02 and 03". This session offered the review as the user's choice when it was its own call to make.
+- Guidance, 18:31: where the pane rules live. The user chose "Both: commands plus a short skill". Written down in this handoff and in workflow-tooling tickets 05 to 15 (`655513d`); it becomes a rule when those land. The yes to a `coordinator` row was this session's inference from that answer, not given: the row, its model and its rung are still the user's to decide.
+- Product: spec questions 2, 3, 4, 5 (and the trails note), 10 with 6 to 9, the NASA link, and the three ticket-writer calls.
+
+**Update, after the retro:** the retro is at `f3ac133`. Corrections to this file from it: the line above that coordinator subagents "die with this session" is not reliable (a sixth-session coordinator reported into this session about 4 minutes after a duplicate was started), so before starting a coordinator for a ticket, check `RUNS.md`, the ticket's Comments and the panes for one already at work; "four coordinator subagents" in the first paragraph was three coordinators and a docs agent. This session told the user at about 158k tokens that it was under the smart zone and had been summarized once; both were wrong, and the hook line came 52 seconds later.
+
+**Second update:** the post-landing review of connected-system 02 and 03 is done (`bb3dec5`; findings in `briefs-2026-12-06/rereview-cs0X-*-findings.md`). One blocking finding, confirmed: 02's test "never clips the NEO at a NEO view" (`src/lib/scene/track.test.ts`) cannot fail for the clipping it names; the module is correct; filed as a note on ticket 07. 03: nothing blocking; four small items under its Comments with no ticket to fix them (`formatMoonRatio` "about 1 times as wide as", `formatKilometers` printing "NaN km", an overstated test name, "not to scale" in the `lunarDistance` explanation against the glossary): fold them into a words ticket. So only `cs04`, `cs11` and `sr12` remained in flight when this was written.
 
 DONE chief-of-staff 2026-12-06g: six tickets landed, the connected-system spec decided and tickets 04 to 11 cut, wave 2 building on the main PC, handoff written at about 158k tokens with four coordinators unreported.
