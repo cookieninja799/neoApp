@@ -1,5 +1,5 @@
 You are the Builder: read your card at docs/agents/roles/builder.md.
-Ticket: docs/plans/scene-rebuild/issues/07-scene-earth-moon-orbit-neos.md, on branch scene-rebuild-07 (this worktree).
+Ticket: docs/plans/scene-rebuild/issues/07-scene-in-react-three-fiber.md, on branch scene-rebuild-07 (this worktree).
 Reviews: the chief of staff starts them, in visible panes, after your done line. Do not start a reviewer yourself (no `claude -p`, no subagent): stop at the done line and wait.
 Read docs/plans/scene-rebuild/HANDOFF.md first: it has the commit prefix (`Scene rebuild 07: `) and the plan's conventions. Read docs/VISION.md, GLOSSARY.md, and docs/agents/standards.md "Rules" (product text uses American spelling).
 Landed today on master, all yours to build on: 01 (Next 16.5, React `~19.3.1` held under 19.4 for `@react-three/fiber` 9, Vitest), 03 (`src/lib/neo/`), 04 (the page is an async server component that passes the day to `Dash`; `src/lib/neo/server.ts` is `server-only`, never import it from a client component), 06 (`src/lib/scene/values.ts`), 08 (`src/lib/terms.ts`). Read ticket 06's Comments: the default view must frame at least `MAX_NEO_DISTANCE` Scene units, and `mapNeosToSceneValues` returns its output sorted by Miss distance, so match NEOs by id, never by index.
