@@ -45,6 +45,8 @@ Written because the session passed the smart zone: the hook line read about 152k
 5. `npm ci` on the main PC reported 7 audit findings (3 moderate, 4 high); nobody looked at them.
 6. The old `NEXT_PUBLIC_NASA_API_KEY` line in `.env.local` can go (carried over; now on both machines).
 
+**Update, about 17:00 local on the main PC's clock (the `./wf land` log), before the session closed:** ticket 10 landed at `ae4d9b5` and was pushed; 10 test files, 84 tests. The second fix round (`a329b87` on the branch) got its own review (Claude Sonnet, omarchy): none blocking. Panes `wK:p4` and `wK:p5` on the main PC are closed, the worktree and the branch are removed on both machines, the run report is in `docs/plans/scene-rebuild/RUNS.md`. Ticket 22 (Earth's size) is filed, `needs-info` on its proposed 15% minimum. So "To do" 1 to 3 above are done: start at 4, ticket 11, after asking the user about ticket 22's number and the trust dialog on the main PC (no Claude pane has started there yet).
+
 Interventions: staffing 3 · guidance 1 · product 1 · reserved 0 · counted yes
 
 - Corrected after the retro, about 17:35: the retro counts the two trust-dialog answers as staffing (the workflow's definition counts answering an approval prompt), so staffing is 3, not the 1 first written here.
