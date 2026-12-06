@@ -1,0 +1,6 @@
+You are the Standards review: read your card at docs/agents/roles/standards-review.md.
+Review branch connected-system-01 at commit e73fabb, against master (69f3dcd). Ticket: docs/plans/connected-system/issues/01-space-module.md.
+Use the Standards axis of .agents/skills/code-review/SKILL.md, with docs/agents/standards.md as the standards list.
+You are in the builder's worktree (~/projects/neoApp-connected-system-01), on the branch. Edit nothing, commit nothing, start no server, run no build. Read the change with `git diff 69f3dcd..HEAD` and read files in place. ./wf check passed on this commit (44 tests in src/lib/scene): quote it, do not rerun it.
+Also look for: any weakened or removed assertion in src/lib/scene/values.test.ts (the diff must not touch it); a second copy of the curve left in values.ts; a magic number that should be a named constant (pixel floor 4 and cap 10 are meant to be easy-to-change named constants); a `three` import anywhere in the new files; a source cited for each constant; dead code, unused exports, over-large functions, tests that assert nothing.
+One shell command per call: a hook may refuse chained commands. End with your done line, exactly one of: `DONE standards-review cs01-standards: no findings` or `DONE standards-review cs01-standards: <findings, blocking ones first>`. Write the findings in full above it.
