@@ -153,3 +153,19 @@ Models: coordinator claude-fable-5-2 (omarchy), builder gemini-4-neon-medium (ag
 **Merge danger.** Not a one-way door: `git revert 4f11829 5d6cde8` undoes it. Blast radius: one screen (`/`). No host is linked, so the push deployed nothing.
 
 Left open, for ticket 12 (noted there): on a phone the sheet does not contain focus; the sheet covers the Scene and the legend; the Potentially hazardous explanation starts below the fold on a phone; the list's "Open panel" button is 26 px tall, under the 44 px target. The untested behavior above.
+
+## 2026-12-06: ticket 12 (narrowed), the tier function, landed in part
+
+The pure part landed on `master` at `7b805f2` (build) and `0b57a32` (ticket note), rebased by `./wf land`, and pushed. Status stays `ready-for-agent`: the narrowed ticket (overtakes.md) builds the tier function in new files now; the runtime-check box, the `dpr` cap and `frameloop="demand"` wiring wait for connected-system 04 (the canvas) and 05 (the loader). Built on the main PC in a Herdr pane in parallel with connected-system 11 and 04.
+
+Models: coordinator claude-sonnet-5-5 (chief of staff's subagent), builder agy gemini-4-neon-medium (Herdr pane `sr12`, lane B, `--model`), spec review claude sonnet, standards review claude haiku (Herdr panes `rv-sr12-spec`, `rv-sr12-std`, `--model`, in the builder's worktree).
+
+**Summary.** `src/lib/scene/tier.ts`: pure `resolveSceneTier` (viewport width, pointer type, reduced-motion preference in; `phone`, `reducedMotion`, `dprCap`, `frameloop` and `allowsAutoMotion` out), with `PHONE_WIDTH_BREAKPOINT_PX` (768), `PHONE_DPR_CAP` (1.5) and `DESKTOP_DPR_CAP` (2). `src/lib/scene/useSceneTier.ts`: the one hook that reads the window and the two media queries, re-reads on resize and on change, and answers the desktop motion-allowed tier on the server. Nothing is wired; no component was edited.
+
+**Evidence.** `tier.test.ts` (10) and `useSceneTier.test.tsx` (4) fail on `master` (modules missing, `./wf baseline` with the branch's files copied) and pass on the branch; 183 tests in 16 files; `./wf check` green in the builder and in `./wf land`. Reviews: spec, three findings (one real: the `./wf check` box was unticked and unexplained; two nits: `allowsAutoMotion` is derived, `frameloop` is a field and not a constant), standards, two judgement-call smells (the same `allowsAutoMotion`, and `sameTier` listing the fields by hand) and one question on the check box. The check box was ticked and the comment written in `0b57a32` (docs only, not re-reviewed); the nits were accepted as they are, logged in the ticket's Comments. Not shown: nothing renders, so no browser check; the hook's browser mount and re-render were not tested (no `jsdom` or testing library in `package.json`), only the server render and the snapshot and subscription layer.
+
+**Merge danger.** Not a one-way door: new unreferenced files, `git revert` undoes it. Blast radius: nothing on screen yet.
+
+Decided without the user (builder, under the ticket's Comments): phone is a narrow viewport OR a coarse pointer, with the breakpoint at 768 px; the desktop `dpr` cap is 2 (what `SceneCanvas.tsx` uses now); the server and the first read give the desktop, motion-allowed tier.
+
+Friction: the builder's `./wf check` failed once on the `next/font/google` fetch and passed on a re-run (network).

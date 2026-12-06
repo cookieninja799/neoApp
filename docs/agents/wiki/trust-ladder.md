@@ -26,20 +26,20 @@ Updated by whoever lands a ticket built or reviewed by a row below `trusted` (Co
 | `chief-of-staff` / `claude` / `opus` / `default` | `trusted` | 0 | 2026-12-06 |
 | `chief-of-staff` / `claude` / `claude-fable-5-2` / `default` | `trusted` | 0 | 2026-12-06 |
 | `chief-of-staff` / `agy` / `gemini-4-neon-medium` / `medium` | `supervised` | 0 | 2026-12-06 |
-| `builder` / `agy` / `gemini-4-neon-medium` / `medium` | `standard` | 4 | 2026-12-06 |
-| `builder` / `claude` / `sonnet` / `default` | `standard` | 4 | 2026-12-06 |
+| `builder` / `agy` / `gemini-4-neon-medium` / `medium` | `standard` | 5 | 2026-12-06 |
+| `builder` / `claude` / `sonnet` / `default` | `standard` | 5 | 2026-12-06 |
 | `builder` / `grok` / `grok-4.7` / `medium` | `supervised` | 0 | 2026-12-06 |
 | `builder` / `agy` / `gemini-4-neon-low` / `low` | `supervised` | 0 | 2026-12-06 |
 | `builder` / `claude` / `opus` / `medium` | `trusted` | 0 | 2026-12-06 |
 | `standards-review` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `standards-review` / `claude` / `sonnet` / `default` | `trusted` | 0 | 2026-12-06 |
 | `standards-review` / `agy` / `gemini-4-hydrogen-low` / `low` | `supervised` | 0 | 2026-12-06 |
-| `standards-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 4 | 2026-12-06 |
+| `standards-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 5 | 2026-12-06 |
 | `standards-review` / `grok` / `grok-4.7` / `low` | `supervised` | 0 | 2026-12-06 |
 | `spec-review` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `spec-review` / `claude` / `sonnet` / `default` | `trusted` | 0 | 2026-12-06 |
 | `spec-review` / `agy` / `gemini-4-hydrogen-low` / `low` | `supervised` | 0 | 2026-12-06 |
-| `spec-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 4 | 2026-12-06 |
+| `spec-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 5 | 2026-12-06 |
 | `spec-review` / `grok` / `grok-4.7` / `low` | `supervised` | 0 | 2026-12-06 |
 | `researcher` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `researcher` / `grok` / `grok-4.7` / `medium` | `supervised` | 0 | 2026-12-06 |
@@ -74,3 +74,4 @@ The comparisons start from whichever harness wrote the briefs, the cards and mos
 - 2026-12-06: connected-system tickets 01, 02 and 03 landed. Builders: `agy` `gemini-4-neon-medium` 1 to 2 (ticket 02; one fix round with real code changes, caught by review, still clean by the rule above); `claude` `sonnet` 1 to 3 (tickets 01 and 03; 03 had a one-word docs fix). Reviewers on the builders from another provider: `agy` `gemini-4-hydrogen-medium` standards and spec 1 to 3 each (ticket 01 seen by this coordinator; ticket 03 on the earlier coordinator report, whose review output was not kept). Ticket 02 was reviewed by `claude` `sonnet` rows, already `trusted`. No escape.
 - 2026-12-06: workflow-tooling tickets 02, 03 and 04 landed. Builders: `agy` `gemini-4-neon-medium` 2 to 4 (tickets 02 and 04; 02 had a docs-only fix round for review nits); `claude` `sonnet` 3 to 4 (ticket 03; one docs fix round for a finding). Reviewers: `claude` `sonnet` standards and spec on the two `agy` builds (already `trusted`, no row moved); `agy` `gemini-4-hydrogen-medium` standards and spec on ticket 03, 3 to 4 each. No escape.
 - 2026-12-06: post-landing re-review of connected-system tickets 02 and 03 (the first round's output was not kept). Ticket 02 (builder `agy` `gemini-4-neon-medium`): `claude` `sonnet` spec and standards rows, already `trusted`, so no row moved; spec no blocking finding, standards one blocking finding that is a loose test (the NEO-view near-plane test cannot fail for the clipping it names; the module is correct), which the first standards review passed. Recorded here, not in the Escapes table: no behavior escaped, ticket 07 owns the fix; the user may rule otherwise. Ticket 03 (builder `claude` `sonnet`): `agy` `gemini-4-hydrogen-medium` spec and standards, no blocking finding on either, so the first round's clean verdict stands. Their tally stays at 4 each: it counts landings and a re-review is not one. No demotion.
+- 2026-12-06: connected-system 11 (builder `claude` `sonnet`, reviewed by `agy` `gemini-4-hydrogen-medium` spec and standards, both no findings) and scene-rebuild 12 narrowed (builder `agy` `gemini-4-neon-medium`, reviewed by `claude` `sonnet` spec and `haiku` standards, nits only) landed clean. Tally +1 each for the builder `sonnet` row, the builder `neon-medium` row and the two `hydrogen-medium` review rows; the `claude` review rows are `trusted`, so no tally row moved. No escape, no demotion. Caveat: the two `agy` reviews found nothing on a ticket whose builder says its formatter tests were not seen failing first; the baseline (red on master) confirmed they fail there.

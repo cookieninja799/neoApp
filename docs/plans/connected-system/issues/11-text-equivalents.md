@@ -26,7 +26,7 @@ One shared formatter (a new file in `src/lib/`, pure, tested) produces both line
 
 **Size:** S to M.
 
-**Status:** done (2026-12-06, on branch connected-system-11, not merged)
+**Status:** done (2026-12-06, landed on master at `a52fe87`)
 
 Files you own: `src/components/AccessibleNeoList.tsx` and `AccessibleNeoList.test.tsx`, `src/components/NeoPanel.tsx` and `NeoPanel.test.tsx` (the line list only), the shared formatter (new file in `src/lib/` with its test), `src/lib/terms.ts` and `terms.test.ts` (the `lightTravelTime` link only). Do not edit any Scene component, `SceneLoader.tsx`, `space.ts`, `track.ts` or `copy.ts`.
 
