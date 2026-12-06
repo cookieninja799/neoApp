@@ -25,7 +25,7 @@ export const TERMS: Readonly<Record<TermId, TermContent>> = {
     id: "potentiallyHazardous",
     label: "Potentially hazardous",
     explanation:
-      "NASA's classification of a NEO whose orbit comes close to Earth's (Earth MOID of 0.05 au or less) and which is above a size threshold (absolute magnitude 22.0 or less). It describes the orbit over the long term and says nothing about an impact on the day shown.",
+      "NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term and is not a danger on the day shown. NASA defines it as an Earth MOID (minimum orbit intersection distance) of 0.05 au (astronomical units, where 1 au is Earth's average distance from the Sun) or less and an absolute magnitude (a measure of intrinsic brightness used to estimate size) of 22.0 or less.",
     url: "https://cneos.jpl.nasa.gov/about/neo_groups.html",
     linkLabel: "NASA CNEOS: NEO Groups",
   },
@@ -33,7 +33,7 @@ export const TERMS: Readonly<Record<TermId, TermContent>> = {
     id: "missDistance",
     label: "Miss distance",
     explanation:
-      "How far a NEO is from Earth at its Close approach, measured from Earth's centre and reported in lunar distances and kilometres.",
+      "How far a NEO is from Earth at its Close approach, reported in lunar distances and kilometres.",
     url: "https://cneos.jpl.nasa.gov/ca/neo_ca_info.html",
     linkLabel: "NASA CNEOS: Close-Approach Data & Uncertainties",
   },
@@ -49,7 +49,7 @@ export const TERMS: Readonly<Record<TermId, TermContent>> = {
     id: "neo",
     label: "NEO",
     explanation:
-      "A near-Earth object: an asteroid or comet whose orbit brings it into Earth's neighbourhood. The Scene shows the ones NASA lists for a given UTC day.",
+      "A near-Earth object: an asteroid or comet whose orbit brings it close to Earth's orbit. The Scene shows the ones NASA lists for a given UTC day.",
     url: "https://cneos.jpl.nasa.gov/about/basics.html",
     linkLabel: "NASA CNEOS: NEO Basics",
   },

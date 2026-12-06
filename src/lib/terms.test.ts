@@ -17,7 +17,6 @@ const REQUIRED_TERM_IDS: readonly TermId[] = [
 
 const GLOSSARY_AVOID_PATTERNS: readonly RegExp[] = [
   /\bdangerous\b/i,
-  /\bdanger\b/i,
   /\bthreat\b/i,
   /\bmeteor\b/i,
   /\bspace rock\b/i,
@@ -52,11 +51,8 @@ describe("terms content", () => {
 
   it("links every term to an https NASA or JPL page", () => {
     for (const term of TERM_LIST) {
-      const parsed = new URL(term.url);
-      expect(parsed.protocol).toBe("https:");
-      expect(
-        parsed.hostname === "nasa.gov" || parsed.hostname.endsWith(".nasa.gov")
-      ).toBe(true);
+      expect(term.url.startsWith("https://")).toBe(true);
+      expect(getNeoJplLink(term.url)?.href).toBe(term.url);
     }
   });
 
@@ -71,13 +67,19 @@ describe("terms content", () => {
     }
   });
 
-  it("explains Potentially hazardous calmly as NASA's long-term orbit and size classification", () => {
+  it("explains Potentially hazardous calmly as NASA's long-term orbit and size classification, not a danger on the day shown", () => {
     const explanation = TERMS.potentiallyHazardous.explanation;
     expect(explanation).toMatch(/NASA/i);
     expect(explanation).toMatch(/orbit/i);
     expect(explanation).toMatch(/size/i);
     expect(explanation).toMatch(/long term/i);
-    expect(explanation).toMatch(/day shown/i);
+    expect(explanation).toMatch(/not a danger on the day shown/i);
+    expect(explanation).not.toMatch(/\bimpact\b/i);
+  });
+
+  it("uses glossary wording for NEO and avoids unsourced Miss distance claims", () => {
+    expect(TERMS.neo.explanation).toMatch(/close to Earth's orbit/i);
+    expect(TERMS.missDistance.explanation).not.toMatch(/Earth's centre/i);
   });
 });
 

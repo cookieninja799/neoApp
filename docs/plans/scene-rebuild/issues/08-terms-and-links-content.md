@@ -35,6 +35,8 @@ Spec sections: Slice 5 ("Terms explained where they appear", "Links out"), Testi
 - Verified URLs opened on 2026-12-06 (all resolved with HTTP/2 200):
   - Potentially hazardous: `https://cneos.jpl.nasa.gov/about/neo_groups.html` (HTTP 200, 2026-12-06)
   - Miss distance: `https://cneos.jpl.nasa.gov/ca/neo_ca_info.html` (HTTP 200, 2026-12-06)
-  - Close approach: `https://cneos.jpl.nasa.gov/ca/neo_ca_intro.html` (HTTP 200, 2026-12-06)
+  - Close approach: `https://cneos.jpl.nasa.gov/ca/neo_ca_intro.html` (HTTP 200, 2026-12-06; states "Note that a 'close' passage astronomically can be very far away in human terms: millions or even tens of millions of kilometers.")
   - NEO: `https://cneos.jpl.nasa.gov/about/basics.html` (HTTP 200, 2026-12-06)
   - lunar distance: `https://cneos.jpl.nasa.gov/glossary/LD.html` (HTTP 200, 2026-12-06)
+- Decided without the user: (2026-12-06, chief of staff's call) Keep British spelling forms ("kilometres", "centre") in explanations to match `spec.md` and `GLOSSARY.md`.
+- Fix round (2026-12-06): updated `Potentially hazardous` to lead with plain language, state "is not a danger on the day shown" without "impact", and explain Earth MOID, au, and absolute magnitude in plain words; updated `NEO` to use "close to Earth's orbit"; removed unsourced "measured from Earth's centre" from `Miss distance`; asserted term URLs in `src/lib/terms.test.ts` through `getNeoJplLink` instead of repeating the hostname rule.
