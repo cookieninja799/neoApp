@@ -28,11 +28,16 @@ What to build:
 
 **Status:** ready-for-agent
 
-- [ ] Tests first, seen failing (in `.agents/workflow/tests/`, beside `command-shape.test.ts`): the cases in (4).
-- [ ] The hook script and decision function exist, following the Bash hook's shape.
-- [ ] `.claude/settings.json` carries the `Agent` matcher entry, or Comments holds the exact change for the user and the done line says the change is waiting.
-- [ ] The refusal message names the fix; forks are exempt.
-- [ ] The card line in (5) is written, following `.agents/skills/writing-for-agents/SKILL.md`.
-- [ ] `./wf check` passes.
+- [x] Tests first, seen failing (in `.agents/workflow/tests/`, beside `command-shape.test.ts`): the cases in (4).
+- [x] The hook script and decision function exist, following the Bash hook's shape.
+- [x] `.claude/settings.json` carries the `Agent` matcher entry, or Comments holds the exact change for the user and the done line says the change is waiting.
+- [x] The refusal message names the fix; forks are exempt.
+- [x] The card line in (5) is written, following `.agents/skills/writing-for-agents/SKILL.md`.
+- [x] `./wf check` passes.
 
 ## Comments
+
+- Built: `.agents/workflow/subagent-model.ts` (pure `subagentModel(toolInput)`), `subagent-model-hook.mjs` (wrapper), `tests/subagent-model.test.ts` (8 tests, seen failing first on the missing module). Unreadable input, bad JSON or a thrown error exits 0 with no output, as the Bash hook does. An empty or non-string `model` counts as no model.
+- The `.claude/settings.json` edit was accepted (no refusal, no approval card): the `Agent` matcher entry sits beside the Bash one, timeout 10. It takes effect in a new Claude session.
+- The card line says "the cheaper model", not "Sonnet": the agent-files check refuses a model name in a card (the Assignment names models). The refusal message itself names `"sonnet"`, as the ticket's example does.
+- `.agents/workflow/manifest.json` lists the installed kit's files with hashes; the two new files are not in it (the kit's own copy under `.agents/skills/workflow-setup/kit/` was not touched). Left for whoever updates the kit.
