@@ -17,6 +17,8 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 - [main-pc-build-machine](main-pc-build-machine.md): 2026-12-06, the user's main PC: its old copy is legacy, an onboarding brief was written for it, and "main pc builds everything" once it is onboarded.
 
+- [opus-builders-trial-2026-12-06](opus-builders-trial-2026-12-06.md): 2026-12-06, the user's one-time pick of Opus builders with Hydrogen reviewers for a couple of the additions (13 to 18), why they could not start that hour, and what to compare afterwards.
+
 ## Carried over
 - [carried-over-lessons](carried-over-lessons.md): 2026-12-06, lessons from the repo this workflow was proven in. Leads to check here, not rules.
 

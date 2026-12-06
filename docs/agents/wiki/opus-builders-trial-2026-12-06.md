@@ -1,0 +1,8 @@
+# Opus builders with Hydrogen reviewers, a one-time trial
+
+A staffing call the user made on 2026-12-06 for the scene rebuild's additions. A dated record: the rule is the Assignment ([models.md](../models.md), "Picking a local builder"). Related: [main-pc-build-machine](main-pc-build-machine.md), [grok-and-cursor-agent](grok-and-cursor-agent.md).
+
+- 2026-12-06, evening, the user: "start 13 to 18 in parallel on the main pc as to not eat into agy token pool to much select a couple of tickets to be assign opus buoders with agy hydrogen reviewers its a one time suggestion for now we can look at effectiveness later to see if its a viable strat mainly cause grok isnt back yet". This is the user's pick of the `userPick` builder row (`claude`, `opus`) for this batch only, with reviews on the `agy` `gemini-4-hydrogen` rows. It is not a standing permission.
+- 2026-12-06, the same hour, the fourth chief-of-staff session: none of 13 to 18 could start then. As of `cookieninja799/neoApp@92bd1b5` every one of them listed ticket 12 under "Blocked by" (13, 15, 16 and 18 also 11), 12 was blocked by 11, and 11 by 10, which was still being built. The chief of staff did not start them on a `master` without those tickets, told the user, and planned to start them when 12 lands.
+- Planned staffing, 2026-12-06 (the chief of staff's choice of "a couple"): Opus builders for 13 (its glide helper is reused by 19) and 14 (the broadest, size M); 15 to 18 spread over the `claude` `sonnet` row and the default `agy` row.
+- To look at afterwards, as the user asked: for the Opus tickets against the others, the number of fix rounds, what the Hydrogen reviews caught or missed, and the usage each took.
