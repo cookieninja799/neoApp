@@ -1,0 +1,697 @@
+/**
+ * Pure camera track module for the connected-system Scene.
+ * No `three` import and no GPU dependencies. Takes plain numeric data so
+ * camera poses, stops, framing, and playback can be tested in numbers.
+ */
+
+// ---------------------------------------------------------------------------
+// Named exported defaults (spec defaults, easy to tune)
+// ---------------------------------------------------------------------------
+
+export const DEFAULT_EARTH_RADIUS = 1;
+export const DEFAULT_MOON_ORBIT_RADIUS = 60.336;
+export const DEFAULT_CAMERA_FOV_DEG = 45;
+
+/** Target Earth diameter as a share of the shorter viewport side at the Earth stop (40%). */
+export const DEFAULT_EARTH_SHARE = 0.4;
+
+/** Maximum duration (seconds) of the opening pull-back from Earth to Today at baseline rate 1x. */
+export const DEFAULT_PULLBACK_DURATION_SEC = 6;
+
+/** Stand-off distance beside a NEO in NEO views, in multiples of the NEO's true radius. */
+export const DEFAULT_NEO_STANDOFF_RADII = 4;
+
+/** Minimum camera-distance ratio between adjacent on-track stops; closer stops are merged. */
+export const DEFAULT_STOP_MERGE_FACTOR = 1.5;
+
+/** Upper bound on the depth buffer ratio (far / near) for any adaptive pose (spec Slice 2). */
+export const DEFAULT_MAX_DEPTH_RATIO = 1e5;
+
+/** Closest distance on the logarithmic track in Earth radii (spec Slice 3). */
+export const DEFAULT_MIN_TRACK_DISTANCE_EARTH_RADII = 2.75;
+
+/** Far-end multiplier applied to the farthest NEO distance (spec Slice 3). */
+export const DEFAULT_FAR_NEO_MULTIPLIER = 2.5;
+
+/** Minimum far-end multiplier applied to the Moon's orbit radius (spec Slice 3). */
+export const DEFAULT_MIN_FAR_MOON_MULTIPLIER = 3.8;
+
+/** Framing margin keeping Earth, the Moon's orbit, and NEOs clear of viewport edges. */
+export const DEFAULT_FIT_PADDING = 1.15;
+
+/** Default oblique elevation angle above the orbital plane (matches cameraFit.ts). */
+export const DEFAULT_CAMERA_ELEVATION_RAD = Math.atan2(0.62, 1.48);
+
+/**
+ * Default framing choice for the Today stop (Open question 2 / Spec question 3):
+ * - "all-neos": every NEO and the Moon's orbit in frame (true proportion default).
+ * - "nearest-neo": frame through the nearest NEO and the Moon's orbit.
+ */
+export type TodayStopMode = "all-neos" | "nearest-neo";
+export const DEFAULT_TODAY_STOP_MODE: TodayStopMode = "all-neos";
+
+/**
+ * Default first-visit landing stop (Open question 1 / Spec question 2):
+ * - "earth": open on the large Earth stop and pull back to Today.
+ * - "today": open directly on the Today stop.
+ */
+export type FirstVisitStopChoice = "earth" | "today";
+export const DEFAULT_FIRST_VISIT_STOP: FirstVisitStopChoice = "earth";
+
+// ---------------------------------------------------------------------------
+// Public types
+// ---------------------------------------------------------------------------
+
+export interface TrackVec3 {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+export interface TrackNeoInput {
+  readonly id: string;
+  /** Distance from Earth's center in Earth radii. */
+  readonly distance: number;
+  /** True NEO radius in Earth radii. */
+  readonly radius: number;
+  /** Optional unit direction from Earth to the NEO (defaults to +X). */
+  readonly direction?: TrackVec3;
+}
+
+export interface TrackInput {
+  /** NEOs ordered nearest first (also defensively sorted by distance, then id). */
+  readonly neos: readonly TrackNeoInput[];
+  /** Viewport aspect ratio (width / height). */
+  readonly aspect: number;
+  /** Vertical field of view in degrees (default: DEFAULT_CAMERA_FOV_DEG). */
+  readonly fovDeg?: number;
+  /** Earth radius in Scene units (default: DEFAULT_EARTH_RADIUS). */
+  readonly earthRadius?: number;
+  /** Moon's orbit radius in Earth radii (default: DEFAULT_MOON_ORBIT_RADIUS). */
+  readonly moonOrbitRadius?: number;
+  /** Framing mode for the Today stop (default: DEFAULT_TODAY_STOP_MODE). */
+  readonly todayStopMode?: TodayStopMode;
+}
+
+export interface CameraPose {
+  readonly position: TrackVec3;
+  readonly lookAt: TrackVec3;
+  readonly near: number;
+  readonly far: number;
+}
+
+export type OnTrackStopKind = "earth" | "moon" | "nearest" | "today";
+
+export interface OnTrackStop {
+  readonly id: OnTrackStopKind;
+  readonly kind: OnTrackStopKind;
+  readonly name: string;
+  readonly captionId: string;
+  /** Scalar position in [0, 1] along the logarithmic camera track. */
+  readonly trackPosition: number;
+  /** Camera distance from Earth in Earth radii. */
+  readonly distance: number;
+  readonly pose: CameraPose;
+}
+
+export interface NeoViewStop {
+  readonly id: string;
+  readonly kind: "neo";
+  readonly neoId: string;
+  readonly name: string;
+  readonly captionId: string;
+  readonly neoDistance: number;
+  readonly neoRadius: number;
+  readonly standOffDistance: number;
+  /** Earth's apparent angular diameter in radians seen from this NEO. */
+  readonly earthAngularDiameterRad: number;
+  readonly pose: CameraPose;
+}
+
+export type TrackStop = OnTrackStop | NeoViewStop;
+
+export interface CameraTrack {
+  readonly minDistance: number;
+  readonly maxDistance: number;
+  readonly logMin: number;
+  readonly logMax: number;
+  readonly earthRadius: number;
+  readonly moonOrbitRadius: number;
+  readonly maxSceneRadius: number;
+  readonly fovDeg: number;
+  readonly aspect: number;
+  readonly elevationRad: number;
+  readonly trackStops: readonly OnTrackStop[];
+  readonly neoStops: readonly NeoViewStop[];
+  readonly stops: readonly TrackStop[];
+}
+
+// ---------------------------------------------------------------------------
+// Internal math helpers
+// ---------------------------------------------------------------------------
+
+const ORIGIN: TrackVec3 = { x: 0, y: 0, z: 0 };
+const DEFAULT_NEO_DIRECTION: TrackVec3 = { x: 1, y: 0, z: 0 };
+
+// Unit weights (0.6^2 + 0.8^2 = 1) placing the camera beside and slightly behind the NEO looking toward Earth.
+const NEO_STANDOFF_OUTWARD_WEIGHT = 0.6;
+const NEO_STANDOFF_SIDE_WEIGHT = 0.8;
+
+/**
+ * Apparent angular diameter in radians of a sphere of `radius` at `distance`.
+ * Uses the plain formula `2 * Math.atan(radius / distance)`, meant to equal
+ * ticket 01's space module helper.
+ */
+export function computeApparentAngularDiameterRad(
+  radius: number,
+  distance: number
+): number {
+  if (
+    !Number.isFinite(radius) ||
+    !Number.isFinite(distance) ||
+    radius <= 0 ||
+    distance <= 0
+  ) {
+    return 0;
+  }
+  return 2 * Math.atan(radius / distance);
+}
+
+function normalizeVec3(v: TrackVec3 | undefined, fallback: TrackVec3): TrackVec3 {
+  if (!v) return fallback;
+  const len = Math.hypot(v.x, v.y, v.z);
+  if (!Number.isFinite(len) || len === 0) return fallback;
+  return { x: v.x / len, y: v.y / len, z: v.z / len };
+}
+
+function perpendicularUnit(dir: TrackVec3): TrackVec3 {
+  const ref: TrackVec3 =
+    Math.abs(dir.y) > 0.99 ? { x: 0, y: 0, z: 1 } : { x: 0, y: 1, z: 0 };
+  const cx = dir.y * ref.z - dir.z * ref.y;
+  const cy = dir.z * ref.x - dir.x * ref.z;
+  const cz = dir.x * ref.y - dir.y * ref.x;
+  return normalizeVec3({ x: cx, y: cy, z: cz }, { x: 0, y: 0, z: 1 });
+}
+
+function buildNeoViewStop(
+  neo: TrackNeoInput,
+  earthRadius: number,
+  moonOrbitRadius: number
+): NeoViewStop {
+  const dir = normalizeVec3(neo.direction, DEFAULT_NEO_DIRECTION);
+  const side = perpendicularUnit(dir);
+  const standOff = DEFAULT_NEO_STANDOFF_RADII * neo.radius;
+
+  const position: TrackVec3 = {
+    x:
+      dir.x * (neo.distance + standOff * NEO_STANDOFF_OUTWARD_WEIGHT) +
+      side.x * (standOff * NEO_STANDOFF_SIDE_WEIGHT),
+    y:
+      dir.y * (neo.distance + standOff * NEO_STANDOFF_OUTWARD_WEIGHT) +
+      side.y * (standOff * NEO_STANDOFF_SIDE_WEIGHT),
+    z:
+      dir.z * (neo.distance + standOff * NEO_STANDOFF_OUTWARD_WEIGHT) +
+      side.z * (standOff * NEO_STANDOFF_SIDE_WEIGHT),
+  };
+
+  const far = Math.max(
+    neo.distance + earthRadius * 2 + moonOrbitRadius,
+    standOff * 10,
+    earthRadius * 10
+  );
+  const near = Math.max(standOff * 0.25, far / DEFAULT_MAX_DEPTH_RATIO, 1e-9);
+  const boundedFar = Math.min(far, near * DEFAULT_MAX_DEPTH_RATIO);
+
+  return {
+    id: `neo:${neo.id}`,
+    kind: "neo",
+    neoId: neo.id,
+    name: neo.id,
+    captionId: `stop.neo.${neo.id}`,
+    neoDistance: neo.distance,
+    neoRadius: neo.radius,
+    standOffDistance: standOff,
+    earthAngularDiameterRad: computeApparentAngularDiameterRad(
+      earthRadius,
+      neo.distance
+    ),
+    pose: {
+      position,
+      lookAt: ORIGIN,
+      near,
+      far: boundedFar > near ? boundedFar : near * 10,
+    },
+  };
+}
+
+function clamp(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) return min;
+  if (value < min) return min;
+  if (value > max) return max;
+  return value;
+}
+
+function sanitizePositive(value: number | undefined, fallback: number): number {
+  if (value === undefined || !Number.isFinite(value) || value <= 0) {
+    return fallback;
+  }
+  return value;
+}
+
+function sanitizeFovDeg(value: number | undefined): number {
+  if (value === undefined || !Number.isFinite(value) || value <= 1 || value >= 179) {
+    return DEFAULT_CAMERA_FOV_DEG;
+  }
+  return value;
+}
+
+function computeEarthStopDistance(
+  earthRadius: number,
+  fovDeg: number,
+  aspect: number
+): number {
+  const halfV = (fovDeg * Math.PI) / 360;
+  const tanHalfV = Math.tan(halfV);
+  const tanHalfShort = Math.min(tanHalfV, tanHalfV * aspect);
+  // Flat-disc projected diameter share = earthRadius / (d * tanHalfShort).
+  return earthRadius / (DEFAULT_EARTH_SHARE * tanHalfShort);
+}
+
+function computeFitDistance(
+  fitRadius: number,
+  fovDeg: number,
+  aspect: number
+): number {
+  const halfV = (fovDeg * Math.PI) / 360;
+  const halfH = Math.atan(Math.tan(halfV) * aspect);
+  const paddedRadius = fitRadius * DEFAULT_FIT_PADDING;
+  const verticalDistance = paddedRadius / Math.sin(halfV);
+  const horizontalDistance = paddedRadius / Math.sin(halfH);
+  return Math.max(verticalDistance, horizontalDistance);
+}
+
+function computeAdaptiveNearFar(
+  cameraDistance: number,
+  earthRadius: number,
+  maxSceneRadius: number
+): { near: number; far: number } {
+  const desiredFar = Math.max(
+    cameraDistance * 4,
+    cameraDistance + maxSceneRadius * 1.1,
+    earthRadius * 10
+  );
+  const minNearFromRatio = desiredFar / DEFAULT_MAX_DEPTH_RATIO;
+  let near = Math.max(cameraDistance * 1e-3, minNearFromRatio);
+  const maxSafeNear = Math.max(1e-6, (cameraDistance - earthRadius) * 0.5);
+
+  let far = desiredFar;
+  if (near > maxSafeNear) {
+    near = maxSafeNear;
+    far = Math.min(desiredFar, near * DEFAULT_MAX_DEPTH_RATIO);
+  }
+  if (far <= near) {
+    far = near * 10;
+  }
+  return { near, far };
+}
+
+function computeTrackPoseForDistance(
+  distance: number,
+  elevationRad: number,
+  earthRadius: number,
+  maxSceneRadius: number
+): CameraPose {
+  const position: TrackVec3 = {
+    x: 0,
+    y: distance * Math.sin(elevationRad),
+    z: distance * Math.cos(elevationRad),
+  };
+  const { near, far } = computeAdaptiveNearFar(
+    distance,
+    earthRadius,
+    maxSceneRadius
+  );
+  return {
+    position,
+    lookAt: ORIGIN,
+    near,
+    far,
+  };
+}
+
+function sortNeos(neos: readonly TrackNeoInput[]): TrackNeoInput[] {
+  return [...neos]
+    .filter(
+      (n) =>
+        Number.isFinite(n.distance) &&
+        n.distance > 0 &&
+        Number.isFinite(n.radius) &&
+        n.radius >= 0
+    )
+    .sort((a, b) => {
+      if (a.distance !== b.distance) return a.distance - b.distance;
+      if (a.id < b.id) return -1;
+      if (a.id > b.id) return 1;
+      return 0;
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Track construction and pose lookup
+// ---------------------------------------------------------------------------
+
+interface StopCandidate {
+  readonly kind: OnTrackStopKind;
+  readonly name: string;
+  readonly captionId: string;
+  readonly distance: number;
+  readonly priority: number;
+}
+
+function mergeCloseCandidates(
+  candidates: readonly StopCandidate[],
+  mergeFactor: number
+): StopCandidate[] {
+  const sorted = [...candidates].sort((a, b) => {
+    if (a.distance !== b.distance) return a.distance - b.distance;
+    return b.priority - a.priority;
+  });
+
+  const kept: StopCandidate[] = [];
+  for (const candidate of sorted) {
+    const prev = kept[kept.length - 1];
+    if (!prev) {
+      kept.push(candidate);
+      continue;
+    }
+    const ratio = candidate.distance / prev.distance;
+    if (ratio < mergeFactor) {
+      if (candidate.priority > prev.priority) {
+        kept[kept.length - 1] = candidate;
+      }
+    } else {
+      kept.push(candidate);
+    }
+  }
+  return kept;
+}
+
+export function createCameraTrack(input: TrackInput): CameraTrack {
+  const earthRadius = sanitizePositive(input.earthRadius, DEFAULT_EARTH_RADIUS);
+  const moonOrbitRadius = sanitizePositive(
+    input.moonOrbitRadius,
+    DEFAULT_MOON_ORBIT_RADIUS
+  );
+  const fovDeg = sanitizeFovDeg(input.fovDeg);
+  const aspect = sanitizePositive(input.aspect, 16 / 9);
+  const todayStopMode = input.todayStopMode ?? DEFAULT_TODAY_STOP_MODE;
+  const elevationRad = DEFAULT_CAMERA_ELEVATION_RAD;
+
+  const neos = sortNeos(input.neos);
+  const nearestNeo = neos[0];
+  const farthestNeo = neos[neos.length - 1];
+
+  const maxNeoOuterRadius = farthestNeo
+    ? Math.max(...neos.map((n) => n.distance + n.radius))
+    : 0;
+  const maxSceneRadius = Math.max(moonOrbitRadius, maxNeoOuterRadius);
+
+  const earthDistance = computeEarthStopDistance(earthRadius, fovDeg, aspect);
+  const moonDistance = computeFitDistance(moonOrbitRadius, fovDeg, aspect);
+
+  const todayTargetRadius =
+    todayStopMode === "nearest-neo" && nearestNeo
+      ? Math.max(moonOrbitRadius, nearestNeo.distance + nearestNeo.radius)
+      : maxSceneRadius;
+  const todayDistance = computeFitDistance(todayTargetRadius, fovDeg, aspect);
+
+  const minDistance = Math.min(
+    DEFAULT_MIN_TRACK_DISTANCE_EARTH_RADII * earthRadius,
+    earthDistance
+  );
+  const maxDistance = Math.max(
+    minDistance * 2,
+    farthestNeo ? farthestNeo.distance * DEFAULT_FAR_NEO_MULTIPLIER : 0,
+    moonOrbitRadius * DEFAULT_MIN_FAR_MOON_MULTIPLIER,
+    todayDistance
+  );
+
+  const logMin = Math.log(minDistance);
+  const logMax = Math.log(maxDistance);
+
+  const candidates: StopCandidate[] = [
+    {
+      kind: "earth",
+      name: "Earth",
+      captionId: "stop.earth",
+      distance: earthDistance,
+      priority: 4,
+    },
+    {
+      kind: "moon",
+      name: "Moon",
+      captionId: "stop.moon",
+      distance: moonDistance,
+      priority: neos.length <= 1 ? 3 : 2,
+    },
+  ];
+
+  if (nearestNeo) {
+    const nearestFitRadius = Math.max(
+      earthRadius,
+      nearestNeo.distance + nearestNeo.radius
+    );
+    candidates.push({
+      kind: "nearest",
+      name: "Nearest",
+      captionId: "stop.nearest",
+      distance: computeFitDistance(nearestFitRadius, fovDeg, aspect),
+      priority: 1,
+    });
+    candidates.push({
+      kind: "today",
+      name: "Today",
+      captionId: "stop.today",
+      distance: todayDistance,
+      priority: neos.length <= 1 ? 2 : 3,
+    });
+  }
+
+  const merged = mergeCloseCandidates(candidates, DEFAULT_STOP_MERGE_FACTOR);
+
+  const trackStops: OnTrackStop[] = merged.map((c) => {
+    const trackPosition = clamp(
+      (Math.log(c.distance) - logMin) / (logMax - logMin),
+      0,
+      1
+    );
+    const exactDistance = Math.exp(logMin + (logMax - logMin) * trackPosition);
+    return {
+      id: c.kind,
+      kind: c.kind,
+      name: c.name,
+      captionId: c.captionId,
+      trackPosition,
+      distance: exactDistance,
+      pose: computeTrackPoseForDistance(
+        exactDistance,
+        elevationRad,
+        earthRadius,
+        maxSceneRadius
+      ),
+    };
+  });
+
+  const neoStops: NeoViewStop[] = neos.map((neo) =>
+    buildNeoViewStop(neo, earthRadius, moonOrbitRadius)
+  );
+  const stops: TrackStop[] = [...trackStops, ...neoStops];
+
+  return {
+    minDistance,
+    maxDistance,
+    logMin,
+    logMax,
+    earthRadius,
+    moonOrbitRadius,
+    maxSceneRadius,
+    fovDeg,
+    aspect,
+    elevationRad,
+    trackStops,
+    neoStops,
+    stops,
+  };
+}
+
+export type StepDirection = "next" | "prev";
+
+export interface ReducedMotionPath {
+  readonly landingStop: OnTrackStop;
+  readonly stops: readonly TrackStop[];
+}
+
+export function getPoseAtTrackPosition(
+  track: CameraTrack,
+  u: number
+): CameraPose {
+  const clamped = clamp(u, 0, 1);
+  const distance = Math.exp(
+    track.logMin + (track.logMax - track.logMin) * clamped
+  );
+  return computeTrackPoseForDistance(
+    distance,
+    track.elevationRad,
+    track.earthRadius,
+    track.maxSceneRadius
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Navigation, playback, easing, and reduced motion
+// ---------------------------------------------------------------------------
+
+/**
+ * Steps one stop forward or backward across `track.stops`.
+ * Stepping past the first or last stop does nothing (returns the current stop).
+ */
+export function stepStop(
+  track: CameraTrack,
+  currentStopId: string,
+  direction: StepDirection
+): TrackStop {
+  const index = track.stops.findIndex((s) => s.id === currentStopId);
+  if (index < 0) {
+    return track.stops[0];
+  }
+  if (direction === "next") {
+    return track.stops[Math.min(index + 1, track.stops.length - 1)];
+  }
+  return track.stops[Math.max(index - 1, 0)];
+}
+
+/**
+ * Steps between NEO views ordered nearest to farthest.
+ * Stops (clamps) at the first and last NEO without wrapping.
+ * Returns `null` when the day has no NEOs.
+ */
+export function stepNeoView(
+  track: CameraTrack,
+  currentNeoId: string | null,
+  direction: StepDirection
+): NeoViewStop | null {
+  if (track.neoStops.length === 0) {
+    return null;
+  }
+  if (currentNeoId === null) {
+    return direction === "next"
+      ? track.neoStops[0]
+      : track.neoStops[track.neoStops.length - 1];
+  }
+  const index = track.neoStops.findIndex(
+    (s) => s.neoId === currentNeoId || s.id === currentNeoId
+  );
+  if (index < 0) {
+    return track.neoStops[0];
+  }
+  if (direction === "next") {
+    return track.neoStops[Math.min(index + 1, track.neoStops.length - 1)];
+  }
+  return track.neoStops[Math.max(index - 1, 0)];
+}
+
+/**
+ * Advances a scalar track position in [0, 1] by `deltaSec` at `playbackRate`
+ * (where 1 is the baseline pace and 20 is twenty times baseline pace).
+ */
+export function advanceTrackPosition(
+  trackPosition: number,
+  deltaSec: number,
+  playbackRate = 1
+): number {
+  const current = clamp(trackPosition, 0, 1);
+  if (
+    !Number.isFinite(deltaSec) ||
+    deltaSec <= 0 ||
+    !Number.isFinite(playbackRate)
+  ) {
+    return current;
+  }
+  const deltaU = (deltaSec * playbackRate) / DEFAULT_PULLBACK_DURATION_SEC;
+  return clamp(current + deltaU, 0, 1);
+}
+
+/**
+ * Returns the Today stop (or the outermost on-track stop when Today merged into Moon).
+ */
+export function getTodayStop(track: CameraTrack): OnTrackStop {
+  return (
+    track.trackStops.find((s) => s.kind === "today") ??
+    track.trackStops[track.trackStops.length - 1]
+  );
+}
+
+/**
+ * Duration in seconds for the opening pull-back from Earth to Today at `playbackRate`.
+ * Never exceeds DEFAULT_PULLBACK_DURATION_SEC at baseline rate 1.
+ */
+export function getPullbackDurationSec(
+  track: CameraTrack,
+  playbackRate = 1
+): number {
+  const earthStop =
+    track.trackStops.find((s) => s.kind === "earth") ?? track.trackStops[0];
+  const todayStop = getTodayStop(track);
+  const span = Math.max(0, todayStop.trackPosition - earthStop.trackPosition);
+  const safeRate =
+    Number.isFinite(playbackRate) && playbackRate > 0 ? playbackRate : 1;
+  return (span * DEFAULT_PULLBACK_DURATION_SEC) / safeRate;
+}
+
+/**
+ * Smooth cubic ease-in-out curve for moves between stops.
+ */
+export function easeTrackMove(t: number): number {
+  const u = clamp(t, 0, 1);
+  return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+}
+
+/**
+ * Interpolates between two track positions using `easeTrackMove`.
+ */
+export function interpolateTrackPosition(
+  fromU: number,
+  toU: number,
+  t: number
+): number {
+  const start = clamp(fromU, 0, 1);
+  const end = clamp(toU, 0, 1);
+  return clamp(start + (end - start) * easeTrackMove(t), 0, 1);
+}
+
+/**
+ * Reduced-motion path: only the discrete stop poses (cuts, no in-between poses),
+ * with the first-visit landing set to the Today stop.
+ */
+export function getReducedMotionPath(track: CameraTrack): ReducedMotionPath {
+  return {
+    landingStop: getTodayStop(track),
+    stops: track.stops,
+  };
+}
+
+/**
+ * Returns the initial stop for a first visit, honoring reduced motion and
+ * `DEFAULT_FIRST_VISIT_STOP`.
+ */
+export function getFirstVisitLandingStop(
+  track: CameraTrack,
+  reducedMotion: boolean
+): OnTrackStop {
+  if (reducedMotion || DEFAULT_FIRST_VISIT_STOP === "today") {
+    return getTodayStop(track);
+  }
+  return (
+    track.trackStops.find((s) => s.kind === "earth") ?? track.trackStops[0]
+  );
+}
