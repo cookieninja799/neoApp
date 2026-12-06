@@ -99,7 +99,7 @@
           "model": "grok-4.7",
           "effort": "medium",
           "rung": "supervised",
-          "when": "narrow tickets that name exact files and steps",
+          "when": "narrow tickets that name exact files and steps; out of usage until 2026-12-15 11:41 AM ET (a headless grok-4.7 call on omarchy on 2026-12-06 was refused with \"You're out of usage\"; wiki/grok-and-cursor-agent.md)",
           "note": "Supervised: checked by the strongest review row plus an extra adversarial reviewer."
         },
         {
@@ -181,7 +181,7 @@
             "google",
             "openai"
           ],
-          "when": "a lightweight review of a build from another provider; its findings count only next to a Standard-or-above reviewer's",
+          "when": "a lightweight review of a build from another provider; its findings count only next to a Standard-or-above reviewer's; out of usage until 2026-12-15 11:41 AM ET (a headless grok-4.7 call on omarchy on 2026-12-06 was refused with \"You're out of usage\"; wiki/grok-and-cursor-agent.md)",
           "note": "Headless and read-only (models.md, \"How to set the model\")."
         }
       ],
@@ -246,7 +246,7 @@
             "google",
             "openai"
           ],
-          "when": "a lightweight review of a build from another provider; its findings count only next to a Standard-or-above reviewer's",
+          "when": "a lightweight review of a build from another provider; its findings count only next to a Standard-or-above reviewer's; out of usage until 2026-12-15 11:41 AM ET (a headless grok-4.7 call on omarchy on 2026-12-06 was refused with \"You're out of usage\"; wiki/grok-and-cursor-agent.md)",
           "note": "Headless and read-only (models.md, \"How to set the model\")."
         }
       ],
@@ -263,7 +263,7 @@
           "model": "grok-4.7",
           "effort": "medium",
           "rung": "supervised",
-          "when": "web research that benefits from posts and discussion as well as primary sources, in a Herdr pane",
+          "when": "web research that benefits from posts and discussion as well as primary sources, in a Herdr pane; out of usage until 2026-12-15 11:41 AM ET (a headless grok-4.7 call on omarchy on 2026-12-06 was refused with \"You're out of usage\"; wiki/grok-and-cursor-agent.md)",
           "note": "Writes one file in docs/research/; posts are leads, cited as such, not primary sources."
         }
       ]

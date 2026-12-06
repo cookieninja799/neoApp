@@ -29,6 +29,12 @@ The two lines above about `grok` being one binary and about `grok login` are **s
 - As of `4dfcd54`, `.agents/workflow/dispatch-core.ts` starts grok with `herdr agent start --kind grok`, and `usage-core.ts` runs bare `grok usage --json`: the repo never names an executable, so both follow PATH.
 - Recommended to the user on 2026-12-06: `sudo pacman -R grok-cli`. Undo: `sudo pacman -S grok-cli`.
 
+## After the package removal, 2026-12-06
+
+- The user ran `sudo pacman -R grok-cli` in a terminal pane (the `!` prefix in Claude Code has no terminal for sudo's password prompt). After it, `which -a grok` listed only the Omarchy wrapper and `~/.local/bin/grok`; plain `grok --version` printed `grok 2.0.9 (a43f92cc35ed, public 1.0.100) [unified]`; plain `grok models` printed "You are logged in with cursor.com" and listed `grok-4.7`. So the wrapper passes the cursor.com sign-in through.
+- `herdr integration install grok` installed the hook at `~/.grok/hooks/herdr-agent-state.sh`.
+- One headless call, `grok -p -m grok-4.7 --reasoning-effort low --permission-mode plan --output-format json "<prompt>"`, reached the account and was refused: "You're out of usage. Switch to Auto, or ask your admin to increase your limit to continue." LiftingApp's `docs/agents/models.md` recorded on 2026-12-05 that Grok is out of usage until 2026-12-15 11:41 AM ET. So no `grok-4.7` answer was seen on omarchy on 2026-12-06, and the `.text` answer field and plan-mode behaviour stay unconfirmed here.
+
 ## Not verified on 2026-12-06
 
 - No headless `cursor-agent -p` model call was made. Whether `--mode plan` keeps a `-p` run read-only, and the name of the answer field in its JSON output, were unconfirmed.
@@ -37,4 +43,5 @@ The two lines above about `grok` being one binary and about `grok login` are **s
 ## Decision
 
 - 2026-12-06, later: the recommendation below is superseded by the correction above. The `grok` rows name the right harness; what was missing on omarchy was a sign-in to the unified build and a PATH order that puts it first.
+- 2026-12-06, later: the user approved keeping the four `grok` rows and adding an "out of usage until 2026-12-15 11:41 AM ET" note to each row's `when` in the Assignment.
 - 2026-12-06 (superseded): the chief of staff recommended retargeting the four `grok` rows to a `cursor-agent` harness through the onboarding checklist, rows at `trial`. Waiting on the user's yes as of that date.
