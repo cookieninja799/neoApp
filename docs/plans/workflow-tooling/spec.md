@@ -11,6 +11,9 @@ Built blockers-first, one per run.
 | # | Ticket | Blocked by | Status |
 |---|---|---|---|
 | 01 | [Dispatch names Claude Code's trust dialog and cleans up its worktree](issues/01-dispatch-claude-trust-dialog.md) | - | done |
+| 02 | [Handing a step to the user: a stated check, the chief of staff only, no agent writes Claude's trust files](issues/02-handing-a-step-to-the-user.md) | - | ready-for-agent |
+| 03 | [A subagent call with no model is refused, by a hook](issues/03-subagent-model-hook.md) | - | ready-for-agent |
+| 04 | [A leftover subagent worktree no longer blocks `./wf push`](issues/04-leftover-subagent-worktrees.md) | - | ready-for-agent |
 
 ## Problem Statement
 
