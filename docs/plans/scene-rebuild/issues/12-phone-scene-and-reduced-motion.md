@@ -27,7 +27,7 @@ Spec sections: Slice 6 (reduced motion, phone Scene, "Desktop is the showcase", 
 - [x] Tests first: the tier decision as a pure function (viewport width, pointer type, motion preference in; tier flags out), tested for phone, desktop, reduced motion and the combination; seen failing before it exists.
 - [ ] Runtime check, desktop and phone width, with screenshots: all NEOs still drawn and tappable on phone; with reduced motion on, nothing moves by itself (the builder says how they checked), and toggling the setting live changes it.
 - [ ] `dpr` is capped at 1.5 on the phone tier (stated with the line that sets it).
-- [ ] `./wf check` passes.
+- [x] `./wf check` passes (on this slice: builder and coordinator runs; it is re-run when the wiring lands).
 
 ## Comments
 
@@ -40,3 +40,4 @@ Spec sections: Slice 6 (reduced motion, phone Scene, "Desktop is the showcase", 
 - Decided without the user: phone tier uses logical OR (`viewportWidth < 768 || pointer === "coarse"`) with `PHONE_WIDTH_BREAKPOINT_PX = 768` (matching Tailwind's `md` breakpoint) so both narrow viewports and coarse-pointer tablets/landscape phones get the lighter tier.
 - Decided without the user: desktop DPR cap is `DESKTOP_DPR_CAP = 2` (matching `SceneCanvas.tsx`'s current `dpr={[1, 2]}`), paired with `PHONE_DPR_CAP = 1.5`.
 - Decided without the user: `useSceneTier` returns the desktop, motion-allowed tier on the server and before the first browser read via `useSyncExternalStore`, matching "Desktop is the showcase" without hydration mismatch.
+- Reviews of the narrowed slice (2026-12-06, coordinator): spec review claude sonnet and standards review claude haiku, findings in `docs/agents/handoffs/briefs-2026-12-06/review-sr12-spec-findings.md` and `review-sr12-standards-findings.md`. No blocking finding. Accepted as they are: `allowsAutoMotion` stays (the later wiring tickets read the name; it always equals `!reducedMotion`), `frameloop` is read as `tier.frameloop`. Fixed: the `./wf check` box above. This ticket stays `ready-for-agent` after the slice lands: the runtime-check box, the `dpr` wiring and the `frameloop="demand"` wiring wait for connected-system 04 and 05.
