@@ -1,42 +1,20 @@
 "use client";
 
-import { Component, type ReactNode, useState, useSyncExternalStore } from "react";
+import { Component, type ReactNode, useState } from "react";
 import dynamic from "next/dynamic";
 import AccessibleNeoList from "@/components/AccessibleNeoList";
 import type { Neo, NeoDay, NeoDayResult } from "@/lib/neo/types";
 import { TERMS } from "@/lib/terms";
+import {
+  reportSceneError,
+  useSceneAvailability,
+  type SceneAvailability,
+} from "./sceneAvailability";
 
 const WEBGL_UNAVAILABLE_SENTENCE =
   "The 3D Scene is not shown because WebGL is not available in this browser.";
 
-function detectWebGLSupport(): boolean {
-  if (typeof window === "undefined" || typeof document === "undefined") {
-    return true;
-  }
-
-  try {
-    const canvas = document.createElement("canvas");
-    const gl =
-      canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: false }) ??
-      canvas.getContext("webgl", { failIfMajorPerformanceCaveat: false }) ??
-      canvas.getContext("experimental-webgl");
-
-    if (!gl) {
-      return false;
-    }
-
-    if ("getExtension" in gl && typeof gl.getExtension === "function") {
-      const loseContext = gl.getExtension("WEBGL_lose_context");
-      if (loseContext && typeof loseContext.loseContext === "function") {
-        loseContext.loseContext();
-      }
-    }
-
-    return true;
-  } catch {
-    return false;
-  }
-}
+const SCENE_ERROR_SENTENCE = "The 3D Scene could not be shown right now.";
 
 function ScenePoster({
   title,
@@ -66,8 +44,6 @@ function ScenePoster({
 
 interface SceneErrorBoundaryProps {
   children: ReactNode;
-  fallback: ReactNode;
-  onError?: () => void;
 }
 
 interface SceneErrorBoundaryState {
@@ -85,12 +61,12 @@ class SceneErrorBoundary extends Component<
   }
 
   componentDidCatch(): void {
-    this.props.onError?.();
+    reportSceneError();
   }
 
   render() {
     if (this.state.hasError) {
-      return this.props.fallback;
+      return null;
     }
     return this.props.children;
   }
@@ -113,67 +89,43 @@ export interface SceneCardProps {
   result: NeoDayResult;
 }
 
-function NoWebGLFallback({ day }: { day: NeoDay }) {
-  return (
-    <div data-testid="no-webgl-fallback" className="w-full">
-      <AccessibleNeoList
-        day={day}
-        collapsible={false}
-        fallbackReason={WEBGL_UNAVAILABLE_SENTENCE}
-        idPrefix="webgl-fallback"
-      />
-    </div>
-  );
-}
-
-let cachedWebGLSupport: boolean | null = null;
-
-function subscribeNoop(): () => void {
-  return () => {};
-}
-
-function getWebGLClientSnapshot(): "supported" | "unavailable" {
-  if (cachedWebGLSupport === null) {
-    cachedWebGLSupport = detectWebGLSupport();
-  }
-  return cachedWebGLSupport ? "supported" : "unavailable";
-}
-
-function getWebGLServerSnapshot(): "checking" {
-  return "checking";
-}
-
-function SceneView({ day }: { day: NeoDay }) {
+function SceneView({
+  day,
+  availability,
+}: {
+  day: NeoDay;
+  availability: SceneAvailability;
+}) {
   const [selectedNeo, setSelectedNeo] = useState<Neo | null>(null);
-  const [boundaryFailed, setBoundaryFailed] = useState(false);
-  const detectedWebgl = useSyncExternalStore(
-    subscribeNoop,
-    getWebGLClientSnapshot,
-    getWebGLServerSnapshot
-  );
-  const webglStatus = boundaryFailed ? "unavailable" : detectedWebgl;
 
-  if (webglStatus === "unavailable") {
-    return <NoWebGLFallback day={day} />;
+  if (availability === "no-webgl" || availability === "scene-error") {
+    const fallbackReason =
+      availability === "no-webgl"
+        ? WEBGL_UNAVAILABLE_SENTENCE
+        : SCENE_ERROR_SENTENCE;
+
+    return (
+      <div data-testid="no-webgl-fallback" className="w-full">
+        <AccessibleNeoList
+          day={day}
+          collapsible={false}
+          fallbackReason={fallbackReason}
+          idPrefix="scene-fallback"
+        />
+      </div>
+    );
   }
 
   return (
     <div className="relative h-96 w-full overflow-hidden rounded-md bg-[#050814] sm:h-[30rem]">
-      {webglStatus === "checking" ? (
+      {availability === "checking" ? (
         <ScenePoster
           title="Loading the 3D Scene of Today's NEOs"
           detail="Preparing Earth and the Moon's orbit..."
           showSpinner
         />
       ) : (
-        <SceneErrorBoundary
-          fallback={
-            <div className="h-full overflow-y-auto">
-              <NoWebGLFallback day={day} />
-            </div>
-          }
-          onError={() => setBoundaryFailed(true)}
-        >
+        <SceneErrorBoundary>
           <SceneCanvas
             neos={day.neos}
             selectedNeoId={selectedNeo?.id ?? null}
@@ -236,6 +188,10 @@ function SceneView({ day }: { day: NeoDay }) {
 }
 
 export default function SceneCard({ result }: SceneCardProps) {
+  const availability = useSceneAvailability();
+  const isFallback =
+    availability === "no-webgl" || availability === "scene-error";
+
   return (
     <section
       aria-label="Today's NEOs 3D Scene"
@@ -247,14 +203,15 @@ export default function SceneCard({ result }: SceneCardProps) {
         </h2>
         {result.ok && (
           <p className="text-xs text-slate-300">
-            {result.day.date} UTC · Drag to orbit, scroll to zoom, click a NEO
-            to select
+            {isFallback
+              ? `${result.day.date} UTC`
+              : `${result.day.date} UTC · Drag to orbit, scroll to zoom, click a NEO to select`}
           </p>
         )}
       </div>
 
       {result.ok ? (
-        <SceneView day={result.day} />
+        <SceneView day={result.day} availability={availability} />
       ) : (
         <div className="h-96 w-full sm:h-[30rem]">
           <ScenePoster

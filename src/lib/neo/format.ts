@@ -1,7 +1,7 @@
 import type { Neo, NeoDay } from "@/lib/neo/types";
 import { getNeoJplLink, TERMS, type ExternalLink } from "@/lib/terms";
 
-export type ValueTag = "NASA" | "drawn";
+export type ValueTag = "NASA";
 
 export type FormattableNeo = Omit<Neo, "missDistanceLunar"> & {
   missDistanceLunar?: number | null;
@@ -27,6 +27,7 @@ export interface FormattedNeo {
   readonly id: string;
   readonly name: string;
   readonly missDistance: FormattedValueLine;
+  readonly missDistanceSummary: string;
   readonly estimatedDiameter: FormattedValueLine;
   readonly speed: FormattedValueLine;
   readonly closeApproach: FormattedValueLine;
@@ -133,22 +134,29 @@ export function formatNeoLines(neo: FormattableNeo): FormattedNeo {
         }
       : {
           isPotentiallyHazardous: false,
-          statusLabel: "Not classified by NASA as potentially hazardous",
+          statusLabel: "Not classified by NASA as Potentially hazardous",
           explanation: null,
           linkUrl: null,
           linkLabel: null,
           tag: "NASA",
         };
 
+  const lunarText = formatLunarDistance(neo.missDistanceLunar);
+  const kmText = formatKilometers(neo.missDistanceKm);
+  const missDistanceSummary = isValidNonNegative(neo.missDistanceLunar)
+    ? `${lunarText} (${kmText})`
+    : kmText;
+
   return {
     id: neo.id,
     name: neo.name,
     missDistance: {
       label: TERMS.missDistance.label,
-      value: formatLunarDistance(neo.missDistanceLunar),
-      secondaryValue: formatKilometers(neo.missDistanceKm),
+      value: lunarText,
+      secondaryValue: kmText,
       tag: "NASA",
     },
+    missDistanceSummary,
     estimatedDiameter: {
       label: "Estimated diameter",
       value: formatEstimatedDiameter(

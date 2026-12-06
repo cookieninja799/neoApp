@@ -141,6 +141,34 @@ describe("formatNeoLines", () => {
     expect(hazardous.classification.tag).toBe("NASA");
   });
 
+  it("uses three decimal places for very small positive lunar distances", () => {
+    const formatted = formatNeoLines(
+      makeNeo({
+        missDistanceLunar: 0.005,
+        missDistanceKm: 1_922,
+      })
+    );
+
+    expect(formatted.missDistance.value).toBe("0.005 lunar distances");
+    expect(formatted.missDistance.secondaryValue).toBe("1,922 kilometers");
+  });
+
+  it("handles invalid kilometers, diameter, and speed without NaN", () => {
+    const formatted = formatNeoLines(
+      makeNeo({
+        missDistanceKm: Number.NaN,
+        estimatedDiameterMeters: { min: Number.NaN, max: 20 },
+        relativeSpeedKmPerSec: -5,
+      })
+    );
+
+    expect(formatted.missDistance.secondaryValue).toBe(
+      "Kilometers not reported"
+    );
+    expect(formatted.estimatedDiameter.value).toBe("Diameter not reported");
+    expect(formatted.speed.value).toBe("Speed not reported");
+  });
+
   it("uses calm NASA classification wording for a non-potentially-hazardous NEO", () => {
     const nonHazardous = formatNeoLines(
       makeNeo({ isPotentiallyHazardous: false })
@@ -148,7 +176,7 @@ describe("formatNeoLines", () => {
 
     expect(nonHazardous.classification.isPotentiallyHazardous).toBe(false);
     expect(nonHazardous.classification.statusLabel).toBe(
-      "Not classified by NASA as potentially hazardous"
+      "Not classified by NASA as Potentially hazardous"
     );
     expect(nonHazardous.classification.explanation).toBeNull();
     expect(nonHazardous.classification.tag).toBe("NASA");
@@ -174,6 +202,17 @@ describe("formatNeoDayList", () => {
     const list = formatNeoDayList([far, closeB, closeA]);
 
     expect(list.map((item) => item.id)).toEqual(["1", "2", "b"]);
+  });
+
+  it("places NEOs with missing lunar figures after valid ones and sorts them by kilometers then id", () => {
+    const valid = makeNeo({ id: "v", missDistanceLunar: 10, missDistanceKm: 3_844_000 });
+    const missingFar = makeNeo({ id: "mf", missDistanceLunar: null, missDistanceKm: 9_000_000 });
+    const missingNearB = makeNeo({ id: "m2", missDistanceLunar: Number.NaN, missDistanceKm: 2_000_000 });
+    const missingNearA = makeNeo({ id: "m1", missDistanceLunar: undefined, missDistanceKm: 2_000_000 });
+
+    const list = formatNeoDayList([missingFar, missingNearB, valid, missingNearA]);
+
+    expect(list.map((item) => item.id)).toEqual(["v", "m1", "m2", "mf"]);
   });
 });
 

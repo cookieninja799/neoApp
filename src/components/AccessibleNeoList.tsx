@@ -42,7 +42,7 @@ export default function AccessibleNeoList({
           items.length === 1 ? "NEO" : "NEOs"
         }${
           potentiallyHazardousCount > 0
-            ? ` · ${potentiallyHazardousCount} potentially hazardous`
+            ? ` · ${potentiallyHazardousCount} Potentially hazardous`
             : ""
         })`;
 
@@ -50,8 +50,7 @@ export default function AccessibleNeoList({
     <div className="mt-3 space-y-3">
       {closestItem && (
         <p className="text-sm text-slate-200">
-          Closest Miss distance: {closestItem.missDistance.value} (
-          {closestItem.missDistance.secondaryValue})
+          Closest Miss distance: {closestItem.missDistanceSummary}
           <ValueTagBadge tag={closestItem.missDistance.tag} />
         </p>
       )}
