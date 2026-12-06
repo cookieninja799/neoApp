@@ -5,6 +5,7 @@ Reasons and gotchas that `./wf preflight`, `./wf push --dry-run` and `./wf land 
 ## Start of every session
 
 1. Run `./wf preflight` and follow the line it prints. On Claude Code the `SessionStart` hook runs it for you.
+2. **Once per new machine, the user's step:** run `claude` interactively in the clone's root and accept its trust dialog. A `claude` row cannot start in a worktree there until the root has a Claude Code trust entry. Dispatch never answers that dialog (accepting trusts the whole repository); without the entry it closes the pane, removes the worktree it made and returns `trust`.
 
 ## Checks
 
@@ -54,7 +55,7 @@ linux, 4 CPUs, 7.6 GiB RAM. First session here: 2026-12-06.
 
 linux (WSL2 Ubuntu 20.04 on the user's Windows PC, host name `DESKTOP-2O35KMV`), 12 CPUs, 15 GiB RAM given to WSL, zsh. Onboarded 2026-12-06. The machine key `./wf preflight` looks for is `desktop-2o35kmv`. Clone: `~/projects/neoApp` (the old copy of the app is legacy and is not here).
 
-- **Reached from omarchy:** `ssh pc "zsh -lic '<command>'"`. No password. Tools (node via nvm, `gh`, `herdr`, the harnesses) are on the login shell's PATH only, hence `zsh -lic`. Example: `ssh pc "zsh -lic 'cd ~/projects/neoApp && ./wf preflight'"`. ssh prints a post-quantum warning on stderr: ignore it (`2>/dev/null`).
+- **Reached from omarchy:** `ssh pc "zsh -lic '<command>'"`. No password. Tools (node via nvm, `gh`, `herdr`, the harnesses) are on the login shell's PATH only, hence `zsh -lic`. Example: `ssh pc "zsh -lic 'cd ~/projects/neoApp && ./wf preflight'"`. ssh prints a post-quantum warning on stderr: for quick reads ignore it (`2>/dev/null`), but keep stderr for `./wf dispatch`: the `2>/dev/null` once hid dispatch's own message (2026-12-06).
 - **Harnesses on the PATH:** `claude`, `agy`, `grok`, `cursor`, `cursor-agent`, `gh`; `codex` is missing. Herdr 0.9.5. Hooks current for `claude`, `cursor`, `antigravity-cli`, `grok` (installed 2026-12-06). The Herdr workspace `neoApp` exists (other workspaces there belong to other repos: never touch them).
 - **Can run:** Node v22.22.0 (nvm), `npm ci`, `./wf check` (plan, agents, typecheck, lint, test, build: about 20 s). `.env.local` was copied from omarchy with `scp` (never print it).
 - **Capacity:** `maxLoadPerCpu` 1, `minAvailableAfterStartGiB` 3 (15 GiB, and Windows and the user's own work share it).
@@ -62,7 +63,7 @@ linux (WSL2 Ubuntu 20.04 on the user's Windows PC, host name `DESKTOP-2O35KMV`),
 - **Trap:** `claude` in a clone it has never run in ignores `.claude/settings.json` permissions until the workspace is trusted (`claude -p` prints "this workspace has not been trusted"). A headless probe from `/tmp` avoids the noise.
 - **Sign-ins (2026-12-06):** `claude` works headless; `agy` works headless; `cursor-agent` is logged in; `grok` is out of usage (below), sign-in not tested.
 - **Dispatch from omarchy:** `ssh pc "zsh -lic 'cd ~/projects/neoApp && ./wf dispatch <role> <name> /tmp/<brief>.md --worktree <branch>'"` then `ssh pc "zsh -lic 'herdr agent wait <name> --timeout 240000'"` and `herdr agent read <name> --source recent-unwrapped --lines 60` the same way. A brief must exist on the main PC (the repo's own files, or `scp` it to `/tmp`). Proven 2026-12-06 with an `agy` standards review: status `prompted`, the pane opened in the `neoApp` workspace, `wait` and `read` worked over ssh.
-- **Trap:** a `claude` pane in a worktree stops at Claude Code's own trust dialog ("Yes, I trust this folder and its repository"): dispatch answers trust only for cursor, agy and grok, so a `claude` row comes back needing the user's answer. Fix, the user's step: run `claude` once interactively in `~/projects/neoApp` on the main PC and accept the dialog (it trusts the whole repository, worktrees included, if Claude Code matches the parent repo; not yet verified).
+- **Trap:** a `claude` pane in a worktree stops at Claude Code's own trust dialog ("Is this a project you created or one you trust?") until `~/projects/neoApp` has a trust entry: dispatch answers trust only for agy and grok, never for `claude`, so the row comes back `trust` and dispatch closes the pane and removes the worktree it made. Fix, the user's step 2 under "Start of every session": run `claude` once interactively in `~/projects/neoApp` and accept (whether the entry covers worktrees is not yet verified on this machine).
 - **Trap:** an `agy` run in a fresh worktree prints `./wf preflight` as failed there (no `node_modules`); a reviewer reads git, so it does not matter.
 - **Trap:** `grok` is out of usage until 2026-12-15 here too ("You're out of usage").
 

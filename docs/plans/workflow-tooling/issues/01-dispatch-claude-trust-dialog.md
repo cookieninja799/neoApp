@@ -32,17 +32,21 @@ What to change:
 
 **Removes:** Nothing.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, on branch workflow-tooling-01, not merged)
 
-- [ ] Tests first, seen failing (in `.agents/workflow/tests/dispatch.test.ts`, on fake pane text, as the existing agy and Grok trust tests are):
+- [x] Tests first, seen failing (in `.agents/workflow/tests/dispatch.test.ts`, on fake pane text, as the existing agy and Grok trust tests are):
   - `isWorkspaceTrustDialog` is true for a captured Claude Code dialog ("Is this a project you created or one you trust?", "Yes, I trust this folder", "No, exit"), and for the worktree variant ("This folder is part of the repository ... trusts that whole repository"), and still true for the existing Cursor, agy and Grok texts; it is false for ordinary Claude pane text (a ready prompt, a work log that mentions "trust").
   - A `claude` row whose pane shows the dialog in a worktree dispatch made this run comes back `trust` (or `trust_stuck`), with `paneTail` containing the dialog, and the runner saw no `send-keys` and no prompt send.
   - The same when `herdr agent start` fails with `agent_not_ready` and the pane shows the dialog: a result with a named status, not a thrown error.
   - That result removes the worktree and branch dispatch made (the runner saw the remove), and a retry of the same `--worktree <branch>` does not fail on "already exists". With `--cwd` or `--resume`, nothing is removed.
   - agy and grok behaviour is unchanged (their existing tests still pass).
-- [ ] No Claude row ever receives a trust key from dispatch (a test asserts it for both a fresh worktree and `--cwd`).
-- [ ] `docs/agents/herdr.md` line 17 and `docs/agents/environments.md` carry (d) and (e) above, and the main PC's trap bullet agrees with them.
-- [ ] `./wf dispatch --help` text about trust (lines 334 to 357) names the Claude behaviour.
-- [ ] `./wf check` passes (the kit copy under `.agents/skills/workflow-setup/kit/workflow/` is updated the same way if `./wf check` or the kit's own rule requires it).
+- [x] No Claude row ever receives a trust key from dispatch (a test asserts it for both a fresh worktree and `--cwd`).
+- [x] `docs/agents/herdr.md` line 17 and `docs/agents/environments.md` carry (d) and (e) above, and the main PC's trap bullet agrees with them.
+- [x] `./wf dispatch --help` text about trust (lines 334 to 357) names the Claude behaviour.
+- [x] `./wf check` passes (the kit copy under `.agents/skills/workflow-setup/kit/workflow/` is updated the same way if `./wf check` or the kit's own rule requires it).
 
 ## Comments
+
+- Built test-first: five of the seven new tests failed before the change. `TRUST_DIALOG_PATTERN` matches Claude's question and first option as a pair. `trustResult` hands a `claude` row to `claudeTrustResult`: no key; with a worktree made this run it closes the pane, then `git worktree remove --force` and `git branch -D`; with `--cwd` or `--resume` it removes and closes nothing and keeps the slot.
+- The kit copy under `.agents/skills/workflow-setup/kit/workflow/` was not changed: `./wf check` does not read it, `workflow-setup`'s "Updating" says kit files are compared by hand when a newer kit is taken, and it already differs from the live files in `dispatch-core.ts`, `dispatch.mjs` and the dispatch tests.
+- Decided without the user: dispatch closes the pane as well as removing the worktree when a `claude` row meets the dialog in a worktree it made, because that pane's folder no longer exists, so an answer there would trust a deleted path and `--resume` would brief an agent in it; the message and `paneTail` carry the dialog, and says to trust the repo root once and dispatch again. With `--cwd` or `--resume` the pane stays open, since the user can answer it there.

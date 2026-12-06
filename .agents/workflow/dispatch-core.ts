@@ -329,11 +329,12 @@ export function dispatchHelp(): string {
     `Roles: ${ROLE_NAMES.join(', ')}. The role card is read from ${ROLES_DIR}/<role>.md.`,
     'Start the Assignment\'s local row for <role> (its first row, unless --row or --model) in a labeled Herdr pane.',
     'The JSON on stdout names that row\'s when and, when the row has one, its rung.',
-    'Dispatch sets the pane label (ticket or agent, role, model, rung). It does not close panes or answer approval cards.',
+    'Dispatch sets the pane label (ticket or agent, role, model, rung). It does not answer approval cards, and closes a pane only for a claude row stopped at Claude Code\'s trust dialog in a worktree it made.',
     '',
     '--cwd <dir>       Work in this directory. Workspace Trust stays the user\'s to answer.',
     '--worktree <branch>',
-    '                  Make a worktree for <branch> and answer Trust only there (cursor: a, agy: Enter, grok: y).',
+    '                  Make a worktree for <branch> and answer Trust only there (agy: Enter, grok: y).',
+    '                  Never for a claude row: Claude Code\'s dialog trusts the whole repository, so it is the user\'s.',
     '                  Refused together with --cwd.',
     '--row <n>         0-based index of a non-default row of <role>. Does not edit the Assignment.',
     '                  Refused together with --model.',
@@ -355,6 +356,7 @@ export function dispatchHelp(): string {
     'One start at a time: a second dispatch waits for the first pane\'s trust to settle, then refuses with status busy and that pane\'s name.',
     'A pane still on "Trusting workspace…" past the machine timeout comes back trust_stuck.',
     'trust and trust_stuck print paneTail (the pane\'s last lines). Any directory this run did not create, and every --resume, returns trust for the user to answer.',
+    'A claude row that meets Claude Code\'s trust dialog gets no key. It comes back trust with paneTail; in a worktree this run made, dispatch also closes the pane and removes the worktree and its branch (a later dispatch makes them again), elsewhere the pane stays for --resume.',
   ].join('\n');
 }
 
@@ -1024,9 +1026,11 @@ function parseHerdrErrorCode(stdout: string, stderr: string): string | null {
 }
 
 // Cursor's dialog, Antigravity's (`Do you trust the contents of this project?`),
-// and Grok Build's (`Do you trust the contents of this directory?`).
+// Grok Build's (`Do you trust the contents of this directory?`), and Claude Code's, which only counts as the
+// question and its first option together (`Is this a project you created or one you trust?` ... `Yes, I trust
+// this folder`), so a work log that quotes one of the two is not a dialog.
 const TRUST_DIALOG_PATTERN =
-  /workspace trust|trust this workspace|trust the contents of this (directory|project)/i;
+  /workspace trust|trust this workspace|trust the contents of this (directory|project)|project\s+you\s+created\s+or\s+one\s+you\s+trust\?[\s\S]*yes,\s+i\s+trust\s+this\s+folder/i;
 
 export function isWorkspaceTrustDialog(screenText: string): boolean {
   return TRUST_DIALOG_PATTERN.test(screenText);
@@ -1537,7 +1541,55 @@ export async function dispatch(args: ParsedDispatchArgs, env: DispatchEnv): Prom
       };
     };
 
-    const trustResult = (text: string, message: string): DispatchResult => {
+    // Claude Code's dialog is the user's to answer: yes trusts the whole repository, not only this folder, so
+    // dispatch sends no key. In a worktree this run made nothing will answer it either, so the pane is closed
+    // and the worktree and branch are removed (a retry of the same --worktree must not fail on "already
+    // exists"). Anywhere else (--cwd, --resume) the pane stays for the user to answer.
+    const claudeTrustResult = async (text: string): Promise<DispatchResult> => {
+      const tail = paneTail(text);
+      const lead =
+        `Claude Code's trust dialog is up in pane ${paneIdNow} (its last lines are in paneTail). ` +
+        `It is the user's to answer, so dispatch sent no key: saying yes trusts the whole repository, not only this folder.`;
+      if (worktreePath === undefined || args.worktree === undefined) {
+        keepSlot = true;
+        return {
+          status: 'trust',
+          ...baseResult(),
+          message: `${lead} Answer it there, then run with --resume ${args.name}.`,
+          paneTail: tail,
+        };
+      }
+      const madeAt = worktreePath;
+      const branch = args.worktree;
+      await env.runner('herdr', ['pane', 'close', paneIdNow]);
+      const removed = await env.runner('git', ['worktree', 'remove', '--force', madeAt], { cwd: env.repoRoot });
+      const branchGone = removed.ok ? await env.runner('git', ['branch', '-D', branch], { cwd: env.repoRoot }) : removed;
+      const base = baseResult();
+      if (branchGone.ok) {
+        delete base.worktree;
+        delete base.cwd;
+        return {
+          status: 'trust',
+          ...base,
+          message:
+            `${lead} Nothing here was going to answer it, so the pane is closed and worktree ${madeAt} (branch ${branch}) was removed. ` +
+            `To go on: run claude once interactively in ${env.repoRoot} and accept its dialog, then dispatch again with --worktree ${branch}; it makes the worktree again.`,
+          paneTail: tail,
+        };
+      }
+      const detail = (branchGone.stderr || branchGone.stdout || 'command failed').trim();
+      return {
+        status: 'trust',
+        ...base,
+        message:
+          `${lead} The pane is closed, but worktree ${madeAt} (branch ${branch}) could not be removed (${detail}). ` +
+          `Remove it by hand (git worktree remove --force ${madeAt}, then git branch -D ${branch}) before dispatching again with --worktree ${branch}.`,
+        paneTail: tail,
+      };
+    };
+
+    const trustResult = async (text: string, message: string): Promise<DispatchResult> => {
+      if (roleConfig.kind === 'claude') return claudeTrustResult(text);
       keepSlot = true;
       return {
         status: 'trust',

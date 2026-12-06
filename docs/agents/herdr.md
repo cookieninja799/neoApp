@@ -14,7 +14,7 @@ The command syntax is Herdr's own: `herdr --help`, and the `herdr` skill its int
 
 ## Start an agent
 
-`./wf dispatch <role> <name> <brief-file> --worktree <branch>` and nothing else. It reads the Assignment row, checks capacity, makes the worktree and its dependencies, opens a labeled pane in this repo's workspace, starts the harness on the row's model, answers the trust prompt for a worktree it just made, and sends the opening prompt. It prints JSON with a `status`: only `prompted` means the agent has its brief. `./wf dispatch --help` lists the flags and the other statuses.
+`./wf dispatch <role> <name> <brief-file> --worktree <branch>` and nothing else. It reads the Assignment row, checks capacity, makes the worktree and its dependencies, opens a labeled pane in this repo's workspace, starts the harness on the row's model, answers the trust prompt for agy and grok in a worktree it just made (never for a `claude` row: Claude Code's dialog trusts the whole repository, so the user answers it, or the machine already trusts the repo root; see [environments.md](environments.md)), and sends the opening prompt. It prints JSON with a `status`: only `prompted` means the agent has its brief. `./wf dispatch --help` lists the flags and the other statuses.
 
 - **One start at a time.** A second dispatch waits for the first pane's trust prompt to settle. Start agents one after another, not in one burst.
 - **Lanes.** Builders working unrelated tickets in parallel each get a lane: `--lane A`, `--lane B`. A lane is a tab that holds that builder and nothing else; reviewers and the chief of staff stay in the first tab. Give two builders the same files and they will conflict: split by plan or by folder, and say in each brief what the other lane owns.

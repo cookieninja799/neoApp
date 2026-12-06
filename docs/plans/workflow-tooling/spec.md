@@ -10,7 +10,7 @@ Built blockers-first, one per run.
 
 | # | Ticket | Blocked by | Status |
 |---|---|---|---|
-| 01 | [Dispatch names Claude Code's trust dialog and cleans up its worktree](issues/01-dispatch-claude-trust-dialog.md) | - | ready-for-agent |
+| 01 | [Dispatch names Claude Code's trust dialog and cleans up its worktree](issues/01-dispatch-claude-trust-dialog.md) | - | done |
 
 ## Problem Statement
 

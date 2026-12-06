@@ -3129,3 +3129,155 @@ describe('dispatch.mjs (CLI)', () => {
     expect(r.stderr).toContain('brief file not found');
   });
 });
+
+// Claude Code's own trust dialog (docs/agents/wiki/retro-2026-12-06-fourth-cos-session.md, item 1), and the
+// worktree variant, which says that answering yes trusts the whole repository.
+const CLAUDE_TRUST_TEXT = [
+  ' Accessing workspace:',
+  '',
+  ' /work/example-repo',
+  '',
+  ' Is this a project you created or one you trust?',
+  '',
+  ' ❯ 1. Yes, I trust this folder',
+  '   2. No, exit',
+].join('\n');
+const CLAUDE_WORKTREE_TRUST_TEXT = [
+  ' Accessing workspace:',
+  '',
+  ' /work/example-repo-ct-1',
+  '',
+  ' This folder is part of the repository /work/example-repo. Saying yes trusts that whole repository.',
+  '',
+  ' Is this a project you created or one you trust?',
+  '',
+  ' ❯ 1. Yes, I trust this folder',
+  '   2. No, exit',
+].join('\n');
+const CLAUDE_READY_TEXT = ' ╭────╮\n │ > │\n ╰────╯\n  ? for shortcuts';
+const CLAUDE_ROLES = { ...ROLES, 'standards-review': { kind: 'claude', model: 'sonnet' } };
+
+/**
+ * One Claude pane that shows `text`. Models the branch list so a retry of `--worktree <branch>` fails on
+ * "already exists" exactly when the first try left its branch behind.
+ */
+function createClaudeRunner(options: { text: string; startNotReady?: boolean }) {
+  const branches = new Set<string>();
+  const worktrees = new Set<string>();
+  let seq = 0;
+  const made = createFakeRunner(({ command, args }) => {
+    if (command === 'git' && args[0] === 'worktree' && args[1] === 'add') {
+      if (branches.has(args[4])) {
+        return { ok: false, stdout: '', stderr: `fatal: a branch named '${args[4]}' already exists` };
+      }
+      branches.add(args[4]);
+      worktrees.add(args[2]);
+      return { ok: true, stdout: '', stderr: '' };
+    }
+    if (command === 'git' && args[0] === 'worktree' && args[1] === 'remove') {
+      const target = args.find((a) => a.startsWith('/work/'));
+      if (target) worktrees.delete(target);
+      return { ok: true, stdout: '', stderr: '' };
+    }
+    if (command === 'git' && args[0] === 'branch' && args[1] === '-D') {
+      branches.delete(args[2]);
+      return { ok: true, stdout: '', stderr: '' };
+    }
+    if (command !== 'herdr') return { ok: true, stdout: '', stderr: '' };
+    if (args[1] === 'split') return { ok: true, stdout: JSON.stringify({ result: { pane: { pane_id: 'w6:p9' } } }), stderr: '' };
+    if (args[1] === 'start') return options.startNotReady ? AGENT_NOT_READY : { ok: true, stdout: '{}', stderr: '' };
+    if (args[1] === 'get') {
+      seq += 1;
+      return { ok: true, stdout: JSON.stringify({ result: { agent: { pane_id: 'w6:p9', state_change_seq: seq } } }), stderr: '' };
+    }
+    if (args[1] === 'read') return { ok: true, stdout: options.text, stderr: '' };
+    return { ok: true, stdout: '{}', stderr: '' };
+  });
+  return { ...made, branches, worktrees };
+}
+
+const claudeEnv = (runner: CommandRunner) => ({
+  roles: CLAUDE_ROLES,
+  repoRoot: '/work/example-repo',
+  runner,
+  delay: async () => {},
+});
+const claudeArgs = { role: 'standards-review', name: 'sr1', briefFile: '/tmp/brief.md', resume: false };
+
+describe('dispatch: Claude Code trust dialog', () => {
+  it('matches Claude Code\'s dialog and its worktree variant, keeps the other harnesses\' wording, and ignores ordinary Claude text', () => {
+    expect(isWorkspaceTrustDialog(CLAUDE_TRUST_TEXT)).toBe(true);
+    expect(isWorkspaceTrustDialog(CLAUDE_WORKTREE_TRUST_TEXT)).toBe(true);
+    expect(isWorkspaceTrustDialog(TRUST_DIALOG_TEXT)).toBe(true);
+    expect(isWorkspaceTrustDialog(AGY_TRUST_TEXT)).toBe(true);
+    expect(isWorkspaceTrustDialog(GROK_TRUST_DIALOG_TEXT)).toBe(true);
+    expect(isWorkspaceTrustDialog(CLAUDE_READY_TEXT)).toBe(false);
+    expect(isWorkspaceTrustDialog('I read the spec.\nWe trust this folder layout, so I kept it.\nYes, the tests pass.')).toBe(false);
+    expect(isWorkspaceTrustDialog('Is this a project you created or one you trust? is the question Claude Code asks.')).toBe(false);
+  });
+
+  it('a claude row in a worktree this run made comes back trust, with no key and no prompt sent', async () => {
+    const { runner, calls } = createClaudeRunner({ text: CLAUDE_WORKTREE_TRUST_TEXT });
+    const result = await dispatch({ ...claudeArgs, worktree: 'ct-1' }, claudeEnv(runner));
+    expect(result.status).toBe('trust');
+    expect(result.paneTail).toContain('Is this a project you created or one you trust?');
+    expect(result.message).toMatch(/the user's to answer/);
+    expect(result.message).toMatch(/trusts the whole repository/);
+    expect(calls.some((c) => c.args[1] === 'send-keys')).toBe(false);
+    expect(calls.some((c) => c.args[1] === 'prompt')).toBe(false);
+  });
+
+  it('the same when herdr agent start fails with agent_not_ready: a named status, not a thrown error', async () => {
+    const { runner, calls } = createClaudeRunner({ text: CLAUDE_WORKTREE_TRUST_TEXT, startNotReady: true });
+    const result = await dispatch({ ...claudeArgs, worktree: 'ct-1' }, claudeEnv(runner));
+    expect(result.status).toBe('trust');
+    expect(result.paneTail).toContain('Is this a project you created or one you trust?');
+    expect(calls.some((c) => c.args[1] === 'send-keys')).toBe(false);
+    expect(calls.some((c) => c.args[1] === 'prompt')).toBe(false);
+  });
+
+  it('removes the worktree and branch it made, closes its pane, says so, and a retry of the same --worktree does not fail', async () => {
+    const { runner, calls, branches, worktrees } = createClaudeRunner({ text: CLAUDE_WORKTREE_TRUST_TEXT, startNotReady: true });
+    const first = await dispatch({ ...claudeArgs, worktree: 'ct-1' }, claudeEnv(runner));
+    expect(first.status).toBe('trust');
+    expect(first.message).toMatch(/worktree .* was removed/);
+    expect(first.message).toMatch(/dispatch again/);
+    expect(calls.some((c) => c.command === 'git' && c.args[0] === 'worktree' && c.args[1] === 'remove' && c.args.includes('/work/example-repo-ct-1'))).toBe(true);
+    expect(calls.some((c) => c.command === 'git' && c.args[0] === 'branch' && c.args[1] === '-D' && c.args[2] === 'ct-1')).toBe(true);
+    expect(calls.some((c) => c.command === 'herdr' && c.args[0] === 'pane' && c.args[1] === 'close' && c.args[2] === 'w6:p9')).toBe(true);
+    expect(branches.size).toBe(0);
+    expect(worktrees.size).toBe(0);
+    const retry = await dispatch({ ...claudeArgs, worktree: 'ct-1' }, claudeEnv(runner));
+    expect(retry.status).toBe('trust');
+  });
+
+  it('removes nothing, and keeps the pane, with --cwd or --resume; the message names --resume', async () => {
+    const cwd = createClaudeRunner({ text: CLAUDE_TRUST_TEXT });
+    const viaCwd = await dispatch({ ...claudeArgs, cwd: '/work/elsewhere' }, claudeEnv(cwd.runner));
+    expect(viaCwd.status).toBe('trust');
+    expect(viaCwd.message).toMatch(/--resume sr1/);
+    expect(cwd.calls.some((c) => c.args.includes('remove') || c.args[1] === 'close' || c.args[0] === 'branch')).toBe(false);
+
+    const resumed = createClaudeRunner({ text: CLAUDE_WORKTREE_TRUST_TEXT });
+    const viaResume = await dispatch({ ...claudeArgs, resume: true, worktree: 'ct-1' }, claudeEnv(resumed.runner));
+    expect(viaResume.status).toBe('trust');
+    expect(resumed.calls.some((c) => c.args.includes('remove') || c.args[1] === 'close' || c.args[0] === 'branch')).toBe(false);
+    expect(resumed.calls.some((c) => c.args[1] === 'send-keys')).toBe(false);
+  });
+
+  it('never sends a trust key to a claude row, in a fresh worktree or with --cwd', async () => {
+    for (const where of [{ worktree: 'ct-2' }, { cwd: '/work/elsewhere' }]) {
+      const { runner, calls } = createClaudeRunner({ text: CLAUDE_TRUST_TEXT });
+      await dispatch({ ...claudeArgs, ...where }, claudeEnv(runner));
+      expect(calls.some((c) => c.args[1] === 'send-keys')).toBe(false);
+    }
+  });
+
+  it('a claude row on a ready prompt is prompted as before, and keeps its worktree', async () => {
+    const { runner, calls, worktrees } = createClaudeRunner({ text: CLAUDE_READY_TEXT });
+    const result = await dispatch({ ...claudeArgs, worktree: 'ct-3' }, claudeEnv(runner));
+    expect(result.status).not.toBe('trust');
+    expect(calls.some((c) => c.args[1] === 'prompt')).toBe(true);
+    expect(worktrees.size).toBe(1);
+  });
+});
