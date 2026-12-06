@@ -21,4 +21,17 @@ The user's standing complaint about how the Scene looks, and what was tried. Rel
 
 Branch `prototype-scale`, never to be merged, built on the main PC by agent `proto-scale` (pane `wK:p6`, tab "Lane B builders", worktree `~/projects/neoApp-prototype-scale`, `gemini-4-neon-medium`), brief `docs/agents/handoffs/briefs-2026-12-06/build-proto-scale.md`. Three variants on `/`, switched by `?variant=`: A "Pull back" (the camera leaves a large Earth and travels out along true proportions), B "Light ruler" (a pulse crosses the day's distances at the true speed of light in real time), C "From the rock" (the view from beside a NEO, Earth at its true apparent size). Started without asking the user first: a judgment call, logged in the session's handoff.
 
-The user's verdict on the variants goes here, dated, when there is one.
+## The user's direction, 2026-12-06 (before seeing the prototype run)
+
+Told what the three variants were, the user answered: "i don't see the three proposed variants as separate things i think the app should push to incorporate all three things not as variants but as a connect system of seamless transitions but thats large ask so how you break that up is for you". And: "the compressed distances thing probably is useful as tool we can leverage in the right moments like the mobile view but true proportions are something i love about learning about space and should be expressed."
+
+So, the user's decision: the Scene is one connected system with seamless transitions between the pull-back, the light ruler and the view from a NEO; true proportions are the main expression; compressed distances are a tool for chosen moments (the phone view was the user's example). How the work is split is the chief of staff's.
+
+The chief of staff's reading of what follows (not yet confirmed by the user):
+
+- The prototype's variants become three moments on one camera track through one true-proportion space, not a choice between them. The prototype is still worth looking at, for which moments work.
+- `docs/VISION.md` principle 2 lists "compressed distances" among the invented values. That wording no longer matches; changing the vision is the user's yes.
+- Queued tickets this overtakes: 22 (Earth's size by compressing harder), 20 (true scale as a toggle: the default and the toggle swap places), 13 (ride-along on the compressed curve: becomes the view from a NEO), 19 (the tour: becomes a trip along the track), 12 (the phone Scene: where compression is used). None of them should be built as filed before a spec for the connected system exists.
+- A proposed split, for the spec to confirm: (1) true-proportion scene values and depth handling, with the compressed curve kept as a named mode; (2) one camera track with a distance readout, scroll and keys moving along it; (3) the opening pull-back from Earth; (4) the light ruler as a layer of the overview; (5) the view from a NEO, stepping between NEOs; (6) the art pass (bloom, atmosphere, star backdrop, rocky NEO shapes); (7) the phone's compressed mode.
+
+The user's verdict on the running prototype goes here, dated, when there is one.
