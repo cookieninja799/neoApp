@@ -280,6 +280,17 @@
         "minAvailableAfterStartGiB": 1.5,
         "maxLoadPerCpu": 1
       }
+    },
+    "desktop-2o35kmv": {
+      "note": "linux (WSL2 Ubuntu 20.04 on the user's Windows main PC, host DESKTOP-2O35KMV), 12 CPUs, 15 GiB RAM given to WSL. Reached from omarchy with ssh pc.",
+      "dispatch": {
+        "trustSlotWaitMs": 60000,
+        "trustingTimeoutMs": 30000
+      },
+      "capacity": {
+        "minAvailableAfterStartGiB": 3,
+        "maxLoadPerCpu": 1
+      }
     }
   }
 }
