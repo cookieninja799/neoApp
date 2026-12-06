@@ -4,9 +4,12 @@ import { describe, expect, it } from "vitest";
 import type { Neo } from "@/lib/neo/types";
 import {
   EARTH_RADIUS,
+  MAX_DIRECTION_Y,
+  MAX_GLOW,
   MAX_NEO_DISTANCE,
   MAX_NEO_SIZE,
   MAX_NEO_SPEED,
+  MIN_GLOW,
   MIN_NEO_DISTANCE,
   MIN_NEO_SIZE,
   MIN_NEO_SPEED,
@@ -54,11 +57,12 @@ describe("mapNeosToSceneValues", () => {
     expect(result.map((v) => v.id).sort()).toEqual(["a", "b", "c"]);
   });
 
-  it("orders distances monotonically with Miss distance and breaks ties by id", () => {
+  it("orders distances monotonically with Miss distance (including inside the ring) and breaks ties by id", () => {
     const neos = [
       makeNeo({ id: "far", missDistanceLunar: 120 }),
       makeNeo({ id: "tie-b", missDistanceLunar: 5 }),
-      makeNeo({ id: "near", missDistanceLunar: 0.4 }),
+      makeNeo({ id: "inside-far", missDistanceLunar: 0.7 }),
+      makeNeo({ id: "inside-near", missDistanceLunar: 0.2 }),
       makeNeo({ id: "tie-a", missDistanceLunar: 5 }),
       makeNeo({ id: "moon", missDistanceLunar: 1 }),
     ];
@@ -66,7 +70,8 @@ describe("mapNeosToSceneValues", () => {
     const result = mapNeosToSceneValues(neos);
 
     expect(result.map((v) => v.id)).toEqual([
-      "near",
+      "inside-near",
+      "inside-far",
       "moon",
       "tie-a",
       "tie-b",
@@ -75,8 +80,9 @@ describe("mapNeosToSceneValues", () => {
 
     expect(result[0].distance).toBeLessThan(result[1].distance);
     expect(result[1].distance).toBeLessThan(result[2].distance);
-    expect(result[2].distance).toBe(result[3].distance);
-    expect(result[3].distance).toBeLessThan(result[4].distance);
+    expect(result[2].distance).toBeLessThan(result[3].distance);
+    expect(result[3].distance).toBe(result[4].distance);
+    expect(result[4].distance).toBeLessThan(result[5].distance);
   });
 
   it("places 1 lunar distance on the Moon's orbit ring, inside inside, and outside outside", () => {
@@ -149,6 +155,78 @@ describe("mapNeosToSceneValues", () => {
     expect(speeds[speeds.length - 1]).toBeGreaterThan(speeds[0]);
   });
 
+  it("is monotonic across thousands of sampled points for distance, size, and speed", () => {
+    // Distance sweep: 1000 points inside [0, 1), 500 closely around 1 LD, 1500 log-spaced outside (1, 1e6].
+    const distanceSamples: number[] = [];
+    for (let i = 0; i < 1000; i++) {
+      distanceSamples.push((i / 1000) * 0.999);
+    }
+    for (let i = 0; i <= 500; i++) {
+      distanceSamples.push(0.999 + (i / 500) * 0.002);
+    }
+    for (let i = 1; i <= 1500; i++) {
+      distanceSamples.push(Math.pow(10, (i / 1500) * 6));
+    }
+    distanceSamples.sort((a, b) => a - b);
+
+    const distanceNeos = distanceSamples.map((ld, idx) =>
+      makeNeo({ id: `d-${String(idx).padStart(4, "0")}`, missDistanceLunar: ld })
+    );
+    const distanceResults = mapNeosToSceneValues(distanceNeos);
+    for (let i = 1; i < distanceResults.length; i++) {
+      expect(distanceResults[i].distance).toBeGreaterThanOrEqual(
+        distanceResults[i - 1].distance
+      );
+    }
+    expect(distanceResults[distanceResults.length - 1].distance).toBeGreaterThan(
+      distanceResults[0].distance
+    );
+
+    // Size sweep: 2500 diameter midpoints from 0 to 1e6 meters.
+    const sizeNeos: Neo[] = [];
+    for (let i = 0; i <= 2500; i++) {
+      const diameter = i === 0 ? 0 : Math.pow(10, ((i - 1) / 2499) * 8 - 2);
+      sizeNeos.push(
+        makeNeo({
+          id: `sz-${String(i).padStart(4, "0")}`,
+          missDistanceLunar: i + 1,
+          estimatedDiameterMeters: { min: diameter * 0.7, max: diameter * 1.3 },
+        })
+      );
+    }
+    const sizeResults = mapNeosToSceneValues(sizeNeos);
+    for (let i = 1; i < sizeResults.length; i++) {
+      expect(sizeResults[i].size).toBeGreaterThanOrEqual(
+        sizeResults[i - 1].size
+      );
+    }
+    expect(sizeResults[sizeResults.length - 1].size).toBeGreaterThan(
+      sizeResults[0].size
+    );
+
+    // Speed sweep: 2500 speeds from 0 to 1e4 km/s.
+    const speedNeos: Neo[] = [];
+    for (let i = 0; i <= 2500; i++) {
+      const speed = i === 0 ? 0 : Math.pow(10, ((i - 1) / 2499) * 6 - 2);
+      speedNeos.push(
+        makeNeo({
+          id: `sp-${String(i).padStart(4, "0")}`,
+          missDistanceLunar: i + 1,
+          relativeSpeedKmPerSec: speed,
+        })
+      );
+    }
+    const speedResults = mapNeosToSceneValues(speedNeos);
+    for (let i = 1; i < speedResults.length; i++) {
+      expect(speedResults[i].speed).toBeGreaterThanOrEqual(
+        speedResults[i - 1].speed
+      );
+    }
+    expect(speedResults[speedResults.length - 1].speed).toBeGreaterThan(
+      speedResults[0].speed
+    );
+  });
+
   it("copies the Potentially hazardous flag straight through", () => {
     const result = mapNeosToSceneValues([
       makeNeo({ id: "pha", isPotentiallyHazardous: true }),
@@ -163,11 +241,29 @@ describe("mapNeosToSceneValues", () => {
   it("is deterministic: equal inputs give equal outputs and an id gives stable invented values", () => {
     const neoA = makeNeo({ id: "3576960", missDistanceLunar: 10 });
     const neoB = makeNeo({ id: "54016476", missDistanceLunar: 25 });
+    const neoC = makeNeo({ id: "2000433", missDistanceLunar: 3 });
 
-    const first = mapNeosToSceneValues([neoA, neoB]);
-    const second = mapNeosToSceneValues([neoB, neoA]);
+    const first = mapNeosToSceneValues([neoA, neoB, neoC]);
+    const second = mapNeosToSceneValues([neoC, neoB, neoA]);
 
     expect(first).toEqual(second);
+
+    // Putting the same id at different indexes in two distinct lists still gives identical invented values.
+    const atIndex0 = mapNeosToSceneValues([
+      makeNeo({ id: "3576960", missDistanceLunar: 0.5 }),
+      makeNeo({ id: "other-1", missDistanceLunar: 2 }),
+      makeNeo({ id: "other-2", missDistanceLunar: 8 }),
+    ]);
+    const atIndex2 = mapNeosToSceneValues([
+      makeNeo({ id: "other-3", missDistanceLunar: 0.2 }),
+      makeNeo({ id: "other-4", missDistanceLunar: 0.8 }),
+      makeNeo({ id: "3576960", missDistanceLunar: 50 }),
+    ]);
+    const target0 = atIndex0.find((v) => v.id === "3576960");
+    const target2 = atIndex2.find((v) => v.id === "3576960");
+    expect(target0?.invented).toEqual(target2?.invented);
+    expect(atIndex0.indexOf(target0!)).toBe(0);
+    expect(atIndex2.indexOf(target2!)).toBe(2);
 
     // Same id with different physical data still gets the exact same invented values.
     const neoAAltered = makeNeo({
@@ -178,15 +274,19 @@ describe("mapNeosToSceneValues", () => {
       isPotentiallyHazardous: true,
     });
     const [altered] = mapNeosToSceneValues([neoAAltered]);
-    expect(altered.invented).toEqual(first[0].invented);
+    expect(altered.invented).toEqual(target0?.invented);
 
-    // Direction is a unit vector and glow/shapeSeed are well-formed.
-    for (const item of first) {
+    // Direction is a unit vector within MAX_DIRECTION_Y and glow/shapeSeed are within module bounds.
+    const sampleIds = Array.from({ length: 100 }, (_, i) =>
+      makeNeo({ id: `neo-${i}`, missDistanceLunar: i + 1 })
+    );
+    for (const item of mapNeosToSceneValues(sampleIds)) {
       const { shapeSeed, glow, direction } = item.invented;
       expect(Number.isInteger(shapeSeed)).toBe(true);
       expect(shapeSeed).toBeGreaterThanOrEqual(0);
-      expect(glow).toBeGreaterThanOrEqual(0);
-      expect(glow).toBeLessThanOrEqual(1);
+      expect(glow).toBeGreaterThanOrEqual(MIN_GLOW);
+      expect(glow).toBeLessThanOrEqual(MAX_GLOW);
+      expect(Math.abs(direction.y)).toBeLessThanOrEqual(MAX_DIRECTION_Y);
       const length = Math.hypot(direction.x, direction.y, direction.z);
       expect(length).toBeCloseTo(1, 6);
     }

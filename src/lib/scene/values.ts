@@ -15,9 +15,9 @@ const OUTER_DISTANCE_HALF_POINT = 3; // ln(20) ≈ 3.0 -> 20 LD sits halfway bet
 const SIZE_HALF_POINT = 4.6; // ln(1 + 100) ≈ 4.6 -> 100 m sits at midpoint of size range
 const SPEED_HALF_POINT = 2.7; // ln(1 + 14) ≈ 2.7 -> 14 km/s sits at midpoint of speed range
 
-const MIN_GLOW = 0.25;
-const MAX_GLOW = 0.85;
-const MAX_DIRECTION_Y = 0.65;
+export const MIN_GLOW = 0.25;
+export const MAX_GLOW = 0.85;
+export const MAX_DIRECTION_Y = 0.65;
 
 export interface SceneDirection {
   readonly x: number;

@@ -33,5 +33,7 @@ Spec sections: Slice 4 ("The mapping from data to Scene values is a pure module"
 - **Tests-first red run (2026-12-06):** wrote `src/lib/scene/values.test.ts` importing from `@/lib/scene/values` and ran Vitest; failed with `Cannot find package '@/lib/scene/values'` before `src/lib/scene/values.ts` existed.
 - **Implementation notes:**
   - Pure module lives in `src/lib/scene/values.ts` (`mapNeosToSceneValues`, `NeoSceneValue`, `NeoInventedValues`, `SceneDirection`, and Scene-unit constants `EARTH_RADIUS`, `MIN_NEO_DISTANCE`, `MOON_ORBIT_RADIUS`, `MAX_NEO_DISTANCE`, `MIN_NEO_SIZE`, `MAX_NEO_SIZE`, `MIN_NEO_SPEED`, `MAX_NEO_SPEED`). Takes `Neo` from `src/lib/neo/types.ts` with no `three` or DOM imports.
-  - Seam-2 tests live in `src/lib/scene/values.test.ts` (10 tests).
+  - Seam-2 tests live in `src/lib/scene/values.test.ts` (11 tests).
   - Decided without the user: placed the module at `src/lib/scene/values.ts` (mirroring `src/lib/neo/day.ts`) and exported Scene-unit constants (`EARTH_RADIUS = 1`, `MOON_ORBIT_RADIUS = 6`, `MIN_NEO_DISTANCE = 1.6`, `MAX_NEO_DISTANCE = 18`, `MIN_NEO_SIZE = 0.08`, `MAX_NEO_SIZE = 0.42`, `MIN_NEO_SPEED = 0.08`, `MAX_NEO_SPEED = 0.65`) with a piecewise distance curve (linear inside `1 LD`, bounded log-rational `ln(d)/(ln(d)+3)` outside `1 LD`), bounded `log1p`-rational curves for diameter midpoint and speed, FNV-1a + Mulberry32 deterministic hash of `neo.id` for `invented` (`shapeSeed`, `glow`, unit-vector `direction`), and output sorted by `missDistanceLunar` ascending with `id` tie-breaker.
+- **For ticket 07:** the default view must frame at least `MAX_NEO_DISTANCE` Scene units.
+- **For ticket 07:** the output is sorted by Miss distance, so a consumer keys by id, never by index.
