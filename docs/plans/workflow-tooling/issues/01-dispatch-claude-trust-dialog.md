@@ -32,7 +32,7 @@ What to change:
 
 **Removes:** Nothing.
 
-**Status:** done (2026-12-06, on branch workflow-tooling-01, not merged)
+**Status:** done (2026-12-06, merged to master as c496ad7)
 
 - [x] Tests first, seen failing (in `.agents/workflow/tests/dispatch.test.ts`, on fake pane text, as the existing agy and Grok trust tests are):
   - `isWorkspaceTrustDialog` is true for a captured Claude Code dialog ("Is this a project you created or one you trust?", "Yes, I trust this folder", "No, exit"), and for the worktree variant ("This folder is part of the repository ... trusts that whole repository"), and still true for the existing Cursor, agy and Grok texts; it is false for ordinary Claude pane text (a ready prompt, a work log that mentions "trust").
