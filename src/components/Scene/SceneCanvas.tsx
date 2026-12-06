@@ -1,10 +1,18 @@
 "use client";
 
-import { Suspense, useMemo } from "react";
-import { Canvas } from "@react-three/fiber";
+import {
+  type ComponentRef,
+  type RefObject,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
+import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import type { Neo } from "@/lib/neo/types";
 import { mapNeosToSceneValues } from "@/lib/scene/values";
+import { computeFittedCamera, computeSceneFitRadius } from "./cameraFit";
 import {
   CAMERA_FOV,
   DEFAULT_CAMERA_POSITION,
@@ -24,12 +32,52 @@ export interface SceneCanvasProps {
   onClearSelection: () => void;
 }
 
+function CameraFitter({
+  fitRadius,
+  controlsRef,
+}: {
+  fitRadius: number;
+  controlsRef: RefObject<ComponentRef<typeof OrbitControls> | null>;
+}) {
+  const get = useThree((state) => state.get);
+  const size = useThree((state) => state.size);
+
+  useEffect(() => {
+    if (size.width <= 0 || size.height <= 0) return;
+
+    const fitted = computeFittedCamera({
+      aspect: size.width / size.height,
+      fovDeg: CAMERA_FOV,
+      fitRadius,
+    });
+
+    const { camera } = get();
+    camera.position.set(
+      fitted.position[0],
+      fitted.position[1],
+      fitted.position[2]
+    );
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+
+    const controls = controlsRef.current;
+    if (controls) {
+      controls.maxDistance = fitted.maxDistance;
+      controls.update();
+    }
+  }, [controlsRef, fitRadius, get, size.height, size.width]);
+
+  return null;
+}
+
 export default function SceneCanvas({
   neos,
   selectedNeoId,
   onSelectNeo,
   onClearSelection,
 }: SceneCanvasProps) {
+  const controlsRef = useRef<ComponentRef<typeof OrbitControls> | null>(null);
+
   const neosById = useMemo(() => {
     const map = new Map<string, Neo>();
     for (const neo of neos) {
@@ -39,6 +87,10 @@ export default function SceneCanvas({
   }, [neos]);
 
   const sceneValues = useMemo(() => mapNeosToSceneValues(neos), [neos]);
+  const fitRadius = useMemo(
+    () => computeSceneFitRadius(sceneValues),
+    [sceneValues]
+  );
 
   return (
     <Canvas
@@ -46,7 +98,7 @@ export default function SceneCanvas({
         position: DEFAULT_CAMERA_POSITION,
         fov: CAMERA_FOV,
         near: 0.1,
-        far: 400,
+        far: 600,
       }}
       dpr={[1, 2]}
       onPointerMissed={() => onClearSelection()}
@@ -91,7 +143,10 @@ export default function SceneCanvas({
         })}
       </group>
 
+      <CameraFitter fitRadius={fitRadius} controlsRef={controlsRef} />
+
       <OrbitControls
+        ref={controlsRef}
         makeDefault
         enablePan={false}
         enableDamping

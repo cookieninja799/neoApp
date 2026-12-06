@@ -195,56 +195,61 @@ function SceneView({
         )}
       </div>
 
-      {/* Top overlay: Title, date, stored-day notice (left) and accessible list trigger (right) */}
-      <header className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-2 sm:inset-x-4 sm:top-4">
-        <div className="pointer-events-auto max-w-[min(24rem,calc(100vw-10.5rem))] rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-2 backdrop-blur-md sm:max-w-md sm:px-4 sm:py-2.5">
-          <h1 className="text-base font-semibold leading-tight tracking-tight text-slate-50 sm:text-lg">
-            {overlay.title}
-          </h1>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-200 sm:text-sm">
-            <span data-testid="overlay-date">{overlay.dateLabel}</span>
-            <span aria-hidden="true" className="hidden text-slate-400 sm:inline">
-              ·
-            </span>
-            <span data-testid="overlay-count">
-              {overlay.countLabel}
-              <TagBadge tag="NASA" />
-            </span>
-          </p>
-          {overlay.sourceNotice && (
+      {/* Top overlay: Title, date, stored-day notice (left), accessible list trigger (right), and empty-day sentence below */}
+      <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-col gap-2 sm:inset-x-4 sm:top-4">
+        <header className="flex items-start justify-between gap-2">
+          <div className="pointer-events-auto max-w-[min(24rem,calc(100vw-10.5rem))] rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-2 backdrop-blur-md sm:max-w-md sm:px-4 sm:py-2.5">
+            <h1 className="text-base font-semibold leading-tight tracking-tight text-slate-50 sm:text-lg">
+              {overlay.title}
+            </h1>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-200 sm:text-sm">
+              <span data-testid="overlay-date">{overlay.dateLabel}</span>
+              <span
+                aria-hidden="true"
+                className="hidden text-slate-400 sm:inline"
+              >
+                ·
+              </span>
+              <span data-testid="overlay-count">
+                {overlay.countLabel}
+                <TagBadge tag="NASA" />
+              </span>
+            </p>
+            {overlay.sourceNotice && (
+              <p
+                role="status"
+                data-testid="stored-day-notice"
+                className="mt-1.5 rounded border border-slate-700 bg-slate-900/95 px-2.5 py-1 text-xs leading-snug text-slate-100"
+              >
+                {overlay.sourceNotice}
+              </p>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setListOpen((open) => !open)}
+            aria-expanded={listOpen}
+            aria-controls="accessible-neo-list-drawer"
+            className="pointer-events-auto shrink-0 whitespace-nowrap rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-2 text-xs font-medium text-slate-100 backdrop-blur-md transition-colors hover:border-slate-500 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:px-3.5 sm:text-sm"
+          >
+            {listOpen ? "Hide list" : "Today's NEOs list"}
+          </button>
+        </header>
+
+        {/* Empty-day calm sentence (in flow below header so it never collides with the title card) */}
+        {overlay.emptyDaySentence && (
+          <div className="flex justify-center">
             <p
               role="status"
-              data-testid="stored-day-notice"
-              className="mt-1.5 rounded border border-slate-700 bg-slate-900/95 px-2.5 py-1 text-xs leading-snug text-slate-100"
+              data-testid="empty-day-notice"
+              className="rounded-lg border border-slate-700/80 bg-slate-950/90 px-4 py-2 text-center text-xs text-slate-100 backdrop-blur-md sm:text-sm"
             >
-              {overlay.sourceNotice}
+              {overlay.emptyDaySentence}
             </p>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setListOpen((open) => !open)}
-          aria-expanded={listOpen}
-          aria-controls="accessible-neo-list-drawer"
-          className="pointer-events-auto shrink-0 whitespace-nowrap rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-2 text-xs font-medium text-slate-100 backdrop-blur-md transition-colors hover:border-slate-500 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:px-3.5 sm:text-sm"
-        >
-          {listOpen ? "Hide list" : "Today's NEOs list"}
-        </button>
-      </header>
-
-      {/* Empty-day calm sentence */}
-      {overlay.emptyDaySentence && (
-        <div className="pointer-events-none absolute inset-x-4 top-24 z-10 flex justify-center sm:top-28">
-          <p
-            role="status"
-            data-testid="empty-day-notice"
-            className="rounded-lg border border-slate-700/80 bg-slate-950/90 px-4 py-2 text-center text-xs text-slate-100 backdrop-blur-md sm:text-sm"
-          >
-            {overlay.emptyDaySentence}
-          </p>
-        </div>
-      )}
+          </div>
+        )}
+      </div>
 
       {/* Keyboard- and screen-reader-reachable Today's NEOs list overlay */}
       {listOpen && (

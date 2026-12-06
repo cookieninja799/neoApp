@@ -30,3 +30,5 @@ Spec sections: Slice 7 (all), Stories 30 to 34, Further Notes (the history note:
 - [ ] `./wf check` passes; the report lists the `npm audit` findings.
 
 ## Comments
+
+- Ticket 10 already replaced the page title and description in `src/app/layout.tsx` (from "Create Next App"); check them here (and add Open Graph metadata if cheap) instead of redoing them.
