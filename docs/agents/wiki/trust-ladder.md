@@ -1,0 +1,72 @@
+# Trust ladder
+
+For each role, how much of the work can be delegated to an Assignment row and how much the user (or a chief of staff) needs to stay in the loop. What gets trusted is the **agentic harness** running a model inside this repo's environment (role cards, checks, reviews), so the ladder's unit is a harness-and-model pair: one Assignment row, not a model name. The ladder has to work within the user's own subscriptions and their limits.
+
+## The rules (carried over 2026-12-06)
+
+Every local row in [assignment.json](../assignment.json) carries a **rung**: `trial`, `supervised`, `standard` or `trusted`, defined by the checking and visibility around its work. Each role card's **Rungs** section says what a rung means for that role.
+
+- A row earns a promotion proposal after 5 clean landed tickets at its rung. The user decides.
+- An escape, a "May not touch" breach or a skipped check demotes it one rung immediately. The chief of staff decides, and tells the user.
+- A new harness passes the onboarding checklist below and enters at `trial`.
+- A lower-effort sibling of an existing row starts one rung below it.
+- Being slow never demotes. Speed bears on staffing only when quota is equal.
+- These rungs were earned in another repo. Here they are a starting point: the user confirms or lowers each row's rung in the first working sessions, and the tally below starts at 0.
+
+## Rung we are on
+
+The environment itself has a rung: how much work may run where the user cannot watch it. The starting rule is on the [chief-of-staff card](../roles/chief-of-staff.md#work-the-user-can-see): every delegated builder gets a labeled Herdr pane; small background subagents of the chief of staff are fine. "Not verbose, but not hidden." Loosening this is a rung up, and the user's call. Record it here, dated, with their words.
+
+## Row tally
+
+Updated by whoever lands a ticket built or reviewed by a row below `trusted` (Coordinator or chief of staff). Seeded 2026-12-06 from [assignment.json](../assignment.json).
+
+| Row (role / harness / model / effort) | Rung | Clean landings since last move | Date of last move |
+|---|---|---|---|
+| `chief-of-staff` / `claude` / `opus` / `default` | `trusted` | 0 | 2026-12-06 |
+| `chief-of-staff` / `claude` / `claude-fable-5-2` / `default` | `trusted` | 0 | 2026-12-06 |
+| `chief-of-staff` / `agy` / `gemini-4-neon-medium` / `medium` | `supervised` | 0 | 2026-12-06 |
+| `builder` / `agy` / `gemini-4-neon-medium` / `medium` | `standard` | 0 | 2026-12-06 |
+| `builder` / `claude` / `sonnet` / `default` | `standard` | 0 | 2026-12-06 |
+| `builder` / `grok` / `grok-4.7` / `medium` | `supervised` | 0 | 2026-12-06 |
+| `builder` / `agy` / `gemini-4-neon-low` / `low` | `supervised` | 0 | 2026-12-06 |
+| `builder` / `claude` / `opus` / `medium` | `trusted` | 0 | 2026-12-06 |
+| `standards-review` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
+| `standards-review` / `claude` / `sonnet` / `default` | `trusted` | 0 | 2026-12-06 |
+| `standards-review` / `agy` / `gemini-4-hydrogen-low` / `low` | `supervised` | 0 | 2026-12-06 |
+| `standards-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 0 | 2026-12-06 |
+| `standards-review` / `grok` / `grok-4.7` / `low` | `supervised` | 0 | 2026-12-06 |
+| `spec-review` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
+| `spec-review` / `claude` / `sonnet` / `default` | `trusted` | 0 | 2026-12-06 |
+| `spec-review` / `agy` / `gemini-4-hydrogen-low` / `low` | `supervised` | 0 | 2026-12-06 |
+| `spec-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 0 | 2026-12-06 |
+| `spec-review` / `grok` / `grok-4.7` / `low` | `supervised` | 0 | 2026-12-06 |
+| `researcher` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
+| `researcher` / `grok` / `grok-4.7` / `medium` | `supervised` | 0 | 2026-12-06 |
+
+## Escapes
+
+Problems found after landing that reviews should have caught. Record both the builder row and the reviewer row that missed it, and the demotion made.
+
+| Date | Ticket | Builder row | Reviewer row that missed it | Demotion made |
+|---|---|---|---|---|
+
+## Onboarding a new harness
+
+Treat a new harness like a consultant who just joined: it does not know how this project or its workflow works, so an early comparison measures ramp-up as much as ability. Compare a harness against its own earlier runs, not only against the incumbent, and count onboarding work (retros of its builds, briefs it writes) as investment.
+
+1. Research the harness from its own primary sources, by the harness itself in a visible pane: what it reads (`AGENTS.md`, `.agents/skills`), its permission model, its headless flags, how its model and effort are set. File it under `docs/research/`.
+2. Write its traps under [models.md](../models.md), "How to set the model".
+3. Give it a read-only profile for reviews and a build profile, and note where they live.
+4. Run one replay of a small landed ticket at `trial`, beside the row it would replace. Retro that run for "couldn't find X".
+5. The user decides the rows and their rungs. Add them to the Assignment and the tally.
+
+Use each harness for what it is uniquely good at; don't write one off for missing our criteria. The ladder rates rows per role, so a harness weaker as a builder can still be first choice for a role that fits its strengths.
+
+## Caveat: the environment has a shape
+
+The comparisons start from whichever harness wrote the briefs, the cards and most reviews. Its prompting may favour its own models in ways nobody notices, so a home win is weaker evidence than it looks. Ways to offset it: a judge from another provider; let a model's own harness rewrite the brief for its builders; alternate which harness writes a head-to-head brief.
+
+## Evidence so far (dated; add rows, never rewrite)
+
+- 2026-12-06: installed. No evidence in this repo yet.

@@ -1,0 +1,189 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./wf push)",
+      "Bash(./wf land *)",
+      "Bash(./wf preflight)",
+      "Bash(./wf plan:next)",
+      "Bash(./wf pull)",
+      "Bash(./wf check*)",
+      "Bash(./wf baseline*)",
+      "Bash(mkdir *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git rev-parse *)",
+      "Bash(git rev-list *)",
+      "Bash(git merge-base *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(tail *)",
+      "Bash(head *)",
+      "Bash(grep *)",
+      "Bash(cat *)",
+      "Edit(./**)",
+      "Write(./**)"
+    ],
+    "ask": [
+      "Edit(.claude/settings.json)",
+      "Write(.claude/settings.json)",
+      "Edit(.git/**)",
+      "Write(.git/**)",
+      "Edit(.env*)",
+      "Write(.env*)",
+      "Edit(.claude/**)",
+      "Write(.claude/**)",
+      "Edit(.githooks/**)",
+      "Write(.githooks/**)",
+      "Bash(cat .env*)",
+      "Bash(cat *.env*)",
+      "Bash(grep .env*)",
+      "Bash(grep *.env*)",
+      "Bash(head .env*)",
+      "Bash(head *.env*)",
+      "Bash(tail .env*)",
+      "Bash(tail *.env*)",
+      "Bash(cat ~/*)",
+      "Bash(cat * ~/*)",
+      "Bash(grep ~/*)",
+      "Bash(grep * ~/*)",
+      "Bash(head ~/*)",
+      "Bash(head * ~/*)",
+      "Bash(tail ~/*)",
+      "Bash(tail * ~/*)",
+      "Bash(./wf land -*)",
+      "Bash(./wf land * -*)",
+      "Bash(./wf land *$*)",
+      "Bash(./wf land *`*)"
+    ],
+    "deny": [
+      "Bash(git reset --hard*)",
+      "Bash(rm -rf*)",
+      "Bash(git commit *--am*)",
+      "Bash(git commit *--no-v*)",
+      "Bash(git commit -n*)",
+      "Bash(git commit *-an)",
+      "Bash(git commit *-an *)",
+      "Bash(git commit *-anm)",
+      "Bash(git commit *-anm *)",
+      "Bash(git commit -nm*)",
+      "Bash(git commit -qnm*)",
+      "Bash(git commit *-F)",
+      "Bash(git commit *-F *)",
+      "Bash(git commit --file*)",
+      "Bash(git diff *--output*)",
+      "Bash(git log *--output*)",
+      "Bash(git show *--output*)",
+      "Bash(git diff *--no-index*)",
+      "Bash(git diff * /*)",
+      "Bash(git diff * ~*)",
+      "Bash(git add *-f *)",
+      "Bash(git add *-f)",
+      "Bash(git add *-Af)",
+      "Bash(git add *-Af *)",
+      "Bash(git add *--forc*)",
+      "Bash(git status*| sh*)",
+      "Bash(git status*| bash*)",
+      "Bash(git status*| zsh*)",
+      "Bash(git status*|sh*)",
+      "Bash(git status*|bash*)",
+      "Bash(git status*|zsh*)",
+      "Bash(git diff*| sh*)",
+      "Bash(git diff*| bash*)",
+      "Bash(git diff*| zsh*)",
+      "Bash(git diff*|sh*)",
+      "Bash(git diff*|bash*)",
+      "Bash(git diff*|zsh*)",
+      "Bash(git log*| sh*)",
+      "Bash(git log*| bash*)",
+      "Bash(git log*| zsh*)",
+      "Bash(git log*|sh*)",
+      "Bash(git log*|bash*)",
+      "Bash(git log*|zsh*)",
+      "Bash(git show*| sh*)",
+      "Bash(git show*| bash*)",
+      "Bash(git show*| zsh*)",
+      "Bash(git show*|sh*)",
+      "Bash(git show*|bash*)",
+      "Bash(git show*|zsh*)",
+      "Bash(git add*| sh*)",
+      "Bash(git add*| bash*)",
+      "Bash(git add*| zsh*)",
+      "Bash(git add*|sh*)",
+      "Bash(git add*|bash*)",
+      "Bash(git add*|zsh*)",
+      "Bash(git commit*| sh*)",
+      "Bash(git commit*| bash*)",
+      "Bash(git commit*| zsh*)",
+      "Bash(git commit*|sh*)",
+      "Bash(git commit*|bash*)",
+      "Bash(git commit*|zsh*)",
+      "Bash(git rev-parse*| sh*)",
+      "Bash(git rev-parse*| bash*)",
+      "Bash(git rev-parse*| zsh*)",
+      "Bash(git rev-parse*|sh*)",
+      "Bash(git rev-parse*|bash*)",
+      "Bash(git rev-parse*|zsh*)",
+      "Bash(git rev-list*| sh*)",
+      "Bash(git rev-list*| bash*)",
+      "Bash(git rev-list*| zsh*)",
+      "Bash(git rev-list*|sh*)",
+      "Bash(git rev-list*|bash*)",
+      "Bash(git rev-list*|zsh*)",
+      "Bash(git merge-base*| sh*)",
+      "Bash(git merge-base*| bash*)",
+      "Bash(git merge-base*| zsh*)",
+      "Bash(git merge-base*|sh*)",
+      "Bash(git merge-base*|bash*)",
+      "Bash(git merge-base*|zsh*)",
+      "Bash(./wf land*| sh*)",
+      "Bash(./wf land*| bash*)",
+      "Bash(./wf land*| zsh*)",
+      "Bash(./wf land*|sh*)",
+      "Bash(./wf land*|bash*)",
+      "Bash(./wf land*|zsh*)"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.agents/workflow/context-size.mjs"],
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.agents/workflow/command-shape-hook.mjs"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.agents/workflow/session-preflight-hook.mjs"],
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

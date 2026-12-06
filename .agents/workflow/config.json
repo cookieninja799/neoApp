@@ -1,0 +1,63 @@
+{
+  "$comment": "Settings the ./wf commands read. Edit here; nothing else in .agents/workflow names this repo. docs/agents/environments.md says what each part is for.",
+  "kitVersion": "0.1.0",
+  "repo": "neoApp",
+  "trunk": "master",
+  "remote": "origin",
+  "author": {
+    "name": "cookieninja799",
+    "email": "thommy799@gmail.com"
+  },
+  "check": {
+    "install": "npm ci",
+    "steps": [
+      {
+        "name": "typecheck",
+        "cmd": "npx tsc --noEmit -p .",
+        "preCommit": true
+      },
+      {
+        "name": "lint",
+        "cmd": "npm run lint",
+        "preCommit": true
+      },
+      {
+        "name": "build",
+        "cmd": "npm run build"
+      }
+    ]
+  },
+  "secretsFiles": [
+    ".env.local"
+  ],
+  "runSchedule": {
+    "timeZone": "America/New_York",
+    "starts": [],
+    "marginMinutes": 15,
+    "allowanceMinutes": 120
+  },
+  "herdr": {
+    "workspace": "neoApp"
+  },
+  "handoffLintFrom": "2026-12-06",
+  "smartZoneTokens": 150000,
+  "preflight": {
+    "ports": [
+      {
+        "port": 3000,
+        "label": "next dev"
+      }
+    ],
+    "env": {
+      "file": ".env.local",
+      "required": [
+        "NEXT_PUBLIC_NASA_API_KEY"
+      ],
+      "optional": [
+        "NEXT_PUBLIC_HORIZONS_API_KEY"
+      ]
+    },
+    "nodeMajor": null,
+    "peers": []
+  }
+}

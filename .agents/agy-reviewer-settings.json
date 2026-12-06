@@ -1,0 +1,25 @@
+{
+  "agentMode": "plan",
+  "enableTerminalSandbox": false,
+  "permissions": {
+    "allow": [
+      "command(git diff)",
+      "command(git log)",
+      "command(git show)",
+      "command(git status)",
+      "command(git merge-base)",
+      "command(git rev-parse)",
+      "command(cat)",
+      "command(rg)",
+      "command(ls)",
+      "command(head)",
+      "command(tail)",
+      "command(wc)"
+    ],
+    "deny": [
+      "write_file(*)",
+      "command(regex:^git (diff|log|show) .*--output.*$)",
+      "command(regex:^rg .*--pre.*$)"
+    ]
+  }
+}

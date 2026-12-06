@@ -1,0 +1,229 @@
+{
+  "$comment": "The Assignment: which harness, model and effort fill each role, per context, plus per-machine settings. The rules for using it are in models.md (beside this file), including the swap checklist. Each role is a card in docs/agents/roles/<role>.md. A role's first row is its default; any further row says `when` it applies. Effort `default` means the harness's own default. An agy (Antigravity) row's effort is its model slug's suffix: dispatch passes the slug only, and the loader refuses a row where the two disagree. A grok (Grok Build) row uses a bare model slug plus a separate `effort` field. Every local row carries a `rung` (trial, supervised, standard, trusted); routine rows carry none. A local standards-review or spec-review row carries `reviews` (the builder providers it may review: anthropic, google, xai, openai); the loader refuses a list that contains the row's own provider. A local builder row on the chief of staff's provider carries `userPick: true`, or `chiefMayPick: true` when it is a different model than the chief of staff's own. Loader: .agents/workflow/assignment.ts. These rows and rungs were carried over from the repo this workflow was proven in: the user confirms or changes them here (wiki/trust-ladder.md).",
+  "families": ["opus", "sonnet", "haiku"],
+  "retiredModels": [],
+  "notes": {
+    "routine.coordinator": "Also set in the routine's own settings, not only here: a swap updates both (models.md, the swap checklist). RUNS.md's \"Models:\" line shows a mismatch.",
+    "rungs": "Every local row carries a rung (workflow.md, \"Words\"; wiki/trust-ladder.md). Routine rows carry none: a scheduled routine is one provider and sits outside the ladder."
+  },
+  "contexts": {
+    "routine": {
+      "coordinator": {
+        "harness": "claude",
+        "model": "opus",
+        "effort": "default",
+        "note": "The routine's own session: picks the ticket, runs ./wf check, decides the landing, writes RUNS.md."
+      },
+      "builder": {
+        "harness": "claude",
+        "model": "opus",
+        "effort": "default",
+        "note": "One subagent per ticket: implement-ticket, with tdd inside it."
+      },
+      "standards-review": [
+        {
+          "harness": "claude",
+          "model": "haiku",
+          "effort": "default",
+          "note": "A reviewer the builder starts: code-review's Standards axis."
+        },
+        {
+          "harness": "claude",
+          "model": "sonnet",
+          "effort": "default",
+          "when": "the ticket opens a one-way door (a review never uses the builder's model)"
+        }
+      ],
+      "spec-review": {
+        "harness": "claude",
+        "model": "sonnet",
+        "effort": "default",
+        "note": "A reviewer the builder starts: code-review's Spec axis (the ticket and its spec). A one-way door also runs here."
+      },
+      "researcher": {
+        "harness": "claude",
+        "model": "haiku",
+        "effort": "default",
+        "note": "Wide code searches, in a subagent."
+      }
+    },
+    "local": {
+      "chief-of-staff": [
+        {
+          "harness": "claude",
+          "model": "opus",
+          "effort": "default",
+          "rung": "trusted",
+          "note": "The session the user talks to. Also coordinates, and takes complex or long-running work."
+        },
+        {
+          "harness": "claude",
+          "model": "claude-fable-5-2",
+          "effort": "default",
+          "rung": "trusted",
+          "when": "the user starts the chief of staff on this model",
+          "note": "Lands a reviewed ticket that is not a one-way door without asking; a one-way door still waits for the user's yes. Starts spawned sessions with an explicit --model."
+        },
+        {
+          "harness": "agy",
+          "model": "gemini-4-neon-medium",
+          "effort": "medium",
+          "rung": "supervised",
+          "when": "the user starts the chief of staff in Antigravity",
+          "note": "At supervised it dispatches, files tickets and starts reviews, lands only with the user's yes, and never edits the Assignment or any rung."
+        }
+      ],
+      "builder": [
+        {
+          "harness": "agy",
+          "model": "gemini-4-neon-medium",
+          "effort": "medium",
+          "rung": "standard",
+          "note": "The default builder under a Claude chief of staff, so builds and reviews sit on different providers. An Antigravity agent in a Herdr pane, started by ./wf dispatch with the profile .agents/agy-settings.json."
+        },
+        {
+          "harness": "claude",
+          "model": "sonnet",
+          "effort": "default",
+          "rung": "standard",
+          "chiefMayPick": true,
+          "when": "the default builder has no usage left or is not installed on this machine, or the ticket is too broad or risky for a supervised row; the chief of staff may pick it without asking",
+          "note": "A Claude Code agent in a Herdr pane."
+        },
+        {
+          "harness": "grok",
+          "model": "grok-4.7",
+          "effort": "medium",
+          "rung": "supervised",
+          "when": "narrow tickets that name exact files and steps",
+          "note": "Supervised: checked by the strongest review row plus an extra adversarial reviewer."
+        },
+        {
+          "harness": "agy",
+          "model": "gemini-4-neon-low",
+          "effort": "low",
+          "rung": "supervised",
+          "when": "small, well-specified tickets, to save quota",
+          "note": "One rung below its medium sibling (the lower-effort sibling rule)."
+        },
+        {
+          "harness": "claude",
+          "model": "opus",
+          "effort": "medium",
+          "rung": "trusted",
+          "userPick": true,
+          "when": "the user picks it for a batch, or the chief of staff runs on another provider; broad or risky tickets such as a one-way door",
+          "note": "A Claude Code agent in a Herdr pane. Its reviews go to rows on another provider."
+        }
+      ],
+      "standards-review": [
+        {
+          "harness": "claude",
+          "model": "haiku",
+          "effort": "default",
+          "rung": "trusted",
+          "reviews": ["google", "xai", "openai"],
+          "when": "a simple review of a build from another provider; a subagent or a Herdr pane"
+        },
+        {
+          "harness": "claude",
+          "model": "sonnet",
+          "effort": "default",
+          "rung": "trusted",
+          "reviews": ["google", "xai", "openai"],
+          "when": "a more complicated review, or a one-way door (which gets at least this), of a build from another provider"
+        },
+        {
+          "harness": "agy",
+          "model": "gemini-4-hydrogen-low",
+          "effort": "low",
+          "rung": "supervised",
+          "reviews": ["anthropic", "xai", "openai"],
+          "when": "a simple review of a build from another provider",
+          "note": "Headless and read-only: agy -p with .agents/agy-reviewer-settings.json (models.md)."
+        },
+        {
+          "harness": "agy",
+          "model": "gemini-4-hydrogen-medium",
+          "effort": "medium",
+          "rung": "supervised",
+          "reviews": ["anthropic", "xai", "openai"],
+          "when": "a more complicated review, or a one-way door, of a build from another provider",
+          "note": "Headless and read-only: agy -p with .agents/agy-reviewer-settings.json (models.md)."
+        },
+        {
+          "harness": "grok",
+          "model": "grok-4.7",
+          "effort": "low",
+          "rung": "supervised",
+          "reviews": ["anthropic", "google", "openai"],
+          "when": "a lightweight review of a build from another provider; its findings count only next to a Standard-or-above reviewer's",
+          "note": "Headless and read-only (models.md, \"How to set the model\")."
+        }
+      ],
+      "spec-review": [
+        {
+          "harness": "claude",
+          "model": "haiku",
+          "effort": "default",
+          "rung": "trusted",
+          "reviews": ["google", "xai", "openai"],
+          "when": "a simple review of a build from another provider; a subagent or a Herdr pane"
+        },
+        {
+          "harness": "claude",
+          "model": "sonnet",
+          "effort": "default",
+          "rung": "trusted",
+          "reviews": ["google", "xai", "openai"],
+          "when": "a more complicated review, or a one-way door (which gets at least this), of a build from another provider"
+        },
+        {
+          "harness": "agy",
+          "model": "gemini-4-hydrogen-low",
+          "effort": "low",
+          "rung": "supervised",
+          "reviews": ["anthropic", "xai", "openai"],
+          "when": "a simple review of a build from another provider",
+          "note": "Headless and read-only: agy -p with .agents/agy-reviewer-settings.json (models.md)."
+        },
+        {
+          "harness": "agy",
+          "model": "gemini-4-hydrogen-medium",
+          "effort": "medium",
+          "rung": "supervised",
+          "reviews": ["anthropic", "xai", "openai"],
+          "when": "a more complicated review, or a one-way door, of a build from another provider",
+          "note": "Headless and read-only: agy -p with .agents/agy-reviewer-settings.json (models.md)."
+        },
+        {
+          "harness": "grok",
+          "model": "grok-4.7",
+          "effort": "low",
+          "rung": "supervised",
+          "reviews": ["anthropic", "google", "openai"],
+          "when": "a lightweight review of a build from another provider; its findings count only next to a Standard-or-above reviewer's",
+          "note": "Headless and read-only (models.md, \"How to set the model\")."
+        }
+      ],
+      "researcher": [
+        {
+          "harness": "claude",
+          "model": "haiku",
+          "effort": "default",
+          "rung": "trusted",
+          "note": "Wide code searches and primary-source lookups, as a background subagent of the chief of staff."
+        },
+        {
+          "harness": "grok",
+          "model": "grok-4.7",
+          "effort": "medium",
+          "rung": "supervised",
+          "when": "web research that benefits from posts and discussion as well as primary sources, in a Herdr pane",
+          "note": "Writes one file in docs/research/; posts are leads, cited as such, not primary sources."
+        }
+      ]
+    }
+  },
+  "machines": {}
+}

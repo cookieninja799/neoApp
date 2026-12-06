@@ -1,0 +1,51 @@
+{
+  "families": ["opus", "sonnet", "haiku"],
+  "retiredModels": ["old-model-1"],
+  "notes": {
+    "routine.coordinator": "Also set in the routine's settings."
+  },
+  "contexts": {
+    "routine": {
+      "coordinator": { "harness": "claude", "model": "opus", "effort": "default" },
+      "builder": { "harness": "claude", "model": "opus", "effort": "default" }
+    },
+    "local": {
+      "chief-of-staff": {
+        "harness": "claude",
+        "model": "opus",
+        "effort": "default",
+        "rung": "trusted"
+      },
+      "builder": [
+        {
+          "harness": "cursor",
+          "model": "gemini-fixture-medium",
+          "effort": "medium",
+          "fallback": { "model": "fixture-grok-medium", "when": "Cursor usage runs low", "inUse": true }
+        },
+        {
+          "harness": "cursor",
+          "model": "gemini-fixture-low",
+          "effort": "low",
+          "when": "a small ticket",
+          "fallback": { "model": "fixture-grok-low", "when": "Cursor usage runs low", "inUse": true }
+        }
+      ],
+      "review": [
+        { "harness": "claude", "model": "haiku", "effort": "default", "when": "a simple review", "rung": "trusted" },
+        { "harness": "claude", "model": "sonnet", "effort": "default", "when": "a one-way door", "rung": "trusted" }
+      ],
+      "runtime-check": { "harness": "cursor", "model": "grok-fixture-medium", "effort": "medium" }
+    }
+  },
+  "machines": {
+    "laptop": {
+      "dispatch": { "trustSlotWaitMs": 60000, "trustingTimeoutMs": 30000 },
+      "capacity": { "minAvailableAfterStartGiB": 1.5, "maxLoadPerCpu": 1 }
+    },
+    "desktop": {
+      "dispatch": { "trustSlotWaitMs": 45000, "trustingTimeoutMs": 20000 },
+      "capacity": { "minAvailableAfterStartGiB": 1.5, "maxLoadPerCpu": 1 }
+    }
+  }
+}

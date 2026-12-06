@@ -1,0 +1,6 @@
+{
+  "name": "workflow-tooling",
+  "private": true,
+  "type": "module",
+  "description": "The ./wf commands. This file only marks the folder as ES modules, whatever the repo's own package.json says. No dependencies: Node 22.18 or later and git."
+}

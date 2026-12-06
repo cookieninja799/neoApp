@@ -1,0 +1,7 @@
+{
+  "agentMode": "auto",
+  "enableTerminalSandbox": true,
+  "permissions": {
+    "deny": ["read_file(~/.gemini/antigravity-cli/antigravity-oauth-token)"]
+  }
+}

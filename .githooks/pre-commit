@@ -1,0 +1,24 @@
+#!/bin/sh
+# The pre-commit hook, installed by `./wf hooks` (core.hooksPath = .githooks). It runs .agents/workflow/pre-commit.mjs:
+# the plan check and the agent files check always; the repo steps marked preCommit in .agents/workflow/config.json
+# only when something outside docs/ is staged; never the full check.
+#
+# No Node, no block: a commit through a git that has no Node on its PATH warns and lets the commit through;
+# `./wf push` runs the checks before anything is pushed.
+# Never skip a refusal with --no-verify: fix what it names and commit again.
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: Node isn't on the PATH, so the plan check, agent files check and repo steps were skipped for this commit." >&2
+  echo "pre-commit: ./wf push runs them before anything is pushed." >&2
+  exit 0
+fi
+# The checks import TypeScript directly, which needs Node's type stripping (22.18 and later): an older Node steps
+# aside the same way rather than failing on the import.
+if ! node -e 'process.exit(process.features.typescript ? 0 : 1)' 2>/dev/null; then
+  echo "pre-commit: Node $(node --version) can't run the hook's TypeScript (it needs 22.18 or later), so its checks were skipped." >&2
+  echo "pre-commit: ./wf push runs them before anything is pushed." >&2
+  exit 0
+fi
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+exec node .agents/workflow/pre-commit.mjs

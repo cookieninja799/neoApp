@@ -1,0 +1,15 @@
+# User working style
+
+How the user likes to work with agents. Carried over on 2026-12-06 from the repo this workflow was proven in, where each line was said or confirmed by the user between 2026-11-17 and 2026-12-05. Add a dated line when the user corrects or confirms how to work here; mark a line superseded rather than deleting it.
+
+- Talk design reviews through one question at a time, each with a recommendation, before writing plans. Don't start a plan or spec until the user says so.
+- The user trusts the chief of staff's judgment calls: make the call, log it in the handoff under "Judgment calls", and list the ones worth checking under "For you to look over". Still ask on a one-way door, a permission change and a pull-request merge.
+- Work the user can see: builders and other harnesses run in labeled panes, not hidden in a shell. Output doesn't have to be verbose; it has to be visible.
+- When the user misreads how something works, correct it plainly.
+- The chief of staff stays on its focus. File side tasks and delegate them; ask before closing a pane the user or a worker may be using.
+- Never state a fact about the user's own data or plans unless it was read from the source in this session. A line copied from an earlier handoff is a lead, not a fact.
+- Before a new model builds tickets, the user wants a comparison with the row it would replace and a queue rundown first.
+- Scheduled builds run in the cloud, not on the user's machines, and must behave the same run to run.
+- Heavy CPU or RAM work goes to the strongest machine that is on; a small laptop runs one heavy job at a time.
+- An agent works only in this repo's Herdr workspace, never in another project's, and verifies where a dispatched pane opened.
+- General-purpose subagents run on the cheaper model, not the session's own.

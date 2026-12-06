@@ -36,5 +36,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-
-
+# workflow-setup
+.agents/workflow/check-results/
+.agents/workflow/*.lock

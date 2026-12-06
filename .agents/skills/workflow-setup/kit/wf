@@ -1,0 +1,17 @@
+#!/bin/sh
+# ./wf <command>: the one entry point to the workflow scripts in .agents/workflow/. It checks that Node can run
+# them (they import TypeScript directly, which needs Node 22.18 or later) and hands over to cli.mjs.
+# `./wf help` lists the commands.
+
+dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "wf: Node isn't on the PATH. The workflow scripts need Node 22.18 or later." >&2
+  exit 1
+fi
+if ! node -e 'process.exit(process.features.typescript ? 0 : 1)' 2>/dev/null; then
+  echo "wf: Node $(node --version) can't run the workflow's TypeScript. It needs Node 22.18 or later." >&2
+  exit 1
+fi
+
+exec node "$dir/.agents/workflow/cli.mjs" "$@"

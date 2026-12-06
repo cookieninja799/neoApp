@@ -1,0 +1,15 @@
+{
+  "$comment": "The config the kit's own tests run under (WF_CONFIG), so they pass whatever the adopting repo's config says.",
+  "kitVersion": "test",
+  "repo": "example-repo",
+  "trunk": "main",
+  "remote": "origin",
+  "author": { "name": "Test User", "email": "user@example.com" },
+  "check": { "install": null, "steps": [] },
+  "secretsFiles": [".env"],
+  "runSchedule": { "timeZone": "America/New_York", "starts": ["01:30", "04:30", "07:30", "10:30", "13:30", "16:30", "19:30", "22:30"], "marginMinutes": 15, "allowanceMinutes": 120 },
+  "herdr": { "workspace": "example-repo" },
+  "handoffLintFrom": "2026-12-04",
+  "smartZoneTokens": 150000,
+  "preflight": { "ports": [], "env": { "file": ".env", "required": [], "optional": [] }, "nodeMajor": null, "peers": [] }
+}
