@@ -35,6 +35,7 @@ import {
 import {
   AGY_SETTINGS_FILE,
   WORKTREE_DEPS_SCRIPT,
+  agySettingsForCwd,
   checkAgentQuota,
   quotaCheckExit,
   createFileTrustSlotStore,
@@ -118,12 +119,23 @@ const commonDir = gitCommonDir();
 const slot = createFileTrustSlotStore(path.join(commonDir, 'dispatch-trust-slot.json'));
 
 // agy matches only absolute paths in permission rules, so the checked-in profile's `~/` is resolved per machine.
+// In a linked worktree (a `.git` file), the profile also gets allow rules for that worktree's git data (`agySettingsFor`),
+// written beside it per worktree so two dispatches do not overwrite each other.
 let agySettingsPath;
+let agySettingsFor;
 if (selectedRole.kind === 'agy' && !parsed.resume) {
   try {
     const profile = fs.readFileSync(path.join(repoRoot, AGY_SETTINGS_FILE), 'utf8');
+    const resolved = resolveAgySettings(profile, os.homedir());
     agySettingsPath = path.join(commonDir, 'dispatch-agy-settings.json');
-    fs.writeFileSync(agySettingsPath, resolveAgySettings(profile, os.homedir()));
+    fs.writeFileSync(agySettingsPath, resolved);
+    agySettingsFor = (cwd) => {
+      const text = agySettingsForCwd(resolved, cwd, commonDir);
+      if (text === resolved) return agySettingsPath;
+      const file = path.join(commonDir, `dispatch-agy-settings-${path.basename(cwd)}.json`);
+      fs.writeFileSync(file, text);
+      return file;
+    };
   } catch (error) {
     console.error(`dispatch: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(2);
@@ -158,7 +170,7 @@ try {
       ...(process.env.HERDR_PANE_ID ? { callerPaneId: process.env.HERDR_PANE_ID } : {}),
       readBrief: (file) => fs.readFileSync(file, 'utf8'),
       slot,
-      ...(agySettingsPath ? { agySettingsPath } : {}),
+      ...(agySettingsPath ? { agySettingsPath, agySettingsFor } : {}),
       ...(machineDispatch.trustSlotWaitMs !== undefined ? { slotWaitMs: machineDispatch.trustSlotWaitMs } : {}),
       ...(machineDispatch.trustingTimeoutMs !== undefined ? { trustingTimeoutMs: machineDispatch.trustingTimeoutMs } : {}),
       capacityThresholds: machineCapacity,

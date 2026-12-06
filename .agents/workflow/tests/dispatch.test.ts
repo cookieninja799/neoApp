@@ -14,6 +14,10 @@ import {
   composeBrief,
   createFileTrustSlotStore,
   AGY_SETTINGS_FILE,
+  addAgyAllowRules,
+  agySettingsForCwd,
+  agyWorktreeGitRules,
+  readWorktreeGitDir,
   dispatch,
   harnessStartArgs,
   isEscToDismissBanner,
@@ -1700,6 +1704,106 @@ describe('the Antigravity profiles', () => {
 
   it('refuses a profile that is not JSON', () => {
     expect(() => resolveAgySettings('{ nope', '/h')).toThrow(/agy-settings/);
+  });
+});
+
+describe('dispatch: git access for an agy agent in a linked worktree', () => {
+  const COMMON = '/home/u/Projects/repo/.git';
+  const WT = '/home/u/Projects/repo-ticket-01';
+  const GITDIR = `${COMMON}/worktrees/repo-ticket-01`;
+  const resolved = resolveAgySettings(
+    JSON.stringify({ enableTerminalSandbox: true, permissions: { deny: ['read_file(~/x)'] } }),
+    '/home/u',
+  );
+
+  it('allows read-only the worktree .git file and the common git dir, and read-write only what a commit or fetch writes', () => {
+    expect(agyWorktreeGitRules(WT, GITDIR, COMMON, () => true).allow).toEqual([
+      `read_file(${WT}/.git)`,
+      `read_file(${COMMON})`,
+      `write_file(${GITDIR})`,
+      `write_file(${COMMON}/objects)`,
+      `write_file(${COMMON}/refs/heads)`,
+      `write_file(${COMMON}/refs/remotes)`,
+      `write_file(${COMMON}/logs/refs/heads)`,
+      `write_file(${COMMON}/logs/refs/remotes)`,
+    ]);
+  });
+
+  it('never allows writing the common git dir itself (config, hooks), the home directory, or a glob', () => {
+    const allow = agyWorktreeGitRules(WT, GITDIR, COMMON, () => true).allow;
+    expect(allow).not.toContain(`write_file(${COMMON})`);
+    expect(allow).not.toContain(`write_file(${COMMON}/hooks)`);
+    for (const rule of allow) {
+      expect(rule).not.toMatch(/[*~]/);
+      expect(rule).toMatch(/^(read|write)_file\(\//);
+    }
+  });
+
+  it('skips paths that do not exist', () => {
+    const only = new Set([`${WT}/.git`, COMMON, GITDIR, `${COMMON}/objects`]);
+    expect(agyWorktreeGitRules(WT, GITDIR, COMMON, (p) => only.has(p)).allow).toEqual([
+      `read_file(${WT}/.git)`,
+      `read_file(${COMMON})`,
+      `write_file(${GITDIR})`,
+      `write_file(${COMMON}/objects)`,
+    ]);
+  });
+
+  it('appends the rules and keeps the deny rules and the sandbox switch', () => {
+    const out = JSON.parse(addAgyAllowRules(resolved, [`read_file(${COMMON})`]));
+    expect(out.permissions.allow).toEqual([`read_file(${COMMON})`]);
+    expect(out.permissions.deny).toEqual(['read_file(/home/u/x)']);
+    expect(out.enableTerminalSandbox).toBe(true);
+  });
+
+  describe('against a real worktree layout', () => {
+    let dir: string;
+    beforeAll(() => {
+      dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-wt-'));
+      const common = path.join(dir, 'main', '.git');
+      for (const sub of ['worktrees/wt', 'objects', 'refs/heads', 'refs/remotes', 'logs/refs/heads']) {
+        fs.mkdirSync(path.join(common, sub), { recursive: true });
+      }
+      fs.mkdirSync(path.join(dir, 'wt'));
+      fs.writeFileSync(path.join(dir, 'wt', '.git'), `gitdir: ${common}/worktrees/wt\n`);
+      fs.mkdirSync(path.join(dir, 'plain', '.git'), { recursive: true });
+    });
+    afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+    it('reads the gitdir from the .git file, and returns nothing for a normal checkout or no .git', () => {
+      expect(readWorktreeGitDir(path.join(dir, 'wt'))).toBe(path.join(dir, 'main', '.git', 'worktrees', 'wt'));
+      expect(readWorktreeGitDir(path.join(dir, 'plain'))).toBeUndefined();
+      expect(readWorktreeGitDir(path.join(dir, 'missing'))).toBeUndefined();
+    });
+
+    it('adds the rules for a worktree and leaves the profile alone for a normal checkout', () => {
+      const common = path.join(dir, 'main', '.git');
+      const wt = path.join(dir, 'wt');
+      const out = JSON.parse(agySettingsForCwd(resolved, wt, common));
+      expect(out.permissions.allow).toContain(`read_file(${wt}/.git)`);
+      expect(out.permissions.allow).toContain(`write_file(${common}/worktrees/wt)`);
+      expect(out.permissions.allow).not.toContain(`write_file(${common}/refs/remotes)`);
+      expect(out.permissions.deny).toEqual(['read_file(/home/u/x)']);
+      expect(agySettingsForCwd(resolved, path.join(dir, 'plain'), common)).toBe(resolved);
+    });
+  });
+
+  it('dispatch passes the per-worktree profile to --settings for an agy row, not the shared one', async () => {
+    const { runner, calls } = createAgyRunner({ before: AGY_READY_TEXT, after: `${AGY_READY_TEXT} brief-14.md` });
+    const asked: string[] = [];
+    await dispatch(
+      { role: 'builder', name: 'b14', briefFile: '/tmp/brief-14.md', cwd: '/work/example-repo-wt', resume: false },
+      {
+        ...agyEnv(runner),
+        agySettingsFor: (cwd) => {
+          asked.push(cwd);
+          return '/work/example-repo/.git/dispatch-agy-settings-example-repo-wt.json';
+        },
+      },
+    );
+    expect(asked).toEqual(['/work/example-repo-wt']);
+    const start = calls.find((c) => c.args[1] === 'start');
+    expect(start?.args.slice(-2)).toEqual(['--settings', '/work/example-repo/.git/dispatch-agy-settings-example-repo-wt.json']);
   });
 });
 

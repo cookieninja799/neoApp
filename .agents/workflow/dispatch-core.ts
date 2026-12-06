@@ -124,6 +124,74 @@ export function resolveAgySettings(profileText: string, home: string): string {
   return `${JSON.stringify(profile, null, 2)}\n`;
 }
 
+/**
+ * The allow rules a linked worktree needs so git works inside agy's terminal sandbox. The worktree's `.git` is a file
+ * pointing into the main repo's `.git/worktrees/<name>`, outside the workspace; the sandbox mounts only what a rule
+ * names (read_file: read-only, write_file: read-write, directories recursive, no globs; antigravity.google/docs/sandbox),
+ * so without these `git rev-parse` fails ("gitfile does not point to a valid repository") and `./wf preflight` with it,
+ * and the agent then reads the `.git` file, which raises agy's File access card.
+ *
+ * Read-only: the worktree's `.git` file and the whole common git dir (config, hooks, packed-refs stay unwritable).
+ * Read-write, only what a commit or fetch writes: this worktree's own admin dir (HEAD, index, FETCH_HEAD, logs),
+ * `objects`, `refs/heads`, `refs/remotes` and their reflogs. Entries that do not exist are skipped (a rule for a missing
+ * path may stop the sandbox starting).
+ */
+export function agyWorktreeGitRules(
+  worktreeCwd: string,
+  gitDir: string,
+  commonDir: string,
+  exists: (p: string) => boolean = fs.existsSync,
+): { allow: string[] } {
+  const read = [path.join(worktreeCwd, '.git'), commonDir];
+  const write = [
+    gitDir,
+    path.join(commonDir, 'objects'),
+    path.join(commonDir, 'refs', 'heads'),
+    path.join(commonDir, 'refs', 'remotes'),
+    path.join(commonDir, 'logs', 'refs', 'heads'),
+    path.join(commonDir, 'logs', 'refs', 'remotes'),
+  ];
+  return {
+    allow: [
+      ...read.filter(exists).map((p) => `read_file(${p})`),
+      ...write.filter(exists).map((p) => `write_file(${p})`),
+    ],
+  };
+}
+
+/** Where a worktree's git admin dir is: the `gitdir:` line of its `.git` file. Undefined for a normal checkout (`.git` is a directory) or no `.git`. */
+export function readWorktreeGitDir(worktreeCwd: string): string | undefined {
+  try {
+    const text = fs.readFileSync(path.join(worktreeCwd, '.git'), 'utf8');
+    const m = /^gitdir:\s*(.+?)\s*$/m.exec(text);
+    return m ? path.resolve(worktreeCwd, m[1]) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The resolved profile with extra allow rules appended (the deny rules stay as they are). */
+export function addAgyAllowRules(profileText: string, rules: readonly string[]): string {
+  const profile = JSON.parse(profileText) as Record<string, unknown>;
+  const permissions = (profile.permissions ?? {}) as Record<string, unknown>;
+  const allow = Array.isArray(permissions.allow) ? (permissions.allow as unknown[]) : [];
+  permissions.allow = [...allow, ...rules.filter((r) => !allow.includes(r))];
+  profile.permissions = permissions;
+  return `${JSON.stringify(profile, null, 2)}\n`;
+}
+
+/** The resolved profile for an agent starting in `cwd`: in a linked worktree, plus that worktree's git rules; otherwise unchanged. */
+export function agySettingsForCwd(
+  resolvedProfile: string,
+  cwd: string,
+  commonDir: string,
+  exists: (p: string) => boolean = fs.existsSync,
+): string {
+  const gitDir = readWorktreeGitDir(cwd);
+  if (!gitDir) return resolvedProfile;
+  return addAgyAllowRules(resolvedProfile, agyWorktreeGitRules(cwd, gitDir, commonDir, exists).allow);
+}
+
 const EFFORT_SUFFIX = /-(low|medium|high|xhigh|max)$/;
 
 /**
@@ -441,6 +509,8 @@ export interface DispatchEnv {
   depsCommand?: { command: string; args: string[] };
   /** The resolved Antigravity profile to pass with `--settings` (dispatch.mjs writes it); needed for an agy row. */
   agySettingsPath?: string;
+  /** Writes the profile for an agent starting in `cwd` (adds that worktree's git rules) and returns its path; wins over `agySettingsPath`. */
+  agySettingsFor?: (cwd: string) => string;
   /** The pane dispatch runs from (`HERDR_PANE_ID`). Its workspace is the first place a new pane is put. */
   callerPaneId?: string;
   /** Reads the brief file, so a lane tab can name its ticket; without it, only `--worktree` names it. */
@@ -1359,7 +1429,7 @@ export async function dispatch(args: ParsedDispatchArgs, env: DispatchEnv): Prom
         '--pane',
         paneId,
         '--',
-        ...harnessStartArgs(roleConfig, env.agySettingsPath),
+        ...harnessStartArgs(roleConfig, env.agySettingsFor && roleConfig.kind === 'agy' && targetCwd !== undefined ? env.agySettingsFor(targetCwd) : env.agySettingsPath),
       ];
       const startRes = await env.runner('herdr', startArgs);
       if (!startRes.ok) {
