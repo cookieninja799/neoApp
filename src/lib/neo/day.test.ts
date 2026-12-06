@@ -104,6 +104,83 @@ describe("fetchNeoDay", () => {
     expect(result.day.neos[0].closeApproachEpochMs).toBe(1796588940000);
   });
 
+  it("prefers the Earth orbiting_body entry when multiple approaches share the requested date", async () => {
+    const body = cloneFixture();
+    const first = body.near_earth_objects["2026-12-06"][0];
+    const earthApproach = first.close_approach_data[0];
+    const nonEarthApproach = {
+      ...earthApproach,
+      orbiting_body: "Mars",
+      miss_distance: {
+        ...earthApproach.miss_distance,
+        kilometers: "1234567",
+        lunar: "3.2117",
+      },
+    };
+    first.close_approach_data = [nonEarthApproach, earthApproach];
+    body.near_earth_objects["2026-12-06"] = [first];
+
+    const result = await fetchNeoDay({
+      apiKey: TEST_KEY,
+      fetchImpl: async () => makeJsonResponse(body),
+      now: () => new Date("2026-12-06T08:00:00.000Z"),
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.day.neos).toHaveLength(1);
+    expect(result.day.neos[0].missDistanceLunar).toBe(104.9574489715);
+    expect(result.day.neos[0].missDistanceKm).toBe(40363523.924858845);
+  });
+
+  it("sets closeApproachEpochMs to null when epoch is on another UTC date or disagrees with close_approach_date_full", async () => {
+    const body = cloneFixture();
+    const wrongDateEpoch = structuredClone(
+      body.near_earth_objects["2026-12-06"][0]
+    ) as Record<string, unknown>;
+    const wrongDateApproach = (
+      wrongDateEpoch.close_approach_data as Record<string, unknown>[]
+    )[0];
+    // Epoch falls on 2026-12-07 UTC while close_approach_date is 2026-12-06
+    wrongDateApproach.epoch_date_close_approach = Date.UTC(2026, 11, 7, 1, 0);
+    delete wrongDateApproach.close_approach_date_full;
+
+    const disagreeingPair = structuredClone(
+      body.near_earth_objects["2026-12-06"][1]
+    ) as Record<string, unknown>;
+    const disagreeingApproach = (
+      disagreeingPair.close_approach_data as Record<string, unknown>[]
+    )[0];
+    // Both on 2026-12-06, but epoch is 00:20 UTC while full string says 00:25
+    disagreeingApproach.epoch_date_close_approach = Date.UTC(
+      2026,
+      11,
+      6,
+      0,
+      20
+    );
+    disagreeingApproach.close_approach_date_full = "2026-Dec-06 00:25";
+
+    const result = await fetchNeoDay({
+      apiKey: TEST_KEY,
+      fetchImpl: async () =>
+        makeJsonResponse({
+          element_count: 2,
+          near_earth_objects: {
+            "2026-12-06": [wrongDateEpoch, disagreeingPair],
+          },
+        }),
+      now: () => new Date("2026-12-06T12:00:00.000Z"),
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.day.droppedCount).toBe(0);
+    expect(result.day.neos).toHaveLength(2);
+    expect(result.day.neos[0].closeApproachEpochMs).toBeNull();
+    expect(result.day.neos[1].closeApproachEpochMs).toBeNull();
+  });
+
   it("parses close_approach_date_full when epoch is absent and returns null when both are absent", async () => {
     const body = cloneFixture();
     const withFullOnly = structuredClone(

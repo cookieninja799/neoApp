@@ -88,6 +88,43 @@ interface ParsedApproach {
   missDistanceLunar: number;
 }
 
+function parseCloseApproachEpochMs(
+  entry: Record<string, unknown>,
+  requestedDate: string
+): number | null {
+  const hasEpoch =
+    typeof entry.epoch_date_close_approach === "number" &&
+    Number.isFinite(entry.epoch_date_close_approach);
+  const rawFull = entry.close_approach_date_full;
+  const hasFullString = typeof rawFull === "string" && rawFull.trim() !== "";
+  const parsedFull = hasFullString ? parseCloseApproachDateFull(rawFull) : null;
+
+  if (hasEpoch) {
+    const epochMs = entry.epoch_date_close_approach as number;
+    if (formatUtcDate(new Date(epochMs)) !== requestedDate) {
+      return null;
+    }
+    if (hasFullString) {
+      if (
+        parsedFull === null ||
+        Math.floor(epochMs / 60_000) !== Math.floor(parsedFull / 60_000)
+      ) {
+        return null;
+      }
+    }
+    return epochMs;
+  }
+
+  if (
+    parsedFull !== null &&
+    formatUtcDate(new Date(parsedFull)) === requestedDate
+  ) {
+    return parsedFull;
+  }
+
+  return null;
+}
+
 function parseCloseApproach(
   entry: unknown,
   requestedDate: string
@@ -120,17 +157,7 @@ function parseCloseApproach(
         : null;
   if (relativeSpeedKmPerSec === null) return null;
 
-  let closeApproachEpochMs: number | null = null;
-  if (
-    typeof entry.epoch_date_close_approach === "number" &&
-    Number.isFinite(entry.epoch_date_close_approach)
-  ) {
-    closeApproachEpochMs = entry.epoch_date_close_approach;
-  } else {
-    closeApproachEpochMs = parseCloseApproachDateFull(
-      entry.close_approach_date_full
-    );
-  }
+  const closeApproachEpochMs = parseCloseApproachEpochMs(entry, requestedDate);
 
   return {
     closeApproachDate: requestedDate,
