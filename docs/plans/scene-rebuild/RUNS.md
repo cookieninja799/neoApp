@@ -41,3 +41,17 @@ Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr p
 **Evidence.** `src/lib/neo/day.test.ts` failed before `day.ts` existed and passes after; 3 files, 15 tests. `./wf check` green (builder, chief of staff in the worktree, `./wf land`). Both reviews: no blocking finding. Fixed in the fix round: the exact time is `null` unless the epoch falls on the requested UTC date and agrees with `close_approach_date_full` to the minute; the `orbiting_body === "Earth"` preference has a test. Left as they are, by the chief of staff's call: the km/h speed fallback, six repeated error literals, and `secret-check.test.ts` passing without checking on a machine with no key configured. The chief of staff searched the whole branch diff for the key's value twice: no match. Not shown: the module called from a running page; the reviewers could not tell the fixture from an invented one by the tests alone.
 
 **Merge danger.** Not a one-way door: no key is committed, no `NEXT_PUBLIC_` variable added or moved; `git revert` undoes it. Blast radius: a module nothing imports yet.
+
+## 2026-12-06: ticket 08, landed
+
+Ticket 08 (terms and links content, written once) landed on `master` at `979fea1` (the builder's `3f1cc95` and fix rounds `db962c9`, `a604f1d`, rebased by `./wf land`) and was pushed. Local chief-of-staff session.
+
+Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr pane `sr08`), standards review claude haiku (first pass and recheck), spec review claude sonnet (Herdr panes).
+
+**Summary.** `src/lib/terms.ts`: the five terms (Potentially hazardous, Miss distance, Close approach, NEO, lunar distance), each with a plain explanation and one `https` CNEOS link, and `getNeoJplLink` (https, `nasa.gov` hosts, `null` otherwise). Nothing consumes it yet (tickets 09 and 11). Removed: nothing. Decided by the user during the run: product text uses American spelling (`docs/agents/standards.md`, "Rules").
+
+**Evidence.** `src/lib/terms.test.ts` failed before the module existed and passes after; 2 files, 11 tests. `./wf check` green (builder, chief of staff in the worktree, `./wf land`). First reviews: one important finding (the Potentially hazardous text did not say it is "not a danger on the day shown", and the test only matched "day shown") and nits; all fixed in the fix round and confirmed by the recheck. The five URLs answered HTTP 200 for the builder and again for the spec reviewer. One nit left: the spelling test names three British words, not the whole rule. Not shown: the text on a screen.
+
+**Merge danger.** Not a one-way door: `git revert` undoes it. Blast radius: none yet.
+
+Left open: the Potentially hazardous explanation is one long paragraph with NASA's definition in it; ticket 11 decides how the panel shows it.
