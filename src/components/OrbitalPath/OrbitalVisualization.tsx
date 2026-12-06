@@ -1,8 +1,12 @@
 'use client'
 import React, { useEffect, useRef, useState, useMemo } from 'react';
-import Globe from 'react-globe.gl';
+import dynamic from 'next/dynamic';
 import * as satellite from 'satellite.js';
 import * as THREE from 'three';
+
+// react-globe.gl touches `window` when its module loads, so it must never be
+// imported on the server: load it in the browser only.
+const Globe = dynamic(() => import('react-globe.gl'), { ssr: false });
 
 // Utility function to convert radians to degrees
 const radiansToDegrees = (radians: number): number => radians * 180 / Math.PI;
@@ -20,7 +24,6 @@ const SAT_SIZE = 80; // Satellite size relative scale
 const TIME_STEP = 3 * 1000; // Time step for updating positions
 
 const MyGlobe: React.FC = () => {
-  const globeEl = useRef<any>(null);
   const [satData, setSatData] = useState<Satellite[]>([]);
   const [time, setTime] = useState<Date>(new Date());
 
@@ -104,7 +107,6 @@ const MyGlobe: React.FC = () => {
       <Globe
         width={dimensions.width}
         height={dimensions.height}
-        ref={globeEl}
         globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
         backgroundImageUrl="//unpkg.com/three-globe/example/img/night-sky.png"
         objectsData={objectsData}
