@@ -126,32 +126,41 @@ function SceneView({
   const overlay = formatSceneOverlay(day);
 
   const handleSelectNeoFromScene = useCallback((neo: Neo) => {
-    const active = document.activeElement;
-    panelReturnFocusRef.current =
-      active instanceof HTMLElement && active !== document.body ? active : null;
+    if (!wasPanelOpenRef.current) {
+      const active = document.activeElement;
+      panelReturnFocusRef.current =
+        active instanceof HTMLElement && active !== document.body
+          ? active
+          : null;
+    }
     setListOpen(false);
     setSelectedNeo(neo);
   }, []);
 
-  const handleSelectNeoFromList = useCallback((neo: Neo) => {
-    panelReturnFocusRef.current = listButtonRef.current;
-    setListOpen(false);
-    setSelectedNeo(neo);
-  }, []);
+  const handleSelectNeoFromList = useCallback(
+    (neoId: string) => {
+      const neo = day.neos.find((item) => item.id === neoId);
+      if (!neo) return;
+      panelReturnFocusRef.current = listButtonRef.current;
+      setListOpen(false);
+      setSelectedNeo(neo);
+    },
+    [day.neos]
+  );
 
   const handleClosePanel = useCallback(() => {
     setSelectedNeo(null);
   }, []);
 
   const handleToggleList = useCallback(() => {
-    setListOpen((open) => {
-      const next = !open;
-      if (next) {
-        setSelectedNeo(null);
-      }
-      return next;
-    });
-  }, []);
+    if (listOpen) {
+      setListOpen(false);
+    } else {
+      panelReturnFocusRef.current = null;
+      setSelectedNeo(null);
+      setListOpen(true);
+    }
+  }, [listOpen]);
 
   useEffect(() => {
     if (listOpen) {
@@ -338,7 +347,6 @@ function SceneView({
               showSourceNotice={false}
               showEmptySentence={false}
               onSelectNeo={handleSelectNeoFromList}
-              selectedNeoId={selectedNeo?.id ?? null}
             />
           </div>
         </div>

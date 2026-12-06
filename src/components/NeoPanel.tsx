@@ -1,28 +1,15 @@
 "use client";
 
 import React, { useEffect, useId, useRef, useState } from "react";
-import { formatNeoPanel, type ValueTag } from "@/lib/neo/format";
+import { ValueTagBadge } from "@/components/AccessibleNeoList";
+import { formatNeoLines } from "@/lib/neo/format";
 import type { Neo } from "@/lib/neo/types";
-import type { TermContent, TermId } from "@/lib/terms";
+import { TERMS, type TermContent, type TermId } from "@/lib/terms";
 
 export interface NeoPanelProps {
   neo: Neo;
   onClose: () => void;
   initialExpandedTermId?: TermId | null;
-}
-
-function PanelTagBadge({ tag }: { tag: ValueTag }) {
-  const styles =
-    tag === "NASA"
-      ? "border-sky-700 bg-sky-950 text-sky-200"
-      : "border-slate-600 bg-slate-900 text-slate-200";
-  return (
-    <span
-      className={`ml-1.5 inline-block rounded border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide ${styles}`}
-    >
-      {tag}
-    </span>
-  );
 }
 
 interface TermTriggerProps {
@@ -47,7 +34,7 @@ function TermTrigger({
       aria-expanded={isExpanded}
       aria-controls={noteId}
       data-testid={`term-trigger-${term.id}`}
-      className="inline-flex items-center gap-1 rounded border border-slate-700/90 bg-slate-900/90 px-1.5 py-0.5 text-[11px] font-medium text-sky-200 transition-colors hover:border-sky-400/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+      className="inline-flex min-h-11 items-center gap-1 rounded border border-slate-700/90 bg-slate-900/90 px-2.5 py-2 text-[11px] font-medium text-sky-200 transition-colors hover:border-sky-400/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:min-h-6 sm:px-1.5 sm:py-0.5"
     >
       <span>{buttonLabel ?? `What is ${term.label}?`}</span>
       <span aria-hidden="true" className="text-[10px] text-slate-300">
@@ -87,10 +74,11 @@ export default function NeoPanel({
   const [expandedTermId, setExpandedTermId] = useState<TermId | null>(
     initialExpandedTermId
   );
+  const panelRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const panelInstanceId = useId();
 
-  const { lines, terms, sceneNote } = formatNeoPanel(neo);
+  const lines = formatNeoLines(neo);
   const headingId = `${panelInstanceId}-heading`;
 
   useEffect(() => {
@@ -107,6 +95,26 @@ export default function NeoPanel({
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose]);
+
+  useEffect(() => {
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (panelRef.current?.contains(target)) return;
+      if (target instanceof Element) {
+        if (target.closest("canvas")) return;
+        if (target.closest('[data-testid="neo-panel-backdrop"]')) return;
+        if (target.closest('[aria-controls="accessible-neo-list-drawer"]')) {
+          return;
+        }
+      }
+      onClose();
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
     };
   }, [onClose]);
 
@@ -127,6 +135,7 @@ export default function NeoPanel({
       />
 
       <aside
+        ref={panelRef}
         role="dialog"
         aria-modal="false"
         aria-labelledby={headingId}
@@ -147,10 +156,10 @@ export default function NeoPanel({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-medium uppercase tracking-wide text-slate-300">
-                  {terms.neo.label}
+                  {TERMS.neo.label}
                 </span>
                 <TermTrigger
-                  term={terms.neo}
+                  term={TERMS.neo}
                   isExpanded={expandedTermId === "neo"}
                   noteId={getNoteId("neo")}
                   onToggle={toggleTerm}
@@ -172,14 +181,14 @@ export default function NeoPanel({
               onClick={onClose}
               aria-label="Close NEO details panel"
               data-testid="neo-panel-close"
-              className="shrink-0 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-100 transition-colors hover:border-slate-500 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-100 transition-colors hover:border-slate-500 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:min-h-6 sm:min-w-0 sm:px-2.5 sm:py-1"
             >
               Close
             </button>
           </div>
 
           {expandedTermId === "neo" && (
-            <TermNote term={terms.neo} noteId={getNoteId("neo")} />
+            <TermNote term={TERMS.neo} noteId={getNoteId("neo")} />
           )}
         </div>
 
@@ -188,13 +197,13 @@ export default function NeoPanel({
           <dl className="space-y-3.5 text-sm">
             {/* Miss distance: leads with lunar distances, kilometers below */}
             <div className="rounded-lg border border-slate-800/90 bg-slate-900/60 p-3">
-              <dt className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-medium text-slate-300">
+              <dt className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-300">
                 <span className="inline-flex items-center">
                   <span>{lines.missDistance.label}</span>
-                  <PanelTagBadge tag={lines.missDistance.tag} />
+                  <ValueTagBadge tag={lines.missDistance.tag} />
                 </span>
                 <TermTrigger
-                  term={terms.missDistance}
+                  term={TERMS.missDistance}
                   isExpanded={expandedTermId === "missDistance"}
                   noteId={getNoteId("missDistance")}
                   onToggle={toggleTerm}
@@ -203,7 +212,7 @@ export default function NeoPanel({
               </dt>
               {expandedTermId === "missDistance" && (
                 <TermNote
-                  term={terms.missDistance}
+                  term={TERMS.missDistance}
                   noteId={getNoteId("missDistance")}
                 />
               )}
@@ -213,7 +222,7 @@ export default function NeoPanel({
                     {lines.missDistance.value}
                   </span>
                   <TermTrigger
-                    term={terms.lunarDistance}
+                    term={TERMS.lunarDistance}
                     isExpanded={expandedTermId === "lunarDistance"}
                     noteId={getNoteId("lunarDistance")}
                     onToggle={toggleTerm}
@@ -222,12 +231,12 @@ export default function NeoPanel({
                 </div>
                 {expandedTermId === "lunarDistance" && (
                   <TermNote
-                    term={terms.lunarDistance}
+                    term={TERMS.lunarDistance}
                     noteId={getNoteId("lunarDistance")}
                   />
                 )}
                 {lines.missDistance.secondaryValue && (
-                  <span className="mt-0.5 block text-sm text-slate-300">
+                  <span className="mt-1 block text-sm text-slate-300">
                     {lines.missDistance.secondaryValue}
                   </span>
                 )}
@@ -239,7 +248,7 @@ export default function NeoPanel({
               <div className="rounded-lg border border-slate-800/90 bg-slate-900/60 p-3">
                 <dt className="text-xs font-medium text-slate-300">
                   {lines.estimatedDiameter.label}
-                  <PanelTagBadge tag={lines.estimatedDiameter.tag} />
+                  <ValueTagBadge tag={lines.estimatedDiameter.tag} />
                 </dt>
                 <dd className="mt-1 font-medium text-slate-100">
                   {lines.estimatedDiameter.value}
@@ -249,7 +258,7 @@ export default function NeoPanel({
               <div className="rounded-lg border border-slate-800/90 bg-slate-900/60 p-3">
                 <dt className="text-xs font-medium text-slate-300">
                   {lines.speed.label}
-                  <PanelTagBadge tag={lines.speed.tag} />
+                  <ValueTagBadge tag={lines.speed.tag} />
                 </dt>
                 <dd className="mt-1 font-medium text-slate-100">
                   {lines.speed.value}
@@ -259,13 +268,13 @@ export default function NeoPanel({
 
             {/* Close approach */}
             <div className="rounded-lg border border-slate-800/90 bg-slate-900/60 p-3">
-              <dt className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-medium text-slate-300">
+              <dt className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-300">
                 <span className="inline-flex items-center">
                   <span>{lines.closeApproach.label}</span>
-                  <PanelTagBadge tag={lines.closeApproach.tag} />
+                  <ValueTagBadge tag={lines.closeApproach.tag} />
                 </span>
                 <TermTrigger
-                  term={terms.closeApproach}
+                  term={TERMS.closeApproach}
                   isExpanded={expandedTermId === "closeApproach"}
                   noteId={getNoteId("closeApproach")}
                   onToggle={toggleTerm}
@@ -274,7 +283,7 @@ export default function NeoPanel({
               </dt>
               {expandedTermId === "closeApproach" && (
                 <TermNote
-                  term={terms.closeApproach}
+                  term={TERMS.closeApproach}
                   noteId={getNoteId("closeApproach")}
                 />
               )}
@@ -291,14 +300,14 @@ export default function NeoPanel({
                   : "rounded-lg border border-slate-800/90 bg-slate-900/60 p-3"
               }
             >
-              <dt className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-medium text-slate-300">
+              <dt className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-300">
                 <span className="inline-flex items-center">
                   <span>Classification</span>
-                  <PanelTagBadge tag={lines.classification.tag} />
+                  <ValueTagBadge tag={lines.classification.tag} />
                 </span>
                 {!lines.classification.isPotentiallyHazardous && (
                   <TermTrigger
-                    term={terms.potentiallyHazardous}
+                    term={TERMS.potentiallyHazardous}
                     isExpanded={expandedTermId === "potentiallyHazardous"}
                     noteId={getNoteId("potentiallyHazardous")}
                     onToggle={toggleTerm}
@@ -344,7 +353,7 @@ export default function NeoPanel({
                     </span>
                     {expandedTermId === "potentiallyHazardous" && (
                       <TermNote
-                        term={terms.potentiallyHazardous}
+                        term={TERMS.potentiallyHazardous}
                         noteId={getNoteId("potentiallyHazardous")}
                       />
                     )}
@@ -362,18 +371,12 @@ export default function NeoPanel({
                 target={lines.jplLink.target}
                 rel={lines.jplLink.rel}
                 data-testid="neo-jpl-link"
-                className="inline-flex w-full items-center justify-center rounded-lg border border-sky-700/80 bg-sky-950/70 px-3.5 py-2 text-sm font-medium text-sky-100 transition-colors hover:border-sky-400 hover:bg-sky-900/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-sky-700/80 bg-sky-950/70 px-3.5 py-2 text-sm font-medium text-sky-100 transition-colors hover:border-sky-400 hover:bg-sky-900/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:min-h-9"
               >
                 {lines.jplLink.label}
               </a>
             </div>
           )}
-
-          {/* Drawn Scene note */}
-          <p className="border-t border-slate-800/80 pt-3 text-xs leading-relaxed text-slate-300">
-            <span>{sceneNote.text}</span>
-            <PanelTagBadge tag={sceneNote.tag} />
-          </p>
         </div>
       </aside>
     </>

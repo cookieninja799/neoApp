@@ -6,7 +6,7 @@ import {
   formatNeoDayList,
   type ValueTag,
 } from "@/lib/neo/format";
-import type { Neo, NeoDay } from "@/lib/neo/types";
+import type { NeoDay } from "@/lib/neo/types";
 
 export interface AccessibleNeoListProps {
   day: NeoDay;
@@ -14,11 +14,10 @@ export interface AccessibleNeoListProps {
   idPrefix?: string;
   showSourceNotice?: boolean;
   showEmptySentence?: boolean;
-  onSelectNeo?: (neo: Neo) => void;
-  selectedNeoId?: string | null;
+  onSelectNeo?: (neoId: string) => void;
 }
 
-function ValueTagBadge({ tag }: { tag: ValueTag }) {
+export function ValueTagBadge({ tag }: { tag: ValueTag }) {
   return (
     <span className="ml-1.5 inline-block rounded border border-sky-700 bg-sky-950 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-sky-200">
       {tag}
@@ -33,10 +32,8 @@ export default function AccessibleNeoList({
   showSourceNotice = true,
   showEmptySentence = true,
   onSelectNeo,
-  selectedNeoId = null,
 }: AccessibleNeoListProps) {
   const items = formatNeoDayList(day.neos);
-  const neosById = new Map<string, Neo>(day.neos.map((neo) => [neo.id, neo]));
   const sourceNotice = showSourceNotice ? formatDaySourceNotice(day) : null;
   const potentiallyHazardousCount = items.filter(
     (item) => item.classification.isPotentiallyHazardous
@@ -69,9 +66,7 @@ export default function AccessibleNeoList({
         )
       ) : (
         <ol className="space-y-3">
-          {items.map((item) => {
-            const originalNeo = neosById.get(item.id);
-            return (
+          {items.map((item) => (
             <li
               key={item.id}
               className="rounded-md border border-slate-800 bg-slate-900 p-3.5 text-slate-100"
@@ -87,12 +82,11 @@ export default function AccessibleNeoList({
                     </span>
                   )}
                 </div>
-                {onSelectNeo && originalNeo && (
+                {onSelectNeo && (
                   <button
                     type="button"
-                    onClick={() => onSelectNeo(originalNeo)}
-                    aria-pressed={selectedNeoId === item.id}
-                    aria-label={`Open details panel for ${item.name}`}
+                    onClick={() => onSelectNeo(item.id)}
+                    aria-label={`Open panel for ${item.name}`}
                     data-testid={`list-open-panel-${item.id}`}
                     className="rounded border border-sky-700/80 bg-sky-950/70 px-2.5 py-1 text-xs font-medium text-sky-200 transition-colors hover:border-sky-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
                   >
@@ -187,8 +181,7 @@ export default function AccessibleNeoList({
                 </div>
               )}
             </li>
-            );
-          })}
+          ))}
         </ol>
       )}
     </div>

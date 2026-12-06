@@ -71,7 +71,7 @@ describe("NeoPanel", () => {
     }
 
     expect(panelHtml).toContain("NASA");
-    expect(panelHtml).toContain("drawn");
+    expect(panelHtml).not.toContain("drawn");
   });
 
   it("shows the Potentially hazardous explanation and NASA CNEOS link in place for a hazardous NEO", () => {

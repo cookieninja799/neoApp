@@ -122,6 +122,7 @@ describe("AccessibleNeoList rendered output", () => {
     );
 
     expect(html).toContain("Open panel");
-    expect(html).toContain('aria-label="Open details panel for 433 Eros"');
+    expect(html).toContain('aria-label="Open panel for 433 Eros"');
+    expect(html).not.toContain("aria-pressed");
   });
 });
