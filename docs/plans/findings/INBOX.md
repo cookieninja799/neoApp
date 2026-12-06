@@ -8,6 +8,6 @@ At triage (`triage` skill, with the user) each line becomes a ticket in a plan, 
 
 ## Open
 
-- 2026-12-06: The 3D view (`src/components/OrbitalPath/OrbitalVisualization.tsx`) plots low-Earth-orbit satellites from a globe.gl demo dataset, not NEOs. This goes against `docs/VISION.md` principle 2 and its "Not doing" list; the vision calls for an Earth-centred scene of today's NEOs with the Moon's orbit as a yardstick. Seen by the agent in the vision grilling session; the user agreed it becomes a ticket.
-
 ## Triaged
+
+- 2026-12-06: The 3D view (`src/components/OrbitalPath/OrbitalVisualization.tsx`) plots low-Earth-orbit satellites from a globe.gl demo dataset, not NEOs. This goes against `docs/VISION.md` principle 2 and its "Not doing" list; the vision calls for an Earth-centred scene of today's NEOs with the Moon's orbit as a yardstick. Seen by the agent in the vision grilling session; the user agreed it becomes a ticket. Triaged 2026-12-06 (the user agreed): became tickets `docs/plans/scene-rebuild/issues/07-scene-in-react-three-fiber.md` (draws NEOs, removes the satellite code) and `10-full-screen-scene-page-overlays.md` (the Scene becomes the page).

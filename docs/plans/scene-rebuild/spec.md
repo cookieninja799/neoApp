@@ -10,7 +10,31 @@ Written 2026-12-06 by the chief of staff's spec writer, from the vision grilling
 
 ## Tickets
 
-Not written yet: this spec is not broken into tickets (`to-tickets` does that, after the user has answered or deferred the open questions). The slices in "Order and dependencies" are the intended seams for the tickets. When tickets exist, the table goes here in the tracker's format (`docs/agents/issue-tracker.md`).
+Written 2026-12-06 (`to-tickets`), from the slices in "Order and dependencies". Tickets 13 to 20 are the eight additions (1 to 8 in [amped.md](amped.md)), one each, so each can be built, judged and dropped alone; additions 9 to 13 of amped.md are held and have no ticket. Ticket 21 (slice 7) is meant to be built last.
+
+| # | Ticket | Blocked by | Status |
+|---|---|---|---|
+| 01 | [Upgrade to Next 16, React 19 and ESLint 9, with a test runner](issues/01-upgrade-next-react-eslint-test-runner.md) | - | ready-for-agent |
+| 02 | [Drop the stray and unused dependencies, add `engines`, rename the package](issues/02-dependency-clean-up.md) | 01 | ready-for-agent |
+| 03 | [Server NEO-day module with one shared NEO type](issues/03-server-neo-day-module.md) | 01 | ready-for-agent |
+| 04 | [Move the NASA key to the server; the page reads the day](issues/04-key-to-server-page-reads-day.md) | 03 | ready-for-agent |
+| 05 | [Last good day, labelled](issues/05-last-good-day.md) | 03, 04 | ready-for-agent |
+| 06 | [Scene-values module (pure mapping from NEOs to Scene values)](issues/06-scene-values-module.md) | 03 | ready-for-agent |
+| 07 | [The Scene in react-three-fiber, replacing the satellite globe](issues/07-scene-in-react-three-fiber.md) | 01, 04, 06 | ready-for-agent |
+| 08 | [Terms and links content, written once](issues/08-terms-and-links-content.md) | 01 | ready-for-agent |
+| 09 | [The accessible list of Today's NEOs, also the no-WebGL fallback](issues/09-accessible-list-and-no-webgl-fallback.md) | 05, 07, 08 | ready-for-agent |
+| 10 | [The Scene is the page: full-screen layout, title, date, legend](issues/10-full-screen-scene-page-overlays.md) | 05, 07, 09 | ready-for-agent |
+| 11 | [Tap a NEO: the panel with its true numbers and terms](issues/11-neo-panel-true-numbers.md) | 07, 08, 10 | ready-for-agent |
+| 12 | [Phone Scene and reduced-motion Scene](issues/12-phone-scene-and-reduced-motion.md) | 10, 11 | ready-for-agent |
+| 13 | [Addition 1: Ride-along camera](issues/13-addition-1-ride-along-camera.md) | 11, 12 | ready-for-agent |
+| 14 | [Addition 2: 24-hour Close approach scrubber](issues/14-addition-2-24-hour-close-approach-scrubber.md) | 03, 10, 12 | ready-for-agent |
+| 15 | [Addition 3: Shareable postcard](issues/15-addition-3-shareable-postcard.md) | 11, 12 | ready-for-agent |
+| 16 | [Addition 4: Interactive size comparison stage](issues/16-addition-4-size-comparison-stage.md) | 11, 12 | ready-for-agent |
+| 17 | [Addition 5: Daily sky signature and factual caption](issues/17-addition-5-daily-sky-signature.md) | 10, 12 | ready-for-agent |
+| 18 | [Addition 6: Pointer hover whisper and starfield parallax](issues/18-addition-6-hover-whisper-and-parallax.md) | 10, 11, 12 | ready-for-agent |
+| 19 | [Addition 7: Guided Highlight Tour](issues/19-addition-7-tour-today.md) | 11, 12, 13 | ready-for-agent |
+| 20 | [Addition 8: True-scale reality check](issues/20-addition-8-true-scale-toggle.md) | 10, 12 | ready-for-agent |
+| 21 | [Clean-up, metadata and README](issues/21-clean-up-metadata-readme.md) | 12 | ready-for-agent |
 
 ## Problem Statement
 
@@ -287,7 +311,7 @@ None — all open questions were answered by the user on 2026-12-06 and moved in
 ## Further Notes
 
 - **The vision's open questions were answered "for now" only.** The user answered other dates ("yes today only for now") and Horizons ("yes stay invented for now") on 2026-12-06, and `docs/VISION.md` was not edited on that date, so its "Open questions" section still lists both as open. This spec treats them as decided for the first version and does not edit the vision. A person with the user's yes should record the answers there.
-- **INBOX:** the open entry (2026-12-06: the 3D view plots LEO satellites from a demo dataset, not NEOs) is covered by slices 4 and 7. It is left under "Open" in `docs/plans/findings/INBOX.md`, because the file's own rule is that triage happens with the user (`triage` skill) and this spec was not written in a triage session.
+- **INBOX:** the open entry (2026-12-06: the 3D view plots LEO satellites from a demo dataset, not NEOs) is covered by slices 4 and 7. The user agreed on 2026-12-06 that it becomes a ticket; it is now under "Triaged" in `docs/plans/findings/INBOX.md`, naming tickets 07 (replaces the satellite globe with the Scene) and 10 (the Scene becomes the page).
 - **Workflow files touched by tickets:** `.agents/workflow/config.json` (the `test` step in slice 1; `preflight.env.required` in slice 2) and `docs/agents/merge-danger.md` and `docs/agents/environments.md` where they name `NEXT_PUBLIC_NASA_API_KEY` or `Dash.tsx` (slice 2). Tickets that change them name them in "Removes" and "What to build".
 - **Node:** this machine runs Node 26.13.1; Next 16 needs 20.9 or newer (Next 16 guide). The `engines` field in slice 1 says 20.9.
 - **Where tickets are built:** all are `local` by default: the upgrade, the Scene and the layout need a browser and a person's eye (runtime check), and slice 2 and 3's key and host changes wait on the user. Slices 2, 3 and the pure part of 4 could run as `routine` once the test runner exists.
