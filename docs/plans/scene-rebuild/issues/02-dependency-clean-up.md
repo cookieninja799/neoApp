@@ -22,10 +22,14 @@ Spec sections: Slice 1 (dependency clean-up, `engines`, rename), Out of Scope (n
 
 **Size:** S.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, on branch scene-rebuild-02, not merged)
 
-- [ ] Tests first: no new unit test fits a dependency removal. The check that proves it: typecheck and build fail if something still imports a removed package. The builder lists each removed package with the grep that showed no import.
-- [ ] `package.json` has no `three.js`, no dependency without an import in `src/` or a config file, an `engines.node` of `>=20.9`, and a package name that is not `app`.
-- [ ] `./wf check` passes; the page still renders (the builder says what they saw).
+- [x] Tests first: no new unit test fits a dependency removal. The check that proves it: typecheck and build fail if something still imports a removed package. The builder lists each removed package with the grep that showed no import.
+- [x] `package.json` has no `three.js`, no dependency without an import in `src/` or a config file, an `engines.node` of `>=20.9`, and a package name that is not `app`.
+- [x] `./wf check` passes; the page still renders (the builder says what they saw).
 
 ## Comments
+
+- Decided without the user: (2026-12-06, building 02) Named the package `neo-app` (lower-case, no scope, matching the `neoApp` repo name).
+- Removed unused dependencies verified with `grep -rn "<pkg>" src/ tailwind.config.ts postcss.config.js next.config.mjs eslint.config.mjs vitest.config.mts` (each returned exit 1 / 0 matches): `three.js` (`^0.77.1`), `class-variance-authority` (`^0.7.0`), and `@radix-ui/react-icons` (`^1.3.0`). Kept `tailwindcss-animate` because `tailwind.config.ts:77` requires it, and kept `react-globe.gl`, `satellite.js`, and `three` for ticket 07 as specified.
+- Added `"engines": { "node": ">=20.9" }`, regenerated `package-lock.json`, and verified `./wf check` passes (1 test file, 2 tests) and `GET /` on `next start` returns HTTP 200 with expected SSR markup (browser/WebGL render not checked here).

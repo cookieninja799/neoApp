@@ -15,7 +15,7 @@ Written 2026-12-06 (`to-tickets`), from the slices in "Order and dependencies". 
 | # | Ticket | Blocked by | Status |
 |---|---|---|---|
 | 01 | [Upgrade to Next 16, React 19 and ESLint 9, with a test runner](issues/01-upgrade-next-react-eslint-test-runner.md) | - | done |
-| 02 | [Drop the stray and unused dependencies, add `engines`, rename the package](issues/02-dependency-clean-up.md) | 01 | ready-for-agent |
+| 02 | [Drop the stray and unused dependencies, add `engines`, rename the package](issues/02-dependency-clean-up.md) | 01 | done |
 | 03 | [Server NEO-day module with one shared NEO type](issues/03-server-neo-day-module.md) | 01 | ready-for-agent |
 | 04 | [Move the NASA key to the server; the page reads the day](issues/04-key-to-server-page-reads-day.md) | 03 | ready-for-agent |
 | 05 | [Last good day, labelled](issues/05-last-good-day.md) | 03, 04 | ready-for-agent |
