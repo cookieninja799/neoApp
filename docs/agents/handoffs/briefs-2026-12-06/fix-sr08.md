@@ -1,0 +1,9 @@
+Fix round for ticket 08 on scene-rebuild-08 (your commit 3f1cc95). The standards review found one important finding and the reviews some nits; fix all of these test-first in one new commit (`Scene rebuild 08: `), then run `./wf check`.
+1. Important, src/lib/terms.ts (Potentially hazardous): the ticket requires the text to say that it is "not a danger on the day shown". Yours says it "says nothing about an impact on the day shown". Use the ticket's claim in plain words and drop "impact" from this explanation. The test only matches /day shown/: make it assert the required claim.
+2. NEO: say "close to Earth's orbit", GLOSSARY.md's words, not "Earth's neighbourhood".
+3. Close approach: "Astronomically close passages are still often millions of kilometres away" is unsourced. Keep it only if the linked CNEOS page says it, and then cite that in the Comments; otherwise remove it.
+4. Miss distance: "measured from Earth's centre" is not in the glossary or spec. Keep it only if a NASA or JPL page you open says so (cite it in the Comments); otherwise remove it.
+5. Potentially hazardous: "Earth MOID", "au" and "absolute magnitude" appear unexplained. Lead with the plain-language sentence; where NASA's definition is quoted, follow each of those three with a few plain words saying what it is.
+6. terms.test.ts repeats the NASA hostname rule that lives unexported in terms.ts: export the helper and use it, or assert through `getNeoJplLink`.
+Spelling: keep British forms ("kilometres", "centre"), as the spec and GLOSSARY.md's prose do; add one `Decided without the user:` line saying so, written by the chief of staff's call. Keep the `getNeoJplLink` rules (https, nasa.gov hosts, null otherwise).
+Same rules as your first brief: no reviewer of your own, do not touch `.env.local` or `.agents/`, one shell command per call, do not push or land. End with your done line.
