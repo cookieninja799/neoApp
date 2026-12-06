@@ -1,30 +1,21 @@
 # Near Earth Object (NEO) Tracker
 
-The NEO Tracker is a web application built with Next.js, designed to provide real-time data and insights on Near Earth Objects (NEOs) using NASA's open API and the Horizons system. The application features an interactive dashboard that displays information about NEOs, including size, velocity, distance from Earth, and potential hazard status. Enhanced with the React-globe.gl library, the NEO Tracker offers a dynamic 3D visualization of the Earth and NEO trajectories.
+The NEO Tracker is a web application built with Next.js that shows the near-Earth objects (NEOs) passing Earth today, using NASA's open API. Where the project is heading is in [docs/VISION.md](docs/VISION.md): a full-screen 3D scene driven by each day's NEOs.
 
-## Features
+## What works today
 
-- **Interactive Dashboard**: Explore today's NEOs with an interactive dashboard that highlights key information.
-- **3D Globe Visualization**: Visualize NEO trajectories on a 3D interactive globe, offering a comprehensive view of their orbits relative to Earth.
-- **NEO Details**: Get detailed information about each NEO, including its orbit path, size, close approach data, and more.
-- **Data Visualization**: Visual representations of NEO data, making it easier to understand their characteristics and potential impact.
-- **Responsive Design**: Access the NEO Tracker on any device, with a responsive layout optimized for both desktop and mobile.
+- **Daily summary**: how many NEOs have a close approach today, how many NASA classes as potentially hazardous, and the smallest miss distance.
+- **Today's NEO list**: each NEO's estimated diameter, speed and miss distance, with a link to its NASA JPL page.
 
 ![image](https://github.com/cookieninja799/neoApp/assets/52760166/4e46afcd-6db9-401e-a6e9-1244ebc97ff1)
 
+"Potentially hazardous" is NASA's classification of an orbit that comes close to Earth's, for an object above a size threshold. It does not mean the object is a danger today.
 
-## Integration of React-globe.gl and Horizons API
+## The 3D view
 
-### 3D Globe Visualization
-
-The application features a 3D interactive globe powered by the React-globe.gl library, offering users a unique perspective on NEOs' paths relative to Earth. Users can interact with the globe to explore NEO trajectories, enhancing the understanding of their orbits and potential close approaches.
+The globe is a placeholder: it is built with React-globe.gl and currently plots a demo set of satellites, not NEOs. It will be replaced by a scene of today's NEOs around Earth.
 
 ![image](https://github.com/cookieninja799/neoApp/assets/52760166/b5ee1791-177e-40b7-ad3f-251f6674d83a)
-
-
-### Accurate Ephemeris Data with Horizons API (COMING SOON)
-
-We utilize NASA's Horizons system via its API to fetch accurate ephemeris data for NEOs, ensuring the reliability of the information presented. This integration allows the NEO Tracker to display precise orbital paths and close approach details for each object.
 
 ## Getting Started
 
@@ -59,8 +50,6 @@ To run the NEO Tracker locally, follow these steps:
     NEXT_PUBLIC_NASA_API_KEY=YOUR_NASA_API_KEY_HERE
     ```
 
-    The Horizons API needs no key.
-
 4. **Run the development server**
 
     ```bash
@@ -77,10 +66,12 @@ To run the NEO Tracker locally, follow these steps:
 
 ## Roadmap
 
-The development of the NEO Tracker is an ongoing process. Here's a glimpse into what we have planned for future releases:
+The direction is set in [docs/VISION.md](docs/VISION.md). Next:
 
-- **Horizons API Integration**: Enhance the accuracy of NEO data by integrating NASA's Horizons system for precise ephemeris calculations.
-- **Educational Resources**: Develop a library of educational content to help users learn more about NEOs, space science, and the importance of planetary defense.
+- **The scene**: a full-screen 3D scene of today's NEOs around Earth, with the Moon's orbit as a yardstick, replacing the placeholder globe.
+- **Learning in the scene**: terms explained where they appear, with links out to NASA and related sources.
+
+Undecided: browsing other dates, and using NASA's Horizons system for real approach directions.
 
 ## Contributing
 

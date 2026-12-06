@@ -1,19 +1,32 @@
 # Vision
 
-A draft. `workflow-setup` wrote this skeleton on 2026-12-06; the user fills it in (a `/grill-with-docs` session is a good way). Agents read it before planning a feature or a redesign, and say so when a plan goes against it.
+Settled with the user in a `/grill-with-docs` session on 2026-12-06. Agents read it before planning a feature or a redesign, and say so when a plan goes against it. Domain terms are defined in `GLOSSARY.md`.
 
 ## What this is
 
-<One paragraph: what neoApp is, who uses it, and what it is for.>
+NEO Tracker is a showpiece web app that turns today's NEOs into a 3D scene. A curious visitor with no astronomy background arrives from the author's GitHub or portfolio, sees in ten seconds what is passing Earth today, how close and how big, and leaves having learned something. The scene is different every day because the day's NEOs drive it.
 
 ## Principles
 
-<The house rules: three to seven statements that decide arguments. Each one a sentence a reviewer can cite.>
+1. **The scene is the page.** The 3D scene is the first thing a visitor sees, full-screen; everything else overlays it.
+2. **Data drives the scene; art dresses it.** Today's NEOs set the count, relative sizes, speeds, order of distance and which are potentially hazardous. Shapes, textures, glow, compressed distances and approach directions are invented.
+3. **A true number is always one tap away, and an invented one never poses as real.**
+4. **Inform, don't alarm.** "Potentially hazardous" always means NASA's classification and is explained where it appears. Such a NEO may look distinct, never menacing.
+5. **Spectacle beats information density; it never beats a true number or the calm tone.**
+6. **Learning happens in the scene.** Terms are explained where they appear, and links lead out to NASA and related sources for more.
+7. **The scene always loads.** If NASA's feed fails, the visitor gets the last day the app has, labelled as such. Desktop is the showcase; phones get a lighter scene; reduced motion gets a still one.
 
 ## Not doing
 
-<What this project deliberately leaves out.>
+- Accounts, saved objects and alerts.
+- An educational library of its own: the app links out instead.
+- Observing data for astronomers.
+- Impact risk or prediction of any kind.
+- Satellites and other non-NEO objects.
 
 ## Open questions
 
-<What the user has not decided yet. An agent that meets one of these asks, it does not pick.>
+An agent that meets one of these asks, it does not pick.
+
+- Should a visitor be able to browse other dates?
+- Should Horizons data supply real approach directions, replacing the invented ones?
