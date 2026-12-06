@@ -14,7 +14,7 @@ Name the test that failed before the change and passes after, with the suite cou
 
 Treat these as one-way, name them at the top of the report, and wait for the user's yes before landing:
 
-- **A deploy.** The README points at Vercel; the repo holds no deploy config, so where and how it deploys is the user's to say. A push to `master` may itself be the deploy if the repo is linked to a host.
+- **A deploy.** The app is not deployed anywhere (the user, 2026-12-06), and the repo holds no deploy config, so a push to `master` deploys nothing. Linking the repo to a host, and the first deploy, are the user's to do. Once the repo is linked, a push to `master` may itself be the deploy: correct this line then.
 - **Anything that puts a key in the browser.** A `NEXT_PUBLIC_` variable is compiled into the JavaScript every visitor downloads (today: `NEXT_PUBLIC_NASA_API_KEY`, read in `src/components/Dashboard/Dash.tsx`). Once a build with a key is deployed, the key is public and only rotating it takes that back. Adding a `NEXT_PUBLIC_` variable, or moving a key between server and client, waits for the user.
 - **A secret in a commit.** `.env*.local` and `*.env` are ignored; a key committed anywhere else stays in history after a revert. The repo is public on GitHub.
 - **History on `master`.** A force push or a rewrite of pushed commits.

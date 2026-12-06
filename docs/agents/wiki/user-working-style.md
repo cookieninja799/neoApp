@@ -13,4 +13,5 @@ How the user likes to work with agents. Carried over on 2026-12-06 from the repo
 - Heavy CPU or RAM work goes to the strongest machine that is on; a small laptop runs one heavy job at a time.
 - An agent works only in this repo's Herdr workspace, never in another project's, and verifies where a dispatched pane opened.
 - General-purpose subagents run on the cheaper model, not the session's own.
+- 2026-12-06, said in neoApp: "yes include the push when you land". Asked after the user said the app is not deployed anywhere, so a push to `master` deploys nothing. Chief of staff's reading: a landing on `master` may be followed by `./wf push` without a separate yes while that holds; once the repo is linked to a host, ask again.
 - 2026-12-06, said in neoApp: a grilling session "deserves its own session". The chief of staff offered to grill the vision inside its own session, between the branch landing and a harness question, and the user moved it out. (Chief of staff's reading: don't mix an interview with coordination work; start it fresh.)
