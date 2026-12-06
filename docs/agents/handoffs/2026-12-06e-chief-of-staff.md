@@ -49,4 +49,6 @@ Interventions: staffing 0 · guidance 0 · product 2 · reserved 0 · counted ye
 
 **Update before the session closed:** the user said "yes to the vision wording" and "no staffing calls missed". `docs/VISION.md` principle 2 is reworded in the same commit as this note, so "To do" 4 and "For you to look over" 2 are done. `proto-scale` was read once more: still no done line, its headless screenshot capture had failed twice in its sandbox and a third try was running (`npx next dev -p 3017` restarted at 17:27 on the main PC's clock). If it is still stuck, the variants are committed or in its worktree: bring them to omarchy without its screenshots.
 
+**Second update:** `sr11` showed its done line: ticket 11 committed at `22ba9a8` on `scene-rebuild-11`, 11 test files and 91 tests, `./wf check` green by its report, screenshots at `/tmp/sr11-desktop-panel.png` and `/tmp/sr11-phone-panel.png` on the main PC. It did not see a Potentially hazardous NEO in the browser (the sandbox served the committed snapshot day). Not reviewed, not checked by a chief of staff, not landed: "To do" 3 starts at `./wf check`. Its pane stays open for a fix round.
+
 DONE chief-of-staff 2026-12-06e: the user's direction for scale recorded, a three-variant prototype and ticket 11 building on the main PC, handoff written at about 164k tokens.
