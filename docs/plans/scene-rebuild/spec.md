@@ -35,6 +35,7 @@ Written 2026-12-06 (`to-tickets`), from the slices in "Order and dependencies". 
 | 19 | [Addition 7: Guided Highlight Tour](issues/19-addition-7-tour-today.md) | 11, 12, 13 | ready-for-agent |
 | 20 | [Addition 8: True-scale reality check](issues/20-addition-8-true-scale-toggle.md) | 10, 12 | ready-for-agent |
 | 21 | [Clean-up, metadata and README](issues/21-clean-up-metadata-readme.md) | 12 | ready-for-agent |
+| 22 | [Earth's size in the default view](issues/22-earth-size-in-the-default-view.md) | 10 | needs-info |
 
 ## Problem Statement
 
