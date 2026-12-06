@@ -83,3 +83,31 @@ Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr p
 **Merge danger.** One-way door, named above. `git revert` undoes the code; a revert would put the key back in the browser, so it would itself be a door. Blast radius: every visitor of `/`.
 
 Left open: the user's `.env.local` still holds the old `NEXT_PUBLIC_NASA_API_KEY` line, which nothing reads and the user can delete. A failed NASA call is retried on every load until ticket 05. The cache is per process.
+
+## 2026-12-06: ticket 07, landed
+
+Ticket 07 (the Scene in react-three-fiber) landed on `master` at `4f3245b` (the builder's branch, squashed to `3931cab` before landing, rebased by `./wf land`) and was pushed. Local chief-of-staff session.
+
+Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr pane `sr07`), standards review claude sonnet, spec review claude sonnet, recheck claude sonnet (Herdr panes, `./wf dispatch --model sonnet`). Fix round 2 (a credit sentence, one ticket line, the squash) was verified by the coordinator, not re-reviewed.
+
+**Summary.** `src/components/Scene/` (`SceneLoader`, `SceneCanvas`, `Earth`, `MoonOrbitRing`, `NeoObject`, `Starfield`, `constants.ts`, an error boundary): a client-only Scene loaded without server rendering, Earth with a local texture, the Moon's orbit ring and a Moon marker, one object per NEO from `src/lib/scene/values.ts`, orbit and zoom controls, a pick that shows "Selected NEO" with the Potentially hazardous term explained from `src/lib/terms.ts`. Added: `@react-three/fiber` 9, `@react-three/drei` 10 (decided without the user: used for `OrbitControls` and `useTexture` only; its CDN-fetching features must not be used). Removed: `OrbitalVisualization.tsx`, `react-globe.gl`, `satellite.js`, the unpkg fetches; the INBOX entry about satellites is closed. The Earth texture is NASA SVS visualization 2915 (`bluemarble-1024.png`), with NASA's credit and reuse words in the README.
+
+**Evidence.** No automated test of the 3D rendering (the user, 2026-12-06); the per-NEO invented values moved into `values.ts` with tests; 6 files, 43 tests. `./wf check` green (builder, chief of staff in the worktree three times, `./wf land`). First reviews: the texture's license claim was wrong (the first file matched Wikimedia Commons' CC BY-SA 3.0 copy, uncredited), invented values sat in the components, a hazardous NEO was drawn 8% larger, no fallback without WebGL, stale globe references, the hazardous badge unexplained, NEOs hard to tell from stars: all fixed in fix round 1. The recheck downloaded NASA's file and found it byte-identical to the committed one, and found the credit one sentence short: fixed in fix round 2. The branch was squashed to one commit so the Wikimedia file is in no landed commit (`git log master..HEAD -- public/textures` listed only the `.png`). Runtime, by the builder in headless Chromium with software WebGL: 4 NEOs of 2026-12-06, drag, zoom and a pick, 0 third-party requests; screenshots under `~/.gemini/antigravity-cli/brain/bffb1111-58ab-487f-bfeb-dc941c051c2d/scratch/` (not committed). Not shown: a real GPU, a phone, reduced motion, a Potentially hazardous NEO on screen (the day had none), the error boundary catching a real WebGL failure.
+
+**Merge danger.** Not a one-way door: `git revert 4f3245b` undoes it. Blast radius: the Scene card on `/`.
+
+Left open: in the default view Earth is about 25 px across and dark in the screenshots; the user has been asked to judge it in a browser.
+
+## 2026-12-06: ticket 05, landed
+
+Ticket 05 (last good day and snapshot floor) landed on `master` at `c9171e1` (the builder's `76c5d6a` and fix round `8e6b1de`, rebased by `./wf land`) and was pushed. Local chief-of-staff session.
+
+Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr pane `sr05`), standards review claude sonnet, spec review claude sonnet (Herdr panes). The fix round was read by the coordinator, not re-reviewed.
+
+**Summary.** When NASA fails, sends a malformed body or takes over 5 seconds, `src/lib/neo/server.ts` returns the last day the server fetched (`last-good`, kept in the server process's memory) or else the committed real day `src/lib/neo/snapshot-2026-12-06.json` (`snapshot`), never labeled as today or `live`; fallbacks are not cached. The old page shows "Showing <date>: NASA's feed is not available right now." with `role="status"`. A missing `NASA_API_KEY` takes the same path and is logged once on the server. Removed: the "Error: ..." text.
+
+**Evidence.** New tests failed before the change and pass after; 6 files, 52 tests at landing. `./wf check` green (builder, chief of staff in the worktree twice, `./wf land`). Both reviews: no blocking finding; fixed in the fix round: the missing-key log line with a test, and a test for a body that never finishes. The chief of staff searched the branch diff for the key's value: 0 matches; the snapshot has no `api_key` and no `links`. Runtime, by the builder: with an invalid key the page returned HTTP 200, the label and the snapshot's 4 NEOs. Not shown: the last-good path at runtime; the label inside the new Scene card (ticket 10 moves it).
+
+**Merge danger.** Not a one-way door. Blast radius: every visitor of `/` when NASA is down.
+
+Left open: after a server restart with NASA down the page shows the snapshot, since the last good day is per process (the ticket's Assumption 8).
