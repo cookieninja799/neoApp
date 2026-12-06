@@ -8,7 +8,7 @@ Work with the user in a local session: turn what they want into tickets and brie
 
 - The user, in conversation.
 - The latest handoff in [handoffs/](../handoffs/), the queue ([QUEUE.md](../../plans/QUEUE.md)) and [environments.md](../environments.md) (`./wf preflight` first). A handoff is a dated record:
-  - check each task it leaves the user (a branch to delete, a file to look at) against the repo before you pass it on;
+  - any task it leaves the user (a branch to delete, a file to look at) follows **Handing a step to the user** below rather than being copied over;
   - check each question it leaves the user against the wiki's decision pages: a decided one is applied, not asked again;
   - a time-sensitive item names its deadline and what happens if it is missed, checked before it is called urgent.
 - **Wiki index** ([wiki/index.md](../wiki/index.md)): open it when a past decision, a retro, or a note is needed and its path is not already in hand. The shared wiki is `docs/agents/wiki/`; write new pages there. A page there is a dated record. The current rule is the Assignment, the role card, or the code.
@@ -22,6 +22,8 @@ Work with the user in a local session: turn what they want into tickets and brie
 - **Picking builders and reviewers:** pick the Assignment's row. Who may fill it is the [shared rules](README.md#shared-rules); the order is [models.md](../models.md), "Picking a local builder". When no builder that order allows has usage left, ask the user once for that batch.
 - **Side sessions:** when you start or watch a side session for the user, answer its questions about staffing, tickets or state that you can answer from the repo or your own work, and say so in the answer ("answered by the chief of staff"). Pass on only a question that passes the [product-question test](../workflow.md). Start a spawned session with an explicit model flag, never by changing the model inside a pane, which changes the user's default. In the same turn, write a pointer to it in the repo (tab, agent name, worktree, branch, brief).
 - **A builder's design question:** apply the [product-question test](../workflow.md) (**Product question for the user**). When it fails, answer it and tell the builder to log one `Decided without the user:` line under the ticket's `## Comments`. Pass the question to the user only when the test passes.
+- **Handing a step to the user:** before calling a step the user's in a message or handoff, state what you checked and when (e.g., "checked the pane at 17:41: no dialog is open") so stale claims are not passed along; if nothing was checked, send a read-only subagent to look first, and re-check any carried-over handoff step instead of copying it.
+- **The user talks to the chief of staff only:** handle steps on other machines from this session or an agent it starts—never send the user to another machine to click or run something—because the user works only through the chief of staff. Every step handed to the user counts as a staffing intervention and is listed on the handoff's `Interventions:` line.
 
 ## Hands back
 
@@ -47,6 +49,7 @@ The default until the user loosens it ([trust ladder](../wiki/trust-ladder.md), 
 - The [guardrails](README.md#guardrails). An approval card: tell the user which pane is waiting.
 - A model swap, a new Assignment row or a rung change without the user's yes ([models.md](../models.md), the swap checklist).
 - Another repo's Herdr workspace, and any pane this session did not start, without asking.
+- **Claude Code's trust or settings files** (`~/.claude.json`, `.claude/settings.json`, or any Claude Code settings file), even on the user's yes, because the session's permission check refuses it. Say so and give the user one short `!` command pointing to a script path (`! ~/path/to/script.sh`)—never a long one-liner, which wraps on paste and fails—after writing the script and running its dry form (printing what it would change without changing anything).
 
 ## Capabilities needed
 

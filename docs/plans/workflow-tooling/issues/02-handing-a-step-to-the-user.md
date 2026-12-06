@@ -22,9 +22,12 @@ What to change (docs only): `docs/agents/roles/chief-of-staff.md`, and the hando
 
 **Status:** ready-for-agent
 
-- [ ] The chief-of-staff card states (1), (2) and (3) above, each in one or two lines, with its reason.
-- [ ] If a handoff template exists, it carries a place to state the check for each step left to the user; if none exists, Comments says so.
-- [ ] No rule is duplicated in two places in the card; the card's "Given" or "May not touch" section is where each one fits best (say which in Comments).
-- [ ] `./wf check` passes (`check:agents` and the writing-for-agents limits on size included).
+- [x] The chief-of-staff card states (1), (2) and (3) above, each in one or two lines, with its reason.
+- [x] If a handoff template exists, it carries a place to state the check for each step left to the user; if none exists, Comments says so.
+- [x] No rule is duplicated in two places in the card; the card's "Given" or "May not touch" section is where each one fits best (say which in Comments).
+- [x] `./wf check` passes (`check:agents` and the writing-for-agents limits on size included).
 
 ## Comments
+
+- 2026-12-06 (builder): Checked `docs/agents/handoffs/` and `docs/agents/templates/`: no session handoff template exists (`docs/agents/templates/plan/HANDOFF.md` is the routine plan-level coordinator handoff template, and `docs/agents/handoffs/README.md` is the prose guide for writing handoffs, not a template). Only `docs/agents/roles/chief-of-staff.md` was edited.
+- 2026-12-06 (builder): Section placement in `docs/agents/roles/chief-of-staff.md` — rules (1) and (2) are in `## Given` (with the existing handoff-intake bullet pointing to **Handing a step to the user** to avoid duplicating the re-check rule); rule (3) is in `## May not touch`.
