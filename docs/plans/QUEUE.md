@@ -20,5 +20,6 @@ To add a plan: give it a spec, tickets and a `HANDOFF.md` with an "Each run" sec
 
 | # | Plan | Handoff | State | Notes |
 |---|---|---|---|---|
+| 1 | scene-rebuild | [HANDOFF](scene-rebuild/HANDOFF.md) | active | Placed by the chief of staff; the user may move it. Ticket order inside the plan: 01; 02, 03, 08; 04 with 06; 05, 07; 09 to 12; 13 to 18, 20 (19 after 13); 21. Ticket 04 is a one-way door (key moves to the server) and lands only with the user's yes. |
 
 **Nothing to do anywhere** (every active plan finished or waiting with nothing to report): append a line to the last active plan's RUNS.md saying so, push it, send one short notification, and exit.

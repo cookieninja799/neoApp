@@ -26,7 +26,7 @@ NEO Tracker is a showpiece web app that turns today's NEOs into a 3D scene. A cu
 
 ## Open questions
 
-An agent that meets one of these asks, it does not pick.
+An agent that meets one of these asks, it does not pick. Both were answered "for now" on 2026-12-06: they are not-now decisions, to revisit after the first version. Reopening either is the user's call.
 
-- Should a visitor be able to browse other dates?
-- Should Horizons data supply real approach directions, replacing the invented ones?
+- Today only, no browsing other dates.
+- Approach directions stay invented, no Horizons.

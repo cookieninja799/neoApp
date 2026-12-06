@@ -6,7 +6,7 @@ Parent spec: [../spec.md](../spec.md).
 
 Two tiers of the plain Scene (the additions' phone and reduced-motion forms are built in each addition's own ticket, which depends on this one). **Phone** (detected by viewport width and/or coarse pointer): keeps every NEO with its size, speed and order of distance, the tap for true numbers, the Moon's orbit and the legend; drops glow, most of the starfield, trails and fine NEO geometry; caps `dpr` at 1.5. **Reduced motion** (`prefers-reduced-motion: reduce`, read in the browser and re-read when it changes): nothing moves on its own (no NEO motion, no auto-rotation, no pulsing), the visitor can still drag, and the Scene renders on demand (`frameloop="demand"` with `invalidate()`). A phone with reduced motion gets the still, light Scene. Expose the two tier flags in one place so the addition tickets read them from there.
 
-Spec sections: Slice 6 (reduced motion, phone Scene, "Desktop is the showcase", combined tier), Stories 22, 23, Principle 7. Do not build bloom or post-processing: the spec's "bloom-style glow ... if used" line in Slice 6 is the held addition 13 (amped.md), which has no ticket.
+Spec sections: Slice 6 (reduced motion, phone Scene, "Desktop is the showcase", combined tier), Stories 22, 23, Principle 7. Do not build bloom or post-processing: that is the held addition 13 (amped.md), which has no ticket.
 
 **Blocked by:** 10, 11.
 
