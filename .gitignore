@@ -39,3 +39,6 @@ next-env.d.ts
 # workflow-setup
 .agents/workflow/check-results/
 .agents/workflow/*.lock
+
+# claude code
+.claude/worktrees/

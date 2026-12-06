@@ -2,9 +2,12 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from './_jest.mjs';
 import { readTree, touchedPlanningFiles, treeBlockers } from '../push-tree.ts';
+
+const REPO_GITIGNORE = fileURLToPath(new URL('../../../.gitignore', import.meta.url));
 
 // `./wf push` ignores untracked files under the plans and ADR folders that the pushed commits don't touch, so a
 // planning session's uncommitted spec in the shared checkout doesn't block another session's push.
@@ -89,5 +92,24 @@ describe('push tree: a fixture repo', () => {
   it('reads paths with spaces and non-ASCII names unquoted', () => {
     write('docs/plans/x/a b é.md');
     expect(readTree(dir)).toEqual({ blocking: [], ignored: ['docs/plans/x/a b é.md'] });
+  });
+
+  it('treats a leftover .claude/worktrees/ subagent worktree as clean with the repo .gitignore', () => {
+    fs.copyFileSync(REPO_GITIGNORE, path.join(dir, '.gitignore'));
+    git('add', '.gitignore');
+    git('-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '-m', 'gitignore');
+    git('worktree', 'add', '-q', '-b', 'wt-agent', path.join(dir, '.claude/worktrees/agent-abc'));
+
+    expect(readTree(dir)).toEqual({ blocking: [], ignored: [] });
+  });
+
+  it('still blocks on another untracked path when .claude/worktrees/ is present', () => {
+    fs.copyFileSync(REPO_GITIGNORE, path.join(dir, '.gitignore'));
+    git('add', '.gitignore');
+    git('-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '-m', 'gitignore');
+    git('worktree', 'add', '-q', '-b', 'wt-agent', path.join(dir, '.claude/worktrees/agent-abc'));
+    write('src/foo.ts');
+
+    expect(readTree(dir)).toEqual({ blocking: ['src/foo.ts'], ignored: [] });
   });
 });

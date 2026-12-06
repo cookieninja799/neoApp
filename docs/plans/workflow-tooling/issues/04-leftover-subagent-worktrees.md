@@ -23,10 +23,14 @@ What to change:
 
 **Status:** ready-for-agent
 
-- [ ] Tests first, seen failing: the two cases in (2).
-- [ ] `./wf push` (its decision function) treats `.claude/worktrees/` as clean; `./wf preflight` no longer warns about it, or Comments says why it still does.
-- [ ] The chief-of-staff card carries the removal line.
-- [ ] Comments records whether the duplicate skill listing goes away with the ignore.
-- [ ] `./wf check` passes.
+- [x] Tests first, seen failing: the two cases in (2).
+- [x] `./wf push` (its decision function) treats `.claude/worktrees/` as clean; `./wf preflight` no longer warns about it, or Comments says why it still does.
+- [x] The chief-of-staff card carries the removal line.
+- [x] Comments records whether the duplicate skill listing goes away with the ignore.
+- [x] `./wf check` passes.
 
 ## Comments
+
+- Decided without the user: git-ignored `.claude/worktrees/` in `.gitignore` instead of adding a skip in `push-tree.ts`/`push.mjs` and `preflight.mjs`. It is the smaller change (one `.gitignore` entry, no edits to the workflow scripts), makes `./wf push` (`readTree`) and `./wf preflight` (`git status`) agree automatically, and keeps `git status` clean.
+- Tests: added two fixture-repo tests in `.agents/workflow/tests/push-tree.test.ts` (copying the repo's `.gitignore` and adding a real worktree under `.claude/worktrees/agent-abc`), seen failing before the `.gitignore` edit and passing after (10/10 pass). Also verified `preflight.mjs` prints `OK    working tree: clean` with no `untracked` warning when `.claude/worktrees/agent-abc` is present.
+- Duplicate skill listing: `.gitignore` does **not** clear the harness's worktree-scoped duplicate skills. Git ignore only affects git status; the harness discovers skills from folders on disk (`.claude/worktrees/<id>/.claude/skills/`). On this machine/worktree `.claude/worktrees/agent-a8da6e5eb5b109645` is not present (it lives in the other clone), so this was not re-observed live in Claude Code, and the ignore is not claimed to fix it — removing the folder with `git worktree remove <folder>` (now in `docs/agents/roles/chief-of-staff.md`) is what clears the duplicate skills.
