@@ -1,5 +1,7 @@
 # Scene rebuild: amped-up additions
 
+> **User pick (2026-12-06):** Additions 1 to 8 are in (woven into [spec.md](spec.md)); additions 9 to 13 are held for a second round, to be judged once the Scene exists.
+
 Proposals to turn the plain Scene rebuild ([spec.md](spec.md)) into a showpiece people play with and send to a friend. Written 2026-12-06 against `docs/VISION.md`, `GLOSSARY.md`, and the user's decisions in `docs/agents/wiki/scene-rebuild-decisions.md`.
 
 Each entry stands on its own so the user can say yes or no to it individually. The list is ordered by **fun per unit of cost, best first**. Five entries are marked **Top 5**; only those five are woven into the revised [spec.md](spec.md) on this branch so the diff stays crisp. Nothing here becomes tickets until the user picks.
