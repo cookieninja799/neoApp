@@ -7,8 +7,13 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 ## The user
 - [user-working-style](user-working-style.md): how the user likes to work with agents.
 
+## The project
+- [project-background](project-background.md): 2026-12-06, neoApp began as the user's Next.js and TypeScript learning playground; the user wants it turned into a showpiece.
+
 ## Decisions
 - [trust-ladder](trust-ladder.md): rungs, the row tally, escapes, and the onboarding checklist for a new harness.
+
+- [scene-rebuild-decisions](scene-rebuild-decisions.md): 2026-12-06, what a survey of the app found and the user's answers before the scene-rebuild spec.
 
 ## Carried over
 - [carried-over-lessons](carried-over-lessons.md): 2026-12-06, lessons from the repo this workflow was proven in. Leads to check here, not rules.
