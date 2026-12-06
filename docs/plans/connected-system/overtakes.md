@@ -1,6 +1,6 @@
 # What the connected system does to the queued scene-rebuild tickets
 
-Companion to [spec.md](spec.md), 2026-12-06 (draft). It lists, for each ticket the user's direction touches, whether it closes, changes or stands, and the exact edits proposed. No ticket file, `QUEUE.md` or `HANDOFF.md` has been edited; a chief of staff makes these edits when the user has read the spec. "New NN" is a ticket in this plan ([split.md](split.md)).
+Companion to [spec.md](spec.md), 2026-12-06. **Applied 2026-12-06** with the user's yes (spec question 10, "Yes, apply all of it"): the edits below were made to `docs/plans/scene-rebuild/` and `docs/plans/QUEUE.md`, and ticket 22's `Open question (user):` line was marked answered by spec question 4 instead of removed. Trails: the spec's recommendation to drop them is reversed by the user (question 5); they are carried by connected-system 09, and the phone's drop of trails in ticket 12 became a static line there. It lists, for each ticket the user's direction touches, whether it closes, changes or stands, and the exact edits proposed. No ticket file, `QUEUE.md` or `HANDOFF.md` has been edited; a chief of staff makes these edits when the user has read the spec. "New NN" is a ticket in this plan ([split.md](split.md)).
 
 Status words are `triage-labels.md`'s. A closed-by-supersession ticket has no status word for that in the tracker; the proposal is `wontfix` with a one-line reason pointing here (the nearest existing word), or `done` only if built.
 

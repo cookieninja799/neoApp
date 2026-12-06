@@ -42,7 +42,7 @@ Wave 2 can start the moment this is on `master`: 04 and 11 touch no common file 
 
 | Ticket | Owns (may edit) | Must not edit |
 |---|---|---|
-| 04 | `SceneCanvas.tsx`, `Earth.tsx` (geometry and placement only), `MoonOrbitRing.tsx`, `NeoObject.tsx`, `Starfield.tsx`, `constants.ts`, `cameraFit.ts` and its test (removed or rewritten), new layer stubs, new `SceneLegend.tsx`, and in `SceneLoader.tsx` only the legend block (replaced by `<SceneLegend />`) | `space.ts`, `track.ts`, `copy.ts`, `AccessibleNeoList.tsx`, `NeoPanel.tsx` |
+| 04 (also `copy.ts`'s `EARTH_UNDER_PIXEL_LABEL` constant and its test line only) | `SceneCanvas.tsx`, `Earth.tsx` (geometry and placement only), `MoonOrbitRing.tsx`, `NeoObject.tsx`, `Starfield.tsx`, `constants.ts`, `cameraFit.ts` and its test (removed or rewritten), new layer stubs, new `SceneLegend.tsx`, and in `SceneLoader.tsx` only the legend block (replaced by `<SceneLegend />`) | `space.ts`, `track.ts`, the rest of `copy.ts`, `AccessibleNeoList.tsx`, `NeoPanel.tsx` |
 | 05 | new track layer file, new readout and slider component, new adapter and Scene state modules, `SceneHud.tsx` and the HUD slot stubs, `SceneCanvas.tsx` (camera controls only), `SceneLoader.tsx` (landing, the skip control and mounting `SceneHud` only), `copy.opening.ts` | `Earth.tsx`, `NeoObject.tsx`, `track.ts` (a defect found there is reported and fixed by 07 if it is in the NEO view, otherwise by a Comment) |
 | 06 | the ruler layer file, `RulerHud.tsx`, `copy.ruler.ts` | the canvas component, the Scene state module (use it) |
 | 07 | the NEO view layer file, `NeoViewHud.tsx`, `copy.view.ts`, `NeoPanel.tsx` and its test (the one button), `track.ts` and `track.test.ts` (the NEO view pose only) | `NeoObject.tsx`, the canvas component |
