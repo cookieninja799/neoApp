@@ -25,7 +25,7 @@ Given the normalized NEOs (the `Neo` type) and a layout, it returns for each NEO
 
 **Removes:** Nothing. (`mapDistance` moves and is re-exported, not duplicated: no second copy of the curve stays in `values.ts`.)
 
-**Status:** needs-info (built and merged to master as 6feab3d on 2026-12-06, on the stated default; waiting only on the pixel-floor Open question (user) below)
+**Status:** done (2026-12-06, merged to master as 6feab3d)
 
 Files you own: new `src/lib/scene/space.ts`, `space.test.ts`, the new fixtures file; `src/lib/scene/values.ts` and `values.test.ts` only to move code out and re-export. Do not edit any component, `src/lib/scene/track.ts` (ticket 02's), `src/lib/terms*`, `GLOSSARY.md`, or `src/lib/scene/copy.ts` (ticket 03's).
 
@@ -37,7 +37,7 @@ Files you own: new `src/lib/scene/space.ts`, `space.test.ts`, the new fixtures f
 
 ## Comments
 
-- Open question (user): (2026-12-06, from cutting 01) Should a NEO too small to see be drawn as a small marker at least 4 pixels wide (kept in relative size, and tagged `drawn` in the legend and the panel), rather than not drawn at all? Recommended: yes; nothing visible would leave the Scene empty on every day. (Spec question 7; the pixel floor.) Build the 4 px floor and 10 px cap as the defaults and keep them as named constants that are easy to change.
+- Answered (user, 2026-12-06): settled on the spec's recommendation by the chief of staff; the user agreed, "Yes, apply all of it" (spec question 7). The question as asked: (2026-12-06, from cutting 01) Should a NEO too small to see be drawn as a small marker at least 4 pixels wide (kept in relative size, and tagged `drawn` in the legend and the panel), rather than not drawn at all? Recommended: yes; nothing visible would leave the Scene empty on every day. (Spec question 7; the pixel floor.) Build the 4 px floor and 10 px cap as the defaults and keep them as named constants that are easy to change.
 - Decided without the user: the marker's cap bounds the floor-to-cap marker, not a NEO the camera is next to. The ticket asks for "never above the cap" and "equals the true projected size once that exceeds the marker"; both hold only if the result is `max(marker, true projected size)`, with the marker in [floor, cap]. So the size can exceed the cap once the true size does. The test states it that way.
 - Decided without the user: the marker share between floor and cap rises with the NEO's diameter on the same log curve as the compressed view's sizes (`SIZE_HALF_POINT`), so it depends on the NEO and not on the camera distance.
 - Decided without the user: `EARTH_RADII_PER_LUNAR_DISTANCE` is computed as 384,400 / 6,371 (60.3358), which rounds to the spec's 60.336, rather than hard-coding 60.336. The Moon's ring and 1 LD then agree exactly.

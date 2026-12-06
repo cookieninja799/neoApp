@@ -13,13 +13,13 @@ Two companion files: [overtakes.md](overtakes.md) (what this does to scene-rebui
 
 ## Tickets
 
-Tickets 01 to 03 were cut first (wave 1, 2026-12-06: the parts the spec marked firm, with no shared files) and built on the stated defaults; the user's answers of the same day confirm those defaults, so the `Open question (user):` lines on them are answered by the answers recorded below (the lines are those tickets' own to close). Tickets 04 to 11 were cut the same day, once the answers were in. Detail, files and waves are in [split.md](split.md).
+Tickets 01 to 03 were cut first (wave 1, 2026-12-06: the parts the spec marked firm, with no shared files) and built on the stated defaults; the user's answers of the same day confirm those defaults, so the `Open question (user):` lines on them are marked answered and the tickets are done. Tickets 04 to 11 were cut the same day, once the answers were in. Detail, files and waves are in [split.md](split.md).
 
 | # | Ticket | Blocked by | Status |
 |---|---|---|---|
-| 01 | [Space module (pure)](issues/01-space-module.md) | - | needs-info |
+| 01 | [Space module (pure)](issues/01-space-module.md) | - | done |
 | 02 | [Track module (pure)](issues/02-track-module.md) | - | done |
-| 03 | [Words](issues/03-words.md) | - | needs-info |
+| 03 | [Words](issues/03-words.md) | - | done |
 | 04 | [The Scene in true proportion](issues/04-scene-in-true-proportion.md) | 01 | ready-for-agent |
 | 05 | [One camera track in the Scene](issues/05-camera-track-in-the-scene.md) | 02, 04 | ready-for-agent |
 | 06 | [The light ruler](issues/06-light-ruler.md) | 05 | ready-for-agent |
