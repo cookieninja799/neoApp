@@ -67,3 +67,19 @@ Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr p
 **Evidence.** `src/lib/scene/values.test.ts` failed before the module existed and passes after; 4 files, 26 tests. `./wf check` green (builder, chief of staff in the worktree, `./wf land`). Both reviews: no blocking finding, and no input found that breaks a property after dense sweeps by both reviewers. Fixed in the fix round: the order test now compares values inside the ring, the curves are swept densely, the invented values' own bounds are asserted, and determinism is tested with the id at different indexes. Left as they are, by the chief of staff's call: the 32-bit hash (two ids can share invented values), invalid inputs clamped to the nearest distance, a Miss distance within 1e-16 of 1 lunar distance landing on the ring. Not shown: anything drawn (ticket 07).
 
 **Merge danger.** Not a one-way door: `git revert` undoes it. Blast radius: none yet.
+
+## 2026-12-06: ticket 04, landed (one-way door, the user's yes)
+
+**One-way door:** the NASA key moved from the client (`NEXT_PUBLIC_NASA_API_KEY`) to the server (`NASA_API_KEY`). The user said "yes land 04" on 2026-12-06, after both reviews. No host is linked: `NASA_API_KEY` must be set on a host before the first deploy that includes this ticket.
+
+Ticket 04 landed on `master` at `010ca32` (the builder's `a58ea6a` and fix round `2554e48`, rebased by `./wf land`) and was pushed. Local chief-of-staff session.
+
+Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr pane `sr04`), standards review claude sonnet, spec review claude sonnet (Herdr panes, `./wf dispatch --model sonnet`). The fix round (one import, one dependency, a test alias) was read by the coordinator, not re-reviewed.
+
+**Summary.** `src/app/page.tsx` is an async server component that calls `getTodayNeoDay()` in `src/lib/neo/server.ts` (15-minute cache per UTC date, in-flight requests shared, errors not cached, `import "server-only"`) and passes plain data to `Dash`, `Summary` and `NeoList`, which use the shared `Neo` type. The rename is made in `.agents/workflow/config.json` (`preflight.env.required`), the README, `docs/agents/environments.md` and `docs/agents/merge-danger.md`. Removed: `"use client"` and the browser fetch in `Dash.tsx`, every `NEXT_PUBLIC_NASA_API_KEY` read, the three duplicate NEO interfaces. Added dependency: `server-only`.
+
+**Evidence.** `src/lib/neo/server.test.ts` (6 tests) and the `NEXT_PUBLIC_` source scan failed before the change and pass after; 4 files, 22 tests. `./wf check` green (builder, chief of staff in the worktree twice, `./wf land`). Both reviews, by their own reading: no path for the key to reach the browser (props, RSC payload, error messages, logs, NASA's `links`); 0 blocking findings. Fixed in the fix round: the build now fails if a client component imports `server.ts` (the builder imported it from a throwaway client component and recorded the build error). The chief of staff searched for the key's value after the final build: 0 matches in the branch diff, 0 files in `.next/static`, 0 in `.next/server`. Runtime, by the builder: `next start`, HTTP 200, 4 NEOs for 2026-12-06 fetched server-side. Not shown: the page in a real browser.
+
+**Merge danger.** One-way door, named above. `git revert` undoes the code; a revert would put the key back in the browser, so it would itself be a door. Blast radius: every visitor of `/`.
+
+Left open: the user's `.env.local` still holds the old `NEXT_PUBLIC_NASA_API_KEY` line, which nothing reads and the user can delete. A failed NASA call is retried on every load until ticket 05. The cache is per process.
