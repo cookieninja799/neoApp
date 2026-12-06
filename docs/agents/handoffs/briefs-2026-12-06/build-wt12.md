@@ -1,0 +1,8 @@
+You are the Builder: read your card at docs/agents/roles/builder.md.
+Ticket: docs/plans/workflow-tooling/issues/12-baseline-with.md, on branch workflow-tooling-12 (this worktree). Commit prefix: `Workflow tooling 12: `.
+Reviews: the chief of staff or a coordinator starts them, in visible panes, after your done line, on the other provider. Do not start a reviewer yourself (no subagent, no headless run): stop at the done line and wait.
+Read first: the ticket, its parent plan docs/plans/workflow-tooling/spec.md, `.agents/workflow/baseline.mjs`, `baseline-core.ts` and `tests/baseline.test.ts`, and docs/agents/roles/coordinator.md "May not touch" (the red-on-master rule this serves).
+Build test-first (`.agents/skills/tdd/SKILL.md`, `.agents/skills/implement-ticket/SKILL.md`). The overlay copies only test files and only from the ref you are given; the path rule in `planRemoval` stays. Do not edit any doc or role card, `dispatch-core.ts`, or `.claude/`. Do not push, merge or land.
+One shell command per call: a hook may refuse chained commands. If `./wf preflight` fails in your sandbox on `fetch origin` only, that is expected: go on. If `node_modules` in this worktree is a symlink, `rm node_modules` first, then `npm ci`, before the first `./wf check`. Run the workflow tests with `./wf selftest`.
+Delete the scratch branch of the real run. Write notes and any `Decided without the user:` lines under the ticket's `## Comments`; tick the acceptance boxes you meet.
+End with the done line from docs/agents/roles/README.md, and the report the builder card lists (Evidence and Merge danger as docs/agents/merge-danger.md says).
