@@ -8,7 +8,7 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 - [user-working-style](user-working-style.md): how the user likes to work with agents.
 
 ## The project
-- [project-background](project-background.md): 2026-12-06, neoApp began as the user's Next.js and TypeScript learning playground; the user wants it turned into a showpiece.
+- [project-background](project-background.md): 2026-12-06, neoApp began as the user's Next.js and TypeScript learning playground; the user wants it turned into a showpiece, written for kids and laymen first with room for experts.
 
 ## Decisions
 - [trust-ladder](trust-ladder.md): rungs, the row tally, escapes, and the onboarding checklist for a new harness.
