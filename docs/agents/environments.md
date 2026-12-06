@@ -20,7 +20,7 @@ A step that is missing or wrong is fixed in the config, not worked around: every
 
 How to run this project for real and look at it (a dev server and a browser, a device, a CLI session). The Runtime check role ([roles/runtime-check.md](roles/runtime-check.md)) follows this section.
 
-- **Needs:** dependencies (`npm ci`) and `.env.local` in the repo root with `NEXT_PUBLIC_NASA_API_KEY` (the README's "Getting Started"; the key is free at api.nasa.gov). The dashboard calls `api.nasa.gov` from the browser, so a check needs network access. There is no `.env.local.example` in the repo, although the README names one.
+- **Needs:** dependencies (`npm ci`) and `.env.local` in the repo root with `NASA_API_KEY` (the README's "Getting Started"; the key is free at api.nasa.gov). The server fetches `api.nasa.gov`, so a check needs network access. There is no `.env.local.example` in the repo, although the README names one.
 - **Start:** `npm run dev`, as a background command. It prints `Local: http://localhost:3000` when ready. If 3000 is busy Next picks the next port: read the line, do not assume.
 - **Look at:** open `/` in a real browser. The page is one screen: the dashboard (summary and the day's NEO list, `src/components/Dashboard/`) and the 3D globe (`src/components/OrbitalPath/`). The globe is WebGL, so `curl` only proves the status code; a check that says the globe works needs a browser screenshot.
 - **Stop:** end the `npm run dev` process you started, then confirm port 3000 is free.

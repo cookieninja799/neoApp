@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
@@ -33,7 +33,38 @@ function collectConfiguredKeys(): string[] {
   return [...keys];
 }
 
+function collectSourceFiles(dir: string): string[] {
+  const results: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectSourceFiles(full));
+    } else if (entry.isFile() && !/\.test\.[jt]sx?$/.test(entry.name)) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
 describe("NeoWs fixture and tracked files secret hygiene", () => {
+  it("references no NEXT_PUBLIC_-prefixed NASA variable anywhere in src/", () => {
+    const srcRoot = resolve(REPO_ROOT, "src");
+    const forbiddenPattern = new RegExp("NEXT_PUBLIC_[A-Z0-9_]*NASA", "i");
+    const offenders: string[] = [];
+
+    for (const absPath of collectSourceFiles(srcRoot)) {
+      const content = readFileSync(absPath, "utf8");
+      if (forbiddenPattern.test(content)) {
+        offenders.push(absPath.slice(REPO_ROOT.length + 1));
+      }
+    }
+
+    expect(
+      offenders,
+      `Found NEXT_PUBLIC_ NASA reference(s) in: ${offenders.join(", ")}`
+    ).toEqual([]);
+  });
+
   it("strips links and api_key parameters from the committed NeoWs fixture", () => {
     const raw = readFileSync(FIXTURE_PATH, "utf8");
     expect(raw).not.toContain("api_key=");

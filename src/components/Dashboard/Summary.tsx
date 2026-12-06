@@ -1,40 +1,22 @@
 import React from 'react';
-
-interface NEO {
-  id: string;
-  name: string;
-  is_potentially_hazardous_asteroid: boolean;
-  close_approach_data: Array<{
-    miss_distance: {
-      kilometers: string;
-    };
-  }>;
-  estimated_diameter?: {
-    meters: {
-      estimated_diameter_min: number;
-      estimated_diameter_max: number;
-    };
-  };
-}
+import type { Neo } from '@/lib/neo/types';
 
 interface SummaryProps {
-  neos: NEO[];
+  neos: Neo[];
 }
 
 const Summary: React.FC<SummaryProps> = ({ neos }) => {
   const totalNeos = neos.length;
 
-  const hazardousNeos = neos.filter(neo => neo.is_potentially_hazardous_asteroid).length;
+  const hazardousNeos = neos.filter(neo => neo.isPotentiallyHazardous).length;
 
-  const closestNeo = neos.reduce((closest, currentNeo) => {
-    if (!currentNeo.close_approach_data[0] || !closest?.close_approach_data[0]) return closest;
-    const currentDistance = parseFloat(currentNeo.close_approach_data[0].miss_distance.kilometers);
-    const closestDistance = parseFloat(closest.close_approach_data[0].miss_distance.kilometers);
-    return currentDistance < closestDistance ? currentNeo : closest;
-  }, neos[0] || null);
+  const closestNeo = neos.reduce<Neo | null>((closest, currentNeo) => {
+    if (!closest) return currentNeo;
+    return currentNeo.missDistanceKm < closest.missDistanceKm ? currentNeo : closest;
+  }, null);
 
   const closestNeoDistance = closestNeo
-    ? `${parseFloat(closestNeo.close_approach_data[0]?.miss_distance.kilometers).toLocaleString()} km`
+    ? `${closestNeo.missDistanceKm.toLocaleString()} km`
     : 'N/A';
 
   return (

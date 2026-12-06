@@ -22,13 +22,23 @@ Spec sections: Slice 2 (key, rename, wiring, rate-limit caching), Further Notes 
 
 **Size:** M.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, on branch scene-rebuild-04, not merged)
 
-- [ ] Tests first: a test that the server module's output, as the page receives it, contains no key; and a check (test or build-output grep) that no `NEXT_PUBLIC_`-prefixed variable named for NASA is referenced anywhere in `src/`, seen failing before the change.
-- [ ] After `npm run build`, the client bundle under `.next/static` does not contain the key's value (the builder runs the grep and says so).
-- [ ] Caching: repeated page loads within a stretch of time do not each call NASA (a test with a counting fake fetch).
-- [ ] The old page renders the same NEOs as before from the shared type; the builder says what they saw.
-- [ ] The renamed variable is in the config, README, environments.md and merge-danger.md, and `./wf preflight` names `NASA_API_KEY`.
-- [ ] `./wf check` passes.
+- [x] Tests first: a test that the server module's output, as the page receives it, contains no key; and a check (test or build-output grep) that no `NEXT_PUBLIC_`-prefixed variable named for NASA is referenced anywhere in `src/`, seen failing before the change.
+- [x] After `npm run build`, the client bundle under `.next/static` does not contain the key's value (the builder runs the grep and says so).
+- [x] Caching: repeated page loads within a stretch of time do not each call NASA (a test with a counting fake fetch).
+- [x] The old page renders the same NEOs as before from the shared type; the builder says what they saw.
+- [x] The renamed variable is in the config, README, environments.md and merge-danger.md, and `./wf preflight` names `NASA_API_KEY`.
+- [x] `./wf check` passes.
 
 ## Comments
+
+- **Implementation notes (2026-12-06):**
+  - Added `src/lib/neo/server.ts` (`createNeoDayLoader`, `getTodayNeoDay`, `DEFAULT_CACHE_TTL_MS = 15 * 60 * 1000`) reading `process.env.NASA_API_KEY` on the server, caching successful responses per UTC date within the TTL window, deduplicating concurrent in-flight requests, and not caching error responses.
+  - Updated `src/app/page.tsx` to an `async` Server Component (`export const dynamic = "force-dynamic"`) that calls `getTodayNeoDay()` and passes plain `NeoDayResult` data to `Dashboard`.
+  - Removed `"use client"`, the browser NASA fetch, `NEXT_PUBLIC_NASA_API_KEY`, and the three duplicate `NEO` interfaces from `src/components/Dashboard/Dash.tsx`, `src/components/Dashboard/Summary.tsx`, and `src/components/Dashboard/NeoList.tsx`; all three now use `Neo` / `NeoDayResult` from `@/lib/neo/types`.
+  - Updated `.agents/workflow/config.json` (`preflight.env.required`), `README.md`, `docs/agents/environments.md`, and `docs/agents/merge-danger.md` from `NEXT_PUBLIC_NASA_API_KEY` to `NASA_API_KEY`.
+  - Added `src/lib/neo/server.test.ts` (6 tests) and the `NEXT_PUBLIC_` NASA source-scan test in `src/lib/neo/secret-check.test.ts`; both failed before the change and pass after (4 test files, 22 tests).
+  - Bundle check after `npm run build`: `.next/static` (23 files) and `.next/server/app` (44 files) both returned 0 matches for the configured key value and 0 matches for `NEXT_PUBLIC_NASA`.
+  - Runtime check (`next start -p 3044`, `GET /`): HTTP 200, live data from NASA NeoWs for `2026-12-06` via `NASA_API_KEY`, 4 NEOs rendered (`(2011 QE38)`, `(2013 XF4)`, `(2014 WZ200)`, `(2017 VZ13)`), 0 Potentially Hazardous, Closest Approach `40,223,011.642 km`, 0 key hits in HTML.
+  - Decided without the user: used `export const dynamic = "force-dynamic"` on `src/app/page.tsx` paired with a 15-minute in-memory TTL cache in `src/lib/neo/server.ts` (keyed by UTC date, with in-flight deduplication) so builds succeed offline without `.env.local`, repeated page loads share one NASA call, and UTC midnight rollover never serves yesterday's data as today's.

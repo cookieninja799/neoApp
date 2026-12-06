@@ -56,7 +56,7 @@
     "env": {
       "file": ".env.local",
       "required": [
-        "NEXT_PUBLIC_NASA_API_KEY"
+        "NASA_API_KEY"
       ],
       "optional": []
     },
