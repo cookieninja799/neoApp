@@ -19,6 +19,8 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 - [opus-builders-trial-2026-12-06](opus-builders-trial-2026-12-06.md): 2026-12-06, the user's one-time pick of Opus builders with Hydrogen reviewers for a couple of the additions (13 to 18), why they could not start that hour, and what to compare afterwards.
 
+- [scale-and-wow-factor](scale-and-wow-factor.md): 2026-12-06, the user's complaint that the Scene has no wow factor and draws everything "as close as apartment neighbors", the numbers behind it, why ticket 22 pulls the other way, and the three-variant `prototype-scale` branch.
+
 ## Carried over
 - [carried-over-lessons](carried-over-lessons.md): 2026-12-06, lessons from the repo this workflow was proven in. Leads to check here, not rules.
 
