@@ -22,11 +22,18 @@ Spec sections: Slice 5 (layout, overlays, legend, nested-layout fix, "Marking re
 
 **Size:** M.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, on branch scene-rebuild-10, not merged)
 
-- [ ] Tests first: a pure function for the overlay's date and source text (live, last-good, snapshot, empty day) tested for each case, so the date shown is never today's when the day is stored; seen failing before it exists.
-- [ ] Runtime check with screenshots at desktop and phone widths: Scene fills the screen without scrolling, legend and title legible (WCAG AA), last-good label shown with the stored day's date, an empty day shows the sentence. The builder says what was not seen.
-- [ ] The built HTML has a single `<html>` element.
-- [ ] `./wf check` passes.
+- [x] Tests first: a pure function for the overlay's date and source text (live, last-good, snapshot, empty day) tested for each case, so the date shown is never today's when the day is stored; seen failing before it exists.
+- [x] Runtime check with screenshots at desktop and phone widths: Scene fills the screen without scrolling, legend and title legible (WCAG AA), last-good label shown with the stored day's date, an empty day shows the sentence. The builder says what was not seen.
+- [x] The built HTML has a single `<html>` element.
+- [x] `./wf check` passes.
 
 ## Comments
+
+- Built pure `formatSceneOverlay(day)` and legend constants in `src/lib/neo/overlay.ts` (reusing `formatDaySourceNotice` from `src/lib/neo/format.ts`), tested first in `src/lib/neo/overlay.test.ts` (7 tests, seen failing before implementation, now passing).
+- Rewrote `src/app/page.tsx` and `src/components/Scene/SceneLoader.tsx` to render the Scene full-viewport (`h-dvh w-full overflow-hidden`) with translucent high-contrast overlays: top-left title/date/count/`NASA` tag and stored-day notice, top-right keyboard-reachable `Today's NEOs list` toggle + overlay drawer (closes on `Escape`), upper-middle empty-day sentence when `neos.length === 0`, and bottom always-visible legend (`drawn`/`NASA` tags + Moon's orbit label).
+- Removed `src/components/Dashboard/Dash.tsx`, `src/components/Dashboard/CollapsibleNeoList.tsx`, the old `h-96` card wrapper, and the nested `<Layout>` import in `src/app/page.tsx` (SSR HTML now has a single `<html>` element). Updated `src/app/layout.tsx` title and description from boilerplate.
+- Adjusted Earth framing and lighting in `src/components/Scene/constants.ts`, `src/components/Scene/SceneCanvas.tsx`, and `src/components/Scene/Earth.tsx` (closer default camera `[0, 11.16, 26.64]`, stronger camera-facing key light, ambient/hemisphere lift, subtle Earth emissive fill and atmospheric rim) without modifying `src/lib/scene/values.ts`.
+- Decided without the user: placed ticket 09's accessible `Today's NEOs list` behind a top-right overlay button opening a side drawer on desktop / sheet on phone (keeping it 1 Tab from the top, unobstructed over the Scene, and still rendered directly as the main content when WebGL is unavailable).
+- Browser verification in headless Chromium (desktop 1280×800, phone 390×844, and WebGL-off with `--disable-gpu --disable-software-rasterizer`) confirmed full-viewport Scene without scroll, single `<html>`, WCAG AA+ contrast (16.36:1–19.28:1), accessible list drawer open/Escape-close, and clean no-WebGL fallback.

@@ -24,7 +24,13 @@ function TexturedEarthSphere() {
   return (
     <mesh ref={meshRef} name="earth">
       <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
-      <meshStandardMaterial map={texture} roughness={0.85} metalness={0.05} />
+      <meshStandardMaterial
+        map={texture}
+        roughness={0.72}
+        metalness={0.04}
+        emissive="#10284a"
+        emissiveIntensity={0.28}
+      />
     </mesh>
   );
 }
@@ -52,7 +58,7 @@ export function Earth() {
         <meshBasicMaterial
           color={SCENE_COLORS.earthAtmosphere}
           transparent
-          opacity={0.14}
+          opacity={0.22}
           side={THREE.BackSide}
           depthWrite={false}
         />

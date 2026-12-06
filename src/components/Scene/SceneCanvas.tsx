@@ -54,17 +54,17 @@ export default function SceneCanvas({
     >
       <color attach="background" args={[SCENE_COLORS.background]} />
 
-      <ambientLight intensity={0.68} color="#c7d8f0" />
-      <hemisphereLight args={["#b4cff2", "#1c2840", 0.45]} />
+      <ambientLight intensity={1.05} color="#d4e4f7" />
+      <hemisphereLight args={["#c8def7", "#233554", 0.75]} />
       <directionalLight
-        position={[24, 16, 20]}
-        intensity={1.6}
-        color="#fff6e8"
+        position={[16, 12, 26]}
+        intensity={2.6}
+        color="#fff8ee"
       />
       <directionalLight
         position={[-18, -10, -16]}
-        intensity={0.45}
-        color="#8fb4e8"
+        intensity={0.65}
+        color="#9fc2f2"
       />
 
       <Starfield />

@@ -48,11 +48,11 @@ export const NEO_SELECTION_RING_MULTIPLIER = 2.45;
 // Drawn, not data: Scene camera vertical field of view in degrees.
 export const CAMERA_FOV = 45;
 
-// Drawn, not data: default camera position framing at least MAX_NEO_DISTANCE (18) vertically at fov 45.
+// Drawn, not data: default camera position framing Earth, Moon's orbit, and today's NEOs.
 export const DEFAULT_CAMERA_POSITION: [number, number, number] = [
   0,
-  MAX_NEO_DISTANCE,
-  MAX_NEO_DISTANCE * 2.35,
+  MAX_NEO_DISTANCE * 0.62,
+  MAX_NEO_DISTANCE * 1.48,
 ];
 
 // Drawn, not data: closest zoom limit keeping Earth and the Moon's orbit ring (radius 6) in view.
