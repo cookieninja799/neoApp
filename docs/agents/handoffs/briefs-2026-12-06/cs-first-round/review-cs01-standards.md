@@ -1,0 +1,6 @@
+You are the Standards review: read your card at docs/agents/roles/standards-review.md.
+Review branch connected-system-01 (commit e73fabb) from master (69f3dcd). Ticket: docs/plans/connected-system/issues/01-space-module.md.
+Use the Standards axis of .agents/skills/code-review/SKILL.md, with docs/agents/standards.md as the standards list.
+You are in a fresh worktree of master, not the builder's: read the change with `git diff master...connected-system-01` and `git show connected-system-01:<path>`. Do not check the branch out, edit nothing, start no server, and ignore a failing ./wf preflight here (no node_modules). The builder's working copy is at ~/projects/neoApp-connected-system-01 if a file must be read in place. ./wf check was run by the Coordinator and passes (116 tests): quote it, do not rerun the build.
+Also look for: any weakened or removed assertion in src/lib/scene/values.test.ts (the diff must not touch it); a second copy of the curve left in values.ts; a magic number that should be a named constant (pixel floor 4, cap 10 are meant to be easy-to-change named constants); a `three` import anywhere in the new files; sources for each constant.
+One shell command per call: a hook may refuse chained commands. End with your done line: no findings, or the findings, blocking ones first.

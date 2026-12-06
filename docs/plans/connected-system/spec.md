@@ -18,7 +18,7 @@ Tickets 01 to 03 are cut (wave 1, 2026-12-06: the parts the spec marks firm, wit
 | # | Ticket | Blocked by | Status |
 |---|---|---|---|
 | 01 | [Space module (pure)](issues/01-space-module.md) | - | needs-info |
-| 02 | [Track module (pure)](issues/02-track-module.md) | - | needs-info |
+| 02 | [Track module (pure)](issues/02-track-module.md) | - | done |
 | 03 | [Words](issues/03-words.md) | - | needs-info |
 
 Proposed, not cut:

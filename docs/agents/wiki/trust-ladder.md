@@ -26,20 +26,20 @@ Updated by whoever lands a ticket built or reviewed by a row below `trusted` (Co
 | `chief-of-staff` / `claude` / `opus` / `default` | `trusted` | 0 | 2026-12-06 |
 | `chief-of-staff` / `claude` / `claude-fable-5-2` / `default` | `trusted` | 0 | 2026-12-06 |
 | `chief-of-staff` / `agy` / `gemini-4-neon-medium` / `medium` | `supervised` | 0 | 2026-12-06 |
-| `builder` / `agy` / `gemini-4-neon-medium` / `medium` | `standard` | 1 | 2026-12-06 |
-| `builder` / `claude` / `sonnet` / `default` | `standard` | 1 | 2026-12-06 |
+| `builder` / `agy` / `gemini-4-neon-medium` / `medium` | `standard` | 2 | 2026-12-06 |
+| `builder` / `claude` / `sonnet` / `default` | `standard` | 3 | 2026-12-06 |
 | `builder` / `grok` / `grok-4.7` / `medium` | `supervised` | 0 | 2026-12-06 |
 | `builder` / `agy` / `gemini-4-neon-low` / `low` | `supervised` | 0 | 2026-12-06 |
 | `builder` / `claude` / `opus` / `medium` | `trusted` | 0 | 2026-12-06 |
 | `standards-review` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `standards-review` / `claude` / `sonnet` / `default` | `trusted` | 0 | 2026-12-06 |
 | `standards-review` / `agy` / `gemini-4-hydrogen-low` / `low` | `supervised` | 0 | 2026-12-06 |
-| `standards-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 1 | 2026-12-06 |
+| `standards-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 3 | 2026-12-06 |
 | `standards-review` / `grok` / `grok-4.7` / `low` | `supervised` | 0 | 2026-12-06 |
 | `spec-review` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `spec-review` / `claude` / `sonnet` / `default` | `trusted` | 0 | 2026-12-06 |
 | `spec-review` / `agy` / `gemini-4-hydrogen-low` / `low` | `supervised` | 0 | 2026-12-06 |
-| `spec-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 1 | 2026-12-06 |
+| `spec-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 3 | 2026-12-06 |
 | `spec-review` / `grok` / `grok-4.7` / `low` | `supervised` | 0 | 2026-12-06 |
 | `researcher` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `researcher` / `grok` / `grok-4.7` / `medium` | `supervised` | 0 | 2026-12-06 |
@@ -71,3 +71,4 @@ The comparisons start from whichever harness wrote the briefs, the cards and mos
 
 - 2026-12-06: installed. No evidence in this repo yet.
 - 2026-12-06: ticket 11 (scene-rebuild) landed. Builder `agy` `gemini-4-neon-medium` tallied 0 to 1. One fix round with real code changes did not stop it counting as clean: this page demotes only for an escape, a "May not touch" breach or a skipped check, and the reviews caught the findings before landing. Earlier landings of this row (tickets 04, 05, 07, 09, 10) were never tallied, so 1 undercounts. The reviewers were `claude` `sonnet` rows, already `trusted`, so no tally row moved.
+- 2026-12-06: connected-system tickets 01, 02 and 03 landed. Builders: `agy` `gemini-4-neon-medium` 1 to 2 (ticket 02; one fix round with real code changes, caught by review, still clean by the rule above); `claude` `sonnet` 1 to 3 (tickets 01 and 03; 03 had a one-word docs fix). Reviewers on the builders from another provider: `agy` `gemini-4-hydrogen-medium` standards and spec 1 to 3 each (ticket 01 seen by this coordinator; ticket 03 on the earlier coordinator report, whose review output was not kept). Ticket 02 was reviewed by `claude` `sonnet` rows, already `trusted`. No escape.

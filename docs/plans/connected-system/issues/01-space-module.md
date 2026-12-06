@@ -25,7 +25,7 @@ Given the normalized NEOs (the `Neo` type) and a layout, it returns for each NEO
 
 **Removes:** Nothing. (`mapDistance` moves and is re-exported, not duplicated: no second copy of the curve stays in `values.ts`.)
 
-**Status:** needs-info
+**Status:** needs-info (built and merged to master as 6feab3d on 2026-12-06, on the stated default; waiting only on the pixel-floor Open question (user) below)
 
 Files you own: new `src/lib/scene/space.ts`, `space.test.ts`, the new fixtures file; `src/lib/scene/values.ts` and `values.test.ts` only to move code out and re-export. Do not edit any component, `src/lib/scene/track.ts` (ticket 02's), `src/lib/terms*`, `GLOSSARY.md`, or `src/lib/scene/copy.ts` (ticket 03's).
 

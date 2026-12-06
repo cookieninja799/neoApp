@@ -1,0 +1,6 @@
+You are the Standards review: read your card at docs/agents/roles/standards-review.md.
+Review branch connected-system-02 (commit a34c987) from master (69f3dcd). Ticket: docs/plans/connected-system/issues/02-track-module.md.
+Use the Standards axis of .agents/skills/code-review/SKILL.md, with docs/agents/standards.md as the standards list.
+You are in a fresh worktree of master, not the builder's: read the change with `git diff master...connected-system-02` and `git show connected-system-02:<path>`. Do not check the branch out, edit nothing, start no server. The builder's working copy is at ~/projects/neoApp-connected-system-02 if a file must be read in place. ./wf check was run by the Coordinator and passes (99 tests): quote it, do not rerun the build.
+Also look for: a `three` import in src/lib/scene/track.ts or track.test.ts; any default that is not a named exported constant (stand-off 4, Earth share 40%, pull-back 6 s, depth bound, stop merge factor 1.5); any file touched beyond track.ts, track.test.ts and the ticket file; a weakened or skipped test; dead code, over-large functions, unused exports.
+One shell command per call: a hook may refuse chained commands. End with your done line: no findings, or the findings, blocking ones first.

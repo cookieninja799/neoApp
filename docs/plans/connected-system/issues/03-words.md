@@ -29,7 +29,7 @@ The project's words say the same thing as the Scene will: distances in true prop
 
 **Removes:** The stale sentence in the Scene's glossary entry ("its compressed distances are invented") and the "yardstick" wording in the lunar distance explanation.
 
-**Status:** needs-info
+**Status:** needs-info (built and merged to master as de5c7cd on 2026-12-06, on the stated defaults; waiting only on the distance-control and "worked from" Open questions (user) below)
 
 Files you own: `GLOSSARY.md`, `src/lib/terms.ts`, `src/lib/terms.test.ts`, new `src/lib/scene/copy.ts` and `copy.test.ts`. Do not edit any component, `docs/VISION.md`, `README.md`, `src/lib/scene/values.ts`, `space.ts` (ticket 01's) or `track.ts` (ticket 02's).
 
@@ -43,7 +43,7 @@ Files you own: `GLOSSARY.md`, `src/lib/terms.ts`, `src/lib/terms.test.ts`, new `
 
 - Open question (user): (2026-12-06, from cutting 03) Should a desktop visitor see a small "Distances: true / compressed" control at the overview, true by default? Recommended: yes. (Spec question 6.) Write the control's labels as constants; they are words only here and cheap to drop or reword.
 - Open question (user): (2026-12-06, from cutting 03) For numbers worked out from NASA's Miss distance (light travel time, how big Earth looks from a NEO), should the page tag them `NASA` with a short "worked from NASA's Miss distance", or add a third tag? Recommended: reuse `NASA` with the note. (Spec question 8.) Write the "worked from" note as its own constant so the wording is one edit.
-- Open question (user): (2026-12-06, from cutting 03) On a day when every NEO is more than 100 lunar distances away, is it right that Earth shows under a pixel, with the label "Earth, smaller than a pixel at this scale"? Recommended: yes. (Spec question 3.) The label is one constant.
+- Answered (user, 2026-12-06): "Yes, with a labeled pip" (spec question 3); the recommendation stands, so the label `EARTH_UNDER_PIXEL_LABEL` may need to say "pip" when ticket 06 wires it. Question as asked: (2026-12-06, from cutting 03) On a day when every NEO is more than 100 lunar distances away, is it right that Earth shows under a pixel, with the label "Earth, smaller than a pixel at this scale"? Recommended: yes. (Spec question 3.) The label is one constant.
 - Built on the stated defaults: the control labels (`DISTANCE_CONTROL_*`), the "worked from" note (`WORKED_FROM_NOTE`) and the Earth-under-a-pixel label (`EARTH_UNDER_PIXEL_LABEL`) are each one named constant.
 - Decided without the user: the NASA link for `lightTravelTime` is NASA Space Place, "What Is a Light-Year?" (`https://spaceplace.nasa.gov/light-year/en/`, HTTP 200 on 2026-12-06, says light travels 300,000 km per second). No CNEOS or JPL page on light travel time was found; this is the closest confirmed page.
 - Decided without the user: the "ratio to the full Moon" argument is Earth's apparent width over the full Moon's (so 1/27th is about 0.037); at or above 1 the sentence says "about N times as wide as". Lunar distances show 2 decimals under 10, 1 under 100, none above.
