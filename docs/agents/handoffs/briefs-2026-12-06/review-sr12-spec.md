@@ -1,0 +1,5 @@
+You are the Spec review: read your card at docs/agents/roles/spec-review.md.
+Review scene-rebuild-12 from master. Ticket: docs/plans/scene-rebuild/issues/12-phone-scene-and-reduced-motion.md.
+Use the Spec axis of .agents/skills/code-review/SKILL.md.
+Parent spec: docs/plans/scene-rebuild/spec.md Slice 6. This ticket was narrowed on 2026-12-06 (see its Comments, docs/plans/connected-system/overtakes.md and split.md): only the pure tier function, the one hook exposing the flags, and the dpr/frameloop constants, in NEW files; nothing wired into src/components/Scene/ or SceneLoader.tsx (connected-system 04 and 05 do that). Check the diff touches none of those, and that the unticked boxes are explained in the ticket's Comments.
+Besides your answer in the pane, write your findings (model and axis on the first line, then each finding as you would report it, with file and line; or "no findings") to the file docs/agents/handoffs/briefs-2026-12-06/review-sr12-spec-findings.md in this worktree. That one file is the only file you may write; change no code. End with the done line from docs/agents/roles/README.md.
