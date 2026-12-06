@@ -20,6 +20,7 @@
     "react-dom": "~19.3.1",
     "react-globe.gl": "^2.27.2",
     "satellite.js": "^5.0.0",
+    "server-only": "^0.0.1",
     "tailwind-merge": "^2.5.2",
     "tailwindcss-animate": "^1.0.7",
     "three": "^0.167.1"

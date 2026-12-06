@@ -1,3 +1,4 @@
+import "server-only";
 import { fetchNeoDay, formatUtcDate } from "./day";
 import type { NeoDay, NeoDayResult } from "./types";
 
