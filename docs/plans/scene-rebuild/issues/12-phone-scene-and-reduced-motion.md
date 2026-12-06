@@ -30,3 +30,5 @@ Spec sections: Slice 6 (reduced motion, phone Scene, "Desktop is the showcase", 
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- Note from ticket 10 standards review: `CameraFitter` in `src/components/Scene/SceneCanvas.tsx` currently resets the user's orbit and zoom on every viewport resize (such as a phone's address bar collapsing); fix that here so user camera interaction is preserved across resizes.

@@ -45,15 +45,43 @@ export const NEO_HALO_RADIUS_MULTIPLIER = 1.85;
 // Drawn, not data: selection/hover ring radius multiplier around a NEO.
 export const NEO_SELECTION_RING_MULTIPLIER = 2.45;
 
-// Drawn, not data: Scene camera vertical field of view in degrees.
+// Drawn, not data: Earth surface material tuning and subtle atmospheric rim opacity.
+export const EARTH_ROUGHNESS = 0.72;
+export const EARTH_METALNESS = 0.04;
+export const EARTH_EMISSIVE_COLOR = "#10284a";
+export const EARTH_EMISSIVE_INTENSITY = 0.28;
+export const EARTH_ATMOSPHERE_OPACITY = 0.22;
+
+// Drawn, not data: Scene light intensities keeping Earth and NEOs legible against space.
+export const AMBIENT_LIGHT_INTENSITY = 1.05;
+export const HEMISPHERE_LIGHT_INTENSITY = 0.75;
+export const KEY_LIGHT_INTENSITY = 2.6;
+export const FILL_LIGHT_INTENSITY = 0.65;
+
+// Drawn, not data: Scene camera vertical field of view in degrees and far clipping plane.
 export const CAMERA_FOV = 45;
+export const CAMERA_FAR = 600;
+
+// Drawn, not data: default camera elevation factors and derived oblique angle over Moon's orbit.
+const CAMERA_ELEVATION_Y_FACTOR = 0.62;
+const CAMERA_ELEVATION_Z_FACTOR = 1.48;
+export const CAMERA_ELEVATION_RAD = Math.atan2(
+  CAMERA_ELEVATION_Y_FACTOR,
+  CAMERA_ELEVATION_Z_FACTOR
+);
 
 // Drawn, not data: default camera position framing Earth, Moon's orbit, and today's NEOs.
 export const DEFAULT_CAMERA_POSITION: [number, number, number] = [
   0,
-  MAX_NEO_DISTANCE * 0.62,
-  MAX_NEO_DISTANCE * 1.48,
+  MAX_NEO_DISTANCE * CAMERA_ELEVATION_Y_FACTOR,
+  MAX_NEO_DISTANCE * CAMERA_ELEVATION_Z_FACTOR,
 ];
+
+// Drawn, not data: visual radius multiplier around each NEO when computing the camera fit sphere.
+export const NEO_FIT_SIZE_MULTIPLIER = 2;
+
+// Drawn, not data: zoom-out headroom multiplier above the aspect-fitted default camera distance.
+export const CAMERA_MAX_DISTANCE_MULTIPLIER = 1.8;
 
 // Drawn, not data: closest zoom limit keeping Earth and the Moon's orbit ring (radius 6) in view.
 export const MIN_CAMERA_DISTANCE = MOON_ORBIT_RADIUS * 2.5;

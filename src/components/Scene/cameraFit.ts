@@ -1,13 +1,13 @@
 import { MOON_ORBIT_RADIUS, type NeoSceneValue } from "@/lib/scene/values";
 import {
+  CAMERA_ELEVATION_RAD,
   CAMERA_FOV,
+  CAMERA_MAX_DISTANCE_MULTIPLIER,
   MAX_CAMERA_DISTANCE,
   MIN_CAMERA_DISTANCE,
   MOON_RADIUS,
+  NEO_FIT_SIZE_MULTIPLIER,
 } from "./constants";
-
-// Drawn, not data: elevation angle matching the default oblique view over the Moon's orbit.
-const CAMERA_ELEVATION_RAD = Math.atan2(0.62, 1.48);
 
 // Drawn, not data: margins keeping the outermost NEO and Moon's orbit clear of edges and overlays.
 const HORIZONTAL_FIT_PADDING = 1.12;
@@ -32,7 +32,7 @@ export function computeSceneFitRadius(
 ): number {
   let maxRadius = MOON_ORBIT_RADIUS + MOON_RADIUS;
   for (const item of sceneValues) {
-    const outer = item.distance + item.size * 2;
+    const outer = item.distance + item.size * NEO_FIT_SIZE_MULTIPLIER;
     if (Number.isFinite(outer) && outer > maxRadius) {
       maxRadius = outer;
     }
@@ -66,7 +66,10 @@ export function computeFittedCamera({
     (safeRadius * HORIZONTAL_FIT_PADDING) / Math.sin(halfH);
 
   const distance = Math.max(minDistance, verticalDistance, horizontalDistance);
-  const maxDistance = Math.max(baseMaxDistance, distance * 1.8);
+  const maxDistance = Math.max(
+    baseMaxDistance,
+    distance * CAMERA_MAX_DISTANCE_MULTIPLIER
+  );
 
   const position: [number, number, number] = [
     0,

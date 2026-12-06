@@ -1,6 +1,8 @@
 import React from "react";
 import {
   formatDaySourceNotice,
+  formatEmptyDaySentence,
+  formatNeoCount,
   formatNeoDayList,
   type ValueTag,
 } from "@/lib/neo/format";
@@ -8,9 +10,10 @@ import type { NeoDay } from "@/lib/neo/types";
 
 export interface AccessibleNeoListProps {
   day: NeoDay;
-  collapsible?: boolean;
   fallbackReason?: string;
   idPrefix?: string;
+  showSourceNotice?: boolean;
+  showEmptySentence?: boolean;
 }
 
 function ValueTagBadge({ tag }: { tag: ValueTag }) {
@@ -23,28 +26,26 @@ function ValueTagBadge({ tag }: { tag: ValueTag }) {
 
 export default function AccessibleNeoList({
   day,
-  collapsible = true,
   fallbackReason,
   idPrefix = "neo-list",
+  showSourceNotice = true,
+  showEmptySentence = true,
 }: AccessibleNeoListProps) {
   const items = formatNeoDayList(day.neos);
-  const sourceNotice = formatDaySourceNotice(day);
+  const sourceNotice = showSourceNotice ? formatDaySourceNotice(day) : null;
   const potentiallyHazardousCount = items.filter(
     (item) => item.classification.isPotentiallyHazardous
   ).length;
   const closestItem = items[0] ?? null;
   const headingId = `${idPrefix}-heading`;
 
-  const summaryText =
-    items.length === 0
-      ? `Today's NEOs list (${day.date} UTC · 0 NEOs)`
-      : `Today's NEOs list (${day.date} UTC · ${items.length} ${
-          items.length === 1 ? "NEO" : "NEOs"
-        }${
-          potentiallyHazardousCount > 0
-            ? ` · ${potentiallyHazardousCount} Potentially hazardous`
-            : ""
-        })`;
+  const summaryText = `Today's NEOs list (${day.date} UTC · ${formatNeoCount(
+    items.length
+  )}${
+    potentiallyHazardousCount > 0
+      ? ` · ${potentiallyHazardousCount} Potentially hazardous`
+      : ""
+  })`;
 
   const listBody = (
     <div className="mt-3 space-y-3">
@@ -56,9 +57,11 @@ export default function AccessibleNeoList({
       )}
 
       {items.length === 0 ? (
-        <p className="rounded-md border border-slate-800 bg-slate-900 px-3 py-2 text-sm text-slate-200">
-          No NEOs have a Close approach on {day.date}.
-        </p>
+        showEmptySentence && (
+          <p className="rounded-md border border-slate-800 bg-slate-900 px-3 py-2 text-sm text-slate-200">
+            {formatEmptyDaySentence(day.date)}
+          </p>
+        )
       ) : (
         <ol className="space-y-3">
           {items.map((item) => (
@@ -196,19 +199,10 @@ export default function AccessibleNeoList({
         </p>
       )}
 
-      {collapsible ? (
-        <details className="group">
-          <summary className="cursor-pointer rounded px-1 py-1 text-sm font-semibold text-slate-100 hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
-            {summaryText}
-          </summary>
-          {listBody}
-        </details>
-      ) : (
-        <div>
-          <p className="text-sm font-semibold text-slate-100">{summaryText}</p>
-          {listBody}
-        </div>
-      )}
+      <div>
+        <p className="text-sm font-semibold text-slate-100">{summaryText}</p>
+        {listBody}
+      </div>
     </section>
   );
 }

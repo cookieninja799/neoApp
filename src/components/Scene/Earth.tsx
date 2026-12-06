@@ -6,7 +6,12 @@ import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { EARTH_RADIUS } from "@/lib/scene/values";
 import {
+  EARTH_ATMOSPHERE_OPACITY,
+  EARTH_EMISSIVE_COLOR,
+  EARTH_EMISSIVE_INTENSITY,
+  EARTH_METALNESS,
   EARTH_ROTATION_RAD_PER_SEC,
+  EARTH_ROUGHNESS,
   EARTH_TEXTURE_PATH,
   SCENE_COLORS,
 } from "./constants";
@@ -26,10 +31,10 @@ function TexturedEarthSphere() {
       <sphereGeometry args={[EARTH_RADIUS, 64, 64]} />
       <meshStandardMaterial
         map={texture}
-        roughness={0.72}
-        metalness={0.04}
-        emissive="#10284a"
-        emissiveIntensity={0.28}
+        roughness={EARTH_ROUGHNESS}
+        metalness={EARTH_METALNESS}
+        emissive={EARTH_EMISSIVE_COLOR}
+        emissiveIntensity={EARTH_EMISSIVE_INTENSITY}
       />
     </mesh>
   );
@@ -58,7 +63,7 @@ export function Earth() {
         <meshBasicMaterial
           color={SCENE_COLORS.earthAtmosphere}
           transparent
-          opacity={0.22}
+          opacity={EARTH_ATMOSPHERE_OPACITY}
           side={THREE.BackSide}
           depthWrite={false}
         />

@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, type ReactNode, useEffect, useState } from "react";
+import { Component, type ReactNode, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import AccessibleNeoList from "@/components/AccessibleNeoList";
 import {
@@ -117,7 +117,19 @@ function SceneView({
 }) {
   const [selectedNeo, setSelectedNeo] = useState<Neo | null>(null);
   const [listOpen, setListOpen] = useState(false);
+  const listButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerHeadingRef = useRef<HTMLHeadingElement>(null);
+  const wasListOpenRef = useRef(false);
   const overlay = formatSceneOverlay(day);
+
+  useEffect(() => {
+    if (listOpen) {
+      drawerHeadingRef.current?.focus();
+    } else if (wasListOpenRef.current) {
+      listButtonRef.current?.focus();
+    }
+    wasListOpenRef.current = listOpen;
+  }, [listOpen]);
 
   useEffect(() => {
     if (!listOpen) return;
@@ -160,7 +172,6 @@ function SceneView({
           <div data-testid="no-webgl-fallback" className="w-full">
             <AccessibleNeoList
               day={day}
-              collapsible={false}
               fallbackReason={fallbackReason}
               idPrefix="scene-fallback"
             />
@@ -227,6 +238,7 @@ function SceneView({
           </div>
 
           <button
+            ref={listButtonRef}
             type="button"
             onClick={() => setListOpen((open) => !open)}
             aria-expanded={listOpen}
@@ -260,9 +272,13 @@ function SceneView({
           className="absolute inset-x-3 bottom-32 top-16 z-20 flex flex-col overflow-hidden rounded-lg border border-slate-700 bg-slate-950/95 shadow-2xl backdrop-blur-md sm:inset-x-auto sm:bottom-24 sm:right-4 sm:top-16 sm:w-[28rem]"
         >
           <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2.5">
-            <span className="text-sm font-semibold text-slate-100">
+            <h2
+              ref={drawerHeadingRef}
+              tabIndex={-1}
+              className="rounded text-sm font-semibold text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+            >
               Today&apos;s NEOs list
-            </span>
+            </h2>
             <button
               type="button"
               onClick={() => setListOpen(false)}
@@ -274,8 +290,9 @@ function SceneView({
           <div className="flex-1 overflow-y-auto p-3">
             <AccessibleNeoList
               day={day}
-              collapsible={false}
               idPrefix="accessible-neo-list"
+              showSourceNotice={false}
+              showEmptySentence={false}
             />
           </div>
         </div>

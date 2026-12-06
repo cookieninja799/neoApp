@@ -14,8 +14,13 @@ import type { Neo } from "@/lib/neo/types";
 import { mapNeosToSceneValues } from "@/lib/scene/values";
 import { computeFittedCamera, computeSceneFitRadius } from "./cameraFit";
 import {
+  AMBIENT_LIGHT_INTENSITY,
+  CAMERA_FAR,
   CAMERA_FOV,
   DEFAULT_CAMERA_POSITION,
+  FILL_LIGHT_INTENSITY,
+  HEMISPHERE_LIGHT_INTENSITY,
+  KEY_LIGHT_INTENSITY,
   MAX_CAMERA_DISTANCE,
   MIN_CAMERA_DISTANCE,
   SCENE_COLORS,
@@ -98,7 +103,7 @@ export default function SceneCanvas({
         position: DEFAULT_CAMERA_POSITION,
         fov: CAMERA_FOV,
         near: 0.1,
-        far: 600,
+        far: CAMERA_FAR,
       }}
       dpr={[1, 2]}
       onPointerMissed={() => onClearSelection()}
@@ -106,16 +111,18 @@ export default function SceneCanvas({
     >
       <color attach="background" args={[SCENE_COLORS.background]} />
 
-      <ambientLight intensity={1.05} color="#d4e4f7" />
-      <hemisphereLight args={["#c8def7", "#233554", 0.75]} />
+      <ambientLight intensity={AMBIENT_LIGHT_INTENSITY} color="#d4e4f7" />
+      <hemisphereLight
+        args={["#c8def7", "#233554", HEMISPHERE_LIGHT_INTENSITY]}
+      />
       <directionalLight
         position={[16, 12, 26]}
-        intensity={2.6}
+        intensity={KEY_LIGHT_INTENSITY}
         color="#fff8ee"
       />
       <directionalLight
         position={[-18, -10, -16]}
-        intensity={0.65}
+        intensity={FILL_LIGHT_INTENSITY}
         color="#9fc2f2"
       />
 

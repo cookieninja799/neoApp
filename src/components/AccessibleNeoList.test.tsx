@@ -45,7 +45,7 @@ describe("AccessibleNeoList rendered output", () => {
     };
 
     const html = decodeHtmlEntities(
-      renderToStaticMarkup(<AccessibleNeoList day={day} collapsible={false} />)
+      renderToStaticMarkup(<AccessibleNeoList day={day} />)
     );
 
     expect(html).toContain(
@@ -73,12 +73,37 @@ describe("AccessibleNeoList rendered output", () => {
     };
 
     const html = decodeHtmlEntities(
-      renderToStaticMarkup(<AccessibleNeoList day={day} collapsible={false} />)
+      renderToStaticMarkup(<AccessibleNeoList day={day} />)
     );
 
     expect(html).toContain("Closest Miss distance: 4,743,496 kilometers");
     expect(html).not.toContain(
       "Lunar distance not reported (4,743,496 kilometers)"
     );
+  });
+
+  it("omits duplicate stored-day notice and empty-day sentence when the parent overlay already shows them", () => {
+    const emptyStoredDay: NeoDay = {
+      date: "2026-12-05",
+      source: "last-good",
+      droppedCount: 0,
+      neos: [],
+    };
+
+    const html = decodeHtmlEntities(
+      renderToStaticMarkup(
+        <AccessibleNeoList
+          day={emptyStoredDay}
+          showSourceNotice={false}
+          showEmptySentence={false}
+        />
+      )
+    );
+
+    expect(html).not.toContain(
+      "Showing 2026-12-05: NASA's feed is not available right now."
+    );
+    expect(html).not.toContain("No NEOs have a Close approach on 2026-12-05.");
+    expect(html).toContain("Today's NEOs list (2026-12-05 UTC · 0 NEOs)");
   });
 });

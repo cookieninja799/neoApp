@@ -217,6 +217,14 @@ export function formatNeoDayList(
   return [...neos].sort(compareByMissDistanceThenId).map(formatNeoLines);
 }
 
+export function formatNeoCount(count: number): string {
+  return `${count} ${count === 1 ? "NEO" : "NEOs"}`;
+}
+
+export function formatEmptyDaySentence(date: string): string {
+  return `No NEOs have a Close approach on ${date}.`;
+}
+
 export function formatDaySourceNotice(day: NeoDay): string | null {
   if (day.source === "live") {
     return null;
