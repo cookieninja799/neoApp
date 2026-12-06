@@ -21,10 +21,24 @@ export const DEFAULT_PULLBACK_DURATION_SEC = 6;
 /** Stand-off distance beside a NEO in NEO views, in multiples of the NEO's true radius. */
 export const DEFAULT_NEO_STANDOFF_RADII = 4;
 
+/**
+ * Fraction of the NEO stand-off distance used for the camera near plane in NEO views.
+ * Strictly below 0.75 (the NEO's front surface at 4 NEO radii stand-off) so the NEO is never clipped.
+ */
+export const DEFAULT_NEO_NEAR_STANDOFF_FRACTION = 0.25;
+
+/**
+ * Depth strategy for NEO views: NEO views keep `near < standOffDistance` and `far` past Earth
+ * so neither the NEO nor Earth is clipped, giving up the 1e5 standard-buffer ratio cap and
+ * requiring the logarithmic depth buffer path (spec Slice 2 / Slice 5). On-track poses keep
+ * `far / near <= DEFAULT_MAX_DEPTH_RATIO` (1e5).
+ */
+export const NEO_VIEW_DEPTH_STRATEGY = "logarithmic-depth-buffer" as const;
+
 /** Minimum camera-distance ratio between adjacent on-track stops; closer stops are merged. */
 export const DEFAULT_STOP_MERGE_FACTOR = 1.5;
 
-/** Upper bound on the depth buffer ratio (far / near) for any adaptive pose (spec Slice 2). */
+/** Upper bound on the depth buffer ratio (far / near) for any adaptive on-track pose (spec Slice 2). */
 export const DEFAULT_MAX_DEPTH_RATIO = 1e5;
 
 /** Closest distance on the logarithmic track in Earth radii (spec Slice 3). */
@@ -125,6 +139,8 @@ export interface NeoViewStop {
   readonly standOffDistance: number;
   /** Earth's apparent angular diameter in radians seen from this NEO. */
   readonly earthAngularDiameterRad: number;
+  /** True when `pose.far / pose.near` exceeds `DEFAULT_MAX_DEPTH_RATIO` and requires the log-depth path. */
+  readonly requiresLogDepth: boolean;
   readonly pose: CameraPose;
 }
 
@@ -157,6 +173,25 @@ const DEFAULT_NEO_DIRECTION: TrackVec3 = { x: 1, y: 0, z: 0 };
 const NEO_STANDOFF_OUTWARD_WEIGHT = 0.6;
 const NEO_STANDOFF_SIDE_WEIGHT = 0.8;
 
+// Named internal sanitization and near/far framing factors.
+const DEFAULT_ASPECT_FALLBACK = 16 / 9;
+const MIN_CAMERA_FOV_DEG = 1;
+const MAX_CAMERA_FOV_DEG = 179;
+const POLE_ALIGNMENT_THRESHOLD = 0.99;
+
+const ON_TRACK_FAR_CAMERA_MULTIPLIER = 4;
+const ON_TRACK_FAR_SCENE_MARGIN = 1.1;
+const MIN_FAR_EARTH_MULTIPLIER = 10;
+const ON_TRACK_NEAR_DISTANCE_FRACTION = 1e-3;
+const ON_TRACK_MAX_SAFE_NEAR_FRACTION = 0.5;
+const MIN_SAFE_NEAR = 1e-6;
+const MIN_NEO_SAFE_NEAR = 1e-9;
+const FALLBACK_FAR_TO_NEAR_RATIO = 10;
+const MIN_MAX_TO_MIN_DISTANCE_RATIO = 2;
+
+const NEO_FAR_EARTH_MARGIN_RADII = 2;
+const NEO_FAR_STANDOFF_MULTIPLIER = 10;
+
 /**
  * Apparent angular diameter in radians of a sphere of `radius` at `distance`.
  * Uses the plain formula `2 * Math.atan(radius / distance)`, meant to equal
@@ -186,7 +221,9 @@ function normalizeVec3(v: TrackVec3 | undefined, fallback: TrackVec3): TrackVec3
 
 function perpendicularUnit(dir: TrackVec3): TrackVec3 {
   const ref: TrackVec3 =
-    Math.abs(dir.y) > 0.99 ? { x: 0, y: 0, z: 1 } : { x: 0, y: 1, z: 0 };
+    Math.abs(dir.y) > POLE_ALIGNMENT_THRESHOLD
+      ? { x: 0, y: 0, z: 1 }
+      : { x: 0, y: 1, z: 0 };
   const cx = dir.y * ref.z - dir.z * ref.y;
   const cy = dir.z * ref.x - dir.x * ref.z;
   const cz = dir.x * ref.y - dir.y * ref.x;
@@ -214,13 +251,20 @@ function buildNeoViewStop(
       side.z * (standOff * NEO_STANDOFF_SIDE_WEIGHT),
   };
 
+  // Near is strictly below standOff (and below the NEO's front surface) so the rock is never clipped.
+  // Far reaches past Earth and the Moon's orbit; this gives up the 1e5 standard-buffer ratio cap and
+  // requires the logarithmic depth buffer path (signaled via `requiresLogDepth` and `NEO_VIEW_DEPTH_STRATEGY`).
+  const near =
+    standOff > 0
+      ? standOff * DEFAULT_NEO_NEAR_STANDOFF_FRACTION
+      : MIN_NEO_SAFE_NEAR;
   const far = Math.max(
-    neo.distance + earthRadius * 2 + moonOrbitRadius,
-    standOff * 10,
-    earthRadius * 10
+    neo.distance + earthRadius * NEO_FAR_EARTH_MARGIN_RADII + moonOrbitRadius,
+    standOff * NEO_FAR_STANDOFF_MULTIPLIER,
+    earthRadius * MIN_FAR_EARTH_MULTIPLIER,
+    near * FALLBACK_FAR_TO_NEAR_RATIO
   );
-  const near = Math.max(standOff * 0.25, far / DEFAULT_MAX_DEPTH_RATIO, 1e-9);
-  const boundedFar = Math.min(far, near * DEFAULT_MAX_DEPTH_RATIO);
+  const requiresLogDepth = far / near > DEFAULT_MAX_DEPTH_RATIO;
 
   return {
     id: `neo:${neo.id}`,
@@ -235,11 +279,12 @@ function buildNeoViewStop(
       earthRadius,
       neo.distance
     ),
+    requiresLogDepth,
     pose: {
       position,
       lookAt: ORIGIN,
       near,
-      far: boundedFar > near ? boundedFar : near * 10,
+      far,
     },
   };
 }
@@ -259,7 +304,12 @@ function sanitizePositive(value: number | undefined, fallback: number): number {
 }
 
 function sanitizeFovDeg(value: number | undefined): number {
-  if (value === undefined || !Number.isFinite(value) || value <= 1 || value >= 179) {
+  if (
+    value === undefined ||
+    !Number.isFinite(value) ||
+    value <= MIN_CAMERA_FOV_DEG ||
+    value >= MAX_CAMERA_FOV_DEG
+  ) {
     return DEFAULT_CAMERA_FOV_DEG;
   }
   return value;
@@ -296,13 +346,19 @@ function computeAdaptiveNearFar(
   maxSceneRadius: number
 ): { near: number; far: number } {
   const desiredFar = Math.max(
-    cameraDistance * 4,
-    cameraDistance + maxSceneRadius * 1.1,
-    earthRadius * 10
+    cameraDistance * ON_TRACK_FAR_CAMERA_MULTIPLIER,
+    cameraDistance + maxSceneRadius * ON_TRACK_FAR_SCENE_MARGIN,
+    earthRadius * MIN_FAR_EARTH_MULTIPLIER
   );
   const minNearFromRatio = desiredFar / DEFAULT_MAX_DEPTH_RATIO;
-  let near = Math.max(cameraDistance * 1e-3, minNearFromRatio);
-  const maxSafeNear = Math.max(1e-6, (cameraDistance - earthRadius) * 0.5);
+  let near = Math.max(
+    cameraDistance * ON_TRACK_NEAR_DISTANCE_FRACTION,
+    minNearFromRatio
+  );
+  const maxSafeNear = Math.max(
+    MIN_SAFE_NEAR,
+    (cameraDistance - earthRadius) * ON_TRACK_MAX_SAFE_NEAR_FRACTION
+  );
 
   let far = desiredFar;
   if (near > maxSafeNear) {
@@ -310,7 +366,7 @@ function computeAdaptiveNearFar(
     far = Math.min(desiredFar, near * DEFAULT_MAX_DEPTH_RATIO);
   }
   if (far <= near) {
-    far = near * 10;
+    far = near * FALLBACK_FAR_TO_NEAR_RATIO;
   }
   return { near, far };
 }
@@ -403,7 +459,7 @@ export function createCameraTrack(input: TrackInput): CameraTrack {
     DEFAULT_MOON_ORBIT_RADIUS
   );
   const fovDeg = sanitizeFovDeg(input.fovDeg);
-  const aspect = sanitizePositive(input.aspect, 16 / 9);
+  const aspect = sanitizePositive(input.aspect, DEFAULT_ASPECT_FALLBACK);
   const todayStopMode = input.todayStopMode ?? DEFAULT_TODAY_STOP_MODE;
   const elevationRad = DEFAULT_CAMERA_ELEVATION_RAD;
 
@@ -430,7 +486,7 @@ export function createCameraTrack(input: TrackInput): CameraTrack {
     earthDistance
   );
   const maxDistance = Math.max(
-    minDistance * 2,
+    minDistance * MIN_MAX_TO_MIN_DISTANCE_RATIO,
     farthestNeo ? farthestNeo.distance * DEFAULT_FAR_NEO_MULTIPLIER : 0,
     moonOrbitRadius * DEFAULT_MIN_FAR_MOON_MULTIPLIER,
     todayDistance

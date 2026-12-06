@@ -8,6 +8,7 @@ import {
   getPoseAtTrackPosition,
   getPullbackDurationSec,
   getReducedMotionPath,
+  getTodayStop,
   interpolateTrackPosition,
   stepNeoView,
   stepStop,
@@ -17,11 +18,15 @@ import {
   DEFAULT_FIRST_VISIT_STOP,
   DEFAULT_MAX_DEPTH_RATIO,
   DEFAULT_MOON_ORBIT_RADIUS,
+  DEFAULT_NEO_NEAR_STANDOFF_FRACTION,
   DEFAULT_NEO_STANDOFF_RADII,
   DEFAULT_PULLBACK_DURATION_SEC,
   DEFAULT_STOP_MERGE_FACTOR,
   DEFAULT_TODAY_STOP_MODE,
+  NEO_VIEW_DEPTH_STRATEGY,
+  type CameraPose,
   type TrackInput,
+  type TrackVec3,
 } from "@/lib/scene/track";
 
 // Fixtures defined inline as plain numbers (no import from space.ts).
@@ -42,8 +47,72 @@ const FAR_DAY_NEOS = [
 const DESKTOP_ASPECT = 1280 / 800;
 const PHONE_ASPECT = 390 / 844;
 
-function vectorLength(v: { x: number; y: number; z: number }): number {
+function vectorLength(v: TrackVec3): number {
   return Math.hypot(v.x, v.y, v.z);
+}
+
+function sub(a: TrackVec3, b: TrackVec3): TrackVec3 {
+  return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
+}
+
+function dot(a: TrackVec3, b: TrackVec3): number {
+  return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+function cross(a: TrackVec3, b: TrackVec3): TrackVec3 {
+  return {
+    x: a.y * b.z - a.z * b.y,
+    y: a.z * b.x - a.x * b.z,
+    z: a.x * b.y - a.y * b.x,
+  };
+}
+
+function normalize(v: TrackVec3): TrackVec3 {
+  const len = vectorLength(v);
+  return { x: v.x / len, y: v.y / len, z: v.z / len };
+}
+
+/**
+ * Plain pinhole camera projection of an origin-centered disc of `radius`
+ * onto the shorter viewport axis, computed directly from `pose.position` and `pose.lookAt`.
+ */
+function projectEarthShareOfShorterSide(
+  pose: CameraPose,
+  earthRadius: number,
+  fovDeg: number,
+  aspect: number
+): number {
+  const forward = normalize(sub(pose.lookAt, pose.position));
+  const worldUp: TrackVec3 = { x: 0, y: 1, z: 0 };
+  const right = normalize(cross(forward, worldUp));
+  const up = cross(right, forward);
+
+  const tanHalfV = Math.tan((fovDeg * Math.PI) / 360);
+  const tanHalfH = tanHalfV * aspect;
+
+  // Measure across height for landscape (aspect >= 1) and width for portrait (aspect < 1).
+  const axis = aspect >= 1 ? up : right;
+  const tanHalfAxis = aspect >= 1 ? tanHalfV : tanHalfH;
+
+  const plusLimb: TrackVec3 = {
+    x: axis.x * earthRadius,
+    y: axis.y * earthRadius,
+    z: axis.z * earthRadius,
+  };
+  const minusLimb: TrackVec3 = {
+    x: -axis.x * earthRadius,
+    y: -axis.y * earthRadius,
+    z: -axis.z * earthRadius,
+  };
+
+  const toPlus = sub(plusLimb, pose.position);
+  const toMinus = sub(minusLimb, pose.position);
+
+  const ndcPlus = dot(toPlus, axis) / (dot(toPlus, forward) * tanHalfAxis);
+  const ndcMinus = dot(toMinus, axis) / (dot(toMinus, forward) * tanHalfAxis);
+
+  // NDC spans [-1, 1] (total width 2), so diameter share is |ndcPlus - ndcMinus| / 2.
+  return Math.abs(ndcPlus - ndcMinus) / 2;
 }
 
 describe("track module constants", () => {
@@ -53,6 +122,9 @@ describe("track module constants", () => {
     expect(DEFAULT_CAMERA_FOV_DEG).toBe(45);
     expect(DEFAULT_EARTH_SHARE).toBeCloseTo(0.4, 6);
     expect(DEFAULT_NEO_STANDOFF_RADII).toBe(4);
+    expect(DEFAULT_NEO_NEAR_STANDOFF_FRACTION).toBeGreaterThan(0);
+    expect(DEFAULT_NEO_NEAR_STANDOFF_FRACTION).toBeLessThan(1);
+    expect(NEO_VIEW_DEPTH_STRATEGY).toBe("logarithmic-depth-buffer");
     expect(DEFAULT_PULLBACK_DURATION_SEC).toBe(6);
     expect(DEFAULT_STOP_MERGE_FACTOR).toBe(1.5);
     expect(DEFAULT_MAX_DEPTH_RATIO).toBeLessThanOrEqual(1e5);
@@ -101,36 +173,70 @@ describe("track position and pose properties", () => {
     expect(farDistance).toBeGreaterThanOrEqual(DEFAULT_MOON_ORBIT_RADIUS * 3.8);
   });
 
-  it("matches each on-track stop pose at that stop's trackPosition with no jump across boundaries", () => {
-    const track = createCameraTrack({
-      neos: FAR_DAY_NEOS,
-      aspect: DESKTOP_ASPECT,
-    });
+  it("matches each on-track stop pose, logarithmic mapping, and continuity (distance, near, far) across both days and viewports", () => {
+    const cases = [
+      { label: "close-pass desktop", neos: CLOSE_PASS_NEOS, aspect: DESKTOP_ASPECT },
+      { label: "close-pass phone", neos: CLOSE_PASS_NEOS, aspect: PHONE_ASPECT },
+      { label: "far-day desktop", neos: FAR_DAY_NEOS, aspect: DESKTOP_ASPECT },
+      { label: "far-day phone", neos: FAR_DAY_NEOS, aspect: PHONE_ASPECT },
+    ];
 
-    for (const stop of track.trackStops) {
-      const atStop = getPoseAtTrackPosition(track, stop.trackPosition);
-      expect(atStop.position.x).toBeCloseTo(stop.pose.position.x, 8);
-      expect(atStop.position.y).toBeCloseTo(stop.pose.position.y, 8);
-      expect(atStop.position.z).toBeCloseTo(stop.pose.position.z, 8);
-      expect(atStop.near).toBeCloseTo(stop.pose.near, 8);
-      expect(atStop.far).toBeCloseTo(stop.pose.far, 8);
+    for (const c of cases) {
+      const track = createCameraTrack({
+        neos: c.neos,
+        aspect: c.aspect,
+      });
+      const logMin = Math.log(track.minDistance);
+      const logMax = Math.log(track.maxDistance);
 
-      // Continuity across the stop boundary at a fine step.
-      const eps = 1e-4;
-      const before = getPoseAtTrackPosition(
-        track,
-        Math.max(0, stop.trackPosition - eps)
-      );
-      const after = getPoseAtTrackPosition(
-        track,
-        Math.min(1, stop.trackPosition + eps)
-      );
-      const dAt = vectorLength(atStop.position);
-      const dBefore = vectorLength(before.position);
-      const dAfter = vectorLength(after.position);
+      for (const stop of track.trackStops) {
+        const atStop = getPoseAtTrackPosition(track, stop.trackPosition);
+        expect(atStop.position.x, c.label).toBeCloseTo(stop.pose.position.x, 8);
+        expect(atStop.position.y, c.label).toBeCloseTo(stop.pose.position.y, 8);
+        expect(atStop.position.z, c.label).toBeCloseTo(stop.pose.position.z, 8);
+        expect(atStop.near, c.label).toBeCloseTo(stop.pose.near, 8);
+        expect(atStop.far, c.label).toBeCloseTo(stop.pose.far, 8);
 
-      expect(Math.abs(dAt - dBefore) / dAt).toBeLessThan(0.01);
-      expect(Math.abs(dAfter - dAt) / dAt).toBeLessThan(0.01);
+        // Independent check against the logarithmic distance formula.
+        const expectedLogDistance = Math.exp(
+          logMin + (logMax - logMin) * stop.trackPosition
+        );
+        const dAt = vectorLength(atStop.position);
+        expect(dAt, c.label).toBeCloseTo(stop.distance, 6);
+        expect(dAt, c.label).toBeCloseTo(expectedLogDistance, 6);
+
+        // Continuity across the stop boundary at a fine step for distance, near, and far.
+        const eps = 1e-4;
+        const before = getPoseAtTrackPosition(
+          track,
+          Math.max(0, stop.trackPosition - eps)
+        );
+        const after = getPoseAtTrackPosition(
+          track,
+          Math.min(1, stop.trackPosition + eps)
+        );
+        const dBefore = vectorLength(before.position);
+        const dAfter = vectorLength(after.position);
+
+        expect(Math.abs(dAt - dBefore) / dAt, `${c.label} dist before`).toBeLessThan(0.01);
+        expect(Math.abs(dAfter - dAt) / dAt, `${c.label} dist after`).toBeLessThan(0.01);
+        expect(
+          Math.abs(atStop.near - before.near) / atStop.near,
+          `${c.label} near before`
+        ).toBeLessThan(0.01);
+        expect(
+          Math.abs(after.near - atStop.near) / atStop.near,
+          `${c.label} near after`
+        ).toBeLessThan(0.01);
+        expect(
+          Math.abs(atStop.far - before.far) / atStop.far,
+          `${c.label} far before`
+        ).toBeLessThan(0.01);
+        expect(
+          Math.abs(after.far - atStop.far) / atStop.far,
+          `${c.label} far after`
+        ).toBeLessThan(0.01);
+      }
     }
   });
 });
@@ -145,14 +251,16 @@ describe("framing at Earth and Today stops", () => {
       const earthStop = track.trackStops.find((s) => s.kind === "earth");
       expect(earthStop).toBeDefined();
 
-      const d = vectorLength(earthStop!.pose.position);
-      const halfV = (DEFAULT_CAMERA_FOV_DEG * Math.PI) / 360;
-      const tanHalfShort = Math.min(Math.tan(halfV), Math.tan(halfV) * aspect);
-      // Projected diameter share of the shorter viewport side (flat-disc lower bound).
-      const diameterShare = DEFAULT_EARTH_RADIUS / (d * tanHalfShort);
+      const projectedShare = projectEarthShareOfShorterSide(
+        earthStop!.pose,
+        DEFAULT_EARTH_RADIUS,
+        DEFAULT_CAMERA_FOV_DEG,
+        aspect
+      );
 
-      expect(diameterShare).toBeGreaterThanOrEqual(DEFAULT_EARTH_SHARE - 0.005);
-      expect(diameterShare).toBeLessThanOrEqual(DEFAULT_EARTH_SHARE + 0.02);
+      // +/-0.005 allows floating-point rounding while verifying the projected Earth disc matches 40% of the shorter side.
+      expect(projectedShare).toBeGreaterThanOrEqual(DEFAULT_EARTH_SHARE - 0.005);
+      expect(projectedShare).toBeLessThanOrEqual(DEFAULT_EARTH_SHARE + 0.005);
     }
   });
 
@@ -188,6 +296,32 @@ describe("framing at Earth and Today stops", () => {
         maxFitRadius
       );
     }
+  });
+
+  it("frames the nearest NEO and Earth instead of the farthest NEO when todayStopMode is nearest-neo", () => {
+    const allNeosTrack = createCameraTrack({
+      neos: FAR_DAY_NEOS,
+      aspect: DESKTOP_ASPECT,
+      todayStopMode: "all-neos",
+    });
+    const nearestOnlyTrack = createCameraTrack({
+      neos: FAR_DAY_NEOS,
+      aspect: DESKTOP_ASPECT,
+      todayStopMode: "nearest-neo",
+    });
+
+    const allToday = getTodayStop(allNeosTrack);
+    const nearestToday = getTodayStop(nearestOnlyTrack);
+
+    // Nearest-neo mode pulls back much less than all-neos mode (6,200 ER vs 14,500 ER).
+    expect(nearestToday.distance).toBeLessThan(allToday.distance * 0.6);
+
+    // Nearest NEO and Earth are strictly inside the nearest-neo Today frame.
+    const halfV = (DEFAULT_CAMERA_FOV_DEG * Math.PI) / 360;
+    const halfH = Math.atan(Math.tan(halfV) * DESKTOP_ASPECT);
+    const nearestRadius = FAR_DAY_NEOS[0].distance + FAR_DAY_NEOS[0].radius;
+    expect(nearestToday.distance * Math.sin(halfV)).toBeGreaterThan(nearestRadius);
+    expect(nearestToday.distance * Math.sin(halfH)).toBeGreaterThan(nearestRadius);
   });
 });
 
@@ -251,7 +385,7 @@ describe("stop merging and edge-case days", () => {
     );
   });
 
-  it("handles a one-NEO day cleanly with Earth, Moon, and the one NEO view", () => {
+  it("handles a one-NEO day inside Moon's orbit cleanly with Earth, Moon, and the one NEO view", () => {
     const track = createCameraTrack({
       neos: [{ id: "solo", distance: 55, radius: 0.00002 }],
       aspect: DESKTOP_ASPECT,
@@ -260,6 +394,29 @@ describe("stop merging and edge-case days", () => {
     expect(track.trackStops.map((s) => s.kind)).toEqual(["earth", "moon"]);
     expect(track.neoStops).toHaveLength(1);
     expect(track.neoStops[0].neoId).toBe("solo");
+  });
+
+  it("handles a one-NEO far day (> 6,000 ER) with Earth, Moon, Today framing the NEO, and the one NEO view", () => {
+    const soloFar = { id: "solo-far", distance: 6500, radius: 0.00002 };
+    const track = createCameraTrack({
+      neos: [soloFar],
+      aspect: DESKTOP_ASPECT,
+    });
+
+    expect(track.trackStops.map((s) => s.kind)).toEqual([
+      "earth",
+      "moon",
+      "today",
+    ]);
+    expect(track.neoStops).toHaveLength(1);
+    expect(track.neoStops[0].neoId).toBe("solo-far");
+
+    const todayStop = getTodayStop(track);
+    expect(todayStop.kind).toBe("today");
+    const halfV = (DEFAULT_CAMERA_FOV_DEG * Math.PI) / 360;
+    expect(todayStop.distance * Math.sin(halfV)).toBeGreaterThan(
+      soloFar.distance + soloFar.radius
+    );
   });
 });
 
@@ -284,41 +441,51 @@ describe("NEO views and apparent angular size", () => {
   });
 
   it("creates one NEO view per NEO ordered nearest to farthest, standing off by 4 NEO radii and looking at Earth", () => {
+    const neoInputs = [
+      {
+        id: "outer",
+        distance: 480,
+        radius: 0.00004,
+        direction: { x: 0, y: 0.6, z: 0.8 },
+      },
+      {
+        id: "inner",
+        distance: 18,
+        radius: 0.000012,
+        direction: { x: 1, y: 0, z: 0 },
+      },
+    ] as const;
+
     const track = createCameraTrack({
-      neos: [
-        {
-          id: "outer",
-          distance: 480,
-          radius: 0.00004,
-          direction: { x: 0, y: 0.6, z: 0.8 },
-        },
-        {
-          id: "inner",
-          distance: 18,
-          radius: 0.000012,
-          direction: { x: 1, y: 0, z: 0 },
-        },
-      ],
+      neos: neoInputs,
       aspect: DESKTOP_ASPECT,
     });
 
     expect(track.neoStops.map((s) => s.neoId)).toEqual(["inner", "outer"]);
 
-    for (const stop of track.neoStops) {
-      expect(stop.standOffDistance).toBeCloseTo(
-        DEFAULT_NEO_STANDOFF_RADII * stop.neoRadius,
-        12
-      );
-      // Look-at points directly at Earth (origin).
-      expect(stop.pose.lookAt).toEqual({ x: 0, y: 0, z: 0 });
+    const byId = new Map<string, (typeof neoInputs)[number]>(
+      neoInputs.map((n) => [n.id, n])
+    );
+    const earthCenter: TrackVec3 = { x: 0, y: 0, z: 0 };
 
-      // Camera stands at the NEO's side, so look direction points back toward Earth.
-      const toEarthX = stop.pose.lookAt.x - stop.pose.position.x;
-      const toEarthY = stop.pose.lookAt.y - stop.pose.position.y;
-      const toEarthZ = stop.pose.lookAt.z - stop.pose.position.z;
-      const distToEarth = Math.hypot(toEarthX, toEarthY, toEarthZ);
-      expect(distToEarth).toBeGreaterThan(0);
-      expect(Number.isFinite(distToEarth)).toBe(true);
+    for (const stop of track.neoStops) {
+      const neo = byId.get(stop.neoId)!;
+      const neoCenter: TrackVec3 = {
+        x: neo.direction.x * neo.distance,
+        y: neo.direction.y * neo.distance,
+        z: neo.direction.z * neo.distance,
+      };
+
+      // Camera-to-NEO distance equals 4 NEO radii (the named stand-off).
+      const cameraToNeoDist = vectorLength(sub(stop.pose.position, neoCenter));
+      const expectedStandOff = DEFAULT_NEO_STANDOFF_RADII * neo.radius;
+      expect(cameraToNeoDist).toBeCloseTo(expectedStandOff, 10);
+      expect(stop.standOffDistance).toBeCloseTo(expectedStandOff, 12);
+
+      // Look direction (lookAt - position, normalized) points directly at Earth's center.
+      const lookDir = normalize(sub(stop.pose.lookAt, stop.pose.position));
+      const toEarthDir = normalize(sub(earthCenter, stop.pose.position));
+      expect(dot(lookDir, toEarthDir)).toBeCloseTo(1, 10);
 
       // Apparent angular diameter equals 2 * atan(R / d).
       expect(stop.earthAngularDiameterRad).toBeCloseTo(
@@ -328,13 +495,27 @@ describe("NEO views and apparent angular size", () => {
         ),
         12
       );
+    }
+  });
 
-      // Bounded depth ratio.
-      expect(stop.pose.near).toBeGreaterThan(0);
-      expect(stop.pose.far).toBeGreaterThan(stop.pose.near);
-      expect(stop.pose.far / stop.pose.near).toBeLessThanOrEqual(
-        DEFAULT_MAX_DEPTH_RATIO + 1e-6
-      );
+  it("never clips the NEO at a NEO view (near < standOffDistance) for every NEO in close-pass and far-day inputs", () => {
+    for (const neos of [CLOSE_PASS_NEOS, FAR_DAY_NEOS]) {
+      const track = createCameraTrack({ neos, aspect: DESKTOP_ASPECT });
+      for (const stop of track.neoStops) {
+        expect(stop.pose.near).toBeGreaterThan(0);
+        // Near plane must sit strictly closer than the NEO's stand-off distance (and its front surface).
+        expect(stop.pose.near).toBeLessThan(stop.standOffDistance);
+        expect(stop.pose.near).toBeLessThan(
+          stop.standOffDistance - stop.neoRadius
+        );
+        // Far plane reaches past Earth so Earth and Moon remain inside the frustum under log depth.
+        expect(stop.pose.far).toBeGreaterThan(
+          stop.neoDistance + DEFAULT_EARTH_RADIUS
+        );
+        expect(stop.requiresLogDepth).toBe(
+          stop.pose.far / stop.pose.near > DEFAULT_MAX_DEPTH_RATIO
+        );
+      }
     }
   });
 });
@@ -377,7 +558,7 @@ describe("navigation, playback, easing, and reduced motion", () => {
     expect(stepNeoView(emptyTrack, "missing", "prev")).toBeNull();
   });
 
-  it("advances track position by playback rate multiple and keeps pull-back duration <= 6 seconds at 1x", () => {
+  it("advances track position by playback rate multiple and scales pull-back duration proportionally with span and rate", () => {
     const u0 = 0.1;
     const u1x = advanceTrackPosition(u0, 0.5, 1);
     const u20x = advanceTrackPosition(u0, 0.5, 20);
@@ -401,6 +582,34 @@ describe("navigation, playback, easing, and reduced motion", () => {
       const duration20x = getPullbackDurationSec(track, 20);
       expect(duration20x).toBeCloseTo(duration1x / 20, 10);
     }
+
+    // A shorter pull-back span (nearest-neo mode vs all-neos mode on a far day) takes proportionally less time.
+    const fullTrack = createCameraTrack({
+      neos: FAR_DAY_NEOS,
+      aspect: DESKTOP_ASPECT,
+      todayStopMode: "all-neos",
+    });
+    const shorterTrack = createCameraTrack({
+      neos: FAR_DAY_NEOS,
+      aspect: DESKTOP_ASPECT,
+      todayStopMode: "nearest-neo",
+    });
+
+    const fullSpan =
+      getTodayStop(fullTrack).trackPosition -
+      fullTrack.trackStops[0].trackPosition;
+    const shorterSpan =
+      getTodayStop(shorterTrack).trackPosition -
+      shorterTrack.trackStops[0].trackPosition;
+    expect(shorterSpan).toBeLessThan(fullSpan);
+
+    const fullDuration = getPullbackDurationSec(fullTrack, 1);
+    const shorterDuration = getPullbackDurationSec(shorterTrack, 1);
+    expect(shorterDuration).toBeLessThan(fullDuration);
+    expect(shorterDuration / fullDuration).toBeCloseTo(
+      shorterSpan / fullSpan,
+      10
+    );
   });
 
   it("eases smoothly between stops from 0 to 1", () => {
