@@ -45,7 +45,10 @@ Written because the session passed the smart zone: the hook line read about 152k
 5. `npm ci` on the main PC reported 7 audit findings (3 moderate, 4 high); nobody looked at them.
 6. The old `NEXT_PUBLIC_NASA_API_KEY` line in `.env.local` can go (carried over; now on both machines).
 
-Interventions: staffing 1 · guidance 1 · product 0 · reserved 0 · counted yes
+Interventions: staffing 3 · guidance 1 · product 1 · reserved 0 · counted yes
+
+- Corrected after the retro, about 17:35: the retro counts the two trust-dialog answers as staffing (the workflow's definition counts answering an approval prompt), so staffing is 3, not the 1 first written here.
+- Product, about 17:30, the user's answer to the Earth question: "land 10 as is, earth size gets its own ticket". A subagent was filing that ticket (after 12, before 13) when this note was added. The user also said: other product gripes come in the next chief-of-staff session, and "no more staffing called i noticed".
 
 - Guidance, about 16:22: one chief of staff, on the machine it was invoked on, staffs jobs across machines. Written in [wiki/main-pc-build-machine.md](../wiki/main-pc-build-machine.md).
 - Staffing, about 16:37: start 13 to 18 in parallel on the main PC, a couple on Opus builders with `agy` Hydrogen reviewers, one time. Written in [wiki/opus-builders-trial-2026-12-06.md](../wiki/opus-builders-trial-2026-12-06.md).
