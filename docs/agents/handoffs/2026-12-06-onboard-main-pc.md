@@ -14,7 +14,8 @@ Written on omarchy by the chief of staff, for the first session on the user's ma
   5. Add a section for it under "Machines" in `docs/agents/environments.md`, like omarchy's: what it is, what it can and cannot run, traps found.
   6. `./wf check`, then one real dispatch to prove the path end to end (a reviewer on a landed commit is enough). Note what failed and how it was fixed in the environments section.
   7. Commit, `./wf push`, and report to the user: how many builders the capacity allows at once, and which harnesses are signed in.
-- **Using the extra capacity** (the chief of staff's recommendation, for the user to confirm):
+- **Decided, 2026-12-06, the user:** "main pc builds everything". Once onboarded, the main PC is the build machine and omarchy starts no builders ([wiki/main-pc-build-machine.md](../wiki/main-pc-build-machine.md)). The "both build" split below was the option not taken. After onboarding, go on with the queue from ticket 10: [2026-12-06c-chief-of-staff.md](2026-12-06c-chief-of-staff.md).
+- **Using the extra capacity** (written before the decision):
   - Herdr is per machine: a chief of staff on omarchy cannot start a pane on the main PC. Each machine that builds runs its own chief-of-staff session, and they meet only on `origin/master` through `./wf land`.
   - Simplest and strongest: once onboarded, the main PC becomes the build machine (the user's rule: heavy CPU or RAM work goes to the strongest machine that is on). Omarchy stops building, or keeps one narrow lane.
   - If both build at once, split by ticket so no two builders share files: omarchy keeps the chain 10, 11, 12; the main PC takes the additions 13 to 18 and 20 in parallel lanes (19 after 13). Read each ticket's "Blocked by" first: an addition that depends on 10 to 12 waits. Write which machine owns which tickets in `docs/plans/QUEUE.md`'s Notes before starting, and pull before every dispatch.

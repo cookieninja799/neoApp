@@ -15,6 +15,8 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 - [scene-rebuild-decisions](scene-rebuild-decisions.md): 2026-12-06, what a survey of the app found and the user's answers before the scene-rebuild spec.
 
+- [main-pc-build-machine](main-pc-build-machine.md): 2026-12-06, the user's main PC: its old copy is legacy, an onboarding brief was written for it, and "main pc builds everything" once it is onboarded.
+
 ## Carried over
 - [carried-over-lessons](carried-over-lessons.md): 2026-12-06, lessons from the repo this workflow was proven in. Leads to check here, not rules.
 
@@ -24,6 +26,7 @@ One page per session retro, `retro-YYYY-MM-DD-<topic>.md`, newest last.
 
 - [retro-2026-12-06-first-cos-session](retro-2026-12-06-first-cos-session.md): 2026-12-06, the first chief-of-staff session: the Grok sign-in claim, landing and dispatch refusals, stale pane reads, the smart zone passed unseen. Candidates only.
 - [retro-2026-12-06-second-cos-session](retro-2026-12-06-second-cos-session.md): 2026-12-06, the second chief-of-staff session (tickets 01 to 08): the smart zone passed unseen again, the `node_modules` symlink trap, memory-capacity stalls and a refused `--force`, a license claim only review caught, and the user's interventions by bucket. Candidates only.
+- [retro-2026-12-06-third-cos-session](retro-2026-12-06-third-cos-session.md): 2026-12-06, the third chief-of-staff session (ticket 09 landed after a reboot, the main PC onboarding brief): a fix round landed with no browser check, the size line seen at last, hooks that did nothing until the reboot, `./wf check` run in the wrong checkout, and the interventions by bucket. Candidates only.
 
 ## Running threads
 - [agy-sandbox-and-worktrees](agy-sandbox-and-worktrees.md): 2026-12-06, why Antigravity builders stopped on a `.git` card, the allow rules that fixed it, the `node_modules` symlink trap on Next 16, capacity refusals, and how panes were watched.
