@@ -1,8 +1,9 @@
 "use client";
 
-import { Component, type ReactNode, useEffect, useRef, useState } from "react";
+import { Component, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import AccessibleNeoList from "@/components/AccessibleNeoList";
+import NeoPanel from "@/components/NeoPanel";
 import {
   formatSceneOverlay,
   MOON_ORBIT_LABEL,
@@ -120,16 +121,59 @@ function SceneView({
   const listButtonRef = useRef<HTMLButtonElement>(null);
   const drawerHeadingRef = useRef<HTMLHeadingElement>(null);
   const wasListOpenRef = useRef(false);
+  const wasPanelOpenRef = useRef(false);
+  const panelReturnFocusRef = useRef<HTMLElement | null>(null);
   const overlay = formatSceneOverlay(day);
+
+  const handleSelectNeoFromScene = useCallback((neo: Neo) => {
+    const active = document.activeElement;
+    panelReturnFocusRef.current =
+      active instanceof HTMLElement && active !== document.body ? active : null;
+    setListOpen(false);
+    setSelectedNeo(neo);
+  }, []);
+
+  const handleSelectNeoFromList = useCallback((neo: Neo) => {
+    panelReturnFocusRef.current = listButtonRef.current;
+    setListOpen(false);
+    setSelectedNeo(neo);
+  }, []);
+
+  const handleClosePanel = useCallback(() => {
+    setSelectedNeo(null);
+  }, []);
+
+  const handleToggleList = useCallback(() => {
+    setListOpen((open) => {
+      const next = !open;
+      if (next) {
+        setSelectedNeo(null);
+      }
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     if (listOpen) {
       drawerHeadingRef.current?.focus();
-    } else if (wasListOpenRef.current) {
+    } else if (wasListOpenRef.current && !selectedNeo) {
       listButtonRef.current?.focus();
     }
     wasListOpenRef.current = listOpen;
-  }, [listOpen]);
+  }, [listOpen, selectedNeo]);
+
+  useEffect(() => {
+    if (!selectedNeo && wasPanelOpenRef.current && !listOpen) {
+      const target = panelReturnFocusRef.current;
+      if (target && target.isConnected) {
+        target.focus();
+      } else {
+        listButtonRef.current?.focus();
+      }
+      panelReturnFocusRef.current = null;
+    }
+    wasPanelOpenRef.current = selectedNeo !== null;
+  }, [selectedNeo, listOpen]);
 
   useEffect(() => {
     if (!listOpen) return;
@@ -199,8 +243,8 @@ function SceneView({
             <SceneCanvas
               neos={day.neos}
               selectedNeoId={selectedNeo?.id ?? null}
-              onSelectNeo={(neo) => setSelectedNeo(neo)}
-              onClearSelection={() => setSelectedNeo(null)}
+              onSelectNeo={handleSelectNeoFromScene}
+              onClearSelection={handleClosePanel}
             />
           </SceneErrorBoundary>
         )}
@@ -240,7 +284,7 @@ function SceneView({
           <button
             ref={listButtonRef}
             type="button"
-            onClick={() => setListOpen((open) => !open)}
+            onClick={handleToggleList}
             aria-expanded={listOpen}
             aria-controls="accessible-neo-list-drawer"
             className="pointer-events-auto shrink-0 whitespace-nowrap rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-2 text-xs font-medium text-slate-100 backdrop-blur-md transition-colors hover:border-slate-500 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:px-3.5 sm:text-sm"
@@ -293,51 +337,20 @@ function SceneView({
               idPrefix="accessible-neo-list"
               showSourceNotice={false}
               showEmptySentence={false}
+              onSelectNeo={handleSelectNeoFromList}
+              selectedNeoId={selectedNeo?.id ?? null}
             />
           </div>
         </div>
       )}
 
-      {/* Minimal selection indicator from ticket 07 (ticket 11 adds the true-numbers panel) */}
+      {/* Selected NEO true-numbers panel (bottom sheet on phones, side panel on desktop) */}
       {selectedNeo && !listOpen && (
-        <div
-          data-testid="scene-picked-neo"
-          className="absolute bottom-28 left-3 right-3 z-10 max-w-md rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-2 text-xs text-slate-100 backdrop-blur-md sm:bottom-24 sm:left-4 sm:right-auto"
-        >
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <span className="text-slate-300">Selected NEO: </span>
-              <span className="font-semibold text-white">
-                {selectedNeo.name}
-              </span>
-              {selectedNeo.isPotentiallyHazardous && (
-                <span className="ml-2 rounded border border-amber-500/70 bg-amber-950 px-1.5 py-0.5 text-[11px] text-amber-200">
-                  {TERMS.potentiallyHazardous.label}
-                </span>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setSelectedNeo(null)}
-              className="rounded px-1.5 py-0.5 text-slate-200 hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-            >
-              Clear
-            </button>
-          </div>
-          {selectedNeo.isPotentiallyHazardous && (
-            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-200">
-              {TERMS.potentiallyHazardous.explanation}{" "}
-              <a
-                href={TERMS.potentiallyHazardous.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sky-200 underline decoration-amber-300/60 underline-offset-2 hover:text-white"
-              >
-                {TERMS.potentiallyHazardous.linkLabel}
-              </a>
-            </p>
-          )}
-        </div>
+        <NeoPanel
+          key={selectedNeo.id}
+          neo={selectedNeo}
+          onClose={handleClosePanel}
+        />
       )}
 
       {/* Always-visible bottom legend */}

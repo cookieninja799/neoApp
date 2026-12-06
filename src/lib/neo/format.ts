@@ -1,7 +1,7 @@
 import type { Neo, NeoDay } from "@/lib/neo/types";
 import { getNeoJplLink, TERMS, type ExternalLink } from "@/lib/terms";
 
-export type ValueTag = "NASA";
+export type ValueTag = "NASA" | "drawn";
 
 export type FormattableNeo = Omit<Neo, "missDistanceLunar"> & {
   missDistanceLunar?: number | null;
@@ -11,7 +11,7 @@ export interface FormattedValueLine {
   readonly label: string;
   readonly value: string;
   readonly secondaryValue?: string;
-  readonly tag: ValueTag;
+  readonly tag: "NASA";
 }
 
 export interface FormattedPotentiallyHazardous {
@@ -20,7 +20,18 @@ export interface FormattedPotentiallyHazardous {
   readonly explanation: string | null;
   readonly linkUrl: string | null;
   readonly linkLabel: string | null;
-  readonly tag: ValueTag;
+  readonly tag: "NASA";
+}
+
+export interface FormattedSceneNote {
+  readonly text: string;
+  readonly tag: "drawn";
+}
+
+export interface FormattedNeoPanel {
+  readonly lines: FormattedNeo;
+  readonly terms: typeof TERMS;
+  readonly sceneNote: FormattedSceneNote;
 }
 
 export interface FormattedNeo {
@@ -209,6 +220,19 @@ function compareByMissDistanceThenId(a: FormattableNeo, b: FormattableNeo): numb
   if (a.id < b.id) return -1;
   if (a.id > b.id) return 1;
   return 0;
+}
+
+const PANEL_SCENE_NOTE: FormattedSceneNote = {
+  text: "Shape, glow, and approach direction in the Scene are invented; distances and sizes are compressed.",
+  tag: "drawn",
+};
+
+export function formatNeoPanel(neo: FormattableNeo): FormattedNeoPanel {
+  return {
+    lines: formatNeoLines(neo),
+    terms: TERMS,
+    sceneNote: PANEL_SCENE_NOTE,
+  };
 }
 
 export function formatNeoDayList(

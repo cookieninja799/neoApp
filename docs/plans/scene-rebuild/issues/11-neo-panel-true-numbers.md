@@ -22,11 +22,17 @@ Spec sections: Slice 5 ("NEO panel", "Terms explained where they appear", "Links
 
 **Size:** M.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, on branch scene-rebuild-11, not merged)
 
-- [ ] Tests first: reuse and extend ticket 09's value formatter for the panel's lines (a function shared by list and panel, not a copy); a test that the panel's lines for a NEO equal the list's lines for it; seen failing before the change.
-- [ ] Runtime check with screenshots on desktop and phone width: tap opens the panel with true numbers; the Potentially hazardous explanation shows in place for a hazardous NEO; each term's note opens by touch and keyboard.
-- [ ] No red, no pulsing, no warning symbol, no "danger" or "threat" anywhere in the panel (grep and eyes).
-- [ ] `./wf check` passes.
+- [x] Tests first: reuse and extend ticket 09's value formatter for the panel's lines (a function shared by list and panel, not a copy); a test that the panel's lines for a NEO equal the list's lines for it; seen failing before the change.
+- [x] Runtime check with screenshots on desktop and phone width: tap opens the panel with true numbers; the Potentially hazardous explanation shows in place for a hazardous NEO; each term's note opens by touch and keyboard.
+- [x] No red, no pulsing, no warning symbol, no "danger" or "threat" anywhere in the panel (grep and eyes).
+- [x] `./wf check` passes.
 
 ## Comments
+
+- Extended `src/lib/neo/format.ts` with `formatNeoPanel(neo)` (delegating directly to `formatNeoLines(neo)`, sharing all formatted lines with `AccessibleNeoList`, adding `TERMS` from `src/lib/terms.ts` and a calm `drawn` Scene note without depending on `src/lib/scene/values.ts`).
+- Built `src/components/NeoPanel.tsx` as a responsive bottom sheet on phones (`< sm`) with tap-outside backdrop and a right-hand side panel on desktop (`sm+`), closing via tap outside, Close button, and `Esc`. Inline expandable term notes (`NEO`, `Miss distance`, `lunar distance`, `Close approach`, and `Potentially hazardous`) work on touch, mouse, and keyboard with one NASA link per term.
+- Wired `NeoPanel` into `src/components/Scene/SceneLoader.tsx`, replacing the ticket 07 temporary selection indicator, and added optional `onSelectNeo` / `"Open panel"` triggers to `src/components/AccessibleNeoList.tsx` so keyboard users can open a NEO's panel from the list and return focus to `"Today's NEOs list"` on `Esc`.
+- Decided without the user: closing the NEO panel when opened from the accessible list drawer returns focus to the `"Today's NEOs list"` header button (the closest existing pattern from ticket 10's drawer focus return) so `Esc` leaves a clean Scene without dropping focus to `document.body`.
+- Browser check (headless Chromium on port 3111): verified 1280x800 desktop side panel, 390x844 phone bottom sheet, inline term notes, tap-outside close on phone, and full keyboard path (`Tab` -> list -> `Open panel` -> panel `h2` focus -> `Tab`/`Enter` on term note -> `Esc` closes and returns focus to `"Today's NEOs list"`). Snapshot day (`2026-12-06`) had 0 Potentially hazardous NEOs; in-place hazardous explanation is covered by `src/components/NeoPanel.test.tsx` and `src/lib/neo/format.test.ts`.

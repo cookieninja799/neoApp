@@ -3,6 +3,7 @@ import {
   formatDaySourceNotice,
   formatNeoDayList,
   formatNeoLines,
+  formatNeoPanel,
   type FormattableNeo,
 } from "@/lib/neo/format";
 import type { Neo, NeoDay } from "@/lib/neo/types";
@@ -244,5 +245,37 @@ describe("formatDaySourceNotice", () => {
     expect(formatDaySourceNotice(snapshotDay)).toBe(
       "Showing 2026-12-06: NASA's feed is not available right now."
     );
+  });
+});
+
+describe("formatNeoPanel", () => {
+  it("produces panel lines strictly equal to the list lines for the same NEO", () => {
+    const standardNeo = makeNeo({ id: "101", isPotentiallyHazardous: false });
+    const hazardousNeo = makeNeo({
+      id: "202",
+      name: "99942 Apophis",
+      isPotentiallyHazardous: true,
+      missDistanceLunar: 0.098,
+      missDistanceKm: 37_671,
+    });
+
+    const listLines = formatNeoDayList([standardNeo, hazardousNeo]);
+    const listById = new Map(listLines.map((item) => [item.id, item]));
+
+    expect(formatNeoPanel(standardNeo).lines).toEqual(listById.get("101"));
+    expect(formatNeoPanel(hazardousNeo).lines).toEqual(listById.get("202"));
+  });
+
+  it("includes ticket 08 term definitions and a calm drawn Scene note", () => {
+    const panel = formatNeoPanel(makeNeo());
+
+    expect(panel.terms.neo).toBe(TERMS.neo);
+    expect(panel.terms.missDistance).toBe(TERMS.missDistance);
+    expect(panel.terms.lunarDistance).toBe(TERMS.lunarDistance);
+    expect(panel.terms.closeApproach).toBe(TERMS.closeApproach);
+    expect(panel.terms.potentiallyHazardous).toBe(TERMS.potentiallyHazardous);
+
+    expect(panel.sceneNote.tag).toBe("drawn");
+    expect(panel.sceneNote.text.trim().length).toBeGreaterThan(0);
   });
 });

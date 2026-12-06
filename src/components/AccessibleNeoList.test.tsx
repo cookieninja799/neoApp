@@ -106,4 +106,22 @@ describe("AccessibleNeoList rendered output", () => {
     expect(html).not.toContain("No NEOs have a Close approach on 2026-12-05.");
     expect(html).toContain("Today's NEOs list (2026-12-05 UTC · 0 NEOs)");
   });
+
+  it("renders an Open panel trigger per NEO when onSelectNeo is provided", () => {
+    const day: NeoDay = {
+      date: "2026-12-06",
+      source: "live",
+      droppedCount: 0,
+      neos: [makeNeo({ id: "2000433", name: "433 Eros" })],
+    };
+
+    const html = decodeHtmlEntities(
+      renderToStaticMarkup(
+        <AccessibleNeoList day={day} onSelectNeo={() => {}} />
+      )
+    );
+
+    expect(html).toContain("Open panel");
+    expect(html).toContain('aria-label="Open details panel for 433 Eros"');
+  });
 });

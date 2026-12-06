@@ -6,7 +6,7 @@ import {
   formatNeoDayList,
   type ValueTag,
 } from "@/lib/neo/format";
-import type { NeoDay } from "@/lib/neo/types";
+import type { Neo, NeoDay } from "@/lib/neo/types";
 
 export interface AccessibleNeoListProps {
   day: NeoDay;
@@ -14,6 +14,8 @@ export interface AccessibleNeoListProps {
   idPrefix?: string;
   showSourceNotice?: boolean;
   showEmptySentence?: boolean;
+  onSelectNeo?: (neo: Neo) => void;
+  selectedNeoId?: string | null;
 }
 
 function ValueTagBadge({ tag }: { tag: ValueTag }) {
@@ -30,8 +32,11 @@ export default function AccessibleNeoList({
   idPrefix = "neo-list",
   showSourceNotice = true,
   showEmptySentence = true,
+  onSelectNeo,
+  selectedNeoId = null,
 }: AccessibleNeoListProps) {
   const items = formatNeoDayList(day.neos);
+  const neosById = new Map<string, Neo>(day.neos.map((neo) => [neo.id, neo]));
   const sourceNotice = showSourceNotice ? formatDaySourceNotice(day) : null;
   const potentiallyHazardousCount = items.filter(
     (item) => item.classification.isPotentiallyHazardous
@@ -64,19 +69,35 @@ export default function AccessibleNeoList({
         )
       ) : (
         <ol className="space-y-3">
-          {items.map((item) => (
+          {items.map((item) => {
+            const originalNeo = neosById.get(item.id);
+            return (
             <li
               key={item.id}
               className="rounded-md border border-slate-800 bg-slate-900 p-3.5 text-slate-100"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-base font-semibold text-slate-100">
-                  {item.name}
-                </h3>
-                {item.classification.isPotentiallyHazardous && (
-                  <span className="inline-flex items-center rounded border border-amber-500/70 bg-amber-950 px-2 py-0.5 text-xs font-medium text-amber-200">
-                    {item.classification.statusLabel}
-                  </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-base font-semibold text-slate-100">
+                    {item.name}
+                  </h3>
+                  {item.classification.isPotentiallyHazardous && (
+                    <span className="inline-flex items-center rounded border border-amber-500/70 bg-amber-950 px-2 py-0.5 text-xs font-medium text-amber-200">
+                      {item.classification.statusLabel}
+                    </span>
+                  )}
+                </div>
+                {onSelectNeo && originalNeo && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectNeo(originalNeo)}
+                    aria-pressed={selectedNeoId === item.id}
+                    aria-label={`Open details panel for ${item.name}`}
+                    data-testid={`list-open-panel-${item.id}`}
+                    className="rounded border border-sky-700/80 bg-sky-950/70 px-2.5 py-1 text-xs font-medium text-sky-200 transition-colors hover:border-sky-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+                  >
+                    Open panel
+                  </button>
                 )}
               </div>
 
@@ -166,7 +187,8 @@ export default function AccessibleNeoList({
                 </div>
               )}
             </li>
-          ))}
+            );
+          })}
         </ol>
       )}
     </div>

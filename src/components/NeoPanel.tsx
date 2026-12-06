@@ -1,0 +1,381 @@
+"use client";
+
+import React, { useEffect, useId, useRef, useState } from "react";
+import { formatNeoPanel, type ValueTag } from "@/lib/neo/format";
+import type { Neo } from "@/lib/neo/types";
+import type { TermContent, TermId } from "@/lib/terms";
+
+export interface NeoPanelProps {
+  neo: Neo;
+  onClose: () => void;
+  initialExpandedTermId?: TermId | null;
+}
+
+function PanelTagBadge({ tag }: { tag: ValueTag }) {
+  const styles =
+    tag === "NASA"
+      ? "border-sky-700 bg-sky-950 text-sky-200"
+      : "border-slate-600 bg-slate-900 text-slate-200";
+  return (
+    <span
+      className={`ml-1.5 inline-block rounded border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide ${styles}`}
+    >
+      {tag}
+    </span>
+  );
+}
+
+interface TermTriggerProps {
+  term: TermContent;
+  isExpanded: boolean;
+  noteId: string;
+  onToggle: (id: TermId) => void;
+  buttonLabel?: string;
+}
+
+function TermTrigger({
+  term,
+  isExpanded,
+  noteId,
+  onToggle,
+  buttonLabel,
+}: TermTriggerProps) {
+  return (
+    <button
+      type="button"
+      onClick={() => onToggle(term.id)}
+      aria-expanded={isExpanded}
+      aria-controls={noteId}
+      data-testid={`term-trigger-${term.id}`}
+      className="inline-flex items-center gap-1 rounded border border-slate-700/90 bg-slate-900/90 px-1.5 py-0.5 text-[11px] font-medium text-sky-200 transition-colors hover:border-sky-400/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+    >
+      <span>{buttonLabel ?? `What is ${term.label}?`}</span>
+      <span aria-hidden="true" className="text-[10px] text-slate-300">
+        {isExpanded ? "−" : "+"}
+      </span>
+    </button>
+  );
+}
+
+function TermNote({ term, noteId }: { term: TermContent; noteId: string }) {
+  return (
+    <div
+      id={noteId}
+      data-testid={`term-note-${term.id}`}
+      className="mt-2 rounded-md border border-slate-700/80 bg-slate-900/95 px-3 py-2 text-xs leading-relaxed text-slate-200"
+    >
+      <p>{term.explanation}</p>
+      <p className="mt-1.5">
+        <a
+          href={term.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded text-sky-300 underline underline-offset-2 hover:text-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+        >
+          {term.linkLabel}
+        </a>
+      </p>
+    </div>
+  );
+}
+
+export default function NeoPanel({
+  neo,
+  onClose,
+  initialExpandedTermId = null,
+}: NeoPanelProps) {
+  const [expandedTermId, setExpandedTermId] = useState<TermId | null>(
+    initialExpandedTermId
+  );
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const panelInstanceId = useId();
+
+  const { lines, terms, sceneNote } = formatNeoPanel(neo);
+  const headingId = `${panelInstanceId}-heading`;
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [neo.id]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose]);
+
+  const toggleTerm = (id: TermId) => {
+    setExpandedTermId((current) => (current === id ? null : id));
+  };
+
+  const getNoteId = (id: TermId) => `${panelInstanceId}-term-${id}`;
+
+  return (
+    <>
+      {/* Phone tap-outside backdrop; desktop keeps the Scene directly clickable */}
+      <div
+        aria-hidden="true"
+        data-testid="neo-panel-backdrop"
+        onClick={onClose}
+        className="fixed inset-0 z-20 bg-slate-950/45 sm:hidden"
+      />
+
+      <aside
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby={headingId}
+        data-testid="neo-panel"
+        className="fixed inset-x-0 bottom-0 z-30 flex max-h-[78dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-700/90 bg-slate-950/95 text-slate-100 shadow-2xl backdrop-blur-md sm:absolute sm:inset-x-auto sm:bottom-24 sm:right-4 sm:top-16 sm:max-h-none sm:w-[26rem] sm:rounded-xl sm:border"
+      >
+        {/* Decorative bottom-sheet handle on phones */}
+        <div
+          aria-hidden="true"
+          className="flex justify-center pt-2.5 sm:hidden"
+        >
+          <span className="h-1 w-10 rounded-full bg-slate-600" />
+        </div>
+
+        {/* Panel header */}
+        <div className="border-b border-slate-800 px-4 pb-3 pt-2.5 sm:pt-3.5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-medium uppercase tracking-wide text-slate-300">
+                  {terms.neo.label}
+                </span>
+                <TermTrigger
+                  term={terms.neo}
+                  isExpanded={expandedTermId === "neo"}
+                  noteId={getNoteId("neo")}
+                  onToggle={toggleTerm}
+                  buttonLabel="What is a NEO?"
+                />
+              </div>
+              <h2
+                id={headingId}
+                ref={headingRef}
+                tabIndex={-1}
+                className="mt-1 truncate rounded text-lg font-semibold leading-snug text-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+              >
+                {lines.name}
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close NEO details panel"
+              data-testid="neo-panel-close"
+              className="shrink-0 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-100 transition-colors hover:border-slate-500 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+            >
+              Close
+            </button>
+          </div>
+
+          {expandedTermId === "neo" && (
+            <TermNote term={terms.neo} noteId={getNoteId("neo")} />
+          )}
+        </div>
+
+        {/* Scrollable details body */}
+        <div className="flex-1 space-y-4 overflow-y-auto px-4 py-3.5">
+          <dl className="space-y-3.5 text-sm">
+            {/* Miss distance: leads with lunar distances, kilometers below */}
+            <div className="rounded-lg border border-slate-800/90 bg-slate-900/60 p-3">
+              <dt className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-medium text-slate-300">
+                <span className="inline-flex items-center">
+                  <span>{lines.missDistance.label}</span>
+                  <PanelTagBadge tag={lines.missDistance.tag} />
+                </span>
+                <TermTrigger
+                  term={terms.missDistance}
+                  isExpanded={expandedTermId === "missDistance"}
+                  noteId={getNoteId("missDistance")}
+                  onToggle={toggleTerm}
+                  buttonLabel="About Miss distance"
+                />
+              </dt>
+              {expandedTermId === "missDistance" && (
+                <TermNote
+                  term={terms.missDistance}
+                  noteId={getNoteId("missDistance")}
+                />
+              )}
+              <dd className="mt-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-base font-semibold text-slate-50">
+                    {lines.missDistance.value}
+                  </span>
+                  <TermTrigger
+                    term={terms.lunarDistance}
+                    isExpanded={expandedTermId === "lunarDistance"}
+                    noteId={getNoteId("lunarDistance")}
+                    onToggle={toggleTerm}
+                    buttonLabel="What is a lunar distance?"
+                  />
+                </div>
+                {expandedTermId === "lunarDistance" && (
+                  <TermNote
+                    term={terms.lunarDistance}
+                    noteId={getNoteId("lunarDistance")}
+                  />
+                )}
+                {lines.missDistance.secondaryValue && (
+                  <span className="mt-0.5 block text-sm text-slate-300">
+                    {lines.missDistance.secondaryValue}
+                  </span>
+                )}
+              </dd>
+            </div>
+
+            {/* Estimated diameter & Relative speed */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="rounded-lg border border-slate-800/90 bg-slate-900/60 p-3">
+                <dt className="text-xs font-medium text-slate-300">
+                  {lines.estimatedDiameter.label}
+                  <PanelTagBadge tag={lines.estimatedDiameter.tag} />
+                </dt>
+                <dd className="mt-1 font-medium text-slate-100">
+                  {lines.estimatedDiameter.value}
+                </dd>
+              </div>
+
+              <div className="rounded-lg border border-slate-800/90 bg-slate-900/60 p-3">
+                <dt className="text-xs font-medium text-slate-300">
+                  {lines.speed.label}
+                  <PanelTagBadge tag={lines.speed.tag} />
+                </dt>
+                <dd className="mt-1 font-medium text-slate-100">
+                  {lines.speed.value}
+                </dd>
+              </div>
+            </div>
+
+            {/* Close approach */}
+            <div className="rounded-lg border border-slate-800/90 bg-slate-900/60 p-3">
+              <dt className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-medium text-slate-300">
+                <span className="inline-flex items-center">
+                  <span>{lines.closeApproach.label}</span>
+                  <PanelTagBadge tag={lines.closeApproach.tag} />
+                </span>
+                <TermTrigger
+                  term={terms.closeApproach}
+                  isExpanded={expandedTermId === "closeApproach"}
+                  noteId={getNoteId("closeApproach")}
+                  onToggle={toggleTerm}
+                  buttonLabel="About Close approach"
+                />
+              </dt>
+              {expandedTermId === "closeApproach" && (
+                <TermNote
+                  term={terms.closeApproach}
+                  noteId={getNoteId("closeApproach")}
+                />
+              )}
+              <dd className="mt-1 font-medium text-slate-100">
+                {lines.closeApproach.value}
+              </dd>
+            </div>
+
+            {/* Potentially hazardous classification */}
+            <div
+              className={
+                lines.classification.isPotentiallyHazardous
+                  ? "rounded-lg border border-amber-500/60 bg-amber-950/35 p-3"
+                  : "rounded-lg border border-slate-800/90 bg-slate-900/60 p-3"
+              }
+            >
+              <dt className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-medium text-slate-300">
+                <span className="inline-flex items-center">
+                  <span>Classification</span>
+                  <PanelTagBadge tag={lines.classification.tag} />
+                </span>
+                {!lines.classification.isPotentiallyHazardous && (
+                  <TermTrigger
+                    term={terms.potentiallyHazardous}
+                    isExpanded={expandedTermId === "potentiallyHazardous"}
+                    noteId={getNoteId("potentiallyHazardous")}
+                    onToggle={toggleTerm}
+                    buttonLabel="About Potentially hazardous"
+                  />
+                )}
+              </dt>
+
+              <dd className="mt-1.5">
+                {lines.classification.isPotentiallyHazardous ? (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 rounded border border-amber-500/70 bg-amber-950 px-2 py-0.5 text-xs font-medium text-amber-200">
+                      <span
+                        aria-hidden="true"
+                        className="inline-block h-2.5 w-2.5 rounded-full border-2 border-[#e5b869]"
+                      />
+                      <span>{lines.classification.statusLabel}</span>
+                    </span>
+                    {lines.classification.explanation && (
+                      <p
+                        data-testid="potentially-hazardous-explanation"
+                        className="mt-2 text-xs leading-relaxed text-slate-200"
+                      >
+                        {lines.classification.explanation}{" "}
+                        {lines.classification.linkUrl &&
+                          lines.classification.linkLabel && (
+                            <a
+                              href={lines.classification.linkUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rounded text-sky-300 underline underline-offset-2 hover:text-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                            >
+                              {lines.classification.linkLabel}
+                            </a>
+                          )}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <span className="text-slate-100">
+                      {lines.classification.statusLabel}
+                    </span>
+                    {expandedTermId === "potentiallyHazardous" && (
+                      <TermNote
+                        term={terms.potentiallyHazardous}
+                        noteId={getNoteId("potentiallyHazardous")}
+                      />
+                    )}
+                  </>
+                )}
+              </dd>
+            </div>
+          </dl>
+
+          {/* NASA JPL external link */}
+          {lines.jplLink && (
+            <div>
+              <a
+                href={lines.jplLink.href}
+                target={lines.jplLink.target}
+                rel={lines.jplLink.rel}
+                data-testid="neo-jpl-link"
+                className="inline-flex w-full items-center justify-center rounded-lg border border-sky-700/80 bg-sky-950/70 px-3.5 py-2 text-sm font-medium text-sky-100 transition-colors hover:border-sky-400 hover:bg-sky-900/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              >
+                {lines.jplLink.label}
+              </a>
+            </div>
+          )}
+
+          {/* Drawn Scene note */}
+          <p className="border-t border-slate-800/80 pt-3 text-xs leading-relaxed text-slate-300">
+            <span>{sceneNote.text}</span>
+            <PanelTagBadge tag={sceneNote.tag} />
+          </p>
+        </div>
+      </aside>
+    </>
+  );
+}

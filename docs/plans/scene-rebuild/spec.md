@@ -24,7 +24,7 @@ Written 2026-12-06 (`to-tickets`), from the slices in "Order and dependencies". 
 | 08 | [Terms and links content, written once](issues/08-terms-and-links-content.md) | 01 | done |
 | 09 | [The accessible list of Today's NEOs, also the no-WebGL fallback](issues/09-accessible-list-and-no-webgl-fallback.md) | 05, 07, 08 | done |
 | 10 | [The Scene is the page: full-screen layout, title, date, legend](issues/10-full-screen-scene-page-overlays.md) | 05, 07, 09 | done |
-| 11 | [Tap a NEO: the panel with its true numbers and terms](issues/11-neo-panel-true-numbers.md) | 07, 08, 10 | ready-for-agent |
+| 11 | [Tap a NEO: the panel with its true numbers and terms](issues/11-neo-panel-true-numbers.md) | 07, 08, 10 | done |
 | 12 | [Phone Scene and reduced-motion Scene](issues/12-phone-scene-and-reduced-motion.md) | 10, 11 | ready-for-agent |
 | 13 | [Addition 1: Ride-along camera](issues/13-addition-1-ride-along-camera.md) | 11, 12 | ready-for-agent |
 | 14 | [Addition 2: 24-hour Close approach scrubber](issues/14-addition-2-24-hour-close-approach-scrubber.md) | 03, 10, 12 | ready-for-agent |
