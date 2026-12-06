@@ -47,4 +47,6 @@ Interventions: staffing 0 · guidance 0 · product 2 · reserved 0 · counted ye
 - Product, session start: the complaint about scale and the wow factor. Product, about 17:35: one connected system, true proportions first, compression as a tool.
 - Asked "Any staffing or token calls I missed?" in the session's last message; not answered when this was written.
 
+**Update before the session closed:** the user said "yes to the vision wording" and "no staffing calls missed". `docs/VISION.md` principle 2 is reworded in the same commit as this note, so "To do" 4 and "For you to look over" 2 are done. `proto-scale` was read once more: still no done line, its headless screenshot capture had failed twice in its sandbox and a third try was running (`npx next dev -p 3017` restarted at 17:27 on the main PC's clock). If it is still stuck, the variants are committed or in its worktree: bring them to omarchy without its screenshots.
+
 DONE chief-of-staff 2026-12-06e: the user's direction for scale recorded, a three-variant prototype and ticket 11 building on the main PC, handoff written at about 164k tokens.

@@ -9,7 +9,7 @@ NEO Tracker is a showpiece web app that turns today's NEOs into a 3D scene. A cu
 ## Principles
 
 1. **The scene is the page.** The 3D scene is the first thing a visitor sees, full-screen; everything else overlays it.
-2. **Data drives the scene; art dresses it.** Today's NEOs set the count, relative sizes, speeds, order of distance and which are potentially hazardous. Shapes, textures, glow, compressed distances and approach directions are invented.
+2. **Data drives the scene; art dresses it.** Today's NEOs set the count, relative sizes, speeds, distances and which are potentially hazardous. Distances are drawn in true proportion, and compressed only where the page says so. Shapes, textures, glow and approach directions are invented. (Reworded with the user's yes on 2026-12-06: compressed distances had been listed among the invented values.)
 3. **A true number is always one tap away, and an invented one never poses as real.**
 4. **Inform, don't alarm.** "Potentially hazardous" always means NASA's classification and is explained where it appears. Such a NEO may look distinct, never menacing.
 5. **Spectacle beats information density; it never beats a true number or the calm tone.**

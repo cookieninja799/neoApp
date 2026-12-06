@@ -32,6 +32,7 @@ The chief of staff's reading of what follows (not yet confirmed by the user):
 - The prototype's variants become three moments on one camera track through one true-proportion space, not a choice between them. The prototype is still worth looking at, for which moments work.
 - `docs/VISION.md` principle 2 lists "compressed distances" among the invented values. That wording no longer matches; changing the vision is the user's yes.
 - Queued tickets this overtakes: 22 (Earth's size by compressing harder), 20 (true scale as a toggle: the default and the toggle swap places), 13 (ride-along on the compressed curve: becomes the view from a NEO), 19 (the tour: becomes a trip along the track), 12 (the phone Scene: where compression is used). None of them should be built as filed before a spec for the connected system exists.
+- 2026-12-06, later the same session: the user said "yes to the vision wording". Principle 2 was reworded that day: distances are drawn in true proportion, and compressed only where the page says so.
 - A proposed split, for the spec to confirm: (1) true-proportion scene values and depth handling, with the compressed curve kept as a named mode; (2) one camera track with a distance readout, scroll and keys moving along it; (3) the opening pull-back from Earth; (4) the light ruler as a layer of the overview; (5) the view from a NEO, stepping between NEOs; (6) the art pass (bloom, atmosphere, star backdrop, rocky NEO shapes); (7) the phone's compressed mode.
 
 The user's verdict on the running prototype goes here, dated, when there is one.
