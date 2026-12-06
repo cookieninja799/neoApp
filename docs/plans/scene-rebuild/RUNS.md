@@ -15,3 +15,17 @@ Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr p
 **Merge danger.** Not a one-way door: `git revert db29fcb` undoes it. Blast radius: the build, lint and test tooling and the one page.
 
 Left open: the first `./wf land` failed its check because the main checkout's `node_modules` were still the Next 14 set (fixed with `npm ci` on the land branch, then landed); the stale build also rewrote `tsconfig.json` and `package-lock.json`, which blocked land's own clean-up. After a ticket that changes dependencies lands, each checkout needs `npm ci`.
+
+## 2026-12-06: ticket 02, landed
+
+Ticket 02 (drop the stray and unused dependencies, add `engines`, rename the package) landed on `master` at `6fdc072` (the builder's `682939c`, rebased by `./wf land`) and was pushed. Local chief-of-staff session.
+
+Models: coordinator claude-fable-5-2, builder gemini-4-neon-medium (agy, Herdr pane `sr02`), standards review claude haiku, spec review claude haiku (Herdr panes, the Assignment's default local rows; the builder started no review of its own).
+
+**Summary.** Removed: `three.js@^0.77.1`, `class-variance-authority`, `@radix-ui/react-icons`, each with a grep showing no import in `src/` or a config file (in the ticket's Comments). Kept: `tailwindcss-animate` (used at `tailwind.config.ts:77`), and `react-globe.gl`, `satellite.js`, `three` for ticket 07. Added `engines.node >=20.9`. Decided without the user: the package name `neo-app`.
+
+**Evidence.** No new unit test fits a removal; the proof is typecheck and build. `./wf check` green three times (builder, chief of staff in the worktree, `./wf land` on the rebased branch): `Check OK: plans, agents, typecheck, lint, test, build`, 2 of 2 tests. Standards review: no findings; it checked the removals and the lockfile diff itself. Spec review: two nits, no requirement missed (the type packages kept without a note saying tsc uses them; "the page still renders" ticked on an HTTP 200 with SSR markup from `next start`). Not shown: the page in a browser.
+
+**Merge danger.** Not a one-way door: `git revert 6fdc072` undoes it. Blast radius: build and dependencies.
+
+Left open: the first run with the per-worktree agy git rules (`bc7d126`): no File access card, `git status` and `git commit` worked in the sandbox; `./wf preflight` in the worktree fails only on `fetch origin` (no network in the sandbox); `git commit` printed a non-fatal `packed-refs.lock: Read-only file system` warning. Next 16's Turbopack build fails on the `node_modules` symlink `./wf worktree:deps` makes, so the builder replaced it with an `npm ci` in the worktree.
