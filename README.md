@@ -11,11 +11,16 @@ The NEO Tracker is a web application built with Next.js that shows the near-Eart
 
 "Potentially hazardous" is NASA's classification of an orbit that comes close to Earth's, for an object above a size threshold. It does not mean the object is a danger today.
 
-## The 3D view
+## The 3D Scene
 
-The globe is a placeholder: it is built with React-globe.gl and currently plots a demo set of satellites, not NEOs. It will be replaced by a scene of today's NEOs around Earth.
+The 3D Scene is built with `@react-three/fiber` and `three`, showing Earth at the center, the Moon's orbit as a yardstick ring (1 lunar distance), and one object per NEO passing today.
 
-![image](https://github.com/cookieninja799/neoApp/assets/52760166/b5ee1791-177e-40b7-ad3f-251f6674d83a)
+### Asset provenance
+
+- **Earth texture** (`public/textures/earth-blue-marble.png`, 1024×512 PNG): *Blue Marble - A Seamless Image Mosaic of the Earth (WMS)* (ID 2915, released February 16, 2004; visualizations by Eric Sokolowsky).
+  - **NASA source page:** https://svs.gsfc.nasa.gov/2915 (file: `https://svs.gsfc.nasa.gov/vis/a000000/a002900/a002915/bluemarble-1024.png`), fetched `2026-12-06`.
+  - **Credit:** NASA/Goddard Space Flight Center Scientific Visualization Studio. The Blue Marble Next Generation data is courtesy of Reto Stockli (NASA/GSFC) and NASA's Earth Observatory.
+  - **Reuse policy:** [NASA Images and Media Usage Guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/): *"NASA content – images, audio, video, and media files used in the rendition of 3-dimensional models, such as texture maps and polygon data in any format – generally are not subject to copyright in the United States. You may use this material for educational or informational purposes, including photo collections, textbooks, public exhibits, computer graphical simulations and Internet Web pages. This general permission extends to personal Web pages. ... NASA content used in a factual manner that does not imply endorsement may be used without needing explicit permission. NASA should be acknowledged as the source of the material."*
 
 ## Getting Started
 
@@ -81,7 +86,7 @@ Contributions are welcome! Whether it's submitting an issue, proposing a feature
 
 - [Next.js Documentation](https://nextjs.org/docs) - Learn about Next.js features and API.
 - [NASA API](https://api.nasa.gov/) - Explore the APIs provided by NASA, including the NEO Web Service.
-- [React-globe.gl Documentation](https://github.com/vasturiano/react-globe.gl) - Discover how to create stunning 3D globe visualizations with React.
+- [React Three Fiber Documentation](https://r3f.docs.pmnd.rs/) - Learn about building 3D scenes with Three.js and React.
 - [Horizons API Documentation](https://ssd-api.jpl.nasa.gov/doc/horizons.html) - Learn more about the Horizons system and how to access precise ephemeris data for celestial objects.
 
 ## Deploying Your Project

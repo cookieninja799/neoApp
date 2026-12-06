@@ -22,10 +22,10 @@ How to run this project for real and look at it (a dev server and a browser, a d
 
 - **Needs:** dependencies (`npm ci`) and `.env.local` in the repo root with `NASA_API_KEY` (the README's "Getting Started"; the key is free at api.nasa.gov). The server fetches `api.nasa.gov`, so a check needs network access. There is no `.env.local.example` in the repo, although the README names one.
 - **Start:** `npm run dev`, as a background command. It prints `Local: http://localhost:3000` when ready. If 3000 is busy Next picks the next port: read the line, do not assume.
-- **Look at:** open `/` in a real browser. The page is one screen: the dashboard (summary and the day's NEO list, `src/components/Dashboard/`) and the 3D globe (`src/components/OrbitalPath/`). The globe is WebGL, so `curl` only proves the status code; a check that says the globe works needs a browser screenshot.
+- **Look at:** open `/` in a real browser. The page is one screen: the dashboard (summary and the day's NEO list, `src/components/Dashboard/`) and the 3D Scene (`src/components/Scene/`). The Scene is WebGL, so `curl` only proves the status code; a check that says the Scene works needs a browser screenshot.
 - **Stop:** end the `npm run dev` process you started, then confirm port 3000 is free.
 
-As of 2026-12-06 `GET /` answers 200 and `npm run build` passes (`react-globe.gl` is loaded in the browser only, in `src/components/OrbitalPath/OrbitalVisualization.tsx`: importing it on the server throws `window is not defined`). Nobody has yet looked at the page in a browser. The Runtime check role stays `planned` until the user gives it a row in the Assignment.
+As of 2026-12-06 `GET /` answers 200 and `npm run build` passes (`SceneCanvas` is loaded in the browser only, via `src/components/Scene/SceneLoader.tsx`: importing WebGL / Three.js on the server throws `window is not defined`). The Runtime check role stays `planned` until the user gives it a row in the Assignment.
 
 ## Run windows
 
@@ -69,5 +69,5 @@ Add a row when a session loses time to something that will happen again.
 | Quirk | What happens | Fix |
 |---|---|---|
 | A command sent to a Herdr pane hangs on `(END)` | `git log` (and other paged git commands) in a `herdr pane run` opens `less`; anything chained after it waits. | `git --no-pager …` in panes; `herdr pane send-keys <pane> q` to free one. |
-| The build fails with `window is not defined` while prerendering `/` | A browser-only library (`react-globe.gl`, anything WebGL) was imported at the top of a module the server renders. `'use client'` does not prevent it. | Load it with `next/dynamic` and `ssr: false`, as `OrbitalVisualization.tsx` does. |
+| The build fails with `window is not defined` while prerendering `/` | A browser-only library (Three.js, anything WebGL) was imported at the top of a module the server renders. `'use client'` does not prevent it. | Load it with `next/dynamic` and `ssr: false` inside a Client Component, as `src/components/Scene/SceneLoader.tsx` does. |
 | Ports already busy | A server left from an earlier session holds the port, and a new server may pick another. | Check which port answers before trusting the number. |

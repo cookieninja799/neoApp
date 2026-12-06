@@ -25,10 +25,20 @@ export interface SceneDirection {
   readonly z: number;
 }
 
+export interface SceneEuler {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
 export interface NeoInventedValues {
   readonly shapeSeed: number;
   readonly glow: number;
   readonly direction: SceneDirection;
+  readonly orbitPlaneRoll: number;
+  readonly spinAxis: SceneDirection;
+  readonly haloTilt: SceneEuler;
+  readonly shapeScale: SceneDirection;
 }
 
 export interface NeoSceneValue {
@@ -101,7 +111,7 @@ function hashId(id: string): number {
   return hash >>> 0;
 }
 
-function createPrng(seed: number): () => number {
+export function createSeededPrng(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -111,14 +121,39 @@ function createPrng(seed: number): () => number {
   };
 }
 
+function normalizeDirection(x: number, y: number, z: number): SceneDirection {
+  const length = Math.hypot(x, y, z);
+  if (length === 0 || !Number.isFinite(length)) {
+    return { x: 0, y: 1, z: 0 };
+  }
+  return { x: x / length, y: y / length, z: z / length };
+}
+
 function deriveInventedValues(id: string): NeoInventedValues {
   const shapeSeed = hashId(id);
-  const next = createPrng(shapeSeed);
+  const next = createSeededPrng(shapeSeed);
 
   const glow = MIN_GLOW + next() * (MAX_GLOW - MIN_GLOW);
   const theta = next() * Math.PI * 2;
   const y = (next() * 2 - 1) * MAX_DIRECTION_Y;
   const radial = Math.sqrt(1 - y * y);
+
+  const orbitPlaneRoll = (next() - 0.5) * Math.PI * 0.7;
+  const spinAxis = normalizeDirection(
+    next() * 2 - 1,
+    next() * 2 - 1,
+    next() * 2 - 1,
+  );
+  const haloTilt: SceneEuler = {
+    x: 0.45 + next() * 0.65,
+    y: next() * Math.PI,
+    z: 0.2 + next() * 0.4,
+  };
+  const shapeScale: SceneDirection = {
+    x: 0.88 + next() * 0.28,
+    y: 0.85 + next() * 0.3,
+    z: 0.88 + next() * 0.28,
+  };
 
   return {
     shapeSeed,
@@ -128,6 +163,10 @@ function deriveInventedValues(id: string): NeoInventedValues {
       y,
       z: radial * Math.sin(theta),
     },
+    orbitPlaneRoll,
+    spinAxis,
+    haloTilt,
+    shapeScale,
   };
 }
 

@@ -14,6 +14,7 @@ import {
   MIN_NEO_SIZE,
   MIN_NEO_SPEED,
   MOON_ORBIT_RADIUS,
+  createSeededPrng,
   mapNeosToSceneValues,
 } from "@/lib/scene/values";
 
@@ -281,7 +282,15 @@ describe("mapNeosToSceneValues", () => {
       makeNeo({ id: `neo-${i}`, missDistanceLunar: i + 1 })
     );
     for (const item of mapNeosToSceneValues(sampleIds)) {
-      const { shapeSeed, glow, direction } = item.invented;
+      const {
+        shapeSeed,
+        glow,
+        direction,
+        orbitPlaneRoll,
+        spinAxis,
+        haloTilt,
+        shapeScale,
+      } = item.invented;
       expect(Number.isInteger(shapeSeed)).toBe(true);
       expect(shapeSeed).toBeGreaterThanOrEqual(0);
       expect(glow).toBeGreaterThanOrEqual(MIN_GLOW);
@@ -289,10 +298,42 @@ describe("mapNeosToSceneValues", () => {
       expect(Math.abs(direction.y)).toBeLessThanOrEqual(MAX_DIRECTION_Y);
       const length = Math.hypot(direction.x, direction.y, direction.z);
       expect(length).toBeCloseTo(1, 6);
+
+      expect(Number.isFinite(orbitPlaneRoll)).toBe(true);
+      expect(Math.abs(orbitPlaneRoll)).toBeLessThanOrEqual(Math.PI * 0.35 + 1e-9);
+
+      const spinLength = Math.hypot(spinAxis.x, spinAxis.y, spinAxis.z);
+      expect(spinLength).toBeCloseTo(1, 6);
+
+      expect(Number.isFinite(haloTilt.x)).toBe(true);
+      expect(Number.isFinite(haloTilt.y)).toBe(true);
+      expect(Number.isFinite(haloTilt.z)).toBe(true);
+
+      for (const axis of [shapeScale.x, shapeScale.y, shapeScale.z]) {
+        expect(axis).toBeGreaterThanOrEqual(0.85);
+        expect(axis).toBeLessThanOrEqual(1.16);
+      }
     }
 
     // Distinct ids should produce distinct invented values.
     expect(first[0].invented).not.toEqual(first[1].invented);
+  });
+
+  it("exports a deterministic seeded PRNG in [0, 1)", () => {
+    const a = createSeededPrng(0x51a7f1ed);
+    const b = createSeededPrng(0x51a7f1ed);
+    const c = createSeededPrng(0x12345678);
+
+    const seqA = Array.from({ length: 10 }, () => a());
+    const seqB = Array.from({ length: 10 }, () => b());
+    const seqC = Array.from({ length: 10 }, () => c());
+
+    expect(seqA).toEqual(seqB);
+    expect(seqA).not.toEqual(seqC);
+    for (const value of seqA) {
+      expect(value).toBeGreaterThanOrEqual(0);
+      expect(value).toBeLessThan(1);
+    }
   });
 
   it("keeps extreme values (tiny, huge, zero or very large Miss distance) finite and in range", () => {

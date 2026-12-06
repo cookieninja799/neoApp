@@ -20,7 +20,7 @@ Written 2026-12-06 (`to-tickets`), from the slices in "Order and dependencies". 
 | 04 | [Move the NASA key to the server; the page reads the day](issues/04-key-to-server-page-reads-day.md) | 03 | done |
 | 05 | [Last good day, labelled](issues/05-last-good-day.md) | 03, 04 | ready-for-agent |
 | 06 | [Scene-values module (pure mapping from NEOs to Scene values)](issues/06-scene-values-module.md) | 03 | done |
-| 07 | [The Scene in react-three-fiber, replacing the satellite globe](issues/07-scene-in-react-three-fiber.md) | 01, 04, 06 | ready-for-agent |
+| 07 | [The Scene in react-three-fiber, replacing the satellite globe](issues/07-scene-in-react-three-fiber.md) | 01, 04, 06 | done |
 | 08 | [Terms and links content, written once](issues/08-terms-and-links-content.md) | 01 | done |
 | 09 | [The accessible list of Today's NEOs, also the no-WebGL fallback](issues/09-accessible-list-and-no-webgl-fallback.md) | 05, 07, 08 | ready-for-agent |
 | 10 | [The Scene is the page: full-screen layout, title, date, legend](issues/10-full-screen-scene-page-overlays.md) | 05, 07, 09 | ready-for-agent |
