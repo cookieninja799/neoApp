@@ -1,0 +1,16 @@
+You are the Builder: read your card at docs/agents/roles/builder.md.
+Ticket: docs/plans/workflow-tooling/issues/01-dispatch-claude-trust-dialog.md, on branch workflow-tooling-01 (this worktree). Spec: docs/plans/workflow-tooling/spec.md. There is no HANDOFF.md for this plan; the commit prefix is `Workflow tooling 01: `.
+Reviews: the chief of staff starts them, in visible panes, after your done line. Do not start a reviewer yourself (no `claude -p`, no subagent): stop at the done line and wait.
+Read first: the ticket (its "What to change" and its test list are the scope), docs/agents/herdr.md, docs/agents/environments.md (the main PC's "Trap" bullet and "Start of every session"), docs/agents/standards.md "Rules", and docs/agents/workflow.md "Words" (Agent-facing text: say a claim once, date a history claim). The code is `.agents/workflow/dispatch-core.ts` and its tests `.agents/workflow/tests/dispatch.test.ts`; read the existing agy and Grok trust tests first and follow their fake-runner style. Look at whether `.agents/skills/workflow-setup/kit/workflow/` holds a copy that `./wf check` or the kit's own rule requires you to update the same way.
+Test first, and see each new test fail before you change the code.
+Ruled out:
+- Dispatch never accepts, answers or sends a key to Claude Code's trust dialog (accepting trusts the whole repository: the user's call). Do not add a "trust" key for a `claude` row in any form.
+- Never write to any `~/.claude.json` or Claude Code settings file, here or on any machine.
+- Do not change agy or Grok trust behaviour. Do not touch `src/`, the Assignment, docs/VISION.md, `.env.local`, `.claude/settings.json`, or the Herdr panes of other agents (two `agy` builders hold panes in this workspace: touch neither).
+Open choice, yours to decide: when dispatch removes the worktree after meeting Claude's dialog, should it also close the pane? Decide with the user's wording in the ticket in mind (the dialog is the user's to answer; the pane would show it), implement it, and state the decision and the reason in your report and as one `Decided without the user:` line under the ticket's `## Comments`.
+You run on the main PC (WSL, Linux), a Claude Code agent. The same hook as on omarchy exists in this repo: it refuses a Bash call that chains commands (`;`, `&&`, a pipe). One shell command per call.
+Before the first `./wf check`: if `node_modules` in this worktree is a symlink, remove it with `rm node_modules` FIRST, then run `npm ci` in this worktree. Never run `npm ci` or `npm install` while `node_modules` is still a symlink: it empties the main checkout's dependencies.
+If `./wf preflight` fails on `fetch origin` only, go on. If any trust dialog, approval card or sign-in appears, do not answer it: stop with a NEEDS line.
+Do not try dispatch against a real herdr pane to test your change: tests are fake-runner; the chief of staff runs the live tests.
+Set the ticket's Status and tick its boxes yourself when done, and set its row in the spec's table. Commit on your branch (author is the user: check `git log -1 --format='%an <%ae>'`). Do not push, merge or land.
+Report: commit hash, test counts (before and after, `./wf check`), what changed, the open-choice decision, what you did not see at runtime, Evidence and Merge danger as docs/agents/merge-danger.md says, and the done line.
