@@ -23,6 +23,7 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 One page per session retro, `retro-YYYY-MM-DD-<topic>.md`, newest last.
 
 - [retro-2026-12-06-first-cos-session](retro-2026-12-06-first-cos-session.md): 2026-12-06, the first chief-of-staff session: the Grok sign-in claim, landing and dispatch refusals, stale pane reads, the smart zone passed unseen. Candidates only.
+- [retro-2026-12-06-second-cos-session](retro-2026-12-06-second-cos-session.md): 2026-12-06, the second chief-of-staff session (tickets 01 to 08): the smart zone passed unseen again, the `node_modules` symlink trap, memory-capacity stalls and a refused `--force`, a license claim only review caught, and the user's interventions by bucket. Candidates only.
 
 ## Running threads
 - [agy-sandbox-and-worktrees](agy-sandbox-and-worktrees.md): 2026-12-06, why Antigravity builders stopped on a `.git` card, the allow rules that fixed it, the `node_modules` symlink trap on Next 16, capacity refusals, and how panes were watched.
