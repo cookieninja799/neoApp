@@ -1,0 +1,8 @@
+You are the Standards review: read your card at docs/agents/roles/standards-review.md.
+Your brief is docs/agents/handoffs/briefs-2026-12-06/review-sr10-standards.md: follow it, with these changes, because you run on omarchy and the builder ran on the main PC.
+- Review the branch's head, f353a85, which is the build (2ad52d2) plus one fix commit. The fix round's brief is docs/agents/handoffs/briefs-2026-12-06/fix-sr10.md: the fix added a camera fit by viewport aspect and moved the empty-day sentence. No reviewer has read the fix commit: read it as closely as the build. Is the fitting math a pure, tested function, and does it leave `src/lib/scene/values.ts` untouched? Was the temporary empty-day stub in `src/app/page.tsx` fully reverted?
+- The branch was fetched into this checkout: `git diff master...scene-rebuild-10` and `git show scene-rebuild-10:<path>` work here. There is no working copy of the branch on this machine: do not make one.
+- Screenshots are in /tmp/claude-1000/s/199806141763/scratchpad/: the fix round's sr10-fix-desktop.png, sr10-fix-phone.png, sr10-fix-empty-desktop.png, sr10-fix-empty-phone.png (current), and the first build's sr10-desktop-list.png and sr10-no-webgl.png (the drawer and the WebGL-off page, not retaken). Look at all six.
+- Port 3000 is the user's: start no server.
+- Write your full findings to /tmp/claude-1000/s/199806141763/scratchpad/sr10-standards-findings.md as well as in your answer (the pane is narrow and hard to read back).
+One shell command per call: a hook refuses chained commands. End with your done line: passes, or the findings, blocking ones first.

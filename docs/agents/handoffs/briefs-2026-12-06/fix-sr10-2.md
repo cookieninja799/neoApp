@@ -1,0 +1,11 @@
+Second fix round for ticket 10 on branch scene-rebuild-10 (head f353a85). The standards review (Claude Sonnet) found nothing blocking and five things worth fixing before landing. One new commit, prefix `Scene rebuild 10: `; do not amend. Do not change the camera fit's result or Earth's size in this round: the user is deciding that.
+
+1. Drawer focus (`src/components/Scene/SceneLoader.tsx`). Opening "Today's NEOs list" moves focus into the drawer (its heading or first item); Escape and the Close control return focus to the button that opened it. No focus trap is needed. Check it with the keyboard in the browser and say what you saw.
+2. One copy of each sentence. `emptyDaySentence` in `src/lib/neo/overlay.ts` and the empty-list sentence in `src/components/AccessibleNeoList.tsx` are the same sentence written twice, and the "NEO"/"NEOs" plural is written three times. Keep one of each (in `src/lib/neo/format.ts` or `overlay.ts`) and use it everywhere. With the drawer open, the stored-day notice shows twice (title card and drawer) and on an empty day so does the empty-day sentence: show each once per screen, keeping both in the WebGL-off page where the list is the only content.
+3. Remove `AccessibleNeoList`'s `collapsible` prop and its `<details>` branch: every caller passes `collapsible={false}`.
+4. Camera elevation is written twice: `CAMERA_ELEVATION_RAD = Math.atan2(0.62, 1.48)` in `cameraFit.ts` and the same 0.62 and 1.48 in `constants.ts`'s `DEFAULT_CAMERA_POSITION`. Derive one from the other.
+5. Name the drawn numbers the two commits added inline, in `src/components/Scene/constants.ts` beside the other "Drawn, not data" values: the light intensities and `far: 600` in `SceneCanvas.tsx`, Earth's roughness, emissive color and intensity and the atmosphere opacity in `Earth.tsx`, and `size * 2` and `distance * 1.8` in `cameraFit.ts`. Values unchanged.
+
+Not for this round: `CameraFitter` resets the user's orbit and zoom on every resize (a phone's address bar collapsing does it). Add one line under ticket 12's `## Comments` (docs/plans/scene-rebuild/issues/12-*.md) saying so, so ticket 12 fixes it.
+
+Then `./wf check`, retake the desktop screenshot with the drawer open, and your done line. Do not push, merge or land. One shell command per call.
