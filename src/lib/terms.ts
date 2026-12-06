@@ -3,7 +3,8 @@ export type TermId =
   | "missDistance"
   | "closeApproach"
   | "neo"
-  | "lunarDistance";
+  | "lunarDistance"
+  | "lightTravelTime";
 
 export interface TermContent {
   readonly id: TermId;
@@ -57,9 +58,17 @@ export const TERMS: Readonly<Record<TermId, TermContent>> = {
     id: "lunarDistance",
     label: "lunar distance",
     explanation:
-      "The average distance between Earth and the Moon, about 384,400 km (1 LD). Used as the Scene's yardstick so Miss distances are easier to picture.",
+      "The average distance between Earth and the Moon, about 384,400 km (1 LD). The Scene draws it in true proportion by default, so a Miss distance of 10 LD sits ten times as far out as the Moon's orbit; where the page says its distances are compressed, they are not to scale.",
     url: "https://cneos.jpl.nasa.gov/glossary/LD.html",
     linkLabel: "NASA CNEOS Glossary: Lunar Distance (LD)",
+  },
+  lightTravelTime: {
+    id: "lightTravelTime",
+    label: "light travel time",
+    explanation:
+      "How long light takes to cross a distance. Light moves at about 299,792 km per second, so it covers one lunar distance in about 1.3 seconds. The page works it out from NASA's Miss distance.",
+    url: "https://spaceplace.nasa.gov/light-year/en/",
+    linkLabel: "NASA Space Place: What Is a Light-Year?",
   },
 };
 

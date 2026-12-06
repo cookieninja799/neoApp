@@ -13,6 +13,7 @@ const REQUIRED_TERM_IDS: readonly TermId[] = [
   "closeApproach",
   "neo",
   "lunarDistance",
+  "lightTravelTime",
 ];
 
 const GLOSSARY_AVOID_PATTERNS: readonly RegExp[] = [
@@ -80,6 +81,23 @@ describe("terms content", () => {
   it("uses glossary wording for NEO and avoids unsourced Miss distance claims", () => {
     expect(TERMS.neo.explanation).toMatch(/close to Earth's orbit/i);
     expect(TERMS.missDistance.explanation).not.toMatch(/Earth's cent(er|re)/i);
+  });
+
+  it("explains light travel time as how long light takes to cross a distance, with a NASA link", () => {
+    const term = TERMS.lightTravelTime;
+    expect(term.label).toBe("light travel time");
+    expect(term.explanation).toMatch(/how long light takes/i);
+    expect(term.explanation).toMatch(/299,792/);
+    expect(term.explanation).toMatch(/lunar distance/i);
+    expect(new URL(term.url).hostname).toMatch(/(^|\.)nasa\.gov$/);
+  });
+
+  it("describes the lunar distance without calling it the Scene's yardstick, and says what the Scene does with it", () => {
+    const explanation = TERMS.lunarDistance.explanation;
+    expect(explanation).not.toMatch(/yardstick/i);
+    expect(explanation).toMatch(/384,400 km/);
+    expect(explanation).toMatch(/true proportion/i);
+    expect(explanation).toMatch(/compressed/i);
   });
 
   it("uses American spelling in all explanations", () => {

@@ -33,14 +33,17 @@ The project's words say the same thing as the Scene will: distances in true prop
 
 Files you own: `GLOSSARY.md`, `src/lib/terms.ts`, `src/lib/terms.test.ts`, new `src/lib/scene/copy.ts` and `copy.test.ts`. Do not edit any component, `docs/VISION.md`, `README.md`, `src/lib/scene/values.ts`, `space.ts` (ticket 01's) or `track.ts` (ticket 02's).
 
-- [ ] Tests first: `copy.test.ts` (every string and every function's output is non-empty, has no alarm word, uses American spelling in the words you can check, and each number function formats a known case as written above, for example 128 seconds gives "2 min 8 s", 1.28 seconds gives a seconds form, 100 lunar distances at 38 million km gives the 1/27th sentence), and the extended `terms.test.ts` for `lightTravelTime`, both seen failing before the change.
-- [ ] `GLOSSARY.md` no longer says the compressed distances are invented, has the six new entries, and uses `_Avoid_` lines in the existing form.
-- [ ] The existing assertions in `terms.test.ts` are kept; only the term count and list are extended.
-- [ ] No component, vision or README file is changed; `./wf check` passes.
-- [ ] The report lists every exported name in `copy.ts` for the tickets that will use them (04, 05, 06, 07, 10, 11).
+- [x] Tests first: `copy.test.ts` (every string and every function's output is non-empty, has no alarm word, uses American spelling in the words you can check, and each number function formats a known case as written above, for example 128 seconds gives "2 min 8 s", 1.28 seconds gives a seconds form, 100 lunar distances at 38 million km gives the 1/27th sentence), and the extended `terms.test.ts` for `lightTravelTime`, both seen failing before the change.
+- [x] `GLOSSARY.md` no longer says the compressed distances are invented, has the six new entries, and uses `_Avoid_` lines in the existing form.
+- [x] The existing assertions in `terms.test.ts` are kept; only the term count and list are extended.
+- [x] No component, vision or README file is changed; `./wf check` passes.
+- [x] The report lists every exported name in `copy.ts` for the tickets that will use them (04, 05, 06, 07, 10, 11).
 
 ## Comments
 
 - Open question (user): (2026-12-06, from cutting 03) Should a desktop visitor see a small "Distances: true / compressed" control at the overview, true by default? Recommended: yes. (Spec question 6.) Write the control's labels as constants; they are words only here and cheap to drop or reword.
 - Open question (user): (2026-12-06, from cutting 03) For numbers worked out from NASA's Miss distance (light travel time, how big Earth looks from a NEO), should the page tag them `NASA` with a short "worked from NASA's Miss distance", or add a third tag? Recommended: reuse `NASA` with the note. (Spec question 8.) Write the "worked from" note as its own constant so the wording is one edit.
 - Open question (user): (2026-12-06, from cutting 03) On a day when every NEO is more than 100 lunar distances away, is it right that Earth shows under a pixel, with the label "Earth, smaller than a pixel at this scale"? Recommended: yes. (Spec question 3.) The label is one constant.
+- Built on the stated defaults: the control labels (`DISTANCE_CONTROL_*`), the "worked from" note (`WORKED_FROM_NOTE`) and the Earth-under-a-pixel label (`EARTH_UNDER_PIXEL_LABEL`) are each one named constant.
+- Decided without the user: the NASA link for `lightTravelTime` is NASA Space Place, "What Is a Light-Year?" (`https://spaceplace.nasa.gov/light-year/en/`, HTTP 200 on 2026-12-06, says light travels 300,000 km per second). No CNEOS or JPL page on light travel time was found; this is the closest confirmed page.
+- Decided without the user: the "ratio to the full Moon" argument is Earth's apparent width over the full Moon's (so 1/27th is about 0.037); at or above 1 the sentence says "about N times as wide as". Lunar distances show 2 decimals under 10, 1 under 100, none above.

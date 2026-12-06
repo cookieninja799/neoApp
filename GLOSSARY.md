@@ -13,8 +13,32 @@ The **NEOs** with a **Close approach** on the current UTC calendar date. Every v
 _Avoid_: Daily feed, current NEOs
 
 **Scene**:
-The 3D picture of **Today's NEOs** around Earth. The data decides what is in it; its look and its compressed distances are invented.
+The 3D picture of **Today's NEOs** around Earth. The data decides what is in it and how far apart things are, drawn in **true proportion** unless the page says its distances are compressed; its look is invented.
 _Avoid_: Globe, orbital visualization, dashboard
+
+**True proportion**:
+The layout of the **Scene** where distances and sizes keep their real ratios, other than the markers' **pixel floor**.
+_Avoid_: To scale, real scale
+
+**Compressed view**:
+The named layout of the **Scene** that pulls far distances in so everything fits one screen, labeled as compressed wherever it appears.
+_Avoid_: Simplified view, schematic
+
+**Track**:
+The one camera path through the **Scene**, from Earth out to **Today's NEOs**, travelled by scroll, pinch, keys or on its own.
+_Avoid_: Tour, rail, flythrough
+
+**Stop**:
+A named place on the **Track**, such as Earth, the Moon's orbit or all of **Today's NEOs**.
+_Avoid_: Waypoint, scene, screen
+
+**Light travel time**:
+How long light takes to cross a distance, such as a **Miss distance**.
+_Avoid_: Light delay, signal time
+
+**Pixel floor**:
+The smallest size a marker is drawn at, so a **NEO** too small to see still can be seen and tapped.
+_Avoid_: Minimum size, hit size
 
 **Close approach**:
 The moment a **NEO** passes nearest to Earth on a given pass, described by its **Miss distance** and speed.
