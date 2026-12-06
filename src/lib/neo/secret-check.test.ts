@@ -8,6 +8,10 @@ const FIXTURE_PATH = resolve(
   import.meta.dirname,
   "__fixtures__/neows-2026-12-06.json"
 );
+const SNAPSHOT_PATH = resolve(
+  import.meta.dirname,
+  "snapshot-2026-12-06.json"
+);
 
 function collectConfiguredKeys(): string[] {
   const keys = new Set<string>();
@@ -65,10 +69,12 @@ describe("NeoWs fixture and tracked files secret hygiene", () => {
     ).toEqual([]);
   });
 
-  it("strips links and api_key parameters from the committed NeoWs fixture", () => {
-    const raw = readFileSync(FIXTURE_PATH, "utf8");
-    expect(raw).not.toContain("api_key=");
-    expect(raw).not.toContain('"links"');
+  it("strips links and api_key parameters from the committed NeoWs fixture and snapshot", () => {
+    for (const filePath of [FIXTURE_PATH, SNAPSHOT_PATH]) {
+      const raw = readFileSync(filePath, "utf8");
+      expect(raw).not.toContain("api_key=");
+      expect(raw).not.toContain('"links"');
+    }
   });
 
   it("contains no configured NASA API key in the fixture or any git-tracked file", () => {

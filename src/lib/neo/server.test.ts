@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import fixture20261206 from "@/lib/neo/__fixtures__/neows-2026-12-06.json";
-import { createNeoDayLoader } from "@/lib/neo/server";
+import {
+  createInMemoryNeoDayStore,
+  createNeoDayLoader,
+} from "@/lib/neo/server";
+import { SNAPSHOT_DATE } from "@/lib/neo/snapshot";
+import type { NeoDay } from "@/lib/neo/types";
 
 const TEST_KEY = "FAKE_SERVER_NASA_KEY_1234567890";
 
@@ -37,6 +42,7 @@ describe("createNeoDayLoader (server page loader & cache)", () => {
       fetchImpl: async () =>
         makeJsonResponse({ error: `invalid ${TEST_KEY}` }, 403),
       now: () => new Date("2026-12-06T12:00:00.000Z"),
+      snapshot: null,
     });
 
     const errResult = await loadError();
@@ -159,6 +165,7 @@ describe("createNeoDayLoader (server page loader & cache)", () => {
         return makeJsonResponse(fixture20261206);
       },
       now: () => new Date("2026-12-06T12:00:00.000Z"),
+      snapshot: null,
     });
 
     const failed = await loadDay();
@@ -167,5 +174,197 @@ describe("createNeoDayLoader (server page loader & cache)", () => {
     expect(fetchCount).toBe(2);
     expect(failed.ok).toBe(false);
     expect(recovered.ok).toBe(true);
+  });
+
+  describe("last good day and snapshot fallback", () => {
+    const STORED_DAY: NeoDay = {
+      date: "2026-12-05",
+      neos: [
+        {
+          id: "9990001",
+          name: "(2026 AB1)",
+          nasaJplUrl:
+            "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=9990001",
+          isPotentiallyHazardous: false,
+          estimatedDiameterMeters: { min: 20, max: 45 },
+          relativeSpeedKmPerSec: 12.5,
+          missDistanceKm: 1_922_000,
+          missDistanceLunar: 5,
+          closeApproachDate: "2026-12-05",
+          closeApproachEpochMs: Date.UTC(2026, 11, 5, 14, 0),
+        },
+      ],
+      droppedCount: 0,
+      source: "live",
+    };
+
+    const TODAY = new Date("2026-12-07T15:00:00.000Z");
+
+    it("returns the stored day with source last-good and the stored date on HTTP error, thrown fetch, malformed body, and timeout", async () => {
+      const failureCases: Array<{
+        label: string;
+        fetchImpl: typeof fetch;
+      }> = [
+        {
+          label: "HTTP error",
+          fetchImpl: async () => new Response("down", { status: 503 }),
+        },
+        {
+          label: "thrown fetch",
+          fetchImpl: async () => {
+            throw new Error("ECONNREFUSED");
+          },
+        },
+        {
+          label: "malformed body",
+          fetchImpl: async () => new Response("not-json", { status: 200 }),
+        },
+        {
+          label: "timeout",
+          fetchImpl: () => new Promise<Response>(() => {}),
+        },
+      ];
+
+      for (const failureCase of failureCases) {
+        const store = createInMemoryNeoDayStore(STORED_DAY);
+        const loadDay = createNeoDayLoader({
+          apiKey: () => TEST_KEY,
+          fetchImpl: failureCase.fetchImpl,
+          now: () => TODAY,
+          timeoutMs: 20,
+          store,
+        });
+
+        const result = await loadDay();
+        expect(result.ok, failureCase.label).toBe(true);
+        if (!result.ok) continue;
+        expect(result.day.source, failureCase.label).toBe("last-good");
+        expect(result.day.date, failureCase.label).toBe("2026-12-05");
+        expect(result.day.date, failureCase.label).not.toBe("2026-12-07");
+        expect(result.day.neos, failureCase.label).toEqual(STORED_DAY.neos);
+        expect(JSON.stringify(result), failureCase.label).not.toContain(
+          TEST_KEY
+        );
+      }
+    });
+
+    it("saves a successful live day in the store and serves it as last-good when a later day fails", async () => {
+      let currentTimeMs = Date.parse("2026-12-06T12:00:00.000Z");
+      let shouldFail = false;
+
+      const loadDay = createNeoDayLoader({
+        apiKey: () => TEST_KEY,
+        fetchImpl: async () => {
+          if (shouldFail) {
+            return new Response("upstream failure", { status: 500 });
+          }
+          return makeJsonResponse(fixture20261206);
+        },
+        now: () => new Date(currentTimeMs),
+      });
+
+      const live = await loadDay();
+      expect(live.ok).toBe(true);
+      if (!live.ok) return;
+      expect(live.day.source).toBe("live");
+      expect(live.day.date).toBe("2026-12-06");
+
+      // Advance to the next UTC day and fail NASA
+      currentTimeMs = Date.parse("2026-12-07T08:00:00.000Z");
+      shouldFail = true;
+
+      const fallback = await loadDay();
+      expect(fallback.ok).toBe(true);
+      if (!fallback.ok) return;
+      expect(fallback.day.source).toBe("last-good");
+      expect(fallback.day.date).toBe("2026-12-06");
+      expect(fallback.day.neos).toEqual(live.day.neos);
+    });
+
+    it("falls back to the committed snapshot with source snapshot and snapshot date when nothing is stored", async () => {
+      const loadDay = createNeoDayLoader({
+        apiKey: () => TEST_KEY,
+        fetchImpl: async () => new Response("down", { status: 503 }),
+        now: () => TODAY,
+        store: createInMemoryNeoDayStore(),
+      });
+
+      const result = await loadDay();
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.day.source).toBe("snapshot");
+      expect(result.day.date).toBe(SNAPSHOT_DATE);
+      expect(result.day.date).not.toBe("2026-12-07");
+      expect(result.day.neos).toHaveLength(4);
+      expect(JSON.stringify(result)).not.toContain(TEST_KEY);
+    });
+
+    it("returns a clear failure value rather than throwing when nothing is stored and no snapshot is configured", async () => {
+      const loadDay = createNeoDayLoader({
+        apiKey: () => TEST_KEY,
+        fetchImpl: async () => {
+          throw new Error("network down");
+        },
+        now: () => TODAY,
+        store: createInMemoryNeoDayStore(),
+        snapshot: null,
+      });
+
+      const result = await loadDay();
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.error.code).toBe("network-error");
+        expect(result.error.message.length).toBeGreaterThan(0);
+      }
+    });
+
+    it("does not replace a zero-NEO live day with the stored day or snapshot", async () => {
+      const store = createInMemoryNeoDayStore(STORED_DAY);
+      const loadDay = createNeoDayLoader({
+        apiKey: () => TEST_KEY,
+        fetchImpl: async () =>
+          makeJsonResponse({
+            element_count: 0,
+            near_earth_objects: { "2026-12-07": [] },
+          }),
+        now: () => TODAY,
+        store,
+      });
+
+      const result = await loadDay();
+      expect(result).toEqual({
+        ok: true,
+        day: {
+          date: "2026-12-07",
+          neos: [],
+          droppedCount: 0,
+          source: "live",
+        },
+      });
+    });
+
+    it("does not cache fallback responses so a subsequent request recovers to live", async () => {
+      let attempt = 0;
+      const loadDay = createNeoDayLoader({
+        ttlMs: 15 * 60 * 1000,
+        apiKey: () => TEST_KEY,
+        fetchImpl: async () => {
+          attempt += 1;
+          if (attempt === 1) {
+            return new Response("down", { status: 503 });
+          }
+          return makeJsonResponse(fixture20261206);
+        },
+        now: () => new Date("2026-12-06T12:00:00.000Z"),
+        store: createInMemoryNeoDayStore(),
+      });
+
+      const first = await loadDay();
+      const second = await loadDay();
+
+      expect(attempt).toBe(2);
+      expect(first.ok && first.day.source).toBe("snapshot");
+      expect(second.ok && second.day.source).toBe("live");
+    });
   });
 });

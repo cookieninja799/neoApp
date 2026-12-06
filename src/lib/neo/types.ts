@@ -14,7 +14,7 @@ export interface Neo {
   closeApproachEpochMs: number | null;
 }
 
-export type NeoDaySource = "live";
+export type NeoDaySource = "live" | "last-good" | "snapshot";
 
 export interface NeoDay {
   date: string;
@@ -26,6 +26,7 @@ export interface NeoDay {
 export type NeoDayErrorCode =
   | "missing-api-key"
   | "network-error"
+  | "timeout"
   | "http-error"
   | "malformed-response";
 

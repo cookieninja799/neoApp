@@ -443,4 +443,28 @@ describe("fetchNeoDay", () => {
       expect(missingKey.error.code).toBe("missing-api-key");
     }
   });
+
+  it("returns a timeout error without leaking the key when fetch exceeds timeoutMs", async () => {
+    let signalAborted = false;
+    const hangingFetch: typeof fetch = (_input, init) =>
+      new Promise<Response>(() => {
+        init?.signal?.addEventListener("abort", () => {
+          signalAborted = true;
+        });
+      });
+
+    const result = await fetchNeoDay({
+      apiKey: TEST_KEY,
+      fetchImpl: hangingFetch,
+      now: () => new Date("2026-12-06T12:00:00.000Z"),
+      timeoutMs: 25,
+    });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe("timeout");
+    }
+    expect(signalAborted).toBe(true);
+    expect(JSON.stringify(result)).not.toContain(TEST_KEY);
+  });
 });

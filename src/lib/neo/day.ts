@@ -3,6 +3,9 @@ import type { Neo, NeoDayResult } from "./types";
 /** Mean Earth–Moon distance in kilometres, used only if NASA omits `miss_distance.lunar`. */
 export const LUNAR_DISTANCE_KM = 384_400;
 
+/** Default timeout for a NASA NeoWs feed request, so slow failures fall back promptly. */
+export const DEFAULT_FETCH_TIMEOUT_MS = 5_000;
+
 const NEOWS_FEED_BASE_URL = "https://api.nasa.gov/neo/rest/v1/feed";
 
 const MONTH_INDEX: Record<string, number> = {
@@ -24,6 +27,7 @@ export interface FetchNeoDayOptions {
   apiKey: string;
   fetchImpl?: typeof fetch;
   now?: () => Date;
+  timeoutMs?: number;
 }
 
 export function formatUtcDate(date: Date): string {
@@ -226,63 +230,7 @@ function normaliseNeo(raw: unknown, requestedDate: string): Neo | null {
   };
 }
 
-export async function fetchNeoDay(
-  options: FetchNeoDayOptions
-): Promise<NeoDayResult> {
-  const apiKey = options.apiKey.trim();
-  if (apiKey === "") {
-    return {
-      ok: false,
-      error: {
-        code: "missing-api-key",
-        message: "NASA API key is not configured.",
-      },
-    };
-  }
-
-  const fetchImpl = options.fetchImpl ?? fetch;
-  const now = options.now ?? (() => new Date());
-  const date = formatUtcDate(now());
-
-  const url = `${NEOWS_FEED_BASE_URL}?start_date=${date}&end_date=${date}&api_key=${encodeURIComponent(apiKey)}`;
-
-  let response: Response;
-  try {
-    response = await fetchImpl(url);
-  } catch {
-    return {
-      ok: false,
-      error: {
-        code: "network-error",
-        message: "Unable to reach NASA NeoWs feed.",
-      },
-    };
-  }
-
-  if (!response.ok) {
-    return {
-      ok: false,
-      error: {
-        code: "http-error",
-        status: response.status,
-        message: `NASA NeoWs feed returned HTTP ${response.status}.`,
-      },
-    };
-  }
-
-  let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    return {
-      ok: false,
-      error: {
-        code: "malformed-response",
-        message: "NASA NeoWs feed returned invalid JSON.",
-      },
-    };
-  }
-
+export function parseNeoDayBody(body: unknown, date: string): NeoDayResult {
   if (!isRecord(body) || !isRecord(body.near_earth_objects)) {
     return {
       ok: false,
@@ -349,4 +297,105 @@ export async function fetchNeoDay(
       source: "live",
     },
   };
+}
+
+export async function fetchNeoDay(
+  options: FetchNeoDayOptions
+): Promise<NeoDayResult> {
+  const apiKey = options.apiKey.trim();
+  if (apiKey === "") {
+    return {
+      ok: false,
+      error: {
+        code: "missing-api-key",
+        message: "NASA API key is not configured.",
+      },
+    };
+  }
+
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const now = options.now ?? (() => new Date());
+  const timeoutMs = options.timeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS;
+  const date = formatUtcDate(now());
+
+  const url = `${NEOWS_FEED_BASE_URL}?start_date=${date}&end_date=${date}&api_key=${encodeURIComponent(apiKey)}`;
+
+  const controller = new AbortController();
+  let timedOut = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+      reject(new Error("timeout"));
+    }, timeoutMs);
+  });
+  timeoutPromise.catch(() => {});
+
+  try {
+    let response: Response;
+    try {
+      response = await Promise.race([
+        fetchImpl(url, { signal: controller.signal }),
+        timeoutPromise,
+      ]);
+    } catch {
+      if (timedOut) {
+        return {
+          ok: false,
+          error: {
+            code: "timeout",
+            message: "NASA NeoWs feed request timed out.",
+          },
+        };
+      }
+      return {
+        ok: false,
+        error: {
+          code: "network-error",
+          message: "Unable to reach NASA NeoWs feed.",
+        },
+      };
+    }
+
+    if (!response.ok) {
+      return {
+        ok: false,
+        error: {
+          code: "http-error",
+          status: response.status,
+          message: `NASA NeoWs feed returned HTTP ${response.status}.`,
+        },
+      };
+    }
+
+    let body: unknown;
+    try {
+      body = await Promise.race([response.json(), timeoutPromise]);
+    } catch {
+      if (timedOut) {
+        return {
+          ok: false,
+          error: {
+            code: "timeout",
+            message: "NASA NeoWs feed request timed out.",
+          },
+        };
+      }
+      return {
+        ok: false,
+        error: {
+          code: "malformed-response",
+          message: "NASA NeoWs feed returned invalid JSON.",
+        },
+      };
+    }
+
+    return parseNeoDayBody(body, date);
+  } finally {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
+  }
 }
