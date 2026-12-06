@@ -12,6 +12,9 @@ export interface TermContent {
   readonly explanation: string;
   readonly url: string;
   readonly linkLabel: string;
+  /** An optional "more detail" link for expert readers, shown small after the first. */
+  readonly secondaryUrl?: string;
+  readonly secondaryLinkLabel?: string;
 }
 
 export interface ExternalLink {
@@ -67,8 +70,10 @@ export const TERMS: Readonly<Record<TermId, TermContent>> = {
     label: "light travel time",
     explanation:
       "How long light takes to cross a distance. Light moves at about 299,792 km per second, so it covers one lunar distance in about 1.3 seconds. The page works it out from NASA's Miss distance.",
-    url: "https://spaceplace.nasa.gov/light-year/en/",
-    linkLabel: "NASA Space Place: What Is a Light-Year?",
+    url: "https://science.nasa.gov/mission/webb/science-overview/science-explainers/how-does-webb-see-back-in-time",
+    linkLabel: "NASA Science: How Does Webb See Back in Time?",
+    secondaryUrl: "https://ssd.jpl.nasa.gov/horizons/manual.html",
+    secondaryLinkLabel: "More detail: NASA JPL Horizons manual",
   },
 };
 

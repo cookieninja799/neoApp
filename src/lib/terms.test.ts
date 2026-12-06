@@ -92,6 +92,21 @@ describe("terms content", () => {
     expect(new URL(term.url).hostname).toMatch(/(^|\.)nasa\.gov$/);
   });
 
+  it("links light travel time to the general-reader explainer first, with the JPL Horizons manual as a second, expert link", () => {
+    const term = TERMS.lightTravelTime;
+    expect(term.url).toBe(
+      "https://science.nasa.gov/mission/webb/science-overview/science-explainers/how-does-webb-see-back-in-time"
+    );
+    expect(term.secondaryUrl).toBe(
+      "https://ssd.jpl.nasa.gov/horizons/manual.html"
+    );
+    expect(term.secondaryLinkLabel?.trim().length).toBeGreaterThan(0);
+    for (const href of [term.url, term.secondaryUrl!]) {
+      expect(new URL(href).protocol).toBe("https:");
+      expect(new URL(href).hostname).toMatch(/(^|\.)nasa\.gov$/);
+    }
+  });
+
   it("describes the lunar distance without calling it the Scene's yardstick, and says what the Scene does with it", () => {
     const explanation = TERMS.lunarDistance.explanation;
     expect(explanation).not.toMatch(/yardstick/i);
@@ -125,9 +140,7 @@ describe("getNeoJplLink", () => {
   });
 
   it("upgrades an http NASA JPL URL to https", () => {
-    const link = getNeoJplLink(
-      "http://ssd.jpl.nasa.gov/sbdb.cgi?sstr=3542519"
-    );
+    const link = getNeoJplLink("http://ssd.jpl.nasa.gov/sbdb.cgi?sstr=3542519");
 
     expect(link).toEqual({
       href: "https://ssd.jpl.nasa.gov/sbdb.cgi?sstr=3542519",

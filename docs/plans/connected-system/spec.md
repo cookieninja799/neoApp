@@ -27,7 +27,7 @@ Tickets 01 to 03 were cut first (wave 1, 2026-12-06: the parts the spec marked f
 | 08 | [Art: Earth, sky and desktop bloom](issues/08-art-earth-sky-bloom.md) | 04 | ready-for-agent |
 | 09 | [Art: rocky NEO shapes and trails](issues/09-art-rocky-shapes-and-trails.md) | 04 | ready-for-agent |
 | 10 | [The compressed view as a named mode](issues/10-compressed-view-mode.md) | 01, 05, scene-rebuild 12 | ready-for-agent |
-| 11 | [Text equivalents](issues/11-text-equivalents.md) | 01, 03 | ready-for-agent |
+| 11 | [Text equivalents](issues/11-text-equivalents.md) | 01, 03 | done |
 
 Numbers 01 to 11 below and in the companion files are these tickets' numbers (the spec first called them P01 to P11).
 

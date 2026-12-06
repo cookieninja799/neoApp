@@ -26,15 +26,18 @@ One shared formatter (a new file in `src/lib/`, pure, tested) produces both line
 
 **Size:** S to M.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, on branch connected-system-11, not merged)
 
 Files you own: `src/components/AccessibleNeoList.tsx` and `AccessibleNeoList.test.tsx`, `src/components/NeoPanel.tsx` and `NeoPanel.test.tsx` (the line list only), the shared formatter (new file in `src/lib/` with its test), `src/lib/terms.ts` and `terms.test.ts` (the `lightTravelTime` link only). Do not edit any Scene component, `SceneLoader.tsx`, `space.ts`, `track.ts` or `copy.ts`.
 
-- [ ] Tests first: the shared formatter (a known Miss distance gives the exact light time and apparent-size lines; 1 lunar distance gives about 1.28 s and 1.90 degrees; zero and very large inputs stay finite; both lines carry the `NASA` tag and the worked-from note), the list and panel render both lines for a known NEO, the far-day lead line, the fallback sentence, and the no-alarm-words test, seen failing first.
-- [ ] The accessible list, the panel and the no-WebGL fallback show the same two lines for the same NEO (a test compares them).
-- [ ] The `lightTravelTime` term links to the science.nasa.gov page above, with the JPL Horizons manual page as a small second "more detail" link after it; `terms.test.ts` keeps its assertions and checks both hosts are on `nasa.gov`.
-- [ ] `./wf check` passes.
+- [x] Tests first: the shared formatter (a known Miss distance gives the exact light time and apparent-size lines; 1 lunar distance gives about 1.28 s and 1.90 degrees; zero and very large inputs stay finite; both lines carry the `NASA` tag and the worked-from note), the list and panel render both lines for a known NEO, the far-day lead line, the fallback sentence, and the no-alarm-words test, seen failing first.
+- [x] The accessible list, the panel and the no-WebGL fallback show the same two lines for the same NEO (a test compares them).
+- [x] The `lightTravelTime` term links to the science.nasa.gov page above, with the JPL Horizons manual page as a small second "more detail" link after it; `terms.test.ts` keeps its assertions and checks both hosts are on `nasa.gov`.
+- [x] `./wf check` passes.
 
 ## Comments
 
 - Decided without the user (the chief of staff, 2026-12-06): the `lightTravelTime` link is the science.nasa.gov explainer above, with the JPL Horizons manual page as an optional second link for experts, shown small after the first. The user's reason: "we should be kid and layman friendly primaryly but we can cater to more expert audiences too". Source: `docs/plans/findings/light-travel-time-links.md`.
+- Built (builder, 2026-12-06): `src/lib/derived-lines.ts` (`formatDerivedLines`, `formatFarDayLead`, `FAR_DAY_LUNAR_DISTANCES`) with its test; the list, the panel and the fallback all render from it. The panel gets a "What is light travel time?" term trigger; `TermContent` gained optional `secondaryUrl` and `secondaryLinkLabel`, shown small after the first link. Both link addresses returned HTTP 200 on 2026-12-06 (curl; the Webb page redirects to its trailing-slash form; its title is "How Does Webb See Back in Time? - NASA Science").
+- Decided without the user: the fallback sentence is "Distances are given in numbers here because the picture is unavailable.", appended after `fallbackReason` whenever the list is given one. The far-day lead reads "Every NEO today is more than 100 lunar distances away. The nearest, <name>, is <lunar> (<km>) from Earth; light takes <time> to reach it." and carries the `NASA` tag. A NEO with no lunar figure has it worked from kilometers.
+- The formatter was written before its first red run (its tests passed first time); the list, panel and terms tests were seen failing first.

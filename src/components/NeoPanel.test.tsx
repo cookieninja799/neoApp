@@ -3,7 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import AccessibleNeoList from "@/components/AccessibleNeoList";
 import NeoPanel from "@/components/NeoPanel";
+import { formatDerivedLines } from "@/lib/derived-lines";
 import { formatNeoLines } from "@/lib/neo/format";
+import { WORKED_FROM_NOTE } from "@/lib/scene/copy";
 import type { Neo, NeoDay } from "@/lib/neo/types";
 import { TERMS, type TermId } from "@/lib/terms";
 
@@ -19,7 +21,8 @@ function makeNeo(overrides: Partial<Neo> = {}): Neo {
   return {
     id: "3576960",
     name: "(2011 QE38)",
-    nasaJplUrl: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=3576960",
+    nasaJplUrl:
+      "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=3576960",
     isPotentiallyHazardous: false,
     estimatedDiameterMeters: { min: 96.506, max: 215.794 },
     relativeSpeedKmPerSec: 15.361,
@@ -120,6 +123,50 @@ describe("NeoPanel", () => {
     }
   });
 
+  it("shows the same two derived lines as the list for the same NEO", () => {
+    const neo = makeNeo();
+    const day: NeoDay = {
+      date: "2026-12-06",
+      source: "live",
+      droppedCount: 0,
+      neos: [neo],
+    };
+    const lines = formatDerivedLines(neo.missDistanceKm);
+    const listHtml = decodeHtmlEntities(
+      renderToStaticMarkup(<AccessibleNeoList day={day} />)
+    );
+    const panelHtml = decodeHtmlEntities(
+      renderToStaticMarkup(<NeoPanel neo={neo} onClose={() => {}} />)
+    );
+    for (const line of [lines.lightTravelTime, lines.earthApparentSize]) {
+      for (const html of [listHtml, panelHtml]) {
+        expect(html).toContain(line.label);
+        expect(html).toContain(line.value);
+      }
+    }
+    expect(panelHtml.split(WORKED_FROM_NOTE).length - 1).toBe(2);
+  });
+
+  it("explains light travel time in place with the general link first and the expert link small after it", () => {
+    const html = decodeHtmlEntities(
+      renderToStaticMarkup(
+        <NeoPanel
+          neo={makeNeo()}
+          onClose={() => {}}
+          initialExpandedTermId="lightTravelTime"
+        />
+      )
+    );
+    const term = TERMS.lightTravelTime;
+    expect(html).toContain(term.explanation);
+    const first = html.indexOf(`href="${term.url}"`);
+    const second = html.indexOf(`href="${term.secondaryUrl}"`);
+    expect(first).toBeGreaterThan(-1);
+    expect(second).toBeGreaterThan(first);
+    expect(html).toContain(term.linkLabel);
+    expect(html).toContain(term.secondaryLinkLabel);
+  });
+
   it("uses a calm tone with no red styling, pulsing, warning symbols, or alarmist wording", () => {
     const hazardous = makeNeo({
       id: "99942",
@@ -141,6 +188,8 @@ describe("NeoPanel", () => {
     expect(html).not.toMatch(/\b(bg|text|border|ring)-rose-/i);
     expect(html).not.toMatch(/\banimate-(pulse|ping|bounce)\b/i);
     expect(html).not.toMatch(/[⚠🚨❗]/);
-    expect(withoutApprovedExplanation).not.toMatch(/\b(danger|dangerous|threat)\b/i);
+    expect(withoutApprovedExplanation).not.toMatch(
+      /\b(danger|dangerous|threat)\b/i
+    );
   });
 });

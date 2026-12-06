@@ -2,6 +2,7 @@
 
 import React, { useEffect, useId, useRef, useState } from "react";
 import { ValueTagBadge } from "@/components/AccessibleNeoList";
+import { formatDerivedLines } from "@/lib/derived-lines";
 import { formatNeoLines } from "@/lib/neo/format";
 import type { Neo } from "@/lib/neo/types";
 import { TERMS, type TermContent, type TermId } from "@/lib/terms";
@@ -61,6 +62,19 @@ function TermNote({ term, noteId }: { term: TermContent; noteId: string }) {
         >
           {term.linkLabel}
         </a>
+        {term.secondaryUrl && term.secondaryLinkLabel && (
+          <>
+            {" "}
+            <a
+              href={term.secondaryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded text-[11px] text-sky-300 underline underline-offset-2 hover:text-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+            >
+              {term.secondaryLinkLabel}
+            </a>
+          </>
+        )}
       </p>
     </div>
   );
@@ -79,6 +93,7 @@ export default function NeoPanel({
   const panelInstanceId = useId();
 
   const lines = formatNeoLines(neo);
+  const derived = formatDerivedLines(neo.missDistanceKm);
   const headingId = `${panelInstanceId}-heading`;
 
   useEffect(() => {
@@ -240,6 +255,48 @@ export default function NeoPanel({
                     {lines.missDistance.secondaryValue}
                   </span>
                 )}
+              </dd>
+            </div>
+
+            {/* Derived lines: worked from NASA's Miss distance */}
+            <div className="rounded-lg border border-slate-800/90 bg-slate-900/60 p-3">
+              <dt className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-300">
+                <span className="inline-flex items-center">
+                  <span>{derived.lightTravelTime.label}</span>
+                  <ValueTagBadge tag={derived.lightTravelTime.tag} />
+                </span>
+                <TermTrigger
+                  term={TERMS.lightTravelTime}
+                  isExpanded={expandedTermId === "lightTravelTime"}
+                  noteId={getNoteId("lightTravelTime")}
+                  onToggle={toggleTerm}
+                  buttonLabel="What is light travel time?"
+                />
+              </dt>
+              {expandedTermId === "lightTravelTime" && (
+                <TermNote
+                  term={TERMS.lightTravelTime}
+                  noteId={getNoteId("lightTravelTime")}
+                />
+              )}
+              <dd className="mt-1 font-medium text-slate-100">
+                {derived.lightTravelTime.value}
+                <span className="mt-0.5 block text-xs font-normal text-slate-400">
+                  {derived.lightTravelTime.note}
+                </span>
+              </dd>
+            </div>
+
+            <div className="rounded-lg border border-slate-800/90 bg-slate-900/60 p-3">
+              <dt className="text-xs font-medium text-slate-300">
+                {derived.earthApparentSize.label}
+                <ValueTagBadge tag={derived.earthApparentSize.tag} />
+              </dt>
+              <dd className="mt-1 font-medium text-slate-100">
+                {derived.earthApparentSize.value}
+                <span className="mt-0.5 block text-xs font-normal text-slate-400">
+                  {derived.earthApparentSize.note}
+                </span>
               </dd>
             </div>
 
