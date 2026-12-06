@@ -15,7 +15,7 @@ export const DISTANCE_CONTROL_COMPRESSED_LABEL = "Compressed";
 
 // Open question (user): Earth under a pixel on a far day.
 export const EARTH_UNDER_PIXEL_LABEL =
-  "Earth, smaller than a pixel at this scale";
+  "Earth, a pip smaller than a pixel at this scale";
 
 // Open question (user): tag for derived numbers. One edit changes the note.
 export const WORKED_FROM_NOTE = "worked from NASA's Miss distance";

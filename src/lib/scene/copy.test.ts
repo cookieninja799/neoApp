@@ -48,7 +48,7 @@ describe("scene copy constants", () => {
 
   it("words the Earth-under-a-pixel line and the drawn note", () => {
     expect(EARTH_UNDER_PIXEL_LABEL).toBe(
-      "Earth, smaller than a pixel at this scale"
+      "Earth, a pip smaller than a pixel at this scale"
     );
     expect(DRAWN_NOTE).toBe(
       "The rock is drawn larger than life to be seen; Earth and the Moon are at their true apparent size"

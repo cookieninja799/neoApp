@@ -4,68 +4,27 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Neo } from "@/lib/neo/types";
-import type { NeoInventedValues, NeoSceneValue } from "@/lib/scene/values";
+import { markerSizePx, type NeoSpaceValue } from "@/lib/scene/space";
 import {
-  NEO_HALO_RADIUS_MULTIPLIER,
-  NEO_MIN_PICK_RADIUS,
-  NEO_SELECTION_RING_MULTIPLIER,
-  NEO_SPEED_SCALE_RAD_PER_SEC,
+  NEO_HALO_EXTRA_PX,
+  NEO_MIN_PICK_PX,
+  NEO_SELECTION_EXTRA_PX,
+  NEO_SPIN_RATE_RAD_PER_SEC,
   SCENE_COLORS,
 } from "./constants";
+import { getDiscTexture, getRingTexture } from "./markerTextures";
 
 /**
- * Builds an orthonormal basis (u, v) for the NEO's circular path at `distance`,
- * using the deterministic direction and orbitPlaneRoll from `src/lib/scene/values.ts`.
- */
-function buildOrbitBasis(invented: NeoInventedValues): {
-  u: THREE.Vector3;
-  v: THREE.Vector3;
-  spinAxis: THREE.Vector3;
-  haloTilt: THREE.Euler;
-} {
-  const { direction, orbitPlaneRoll, spinAxis: rawSpinAxis, haloTilt: rawTilt } =
-    invented;
-  const u = new THREE.Vector3(direction.x, direction.y, direction.z).normalize();
-
-  const ref =
-    Math.abs(u.y) < 0.9
-      ? new THREE.Vector3(0, 1, 0)
-      : new THREE.Vector3(1, 0, 0);
-
-  const tangentA = new THREE.Vector3().crossVectors(ref, u).normalize();
-  const tangentB = new THREE.Vector3().crossVectors(u, tangentA).normalize();
-
-  const v = tangentA
-    .clone()
-    .multiplyScalar(Math.cos(orbitPlaneRoll))
-    .add(tangentB.clone().multiplyScalar(Math.sin(orbitPlaneRoll)))
-    .normalize();
-
-  const spinAxis = new THREE.Vector3(
-    rawSpinAxis.x,
-    rawSpinAxis.y,
-    rawSpinAxis.z,
-  ).normalize();
-
-  const haloTilt = new THREE.Euler(rawTilt.x, rawTilt.y, rawTilt.z);
-
-  return { u, v, spinAxis, haloTilt };
-}
-
-/**
- * Creates rocky geometry for a NEO using its exact data-driven `size` and the
- * deterministic per-axis `shapeScale` from `src/lib/scene/values.ts`.
- * Potentially hazardous NEOs use an angular faceted dodecahedron silhouette;
- * other NEOs use a softer irregular icosahedron.
+ * A NEO's true shape, at radius 1; the mesh's scale is the NEO's true radius in
+ * Earth radii. Potentially hazardous NEOs get the faceted dodecahedron silhouette.
  */
 function buildNeoGeometry(
-  size: number,
-  shapeScale: NeoInventedValues["shapeScale"],
+  shapeScale: NeoSpaceValue["invented"]["shapeScale"],
   isPotentiallyHazardous: boolean,
 ): THREE.BufferGeometry {
   const base = isPotentiallyHazardous
-    ? new THREE.DodecahedronGeometry(size, 0)
-    : new THREE.IcosahedronGeometry(size, 1);
+    ? new THREE.DodecahedronGeometry(1, 0)
+    : new THREE.IcosahedronGeometry(1, 1);
 
   const position = base.attributes.position;
   for (let i = 0; i < position.count; i++) {
@@ -83,31 +42,75 @@ function buildNeoGeometry(
 
 export interface NeoObjectProps {
   neo: Neo;
-  sceneValue: NeoSceneValue;
+  space: NeoSpaceValue;
   isSelected: boolean;
   onSelect: (neo: Neo) => void;
 }
 
+/**
+ * One NEO at its true distance (Miss distance times 60.336 Earth radii, along
+ * its invented direction). Seen from far it is a marker of constant screen size
+ * (4 to 10 CSS pixels, tagged `drawn`); the true mesh takes over once it is
+ * bigger than the marker. A tap target of at least 24 CSS pixels surrounds it.
+ */
 export function NeoObject({
   neo,
-  sceneValue,
+  space,
   isSelected,
   onSelect,
 }: NeoObjectProps) {
   const groupRef = useRef<THREE.Group>(null);
+  const scratchWorld = useMemo(() => new THREE.Vector3(), []);
   const bodyRef = useRef<THREE.Mesh>(null);
-  const angleRef = useRef(0);
+  const markerRef = useRef<THREE.Sprite>(null);
+  const haloRef = useRef<THREE.Sprite>(null);
+  const selectionRef = useRef<THREE.Sprite>(null);
+  const hitRef = useRef<THREE.Sprite>(null);
   const [hovered, setHovered] = useState(false);
 
-  const { size, speed, distance, isPotentiallyHazardous, invented } =
-    sceneValue;
+  const { distance, radius, isPotentiallyHazardous, invented } = space;
 
-  const basis = useMemo(() => buildOrbitBasis(invented), [invented]);
+  const position = useMemo(
+    () =>
+      new THREE.Vector3(
+        invented.direction.x,
+        invented.direction.y,
+        invented.direction.z,
+      )
+        .normalize()
+        .multiplyScalar(distance),
+    [invented.direction, distance],
+  );
+
+  const spinAxis = useMemo(
+    () =>
+      new THREE.Vector3(
+        invented.spinAxis.x,
+        invented.spinAxis.y,
+        invented.spinAxis.z,
+      ).normalize(),
+    [invented.spinAxis],
+  );
 
   const geometry = useMemo(
-    () => buildNeoGeometry(size, invented.shapeScale, isPotentiallyHazardous),
-    [size, invented.shapeScale, isPotentiallyHazardous],
+    () => buildNeoGeometry(invented.shapeScale, isPotentiallyHazardous),
+    [invented.shapeScale, isPotentiallyHazardous],
   );
+
+  // The marker's size when the true size is far smaller (from far away).
+  const baseMarkerPx = useMemo(
+    () =>
+      markerSizePx({
+        trueRadius: radius,
+        cameraDistance: 1e9,
+        fovRad: Math.PI / 4,
+        viewportHeightPx: 1000,
+      }),
+    [radius],
+  );
+
+  const discTexture = useMemo(() => getDiscTexture(), []);
+  const ringTexture = useMemo(() => getRingTexture(), []);
 
   useEffect(() => {
     return () => {
@@ -124,21 +127,50 @@ export function NeoObject({
     };
   }, [hovered]);
 
-  useFrame((_, delta) => {
-    angleRef.current += delta * speed * NEO_SPEED_SCALE_RAD_PER_SEC;
-    const cos = Math.cos(angleRef.current);
-    const sin = Math.sin(angleRef.current);
+  useFrame((state, delta) => {
+    const camera = state.camera as THREE.PerspectiveCamera;
+    const heightPx = state.size.height;
+    const fovRad = (camera.fov * Math.PI) / 180;
+    // World position, so a re-centered scene group (floating origin) still reads true.
+    const worldPosition = groupRef.current
+      ? groupRef.current.getWorldPosition(scratchWorld)
+      : position;
+    const cameraDistance = camera.position.distanceTo(worldPosition);
 
-    if (groupRef.current) {
-      groupRef.current.position.set(
-        (basis.u.x * cos + basis.v.x * sin) * distance,
-        (basis.u.y * cos + basis.v.y * sin) * distance,
-        (basis.u.z * cos + basis.v.z * sin) * distance,
-      );
+    const sizePx = markerSizePx({
+      trueRadius: radius,
+      cameraDistance,
+      fovRad,
+      viewportHeightPx: heightPx,
+    });
+    // The true mesh takes over once it is bigger than the marker.
+    const showMesh = sizePx > baseMarkerPx;
+    const markerPx = showMesh ? sizePx : baseMarkerPx;
+
+    // A screen-space sprite of `px` CSS pixels across, at any distance.
+    const pxToScale = (2 * Math.tan(fovRad / 2)) / Math.max(heightPx, 1);
+    const place = (sprite: THREE.Sprite | null, px: number) => {
+      if (!sprite) return;
+      const s = px * pxToScale;
+      sprite.scale.set(s, s, 1);
+    };
+
+    if (markerRef.current) {
+      markerRef.current.visible = !showMesh;
+      place(markerRef.current, markerPx);
     }
+    place(haloRef.current, markerPx + NEO_HALO_EXTRA_PX);
+    place(selectionRef.current, markerPx + NEO_SELECTION_EXTRA_PX);
+    place(hitRef.current, Math.max(NEO_MIN_PICK_PX, markerPx));
 
     if (bodyRef.current) {
-      bodyRef.current.rotateOnAxis(basis.spinAxis, delta * (0.3 + speed * 0.5));
+      bodyRef.current.visible = showMesh;
+      if (showMesh) {
+        bodyRef.current.rotateOnAxis(
+          spinAxis,
+          delta * NEO_SPIN_RATE_RAD_PER_SEC,
+        );
+      }
     }
   });
 
@@ -156,39 +188,55 @@ export function NeoObject({
     setHovered(false);
   };
 
-  const pickRadius = Math.max(size * 1.9, NEO_MIN_PICK_RADIUS);
   const emissiveIntensity =
     (isSelected ? 0.65 : hovered ? 0.5 : 0.22) * invented.glow + 0.12;
+  const markerColor = isPotentiallyHazardous
+    ? SCENE_COLORS.neoHazardous
+    : SCENE_COLORS.neoStandard;
 
   return (
     <group
       ref={groupRef}
       name={`neo-${neo.id}`}
-      position={[
-        basis.u.x * distance,
-        basis.u.y * distance,
-        basis.u.z * distance,
-      ]}
+      position={[position.x, position.y, position.z]}
     >
-      {/* Invisible hit target so smaller NEOs remain easy to tap or click */}
-      <mesh
+      {/* Tap target: at least 24 CSS pixels across, invisible, at any camera distance */}
+      <sprite
+        ref={hitRef}
         name={`neo-hit-${neo.id}`}
         onClick={handleClick}
         onPointerOver={handlePointerOver}
         onPointerOut={handlePointerOut}
       >
-        <sphereGeometry args={[pickRadius, 12, 12]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
+        <spriteMaterial
+          sizeAttenuation={false}
+          transparent
+          opacity={0}
+          depthWrite={false}
+        />
+      </sprite>
 
-      {/* Visible NEO body */}
-      <mesh ref={bodyRef} geometry={geometry}>
+      {/* The marker (drawn): 4 to 10 CSS pixels, larger NEOs larger */}
+      <sprite ref={markerRef} name={`neo-marker-${neo.id}`}>
+        <spriteMaterial
+          map={discTexture}
+          color={markerColor}
+          sizeAttenuation={false}
+          transparent
+          depthWrite={false}
+        />
+      </sprite>
+
+      {/* The true mesh, at true radius, shown once it is bigger than the marker */}
+      <mesh
+        ref={bodyRef}
+        name={`neo-body-${neo.id}`}
+        geometry={geometry}
+        scale={radius}
+        visible={false}
+      >
         <meshStandardMaterial
-          color={
-            isPotentiallyHazardous
-              ? SCENE_COLORS.neoHazardous
-              : SCENE_COLORS.neoStandard
-          }
+          color={markerColor}
           emissive={
             isPotentiallyHazardous
               ? SCENE_COLORS.neoHazardousEmissive
@@ -201,44 +249,32 @@ export function NeoObject({
         />
       </mesh>
 
-      {/* Potentially hazardous: thin warm-gold halo ring (calm, non-pulsing) */}
+      {/* Potentially hazardous: thin warm-gold ring around the marker, screen-space, calm, no pulse */}
       {isPotentiallyHazardous && (
-        <mesh name={`neo-halo-${neo.id}`} rotation={basis.haloTilt}>
-          <torusGeometry
-            args={[
-              size * NEO_HALO_RADIUS_MULTIPLIER,
-              Math.max(0.022, size * 0.11),
-              12,
-              48,
-            ]}
-          />
-          <meshBasicMaterial
+        <sprite ref={haloRef} name={`neo-halo-${neo.id}`}>
+          <spriteMaterial
+            map={ringTexture}
             color={SCENE_COLORS.neoHazardousHalo}
+            sizeAttenuation={false}
             transparent
-            opacity={0.85}
+            opacity={0.9}
             depthWrite={false}
           />
-        </mesh>
+        </sprite>
       )}
 
       {/* Subtle selection or hover indicator ring */}
       {(isSelected || hovered) && (
-        <mesh name={`neo-selected-${neo.id}`} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry
-            args={[
-              size * NEO_SELECTION_RING_MULTIPLIER,
-              Math.max(0.02, size * 0.085),
-              10,
-              48,
-            ]}
-          />
-          <meshBasicMaterial
+        <sprite ref={selectionRef} name={`neo-selected-${neo.id}`}>
+          <spriteMaterial
+            map={ringTexture}
             color={SCENE_COLORS.neoSelectedRing}
+            sizeAttenuation={false}
             transparent
             opacity={isSelected ? 0.92 : 0.45}
             depthWrite={false}
           />
-        </mesh>
+        </sprite>
       )}
     </group>
   );

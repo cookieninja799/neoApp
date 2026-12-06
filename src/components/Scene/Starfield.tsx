@@ -1,19 +1,25 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { createSeededPrng } from "@/lib/scene/values";
+import { createSeededPrng } from "@/lib/scene/space";
 import {
-  SCENE_COLORS,
   STARFIELD_SEED,
+  STAR_COLOR,
   STAR_COUNT,
-  STAR_MAX_RADIUS,
-  STAR_MIN_RADIUS,
-  STAR_OPACITY,
-  STAR_POINT_SIZE,
+  STAR_POINT_SIZE_PX,
+  STAR_SKY_RADIUS,
 } from "./constants";
 
+/**
+ * The sky. Stars sit on a shell that follows the camera and are drawn first
+ * with depth testing off, so the shell's radius does not matter to the depth
+ * buffer and no star can sit inside the Moon's orbit.
+ */
 export function Starfield() {
+  const groupRef = useRef<THREE.Group>(null);
+
   const geometry = useMemo(() => {
     const next = createSeededPrng(STARFIELD_SEED);
     const positions = new Float32Array(STAR_COUNT * 3);
@@ -21,13 +27,11 @@ export function Starfield() {
     for (let i = 0; i < STAR_COUNT; i++) {
       const u = next() * 2 - 1;
       const theta = next() * Math.PI * 2;
-      const radius =
-        STAR_MIN_RADIUS + next() * (STAR_MAX_RADIUS - STAR_MIN_RADIUS);
       const radial = Math.sqrt(1 - u * u);
 
-      positions[i * 3] = radius * radial * Math.cos(theta);
-      positions[i * 3 + 1] = radius * u;
-      positions[i * 3 + 2] = radius * radial * Math.sin(theta);
+      positions[i * 3] = STAR_SKY_RADIUS * radial * Math.cos(theta);
+      positions[i * 3 + 1] = STAR_SKY_RADIUS * u;
+      positions[i * 3 + 2] = STAR_SKY_RADIUS * radial * Math.sin(theta);
     }
 
     const buffer = new THREE.BufferGeometry();
@@ -41,16 +45,27 @@ export function Starfield() {
     };
   }, [geometry]);
 
+  // Follow the camera, before the frame is drawn.
+  useFrame(({ camera }) => {
+    groupRef.current?.position.copy(camera.position);
+  });
+
   return (
-    <points name="starfield" geometry={geometry}>
-      <pointsMaterial
-        color={SCENE_COLORS.starfield}
-        size={STAR_POINT_SIZE}
-        sizeAttenuation
-        transparent
-        opacity={STAR_OPACITY}
-        depthWrite={false}
-      />
-    </points>
+    <group ref={groupRef} name="sky">
+      <points
+        name="starfield"
+        geometry={geometry}
+        frustumCulled={false}
+        renderOrder={-1000}
+      >
+        <pointsMaterial
+          color={STAR_COLOR}
+          size={STAR_POINT_SIZE_PX}
+          sizeAttenuation={false}
+          depthTest={false}
+          depthWrite={false}
+        />
+      </points>
+    </group>
   );
 }
