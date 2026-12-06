@@ -15,7 +15,7 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 - [scene-rebuild-decisions](scene-rebuild-decisions.md): 2026-12-06, what a survey of the app found and the user's answers before the scene-rebuild spec.
 
-- [main-pc-build-machine](main-pc-build-machine.md): 2026-12-06, the user's main PC: its old copy is legacy, an onboarding brief was written for it, and "main pc builds everything" once it is onboarded.
+- [main-pc-build-machine](main-pc-build-machine.md): 2026-12-06, the user's main PC: its old copy is legacy, an onboarding brief was written for it, "main pc builds everything" once it is onboarded, and why a `claude` row stopped at the trust dialog there.
 
 - [opus-builders-trial-2026-12-06](opus-builders-trial-2026-12-06.md): 2026-12-06, the user's one-time pick of Opus builders with Hydrogen reviewers for a couple of the additions (13 to 18), why they could not start that hour, and what to compare afterwards.
 
