@@ -1,43 +1,35 @@
-Status: needs-info
+Status: ready-for-agent
 
 # The connected system: one true-proportion Scene, three moments, one camera track
 
-DRAFT, written 2026-12-06 by a spec writer for the chief of staff, from the user's direction of the same day (`docs/agents/wiki/scale-and-wow-factor.md`), `docs/VISION.md` (principle 2 as reworded that day), the scene-rebuild spec and its held additions (`docs/plans/scene-rebuild/spec.md`, `amped.md`), the Scene code as it is on this branch's base (`src/components/Scene/`, `src/lib/scene/values.ts`), and the throwaway prototype branch `prototype-scale` at `e85443b` (`src/components/Scene/prototype-scale/`). Domain terms are `GLOSSARY.md`'s: **NEO**, **Today's NEOs**, **Scene**, **Close approach**, **Miss distance**, **Potentially hazardous**; new terms this spec introduces are listed at the end of "Implementation Decisions" for `domain-modeling`.
+Written 2026-12-06 by a spec writer for the chief of staff, from the user's direction of the same day (`docs/agents/wiki/scale-and-wow-factor.md`), `docs/VISION.md` (principle 2 as reworded that day), the scene-rebuild spec and its held additions (`docs/plans/scene-rebuild/spec.md`, `amped.md`), the Scene code as it is on this branch's base (`src/components/Scene/`, `src/lib/scene/values.ts`), and the throwaway prototype branch `prototype-scale` at `e85443b` (`src/components/Scene/prototype-scale/`). Domain terms are `GLOSSARY.md`'s: **NEO**, **Today's NEOs**, **Scene**, **Close approach**, **Miss distance**, **Potentially hazardous**; new terms this spec introduces are listed at the end of "Implementation Decisions" for `domain-modeling`.
 
-`needs-info` because the user has not yet given a verdict on the running prototype. Read the spec with two markers in mind:
+`ready-for-agent` since 2026-12-06: the user answered the open questions that day (all ten are marked answered at the end), and the tickets are cut. The markers below are kept as history of how the spec was written:
 
-- **[firm]**: does not depend on the verdict. True-proportion values and depth handling, the compressed layout as a named mode, one camera track with a readout, scroll and keys, the text equivalents, the accessibility floor.
-- **[pending verdict]**: depends on which moments the user finds work. Each such part says what it assumes and what to cut if the verdict goes the other way.
+- **[firm]**: did not depend on the verdict. True-proportion values and depth handling, the compressed layout as a named mode, one camera track with a readout, scroll and keys, the text equivalents, the accessibility floor.
+- **[pending verdict]**: depended on which moments the user found work. Decided 2026-12-06 (question 1: all three moments, none dropped; questions 2 to 5 as answered below): every such slice is now **[decided 2026-12-06]**, built as written, with the "if the verdict goes the other way" fallbacks kept only as a record of what would be cut. One thing the user did not say: whether the ruler's 1x pace is wanted; it is built as an opt-in rate (Slice 6), which is the spec's default and costs nothing to drop.
 
-Two companion files: [overtakes.md](overtakes.md) (what this does to scene-rebuild tickets 12, 13, 14, 17, 19, 20, 22, with the exact edits proposed) and [split.md](split.md) (the proposed tickets, their lanes and file ownership). Nothing here edits a ticket, `QUEUE.md` or `docs/VISION.md`.
+Two companion files: [overtakes.md](overtakes.md) (what this does to scene-rebuild tickets 12, 13, 14, 17, 19, 20, 22; applied 2026-12-06 with the user's yes, question 10) and [split.md](split.md) (the tickets, their waves and file ownership). `docs/VISION.md` is not edited.
 
-## Proposed tickets
+## Tickets
 
-Tickets 01 to 03 are cut (wave 1, 2026-12-06: the parts the spec marks firm, with no shared files). Each carries an `Open question (user):` line for a spec default the user has not confirmed, so the plan check holds them at `needs-info`; the Coordinator builds them on the stated defaults anyway (the user's judgment call, 2026-12-06), and a later answer changes a named constant. The rest are not cut; the user reads this spec first. Detail, files and lanes are in [split.md](split.md).
+Tickets 01 to 03 were cut first (wave 1, 2026-12-06: the parts the spec marked firm, with no shared files) and built on the stated defaults; the user's answers of the same day confirm those defaults, so the `Open question (user):` lines on them are answered by the answers recorded below (the lines are those tickets' own to close). Tickets 04 to 11 were cut the same day, once the answers were in. Detail, files and waves are in [split.md](split.md).
 
 | # | Ticket | Blocked by | Status |
 |---|---|---|---|
 | 01 | [Space module (pure)](issues/01-space-module.md) | - | needs-info |
 | 02 | [Track module (pure)](issues/02-track-module.md) | - | done |
 | 03 | [Words](issues/03-words.md) | - | needs-info |
+| 04 | [The Scene in true proportion](issues/04-scene-in-true-proportion.md) | 01 | ready-for-agent |
+| 05 | [One camera track in the Scene](issues/05-camera-track-in-the-scene.md) | 02, 04 | ready-for-agent |
+| 06 | [The light ruler](issues/06-light-ruler.md) | 05 | ready-for-agent |
+| 07 | [The view from a NEO](issues/07-view-from-a-neo.md) | 02, 05 | ready-for-agent |
+| 08 | [Art: Earth, sky and desktop bloom](issues/08-art-earth-sky-bloom.md) | 04 | ready-for-agent |
+| 09 | [Art: rocky NEO shapes and trails](issues/09-art-rocky-shapes-and-trails.md) | 04 | ready-for-agent |
+| 10 | [The compressed view as a named mode](issues/10-compressed-view-mode.md) | 01, 05, scene-rebuild 12 | ready-for-agent |
+| 11 | [Text equivalents](issues/11-text-equivalents.md) | 01, 03 | ready-for-agent |
 
-Proposed, not cut:
-
-| Proposed | What | Blocked by | Waits on the user's verdict |
-|---|---|---|---|
-| P01 (cut as 01) | Space module (pure): true-proportion layout, compressed layout, blend, apparent size, light travel time | - | no |
-| P02 (cut as 02) | Track module (pure): stops, pose along the track, easing, playback rate | - | choreography only |
-| P03 (cut as 03) | Words: glossary, terms content, legend wording | - | no |
-| P04 | The Scene in true proportion: depth handling, floating origin, pixel floor, camera-attached sky | P01 | no |
-| P05 | One camera track in the Scene: readout, scroll, pinch and keys, stops, the opening pull-back | P02, P04 | opening |
-| P06 | The light ruler: travel at a labeled rate, clock, arrival markers | P05 | yes |
-| P07 | The view from a NEO: stand beside one, look home, step between NEOs | P05 | yes |
-| P08 | Art: Earth, atmosphere, star backdrop, desktop bloom | P04 | bloom only |
-| P09 | Art: rocky NEO shapes (held addition 12) | P04 | yes |
-| P10 | The compressed view as a named mode: control, phone default, Earth's size | P01, P05, scene-rebuild 12 | phone default |
-| P11 | Text equivalents: light travel time and apparent size in the list, the panel and the fallback | P01 | no |
-
-Numbers 01 to 11 below and in the companion files are these proposals' numbers once cut (P05 becomes ticket 05).
+Numbers 01 to 11 below and in the companion files are these tickets' numbers (the spec first called them P01 to P11).
 
 ## Problem Statement
 
@@ -137,12 +129,13 @@ No file paths are given for new code, because they will move; they are proposed 
 The frame spans from objects about 1e-6 Earth radii across to a farthest NEO about 1e4 radii away: a ratio of 1e10 or more. A normal depth buffer cannot hold it.
 
 - **Logarithmic depth buffer** is the prototype's technique (variants A and C set `logarithmicDepthBuffer`, near 0.05, far 1,000,000, and keep a sky layer far outside). It is the spec default. Costs, none yet measured here: it writes depth per fragment and disables early depth rejection; every custom `ShaderMaterial` must include three's log-depth shader chunks or it will z-fight or hide behind objects (the prototype's custom Earth shaders as read do not include them: unverified whether that mattered in its screenshots). The builder must verify on a phone-width emulation that frame rate holds; if not, fall back to **adaptive near and far per stop** (each stop has a depth ratio of 1e5 or less, which a standard buffer can hold, and the camera updates near and far as it travels), or to a reverse-Z depth buffer if the installed `three` supports it (unverified for the installed 0.167.1; the builder checks).
+- **Update from ticket 02's review (2026-12-06): a NEO view needs the logarithmic depth buffer.** At a NEO view the near-to-far depth ratio is about 7e6 on a close day and up to about 1e9 on a far day, which adaptive near and far cannot hold in a standard depth buffer (the track module marks such a pose with `requiresLogDepth`). So the logarithmic depth buffer is on for the Scene (ticket 04); adaptive near and far remains only a fallback for the on-track stops if frame rate fails, and a NEO view never relies on it. Custom shaders (Earth's, ticket 08) include three's log-depth chunks.
 - **Floating origin.** `three` builds each object's view matrix in double precision on the CPU and uploads single-precision numbers, so object placement is mostly safe, but any shader that reads the world-space camera position or world position (the prototype's Earth shaders do, for the day and night edge and the rim) loses precision when the camera is thousands of radii from the origin and the thing being shaded is a millionth of one. The spec default is to re-center: the scene group is offset by minus the camera's focus point each frame, computed in double precision in JavaScript, so everything near the camera is near the origin. The builder confirms by looking for jitter on a NEO's mesh at the view-from-a-NEO stop of a far day; if there is none without the re-center, the re-center is dropped.
 - **The sky** (stars, and later the daily sky tint) is attached to the camera and drawn with depth testing off, so its radius is independent of the far plane. The existing starfield (`STAR_MIN_RADIUS` 95 to `STAR_MAX_RADIUS` 175) would otherwise sit inside the Moon's orbit.
 - **Lines, not tubes.** The Moon's orbit and any distance rings are screen-space-width lines, not tubes (the existing ring's tube radius 0.032 would be 530 km thick at true scale and invisible from far away).
 - The camera field of view stays 45 degrees (existing `CAMERA_FOV`) unless the art pass changes it.
 
-### Slice 3: The camera track [firm for the mechanism; the stops' choreography is pending verdict]
+### Slice 3: The camera track [firm for the mechanism; the stops' choreography decided 2026-12-06]
 
 One scalar, **track position**, is how far the camera has traveled; it maps to the camera's distance from Earth by a logarithm (the prototype's mapping, `exp(logMin + (logMax − logMin)·u)`, from 2.75 Earth radii out to about 2.5 times the farthest NEO, never less than 3.8 times the Moon's orbit) so that each doubling takes the same time or the same scroll, and the Moon's orbit and a NEO at 100 lunar distances are both reachable in a few seconds or a few scroll flicks.
 
@@ -153,48 +146,50 @@ One scalar, **track position**, is how far the camera has traveled; it maps to t
 - **Reduced motion**: nothing travels on its own; the page opens on the Today stop; moves between stops are cuts; the slider moves the track position only by the visitor's input (a user-driven scroll along the track is allowed: it is the visitor moving, and not the page).
 - **Seamlessness**: every change of stop is a continuous move of the camera along the track and (for NEO views) off it; there is no scene switch, no fade-through-black, no second canvas. The same space, lights and sky persist throughout (the prototype's variants were three canvases with three starfields).
 
-### Slice 4: The opening pull-back [pending verdict]
+### Slice 4: The opening pull-back [decided 2026-12-06: large Earth, then pull back (question 2)]
 
 - The first visit of a session opens on the Earth stop with Earth large (spec default: Earth about 40% of the shorter side, so a clear subject on a 1280 by 800 screen and on a phone; this is the answer to "Earth looks small" for the opening frame, and is a spec default for the user to change) and the camera eases outward to the **Today** stop. The pull-back takes at most 6 seconds (the prototype's was 12, which is longer than the vision's "sees in ten seconds" allows once the page has loaded). It is skippable by any input (touch, key, wheel), with a visible Skip. It plays once per session; a reload within the session opens on the Today stop.
 - Captions along the pull-back are one calm line each, true numbers tagged `NASA`, derived ones noted ("worked from NASA's Miss distance"): "Earth, 12,742 km across", "The Moon's orbit: 384,400 km, 1 lunar distance", "Today's NEOs: closest <name> at <n> lunar distances". Never "danger" or similar.
-- **If the verdict is that the pull-back does not work as an opening**, the fallback is to open on the Today stop, still, with the Earth stop reachable in one tap, and everything else here stands.
+- Record only (the user chose the pull-back): had the verdict been that the pull-back does not work as an opening, the fallback was to open on the Today stop, still, with the Earth stop reachable in one tap, and everything else here stands.
 
-### Slice 5: The view from a NEO [pending verdict]
+### Slice 5: The view from a NEO [decided 2026-12-06: all three moments kept (question 1)]
 
 - Selecting "View from here" in a NEO's panel (replacing the "Ride along" button of ticket 13) moves the camera off the track to a stand-off point beside that NEO, looking toward Earth. The camera's distance from the NEO is a drawn choice (a few NEO radii, spec default 4); the NEO is drawn at its true radius times a viewing scale chosen only so that it fills about a third of the frame, tagged `drawn` ("The rock is drawn larger than life to be seen; Earth and the Moon are at their true apparent size").
+- **Update from ticket 02's review (2026-12-06): the rock must be in frame.** As the track module (`src/lib/scene/track.ts`) stands, a NEO view's camera looks at Earth and the NEO sits about 53 degrees off the look axis, which is outside a 45 degree vertical field of view, so the rock is out of frame while this slice wants it to fill about a third of it. Ticket 07 fixes the pose in the track module so the rock is in frame, and adds a test that it is in frame at 1280 by 800 and 390 by 844 for both fixture days. Earth is drawn at its true apparent size and direction wherever that direction falls in the frame; when Earth is outside the frame (the usual case at 53 degrees), a small edge marker labeled "Earth" points toward it and the caption says how many degrees away it is. The edge marker is a decision made when cutting ticket 07 (2026-12-06), so that "looking home" still reads; it is drawn, and tagged `drawn`.
 - **Earth and the Moon appear at true angular size and true separation** from that Miss distance (the prototype's variant C did this). Where Earth is below about 2 pixels, it is drawn as a 1 to 3 px point of light with a reticle and the label "Earth", and the caption says so; the number is in the readout.
 - A one-sentence caption in the prototype's pattern, with a ratio to the full Moon seen from Earth (0.52 degrees, as the prototype uses): "From here Earth is 38 million km away (100 lunar distances) and looks about 1/27th as wide as the full Moon does from your backyard." Numbers tagged `NASA` (the Miss distance) or derived (the apparent size, "worked from"), the viewing scale `drawn`.
 - **Step** between NEO views, nearest to farthest, with on-screen buttons and the keys of Slice 3; the camera moves continuously between them (through the Today stop's pose if far apart, direct if within a factor of 10 of each other: builder's choice, tested for no jump). The view shows a compact pill: Miss distance and speed tagged `NASA`, the line "View, shape and spin: `drawn`", and "Back to Earth" (ticket 13's pill content, kept).
 - Potentially hazardous NEOs get the same view as any other, with the gold halo only on the marker and the existing in-place explanation in the panel. No red, no pulsing (principle 4).
 - Reduced motion: cuts; no spin.
-- **If the verdict is that this moment does not work**, ticket 13 stands as filed on the compressed layout's vantage point (see overtakes.md) and the track ends at the Today stop.
+- Record only (the user kept this moment): had it not worked, ticket 13 would have stood as filed on the compressed layout's vantage point (see overtakes.md) and the track ends at the Today stop.
 
-### Slice 6: The light ruler [pending verdict]
+### Slice 6: The light ruler [decided 2026-12-06: all three moments kept, the ruler as a rate on the pull-back (question 1)]
 
 - The ruler is the track traveled at a labeled rate with a clock, not a separate chart. The prototype's B drew a logarithmic ring chart (1 lunar distance at 4.6 units, 10 at 9.2, 100 at 13.8), which is compression: the spec folds its good ideas (the clock, the light-time label per NEO, the ring labels, the "next arrival" line, the passenger-jet comparison) into the true-proportion track and drops its chart.
 - **Rates**: 1x is light speed: the camera passes 1 lunar distance every 1.28 seconds (so 100 lunar distances take 2 min 8 s). Faster presets are labeled with their multiple ("20x light speed": the prototype's preset; the others are the builder's choice, with one at the rate that crosses the day in about 6 seconds). The clock always shows the multiple and the light time the visitor has "traveled".
 - **Arrival markers**: each NEO shows its light travel time (Miss distance in kilometers divided by 299,792.458 km/s, in seconds or minutes) beside its marker, and lights quietly (calm, never pulsing or alarm-colored) when the traveling camera or the pulse reaches it.
 - **A light pulse** (a thin expanding ring at the camera's travel distance, a faint line not a flash) is drawn at the rate while the ruler runs; under reduced motion no pulse runs and the ring labels and light times are simply shown.
 - **Human-scale comparison** per NEO (the prototype's "about N hours by passenger jet"): kept as an option line in the panel and the list, computed at 900 km/h as the prototype did; the builder may drop it if the panel is crowded.
-- If the verdict is that 1x is not wanted, the ruler is only the clock and the arrival markers on the normal pull-back, and "20x" and the like are the only rates.
+- Not triggered (the user did not say 1x is unwanted; 1x is built as an opt-in rate). Had it been unwanted, the ruler would be only the clock and the arrival markers on the normal pull-back, and "20x" and the like are the only rates.
 
-### Slice 7: The art pass [firm that the Scene needs it; each part waits on the user's yes]
+### Slice 7: The art pass [firm that the Scene needs it; decided 2026-12-06: the user said yes to rocky shapes, desktop bloom and trails (question 5)]
 
-The user's complaint includes "the artistic and storytelling parts of the neos are not there yet". Items already held in `docs/plans/scene-rebuild/amped.md` need the user's pick (they were held "for a second round once the Scene exists", and no user pick is recorded); this spec marks them so.
+The user's complaint includes "the artistic and storytelling parts of the neos are not there yet". Items 12 and 13 were held in `docs/plans/scene-rebuild/amped.md` "for a second round once the Scene exists"; the user picked them (with trails) on 2026-12-06, question 5.
 
 - Earth: atmosphere, day and night edge (the prototype's lit Earth shaders are the reference), kept consistent with the daily sky palette of ticket 17. [firm; no held addition needed beyond ticket 17]
 - Star backdrop: richer and camera-attached (Slice 2). [firm]
-- Selective bloom and glow on desktop, never on phones (held addition 13). [pending the user's yes]
-- Rocky NEO shapes seeded from the id (held addition 12; the prototype's `HeroAsteroid` is the reference), used for the near view; trails are not part of this spec's recommendation (true-proportion motion is too slow for a trail to read). [rocky shapes pending the user's yes]
-- Every drawn item keeps the `drawn` tag in the panel and legend. Art never changes a data-driven value (principle 2).
+- Selective bloom and glow on desktop, never on phones (held addition 13). [decided 2026-12-06: yes]
+- Rocky NEO shapes seeded from the id (held addition 12; the prototype's `HeroAsteroid` is the reference), used for the near view. [decided 2026-12-06: yes]
+- **Trails** (the other half of held addition 12). [decided 2026-12-06: yes, with a disclaimer (question 5); the spec had recommended against, because true-proportion motion is too slow for a true-length trail to read.] A trail is therefore a drawn thing: a short, thin, soft line behind the NEO along its invented direction of motion, tagged `drawn`. Its length is a screen-space length, monotonic in the NEO's NASA relative speed between a floor and a cap (spec defaults 24 and 64 CSS pixels, to be tuned by eye), and not the distance the NEO travels; the legend says in plain words that a trail's length is stretched so it can be seen. On phones and under reduced motion the trail is a static short line, with no animated flow (held addition 12's own rule); no bloom on phones. Built in ticket 09.
+- Every drawn item (including trails) keeps the `drawn` tag in the panel and legend. Art never changes a data-driven value (principle 2).
 
-### Slice 8: The compressed view as a named mode [firm for the mode; the phone default pending verdict]
+### Slice 8: The compressed view as a named mode [firm for the mode; the phone default and Earth's share decided 2026-12-06 (question 4)]
 
 - **Compression is a layout parameter**, 0 (true) to 1 (compressed), applied only at the overview stops (Moon, Nearest, Today). Earth and NEO views are always true, on every tier, because Earth's apparent size from a NEO would be a lie otherwise.
 - The compressed layout is today's: Earth 1, Moon's orbit 6, farthest NEO at most 18, sizes and speeds relative (the existing mapping, kept and renamed).
 - **The phone tier's overview stops use the compressed layout by default** (the user's example; recommended in the open questions). The legend wording changes by mode: "Distances compressed" on the compressed view; "Distances in true proportion; markers drawn larger than true size" on the true one (the exact words are ticket 03's, in American spelling).
 - **A "Distances: true / compressed" control** is available on every tier at the overview (replacing ticket 20's "See true scale" toggle, with the default reversed on desktop). Switching animates the parameter (instant under reduced motion).
-- **Earth's size in the compressed view**: ticket 22's target (Earth at least 15% of the shorter side with every NEO and the Moon's orbit in frame, 1280 by 800 and 390 by 844) moves here. The current compressed curve cannot reach it (Earth is about 6% on desktop today); the compressed layout's farthest radius and fit margin may be tightened for the purpose, and that is tested (the projection test of ticket 22 is reused). The 15% number is the chief of staff's proposal to the user and not yet answered (open question 4).
+- **Earth's size in the compressed view**: ticket 22's target (Earth at least 15% of the shorter side with every NEO and the Moon's orbit in frame, 1280 by 800 and 390 by 844) moves here. The current compressed curve cannot reach it (Earth is about 6% on desktop today); the compressed layout's farthest radius and fit margin may be tightened for the purpose, and that is tested (the projection test of ticket 22 is reused). The 15% number is the user's answer (question 4, 2026-12-06: "Compressed, Earth 15%+").
 - Compression never touches the order of NEOs by Miss distance (monotonic), never the Potentially hazardous flag and never any number in the panel.
 
 ### Slice 9: Accessibility and text equivalents [firm]
@@ -232,13 +227,13 @@ The prototype shows what to do and not how to build it; none of its code is assu
 3. **Outline part 3 (the pull-back) merges into 05**: once the track and stops exist, the opening is a small piece of choreography on them; a separate ticket would only queue behind 05.
 4. **Outline part 4 (the light ruler) becomes a mode of the track** (06) and not a layer with its own geometry, for the reason in Slice 6 (the prototype's ruler was compressed).
 5. **Outline part 5 (the view from a NEO)** stands as 07.
-6. **Outline part 6 (art) is split in two** (08 Earth, sky and bloom; 09 rocky shapes), so two builders can work on separate files; each needs the user's yes for the held additions it uses.
+6. **Outline part 6 (art) is split in two** (08 Earth, sky and bloom; 09 rocky shapes and trails), so two builders can work on separate files. The user said yes to the held additions they use (question 5).
 7. **Outline part 7 (the phone's compressed mode)** stands as 10, widened to include the desktop control and the inherited ticket 22 target, and blocked on the narrowed scene-rebuild ticket 12 for the tier flags.
 8. **Added**: 03 (words) and 11 (text equivalents), neither in the outline, because the vision and glossary changed and the user's accessibility constraint says text must follow the picture.
 
-Waves, by blocked-by: wave 1 (01, 02, 03 in parallel); wave 2 (04, 11 in parallel); wave 3 (05, 08, 09 in parallel); wave 4 (06, 07, 10 in parallel); then the reworked tour (scene-rebuild 19). Details and file ownership are in [split.md](split.md).
+Waves, by blocked-by: wave 1 (01, 02, 03 in parallel; built and landed 2026-12-06); wave 2 (04, 11 in parallel); wave 3 (05, 08, 09 in parallel); wave 4 (06, 07, 10 in parallel); then the reworked tour (scene-rebuild 19). Details and file ownership are in [split.md](split.md).
 
-All user-visible parts wait on the user's verdict (open question 1) before tickets 05, 06, 07 are cut; 01, 02, 03, 04, 08, 11 can be cut on the spec's firm parts alone.
+The user's verdict (question 1) came in on 2026-12-06 before tickets 04 to 11 were cut, so none of them carries an open question.
 
 ## Principles map
 
@@ -288,18 +283,18 @@ All user-visible parts wait on the user's verdict (open question 1) before ticke
 
 ## Open questions for the user
 
-Most important first. Each carries the recommended answer. None blocks the firm parts (tickets 01, 02, 03, 04, 08 without bloom, 11). Questions 1 to 3 block cutting tickets 05, 06 and 07. Per `docs/agents/issue-tracker.md` these are to be written as `Open question (user):` lines on the tickets they block when the tickets are cut.
+Most important first. Each carries the recommended answer. All ten are answered (2026-12-06), so none is written as an `Open question (user):` line on a ticket; the answers are the decisions the tickets build on.
 
 1. Answered (user, 2026-12-06): "all three are amazing for prototypes but if we can bring all three together some how we are 100% on the right track". The direction is confirmed: all three moments in one system, none dropped. The user did not say which details of each to keep, nor whether the ruler's 1x pace is wanted; Slice 6's fallbacks stay as written. The question as asked: **Which of the prototype's three moments work for you?** Pull back (`?variant=a`), Light ruler (`?variant=b`), From the rock (`?variant=c`). For each: keep, change, or drop. Recommended: keep all three as one track, with the ruler as a rate on the pull-back and not a separate chart. If the ruler's 2 minutes at 1x is too slow and you prefer only faster rates, say so; Slice 6 handles it. [pending verdict]
 2. Answered (user, 2026-12-06, picked from two options the chief of staff put to them): "Large Earth, then pull back". The recommendation below stands as the decision. The question as asked: **Where does the page open?** Recommended: on a large Earth, then an automatic pull-back of at most 6 seconds that ends on all of Today's NEOs, skippable by any touch, key or scroll, once per session; with reduced motion, straight to all of Today's NEOs, still. The alternative is to open on all of Today's NEOs and let the visitor go to Earth. The first answers "Earth looks small" and "wow" better; the second protects "in ten seconds" better.
 3. Answered (user, 2026-12-06, picked from two options): "Yes, with a labeled pip". The recommendation below stands as the decision. The question as asked: **On a far day, is it right that the picture of the whole day shows Earth as a dot smaller than a pixel?** Recommended: yes, marked with a labeled pip and a plain sentence, because that is the true proportion and the user's stated value; the phone and the compressed control are the escape. The alternative is to end the pull-back on the nearest NEO instead of on the whole day on far days.
 4. Answered (user, 2026-12-06, picked from three options): "Compressed, Earth 15%+". The recommendation below stands as the decision. The question as asked: **The phone: is the compressed view the default at the overview, and how big should Earth be in it?** Recommended: yes, compressed at the overview stops only (Earth and NEO views stay true), with Earth at least 15% of the screen's shorter side, which is ticket 22's still-unanswered question moved here. For comparison it is about 14% on a 390 by 844 phone today (about 6% on a 1280 by 800 desktop).
-5. Answered (user, 2026-12-06; option 2 of four was "All three": rocky shapes, desktop bloom, and trails): "i think we go with 2 but with a disclaimer about the trails". So all three are wanted, against the recommendation below on trails. Chief of staff's reading, not confirmed by the user: the trails are tagged `drawn` and the legend says in plain words that their length is exaggerated so they can be seen. The question as asked: **Do you want the held additions 12 and 13 (rocky NEO shapes; bloom and glow on desktop) now?** Recommended: yes to rocky shapes and to desktop bloom, no to trails (true-proportion motion is too slow for a trail to read). They were held "for a second round once the Scene exists".
-6. **Should desktop have a visible "Distances: true / compressed" control?** Recommended: yes, small, in the legend, true by default. It replaces ticket 20's toggle with the defaults swapped, and teaches why compression exists.
-7. **Markers: is it right that a NEO too small to see is drawn as a small labeled marker with its relative size kept?** Recommended: yes, tagged `drawn` in the legend and the panel; the alternative (nothing visible) would make the Scene empty on every day.
-8. **Derived numbers (light travel time, Earth's apparent size): tag them `NASA` with a short "worked from NASA's Miss distance", or add a third tag?** Recommended: reuse `NASA` with the note; two tags is already a lot for a visitor.
-9. **Keys.** Recommended: Space plays and pauses travel, `[` and `]` step stops, `Esc` goes back toward Today, scroll or pinch scrubs the track. Say if you want different keys or if held addition 9's `[` `]` stepping of NEOs should win.
-10. **The ticket queue** (the chief of staff's call, but yours to override): scene-rebuild 22 closes and 13 closes into ticket 07 here; 20 closes into ticket 10; 12 is narrowed; 14, 17 and 19 change as in [overtakes.md](overtakes.md).
+5. Answered (user, 2026-12-06; option 2 of four was "All three": rocky shapes, desktop bloom, and trails): "i think we go with 2 but with a disclaimer about the trails". So all three are wanted, against the recommendation below on trails. Confirmed by the user 2026-12-06, picking "Trails are drawn, length exaggerated": trails carry the `drawn` tag and the legend says in plain words that a trail's length is stretched so it can be seen. Built in ticket 09 (Slice 7). The question as asked: **Do you want the held additions 12 and 13 (rocky NEO shapes; bloom and glow on desktop) now?** Recommended: yes to rocky shapes and to desktop bloom, no to trails (true-proportion motion is too slow for a trail to read). They were held "for a second round once the Scene exists".
+6. Answered (decided by the chief of staff on the recommendation; the user agreed 2026-12-06, "Yes, apply all of it"). **Should desktop have a visible "Distances: true / compressed" control?** Recommended: yes, small, in the legend, true by default. It replaces ticket 20's toggle with the defaults swapped, and teaches why compression exists.
+7. Answered (decided by the chief of staff on the recommendation; the user agreed 2026-12-06). **Markers: is it right that a NEO too small to see is drawn as a small labeled marker with its relative size kept?** Recommended: yes, tagged `drawn` in the legend and the panel; the alternative (nothing visible) would make the Scene empty on every day.
+8. Answered (decided by the chief of staff on the recommendation; the user agreed 2026-12-06). **Derived numbers (light travel time, Earth's apparent size): tag them `NASA` with a short "worked from NASA's Miss distance", or add a third tag?** Recommended: reuse `NASA` with the note; two tags is already a lot for a visitor.
+9. Answered (decided by the chief of staff on the recommendation; the user agreed 2026-12-06). **Keys.** Recommended: Space plays and pauses travel, `[` and `]` step stops, `Esc` goes back toward Today, scroll or pinch scrubs the track. Say if you want different keys or if held addition 9's `[` `]` stepping of NEOs should win.
+10. Answered (user, 2026-12-06, "Yes, apply all of it"; applied the same day, see [overtakes.md](overtakes.md)). **The ticket queue** (the chief of staff's call, but yours to override): scene-rebuild 22 closes and 13 closes into ticket 07 here; 20 closes into ticket 10; 12 is narrowed; 14, 17 and 19 change as in [overtakes.md](overtakes.md). The user also wants trails, which the spec had recommended against; they are carried in ticket 09.
 
 ## Further Notes
 
@@ -308,7 +303,7 @@ Most important first. Each carries the recommended answer. None blocks the firm 
   - `docs/VISION.md` principle 2 says distances are true proportion "and compressed only where the page says so". The marker pixel floor means a NEO's drawn size is not true at overview; that is covered by principle 3 only through the `drawn` tag. The spec says so and asks (question 7). It does not need a vision change if the user agrees.
   - `GLOSSARY.md`, **Scene**: "its compressed distances are invented": stale after the vision's rewording. Ticket 03.
   - The existing scene-rebuild spec: Solution ("Earth-centred, with the Moon's orbit drawn as a yardstick"), story 14 and 42, Slice 4's "Distance" mapping rule and "A true scale is not possible", Slice 5's legend line ("distances compressed") and the Moon's ring label "to scale of nothing else", addition 8 ("See true scale"), and the principles-map rows for 3 and 6, all assume compression is the default. They are overtaken in part; this spec does not edit that spec. Its README line "distances compressed" (ticket 21) will need the same change when 21 is built.
-  - Held additions 12 and 13 were held for the user's pick; Slice 7 depends on that pick.
+  - Held additions 12 and 13 were held for the user's pick; the user picked them (with trails) on 2026-12-06.
 - The scene-rebuild queue: ticket 11 shows `ready-for-agent` in the committed table but the latest handoff says it was built at `22ba9a8` and is awaiting reviews; this draft reads the committed files and does not assume either.
-- **Where tickets are built**: all local. Scene tickets need a browser and a person's eye; 01, 02, 03 and 11 have no rendering and could run as `routine`.
+- **Where tickets are built**: all local (the main PC). Scene tickets need a browser and a person's eye; 01, 02, 03 and 11 have no rendering and could run as `routine`, but are set local so a scheduled run does not pick them while a pane is on them.
 - Related: `docs/VISION.md`, `GLOSSARY.md`, `docs/agents/wiki/scale-and-wow-factor.md`, `docs/plans/scene-rebuild/`, branch `prototype-scale` (throwaway, never to be merged).

@@ -1,0 +1,36 @@
+# 09: Art: rocky NEO shapes and trails
+
+Parent spec: [../spec.md](../spec.md) (Slice 7, including trails; Slice 1's invented values; Slice 10). Held addition 12 in [../../scene-rebuild/amped.md](../../scene-rebuild/amped.md) (the user said yes to rocky shapes and trails, spec question 5, 2026-12-06).
+
+## What to build
+
+Each NEO looks like a rock up close and carries a trail, on the true-proportion Scene from ticket 04. The shapes and trails are invented and say so; no number changes. The user wants trails, against the spec's first recommendation, "with a disclaimer about the trails" and confirmed as "Trails are drawn, length exaggerated": trails carry the `drawn` tag and the legend says in plain words that a trail's length is stretched so it can be seen.
+
+- **Rocky shapes**: each NEO is a faceted rocky silhouette sculpted from a stable hash of its NASA id (deterministic: the same id gives the same rock on every visit and device of the same tier), used where the true mesh shows (the near view and any camera close enough that the marker gives way to the mesh, ticket 04). Relative size comes from the NEO's true radius. The Potentially hazardous variant keeps its distinct silhouette (as the current hazardous shape does) and the gold halo stays on the marker only: never menacing, no red, no pulsing. The throwaway prototype's `HeroAsteroid` (branch `prototype-scale`, never merged) is the reference for the look; write your own. Phones get a low-subdivision mesh.
+- **Trails**: a short, thin, soft line behind the NEO along its invented direction of motion, tagged `drawn`. Its length is a screen-space length that is monotonic in the NEO's NASA relative speed between a floor and a cap (defaults 24 and 64 CSS pixels, named constants, tuned by eye), so a faster NEO has a longer trail; it is not the distance the NEO travels, and the legend says so. It is the NEO's own: it moves with the NEO and is fixed in length at any camera distance. On desktop it fades softly along its length; on phones and under reduced motion it is a static short line with no animated flow (held addition 12's own rule). The marker's pick target is unchanged (the trail is not pickable).
+- **The disclaimer**: a trails line in the legend (`SceneLegend.tsx`, created by ticket 04), tagged `drawn`, in plain words, for example "Trails: drawn; a trail's length is stretched so it can be seen". The wording is one constant in a new `src/lib/scene/copy.trails.ts` with its test (non-empty, no alarm words, American spelling, mentions that the length is stretched). (The panel is not edited here; if its drawn-values line should list the trail, say so in a Comment for the chief of staff.)
+- Mount the rock mesh and the trail from `NeoObject.tsx` (as new files, `RockyNeo.tsx` and `NeoTrail.tsx`).
+
+**Blocked by:** 04.
+
+**Stops at:** None.
+
+**Where:** local (desktop-2o35kmv). Needs a browser and a person's eye; the look is judgment.
+
+**Removes:** The plain icosahedron NEO mesh in `NeoObject.tsx` (replaced by the rocky one) and its world-space trail or arc, if any.
+
+**Size:** M.
+
+**Status:** ready-for-agent
+
+Files you own: new `RockyNeo.tsx` and `NeoTrail.tsx` with their pure helpers and tests, `NeoObject.tsx` (mounting the mesh and the trail only), `SceneLegend.tsx` and its test (the trails line only), and `copy.trails.ts` and its test. Do not edit `Earth.tsx`, the canvas component, `space.ts`, `track.ts` or `copy.ts`.
+
+- [ ] Tests first: the rock generator is deterministic for an id, differs for different ids, keeps its vertices inside a stated bound of the true radius (so the silhouette stays a rock of that size) and has fewer faces at the phone tier; the trail length function is never below the floor, never above the cap, never shorter for a faster NEO, and finite for zero and very large speeds; `copy.trails.ts` and the legend's trails line (present, tagged `drawn`), seen failing first.
+- [ ] Runtime check, screenshots of both fixture days at the Today stop and at a near camera, desktop and phone width and reduced motion: rocks differ by NEO, the hazardous one reads distinct without menace, trails visible and short, the legend's trails line present, phone and reduced motion trails static. The builder says what was not seen.
+- [ ] A trail never reads as a prediction (a short line, no arc to Earth, no destination), checked by eye and stated; the legend says its length is stretched.
+- [ ] The marker pick target and the pixel floor from ticket 04 are unchanged (the existing tests pass without an assertion weakened).
+- [ ] `./wf check` passes.
+
+## Comments
+
+- Decided without the user (2026-12-06, at cutting): trails are a short fixed-screen-length line along the invented direction of motion, and on phones and at reduced motion a static line instead of none. The user chose "Trails are drawn, length exaggerated" and had not said what happens on phones; the static line is held addition 12's own phone rule. Dropping trails on phones is a one-line change.

@@ -1,68 +1,65 @@
-# Proposed ticket split for the connected system
+# Ticket split for the connected system
 
-Companion to [spec.md](spec.md), 2026-12-06 (draft). Not cut: no ticket files exist. Numbering is this plan's own, from 01. File names below are proposals (the spec itself gives none because they move); what matters is which files a ticket owns, so that builders running in parallel never edit the same file. "Owns" means the only ticket in its wave allowed to edit it.
+Companion to [spec.md](spec.md), 2026-12-06. Tickets 01 to 11 are cut (`issues/`); tickets 01 to 03 are built and landed on `master` (2026-12-06), 04 to 11 are ready. Numbering is this plan's own. What matters for parallel builders is which files a ticket owns: "owns" means the only ticket in its wave allowed to edit it. The user's verdicts are in. The old "needs the user's verdict" column is gone: every moment, the art and the phone default are decided (spec, "Open questions for the user").
 
 ## The tickets
 
-| # | Title | One-line scope | Blocked by | Needs the user's verdict |
+| # | Title | One-line scope | Blocked by | Size |
 |---|---|---|---|---|
-| 01 | Space module (pure) | `src/lib/scene/space.ts` and test: true layout, the compressed layout moved from `values.ts` and renamed, the blend, NEO true radius, Earth's apparent size from a distance, light travel time, pixel-floor marker size; `values.ts` keeps its exports so nothing else breaks | none | no |
-| 02 | Track module (pure) | `src/lib/scene/track.ts` and test: stops, pose at a track position (position, look-at, near, far), next stop, easing, playback rate, reduced-motion path; takes stops as plain input (positions and radii), no import from 01 | none | stops' choreography only |
-| 03 | Words | `GLOSSARY.md` (Scene, new terms), the terms content (light travel time, lunar distance note) and the legend and caption strings as exported constants, American spelling, a test that every term has text | none | no |
-| 04 | The Scene in true proportion | Depth handling (log depth, or adaptive near and far, per the builder's measurement), floating origin if needed, Earth, Moon and ring at true size, NEO marker with pixel floor and true mesh when near, screen-space halo, camera-attached sky; replaces `cameraFit` for the default view; creates the empty layer stubs (below); phone-width frame-rate note | 01 | no |
-| 05 | One camera track in the Scene | Track in the Scene: wheel, pinch, keys, readout and slider (text, accessible), stops, the opening pull-back with Skip, once per session, reduced-motion landing; replaces `OrbitControls` default framing while keeping drag-to-rotate; keeps the visitor's camera across resizes | 02, 04 | opening choreography |
-| 06 | The light ruler | Playback rates labeled with their multiple, the clock, arrival markers with light time, the thin pulse, ring labels, optional passenger-jet line | 05 | yes (moment B) |
-| 07 | The view from a NEO | "View from here" replaces "Ride along", stand-off pose, Earth and Moon at true apparent size, caption in words, step between NEOs, pill, exits, reduced-motion cut | 05 (01 for sizes) | yes (moment C) |
-| 08 | Art: Earth and sky | Atmosphere, day and night edge, richer camera-attached stars, selective bloom on desktop only, sky tint hook for ticket 17 | 04 | bloom only (held addition 13) |
-| 09 | Art: rocky NEO shapes | Seeded rocky shape for the near view, lit; hazardous variant keeps its distinct silhouette; no trails | 04 | yes (held addition 12) |
-| 10 | The compressed view as a named mode | "Distances: true / compressed" control, the blend animation, phone default at the overview stops, legend wording by mode, Earth's share in the compressed overview (former 22) and its projection test | 01, 05, scene-rebuild 12 (tier flags) | the phone default and the Earth share |
-| 11 | Text equivalents | Light travel time and apparent-size lines through one shared formatter in the accessible list, the panel and the no-WebGL fallback; caption test (no alarm words) | 01 | no |
+| 01 | Space module (pure) | `src/lib/scene/space.ts`, fixtures, test: true layout, compressed layout, blend, true radius, apparent size, light travel time, pixel floor. Landed. | none | S to M |
+| 02 | Track module (pure) | `src/lib/scene/track.ts` and test: stops, pose, NEO views, easing, playback. Landed. | none | M |
+| 03 | Words | `GLOSSARY.md`, terms, `src/lib/scene/copy.ts`. Landed. | none | S |
+| 04 | The Scene in true proportion | Log depth buffer, true layout in the canvas, markers with the pixel floor, screen-space halo, camera-attached sky, layer stubs, the legend as its own component; replaces `cameraFit` for the default view | 01 | L |
+| 05 | One camera track in the Scene | Adapter from the space module to the track, the shared Scene state, the track layer, the readout and slider, wheel, pinch, keys, the opening pull-back with Skip, reduced-motion landing, the HUD slots | 02, 04 | M to L |
+| 06 | The light ruler | Rates labeled with their multiple, the clock, arrival markers, the pulse, the optional jet line | 05 | M |
+| 07 | The view from a NEO | "View from here", the track module's NEO-view pose fixed so the rock is in frame, Earth and the Moon at true apparent size, caption, stepping, pill, exits | 02, 05 | M |
+| 08 | Art: Earth, sky and desktop bloom | Atmosphere, day and night edge, richer camera-attached stars, selective bloom on desktop only, sky tint hook for scene-rebuild 17 | 04 | M |
+| 09 | Art: rocky NEO shapes and trails | Seeded rocky shape for the near view, the hazardous variant's silhouette, trails (drawn, length stretched, legend line) | 04 | M |
+| 10 | The compressed view as a named mode | The "Distances: true / compressed" control, the blend animation, the phone default at the overview stops, the legend by mode, Earth at least 15% in the compressed overview and its projection test | 01, 05, scene-rebuild 12 | M |
+| 11 | Text equivalents | Light travel time and apparent-size lines through one formatter in the accessible list, the panel and the no-WebGL fallback; the caption alarm-word test | 01, 03 | S to M |
 
-Reworked existing tickets that fit around these: scene-rebuild 12 (narrowed, runs early), 14 (bar now, path function after 01), 17 (any time), 19 (after 05 and 07). See [overtakes.md](overtakes.md).
+Reworked scene-rebuild tickets that fit around these (applied 2026-12-06, [overtakes.md](overtakes.md)): 12 (narrowed, runs early), 14 (the bar and start-time function now, the path function after 01), 17 (any time), 19 (after 05 and 07). Closed into this plan: 13 into 07, 20 into 10, 22 into 05 and 10.
 
-## Layer stubs (how parallel Scene tickets avoid the same file)
+## Layer stubs and HUD slots (how parallel Scene tickets avoid the same file)
 
-The Scene canvas mounts a fixed set of layers. Ticket 04 creates each as its own file returning nothing, mounted once in the canvas component: an effects layer (08), a ruler layer (06), a NEO view layer (07), a track layer (05), a distance mode layer (10). Later tickets fill in their own layer file and edit no shared file. Two exceptions, stated so the Coordinator can sequence them: 05 owns the canvas component's camera controls (it replaces the default framing); 10 reads the track's stops from 05's module but only edits its own layer and the legend text.
+The Scene canvas mounts a fixed set of layers and the page overlay a fixed set of HUD slots. Ticket 04 creates each layer as its own file returning nothing, mounted once in the canvas component: an effects layer (08), a ruler layer (06), a NEO view layer (07), a track layer (05), a distance mode layer (10). Ticket 05 creates the HUD host (`SceneHud.tsx`, mounted once in `SceneLoader.tsx`) with one empty stub file per slot (`RulerHud.tsx` for 06, `NeoViewHud.tsx` for 07, `DistanceModeControl.tsx` for 10) and the shared Scene state module (track position, rate, distance mode, NEO view target) with all four fields declared up front, so 06, 07 and 10 use it and edit none of 05's files. The legend is its own component (`SceneLegend.tsx`, created by 04): 09 adds the trails line, then 10 changes the wording by mode. New strings go in a new `copy.<name>.ts` beside `copy.ts` (one per ticket, each with its own test) so no two tickets append to `copy.ts` at once.
 
-## Waves and lanes
+## Waves
 
-Each lane is one builder. Within a wave, the lanes edit disjoint files.
+A wave is a set of tickets whose blockers are all landed and that edit disjoint files, so they can be dispatched together. Tickets 01, 02 and 03 are landed (2026-12-06).
 
 | Wave | Lane A | Lane B | Lane C | Lane D |
 |---|---|---|---|---|
-| 1 (nothing blocks) | 01 space module | 02 track module | 03 words | scene-rebuild 12 narrowed (new files for the tier function; the wiring edit to the canvas component waits for 05) and scene-rebuild 17's pure functions |
-| 2 (after 01) | 04 true-proportion Scene | 11 text equivalents (after 01 only) | 14's scrub bar and start-time function (no path function) | |
-| 3 (after 04, and 02 for 05) | 05 track in the Scene | 08 art: Earth and sky | 09 art: rocky shapes | 14's path function (after 01) |
-| 4 (after 05) | 06 light ruler | 07 view from a NEO | 10 compressed view (after 12 too) | |
+| 1 (landed) | 01 space module | 02 track module | 03 words | |
+| 2 (dispatch now) | 04 true-proportion Scene | 11 text equivalents | scene-rebuild 12 narrowed: the tier function in new files only (no wiring yet) | scene-rebuild 17's two pure functions and 14's start-time function, in new files |
+| 3 (after 04 lands, and 02 which has) | 05 track in the Scene | 08 art: Earth, sky, bloom | 09 art: rocky shapes and trails | scene-rebuild 14's path function (after 01) |
+| 4 (after 05 lands, and 12 for 10) | 06 light ruler | 07 view from a NEO | 10 compressed view | |
 | 5 (after 05, 07) | scene-rebuild 19 tour | | | |
 
-Up to four builders at once in waves 1 and 3, three in waves 2 and 4.
+Wave 2 can start the moment this is on `master`: 04 and 11 touch no common file (table below). Up to four builders at once in waves 2 and 3, three in wave 4. Wave 2's lane C and D are scene-rebuild tickets and are the Coordinator's to place. Their wiring edits (12's flags into the canvas and `dpr`, 14's scrub bar, 17's tint into the sky) wait until the tickets that rewrite those files have landed (04 for the canvas, 05 for the loader).
 
-## File ownership per wave (what each builder may touch)
+## File ownership per ticket (what each builder may touch)
 
 | Ticket | Owns (may edit) | Must not edit |
 |---|---|---|
-| 01 | new `src/lib/scene/space.ts` and its test; `src/lib/scene/values.ts` and `values.test.ts` only to re-export | any component |
-| 02 | new `src/lib/scene/track.ts` and its test | `space.ts` |
-| 03 | `GLOSSARY.md`, terms content under `src/lib/terms*` and its test, new `src/lib/scene/copy.ts` | any component |
-| 04 | `SceneCanvas.tsx`, `Earth.tsx`, `MoonOrbitRing.tsx`, `NeoObject.tsx`, `Starfield.tsx`, `constants.ts`, `cameraFit.ts` (and its test, removed or rewritten), the new layer stubs | `values.ts`, `space.ts` (read only) |
-| 05 | new `track` layer file, new readout and slider component, `SceneCanvas.tsx` (camera controls only), `SceneLoader.tsx` (landing and the skip control only) | `Earth.tsx`, `NeoObject.tsx` |
-| 06 | the ruler layer file, new ruler HUD component | the canvas component |
-| 07 | the NEO view layer file, new NEO view HUD, the panel's one button (the panel file from ticket 11) | `NeoObject.tsx` |
-| 08 | `Earth.tsx`, `Starfield.tsx` (after 04), the effects layer file | `NeoObject.tsx` |
-| 09 | new `RockyNeo.tsx`, `NeoObject.tsx` (the near-view mesh only) | `Earth.tsx` |
-| 10 | the distance mode layer file, legend component, new control | the track layer file (reads its stops) |
-| 11 | `AccessibleNeoList.tsx` and test, the panel's line list, the shared formatter, `SceneLoader.tsx` fallback sentence only if needed | Scene components |
+| 04 | `SceneCanvas.tsx`, `Earth.tsx` (geometry and placement only), `MoonOrbitRing.tsx`, `NeoObject.tsx`, `Starfield.tsx`, `constants.ts`, `cameraFit.ts` and its test (removed or rewritten), new layer stubs, new `SceneLegend.tsx`, and in `SceneLoader.tsx` only the legend block (replaced by `<SceneLegend />`) | `space.ts`, `track.ts`, `copy.ts`, `AccessibleNeoList.tsx`, `NeoPanel.tsx` |
+| 05 | new track layer file, new readout and slider component, new adapter and Scene state modules, `SceneHud.tsx` and the HUD slot stubs, `SceneCanvas.tsx` (camera controls only), `SceneLoader.tsx` (landing, the skip control and mounting `SceneHud` only), `copy.opening.ts` | `Earth.tsx`, `NeoObject.tsx`, `track.ts` (a defect found there is reported and fixed by 07 if it is in the NEO view, otherwise by a Comment) |
+| 06 | the ruler layer file, `RulerHud.tsx`, `copy.ruler.ts` | the canvas component, the Scene state module (use it) |
+| 07 | the NEO view layer file, `NeoViewHud.tsx`, `copy.view.ts`, `NeoPanel.tsx` and its test (the one button), `track.ts` and `track.test.ts` (the NEO view pose only) | `NeoObject.tsx`, the canvas component |
+| 08 | `Earth.tsx` (shaders and look), `Starfield.tsx`, the effects layer file | `NeoObject.tsx` |
+| 09 | new `RockyNeo.tsx`, new `NeoTrail.tsx`, `NeoObject.tsx` (mount the near-view mesh and the trail), `SceneLegend.tsx` (the trails line only), `copy.trails.ts` | `Earth.tsx` |
+| 10 | the distance mode layer file, `DistanceModeControl.tsx`, `SceneLegend.tsx` (wording by mode), `copy.mode.ts`, the compressed fit function and its test | the track layer file and `track.ts` (read the stops) |
+| 11 | `AccessibleNeoList.tsx` and test, `NeoPanel.tsx` and test (the line list), the shared formatter (new file in `src/lib/`) | any Scene component, `SceneLoader.tsx` |
 
-Conflicts the Coordinator should expect: wave 3's 08 and 09 both come after 04 and touch different Scene files but both rely on 04's stubs; wave 4's 07 edits the panel file that 11 edits in wave 2 (sequenced, since 11 lands first). `SceneLoader.tsx` is touched by 05 (landing, skip) and, at most, 11 (fallback sentence): different waves.
+Conflicts the Coordinator should expect, and how they are removed. 04 and 11 both sit near `SceneLoader.tsx`: 11 puts its no-WebGL sentence inside `AccessibleNeoList.tsx` (where `fallbackReason` is already passed) so it never edits `SceneLoader.tsx`. 08 and 09 both rely on 04's stubs but edit different files. 05 and 09 both touch a page-level file in wave 3 (`SceneLoader.tsx` and `SceneLegend.tsx`): different files. 07 edits `NeoPanel.tsx`, which 11 edited in wave 2: sequenced, since 11 lands first. 10 edits `SceneLegend.tsx` after 09's trails line, a different wave. A builder that finds it needs a file it does not own stops and says so in a Comment.
 
 ## Sizes and fit
 
-01, 02, 03, 11: S to M, narrow, test-first, could run as `routine`. 04: L (the one risky ticket: depth, precision, picking, phone frame rate); a broad builder on a standard row or above, with the browser check. 05: M to L. 06, 07, 10: M each. 08, 09: M each, judgment and a person's eye on the look.
+01, 02, 03, 11: S to M, narrow, test-first. 04: L (the one risky ticket: depth, precision, picking, phone frame rate); a broad builder on a standard row or above, with the browser check. 05: M to L. 06, 07, 10: M each. 08, 09: M each, judgment and a person's eye on the look.
 
-## What to cut first if the verdict goes the other way
+## What the verdicts changed
 
-- No ruler (question 1): drop 06; the readout's light time and arrival markers move into 05.
-- No NEO view: drop 07, reopen scene-rebuild 13 on the compressed vantage point; 19 loses its NEO stops.
-- No pull-back opening (question 2): 05 lands on the Today stop; nothing else changes.
-- No held art: drop 09 and 08's bloom; the rest of 08 stands.
+- All three moments are kept (question 1): 06 and 07 are built; 05 lands on the pull-back opening (question 2); the track module's `DEFAULT_FIRST_VISIT_STOP` stays `earth`.
+- The phone default and Earth's 15% share are the user's (question 4): ticket 10 has no open question.
+- The held additions 12 and 13 are in (question 5), with trails: 09 carries the trails and the legend disclaimer, 08 carries the bloom.
+- The queue edits of [overtakes.md](overtakes.md) are applied.
