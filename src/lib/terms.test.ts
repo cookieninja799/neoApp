@@ -79,7 +79,15 @@ describe("terms content", () => {
 
   it("uses glossary wording for NEO and avoids unsourced Miss distance claims", () => {
     expect(TERMS.neo.explanation).toMatch(/close to Earth's orbit/i);
-    expect(TERMS.missDistance.explanation).not.toMatch(/Earth's centre/i);
+    expect(TERMS.missDistance.explanation).not.toMatch(/Earth's cent(er|re)/i);
+  });
+
+  it("uses American spelling in all explanations", () => {
+    for (const term of TERM_LIST) {
+      expect(term.explanation).not.toMatch(
+        /\b(kilometres|centre|neighbourhood)\b/i
+      );
+    }
   });
 });
 

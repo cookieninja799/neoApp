@@ -33,7 +33,7 @@ export const TERMS: Readonly<Record<TermId, TermContent>> = {
     id: "missDistance",
     label: "Miss distance",
     explanation:
-      "How far a NEO is from Earth at its Close approach, reported in lunar distances and kilometres.",
+      "How far a NEO is from Earth at its Close approach, reported in lunar distances and kilometers.",
     url: "https://cneos.jpl.nasa.gov/ca/neo_ca_info.html",
     linkLabel: "NASA CNEOS: Close-Approach Data & Uncertainties",
   },
@@ -41,7 +41,7 @@ export const TERMS: Readonly<Record<TermId, TermContent>> = {
     id: "closeApproach",
     label: "Close approach",
     explanation:
-      "The moment a NEO passes nearest to Earth on a given pass, described by its Miss distance and speed. Astronomically close passages are still often millions of kilometres away.",
+      "The moment a NEO passes nearest to Earth on a given pass, described by its Miss distance and speed. Astronomically close passages are still often millions of kilometers away.",
     url: "https://cneos.jpl.nasa.gov/ca/neo_ca_intro.html",
     linkLabel: "NASA CNEOS: NEO Earth Close Approaches",
   },
