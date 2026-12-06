@@ -1717,7 +1717,7 @@ describe('dispatch: git access for an agy agent in a linked worktree', () => {
   );
 
   it('allows read-only the worktree .git file and the common git dir, and read-write only what a commit or fetch writes', () => {
-    expect(agyWorktreeGitRules(WT, GITDIR, COMMON, () => true).allow).toEqual([
+    expect(agyWorktreeGitRules(WT, GITDIR, COMMON)).toEqual([
       `read_file(${WT}/.git)`,
       `read_file(${COMMON})`,
       `write_file(${GITDIR})`,
@@ -1730,23 +1730,13 @@ describe('dispatch: git access for an agy agent in a linked worktree', () => {
   });
 
   it('never allows writing the common git dir itself (config, hooks), the home directory, or a glob', () => {
-    const allow = agyWorktreeGitRules(WT, GITDIR, COMMON, () => true).allow;
+    const allow = agyWorktreeGitRules(WT, GITDIR, COMMON);
     expect(allow).not.toContain(`write_file(${COMMON})`);
     expect(allow).not.toContain(`write_file(${COMMON}/hooks)`);
     for (const rule of allow) {
       expect(rule).not.toMatch(/[*~]/);
       expect(rule).toMatch(/^(read|write)_file\(\//);
     }
-  });
-
-  it('skips paths that do not exist', () => {
-    const only = new Set([`${WT}/.git`, COMMON, GITDIR, `${COMMON}/objects`]);
-    expect(agyWorktreeGitRules(WT, GITDIR, COMMON, (p) => only.has(p)).allow).toEqual([
-      `read_file(${WT}/.git)`,
-      `read_file(${COMMON})`,
-      `write_file(${GITDIR})`,
-      `write_file(${COMMON}/objects)`,
-    ]);
   });
 
   it('appends the rules and keeps the deny rules and the sandbox switch', () => {
@@ -1758,33 +1748,85 @@ describe('dispatch: git access for an agy agent in a linked worktree', () => {
 
   describe('against a real worktree layout', () => {
     let dir: string;
+    let common: string;
+    let realCommon: string;
+    const wt = (n: string) => path.join(dir, n);
+    const mkWt = (name: string, gitFileText: string) => {
+      fs.mkdirSync(wt(name));
+      fs.writeFileSync(path.join(wt(name), '.git'), gitFileText);
+    };
     beforeAll(() => {
       dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-wt-'));
-      const common = path.join(dir, 'main', '.git');
-      for (const sub of ['worktrees/wt', 'objects', 'refs/heads', 'refs/remotes', 'logs/refs/heads']) {
+      common = path.join(dir, 'main', '.git');
+      for (const sub of ['worktrees/wt', 'worktrees/other', 'objects', 'refs/heads', 'refs/remotes']) {
         fs.mkdirSync(path.join(common, sub), { recursive: true });
       }
-      fs.mkdirSync(path.join(dir, 'wt'));
-      fs.writeFileSync(path.join(dir, 'wt', '.git'), `gitdir: ${common}/worktrees/wt\n`);
-      fs.mkdirSync(path.join(dir, 'plain', '.git'), { recursive: true });
+      realCommon = fs.realpathSync(common);
+      mkWt('wt', `gitdir: ${common}/worktrees/wt\n`);
+      mkWt('relative', 'gitdir: ../main/.git/worktrees/other\n');
+      fs.mkdirSync(path.join(wt('plain'), '.git'), { recursive: true });
+      fs.mkdirSync(path.join(dir, 'outside', 'worktrees', 'x'), { recursive: true });
+      mkWt('outside-abs', `gitdir: ${dir}/outside\n`);
+      mkWt('dotdot', `gitdir: ${common}/worktrees/../../outside\n`);
+      mkWt('ssh', 'gitdir: /home/user/.ssh\n');
+      // a child of worktrees/ that is a symlink to somewhere outside
+      fs.symlinkSync(path.join(dir, 'outside', 'worktrees', 'x'), path.join(common, 'worktrees', 'linked'));
+      mkWt('symlinked-gitdir', `gitdir: ${common}/worktrees/linked\n`);
+      // a .git that is a symlink to a good .git file
+      fs.mkdirSync(wt('symlinked-dotgit'));
+      fs.symlinkSync(path.join(wt('wt'), '.git'), path.join(wt('symlinked-dotgit'), '.git'));
     });
     afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-    it('reads the gitdir from the .git file, and returns nothing for a normal checkout or no .git', () => {
-      expect(readWorktreeGitDir(path.join(dir, 'wt'))).toBe(path.join(dir, 'main', '.git', 'worktrees', 'wt'));
-      expect(readWorktreeGitDir(path.join(dir, 'plain'))).toBeUndefined();
-      expect(readWorktreeGitDir(path.join(dir, 'missing'))).toBeUndefined();
+    it('reads and validates the gitdir, and returns nothing for a normal checkout or no .git', () => {
+      expect(readWorktreeGitDir(wt('wt'))).toEqual({ gitDir: path.join(realCommon, 'worktrees', 'wt'), commonDir: realCommon });
+      expect(readWorktreeGitDir(wt('relative'))).toEqual({ gitDir: path.join(realCommon, 'worktrees', 'other'), commonDir: realCommon });
+      expect(readWorktreeGitDir(wt('plain'))).toBeUndefined();
+      expect(readWorktreeGitDir(wt('missing'))).toBeUndefined();
     });
 
-    it('adds the rules for a worktree and leaves the profile alone for a normal checkout', () => {
-      const common = path.join(dir, 'main', '.git');
-      const wt = path.join(dir, 'wt');
-      const out = JSON.parse(agySettingsForCwd(resolved, wt, common));
-      expect(out.permissions.allow).toContain(`read_file(${wt}/.git)`);
-      expect(out.permissions.allow).toContain(`write_file(${common}/worktrees/wt)`);
-      expect(out.permissions.allow).not.toContain(`write_file(${common}/refs/remotes)`);
-      expect(out.permissions.deny).toEqual(['read_file(/home/u/x)']);
-      expect(agySettingsForCwd(resolved, path.join(dir, 'plain'), common)).toBe(resolved);
+    for (const name of ['outside-abs', 'dotdot', 'ssh', 'symlinked-gitdir', 'symlinked-dotgit']) {
+      it(`refuses ${name}: a reason, no rules, one warning`, () => {
+        const r = readWorktreeGitDir(wt(name));
+        expect(r).toEqual({ reason: expect.any(String) });
+        const warnings: string[] = [];
+        expect(agySettingsForCwd(resolved, wt(name), (m) => warnings.push(m))).toBeUndefined();
+        expect(warnings).toHaveLength(1);
+        expect(warnings[0]).toContain((r as { reason: string }).reason);
+      });
+    }
+
+    it('adds the rules for a worktree, names the file by the gitdir, creates the missing git dirs, and leaves a normal checkout alone', () => {
+      const warnings: string[] = [];
+      const out = agySettingsForCwd(resolved, wt('wt'), (m) => warnings.push(m));
+      const profile = JSON.parse(out!.settings);
+      expect(out!.name).toBe('wt');
+      expect(profile.permissions.allow).toContain(`read_file(${wt('wt')}/.git)`);
+      expect(profile.permissions.allow).toContain(`write_file(${realCommon}/worktrees/wt)`);
+      expect(profile.permissions.allow).toContain(`write_file(${realCommon}/logs/refs/heads)`);
+      expect(profile.permissions.allow).toContain(`write_file(${realCommon}/logs/refs/remotes)`);
+      expect(profile.permissions.deny).toEqual(['read_file(/home/u/x)']);
+      expect(fs.statSync(path.join(realCommon, 'logs', 'refs', 'heads')).isDirectory()).toBe(true);
+      expect(warnings).toEqual([]);
+      expect(agySettingsForCwd(resolved, wt('plain'))).toBeUndefined();
+    });
+
+    it('creates nothing outside the common git dir', () => {
+      expect(fs.existsSync(path.join(dir, 'outside', 'logs'))).toBe(false);
+      expect(fs.existsSync(path.join(dir, 'logs'))).toBe(false);
+    });
+
+    it('two worktrees with the same directory name get different file names', () => {
+      fs.mkdirSync(path.join(common, 'worktrees', 'app'), { recursive: true });
+      fs.mkdirSync(path.join(common, 'worktrees', 'app1'), { recursive: true });
+      for (const [parent, g] of [['a', 'app'], ['b', 'app1']]) {
+        fs.mkdirSync(path.join(dir, parent, 'app'), { recursive: true });
+        fs.writeFileSync(path.join(dir, parent, 'app', '.git'), `gitdir: ${common}/worktrees/${g}\n`);
+      }
+      const a = agySettingsForCwd(resolved, path.join(dir, 'a', 'app'));
+      const b = agySettingsForCwd(resolved, path.join(dir, 'b', 'app'));
+      expect(a!.name).toBe('app');
+      expect(b!.name).toBe('app1');
     });
   });
 

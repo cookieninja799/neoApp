@@ -133,40 +133,61 @@ export function resolveAgySettings(profileText: string, home: string): string {
  *
  * Read-only: the worktree's `.git` file and the whole common git dir (config, hooks, packed-refs stay unwritable).
  * Read-write, only what a commit or fetch writes: this worktree's own admin dir (HEAD, index, FETCH_HEAD, logs),
- * `objects`, `refs/heads`, `refs/remotes` and their reflogs. Entries that do not exist are skipped (a rule for a missing
- * path may stop the sandbox starting).
+ * `objects`, `refs/heads`, `refs/remotes` (kept on purpose: `./wf preflight` fetches) and their reflogs.
+ * Pure: the caller makes the directories (`agySettingsForCwd`), since a rule for a missing path may stop the sandbox starting.
  */
-export function agyWorktreeGitRules(
-  worktreeCwd: string,
-  gitDir: string,
-  commonDir: string,
-  exists: (p: string) => boolean = fs.existsSync,
-): { allow: string[] } {
-  const read = [path.join(worktreeCwd, '.git'), commonDir];
-  const write = [
-    gitDir,
-    path.join(commonDir, 'objects'),
-    path.join(commonDir, 'refs', 'heads'),
-    path.join(commonDir, 'refs', 'remotes'),
-    path.join(commonDir, 'logs', 'refs', 'heads'),
-    path.join(commonDir, 'logs', 'refs', 'remotes'),
+export function agyWorktreeGitRules(worktreeCwd: string, gitDir: string, commonDir: string): string[] {
+  return [
+    `read_file(${path.join(worktreeCwd, '.git')})`,
+    `read_file(${commonDir})`,
+    `write_file(${gitDir})`,
+    ...AGY_COMMON_GIT_WRITE_DIRS.map((sub) => `write_file(${path.join(commonDir, sub)})`),
   ];
-  return {
-    allow: [
-      ...read.filter(exists).map((p) => `read_file(${p})`),
-      ...write.filter(exists).map((p) => `write_file(${p})`),
-    ],
-  };
 }
 
-/** Where a worktree's git admin dir is: the `gitdir:` line of its `.git` file. Undefined for a normal checkout (`.git` is a directory) or no `.git`. */
-export function readWorktreeGitDir(worktreeCwd: string): string | undefined {
+/** The directories inside the common git dir that the write rules name; made if missing, never anything else. */
+const AGY_COMMON_GIT_WRITE_DIRS = ['objects', 'refs/heads', 'refs/remotes', 'logs/refs/heads', 'logs/refs/remotes'];
+
+/**
+ * A linked worktree's validated git dirs, both realpath'd: its `.git` must be a regular file (not a symlink) whose
+ * `gitdir:` target is a direct child of `<common>/worktrees/`, where `<common>` is the directory holding that
+ * `worktrees` directory. Undefined for a normal checkout (`.git` is a directory) or no `.git`; `{ reason }` when the
+ * file is there but fails a check, so the caller adds no rules.
+ */
+export function readWorktreeGitDir(
+  worktreeCwd: string,
+): { gitDir: string; commonDir: string } | { reason: string } | undefined {
+  const dotGit = path.join(worktreeCwd, '.git');
+  let stat: fs.Stats;
   try {
-    const text = fs.readFileSync(path.join(worktreeCwd, '.git'), 'utf8');
-    const m = /^gitdir:\s*(.+?)\s*$/m.exec(text);
-    return m ? path.resolve(worktreeCwd, m[1]) : undefined;
+    stat = fs.lstatSync(dotGit);
   } catch {
     return undefined;
+  }
+  if (stat.isDirectory()) return undefined;
+  if (stat.isSymbolicLink()) return { reason: `${dotGit} is a symlink` };
+  if (!stat.isFile()) return { reason: `${dotGit} is not a regular file` };
+  let text: string;
+  try {
+    text = fs.readFileSync(dotGit, 'utf8');
+  } catch {
+    return { reason: `${dotGit} cannot be read` };
+  }
+  const m = /^gitdir:\s*(.+?)\s*$/m.exec(text);
+  if (!m) return { reason: `${dotGit} has no gitdir: line` };
+  const target = path.resolve(worktreeCwd, m[1]);
+  if (path.basename(path.dirname(target)) !== 'worktrees') {
+    return { reason: `gitdir ${target} is not inside a worktrees directory` };
+  }
+  try {
+    const realCommon = fs.realpathSync(path.dirname(path.dirname(target)));
+    const realGitDir = fs.realpathSync(target);
+    if (path.dirname(realGitDir) !== path.join(realCommon, 'worktrees')) {
+      return { reason: `gitdir ${target} resolves outside ${path.join(realCommon, 'worktrees')}` };
+    }
+    return { gitDir: realGitDir, commonDir: realCommon };
+  } catch {
+    return { reason: `gitdir ${target} does not exist` };
   }
 }
 
@@ -180,16 +201,28 @@ export function addAgyAllowRules(profileText: string, rules: readonly string[]):
   return `${JSON.stringify(profile, null, 2)}\n`;
 }
 
-/** The resolved profile for an agent starting in `cwd`: in a linked worktree, plus that worktree's git rules; otherwise unchanged. */
+/**
+ * The profile for an agent starting in `cwd` when `cwd` is a validated linked worktree: the resolved profile plus that
+ * worktree's git rules, and `name` (the gitdir's basename, unique under `.git/worktrees/`) to name the file by. Makes
+ * the missing directories inside the common git dir that the rules name. Undefined (use the shared profile) for a
+ * normal checkout, and, after one warning line, for a worktree that fails validation.
+ */
 export function agySettingsForCwd(
   resolvedProfile: string,
   cwd: string,
-  commonDir: string,
-  exists: (p: string) => boolean = fs.existsSync,
-): string {
-  const gitDir = readWorktreeGitDir(cwd);
-  if (!gitDir) return resolvedProfile;
-  return addAgyAllowRules(resolvedProfile, agyWorktreeGitRules(cwd, gitDir, commonDir, exists).allow);
+  warn: (line: string) => void = (line) => console.error(line),
+): { settings: string; name: string } | undefined {
+  const found = readWorktreeGitDir(cwd);
+  if (!found) return undefined;
+  if ('reason' in found) {
+    warn(`dispatch: no git allow rules for the agy agent in ${cwd}: ${found.reason}; using the shared profile`);
+    return undefined;
+  }
+  for (const sub of AGY_COMMON_GIT_WRITE_DIRS) fs.mkdirSync(path.join(found.commonDir, sub), { recursive: true });
+  return {
+    settings: addAgyAllowRules(resolvedProfile, agyWorktreeGitRules(cwd, found.gitDir, found.commonDir)),
+    name: path.basename(found.gitDir),
+  };
 }
 
 const EFFORT_SUFFIX = /-(low|medium|high|xhigh|max)$/;

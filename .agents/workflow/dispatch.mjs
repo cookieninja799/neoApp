@@ -130,10 +130,10 @@ if (selectedRole.kind === 'agy' && !parsed.resume) {
     agySettingsPath = path.join(commonDir, 'dispatch-agy-settings.json');
     fs.writeFileSync(agySettingsPath, resolved);
     agySettingsFor = (cwd) => {
-      const text = agySettingsForCwd(resolved, cwd, commonDir);
-      if (text === resolved) return agySettingsPath;
-      const file = path.join(commonDir, `dispatch-agy-settings-${path.basename(cwd)}.json`);
-      fs.writeFileSync(file, text);
+      const found = agySettingsForCwd(resolved, cwd);
+      if (!found) return agySettingsPath;
+      const file = path.join(commonDir, `dispatch-agy-settings-${found.name}.json`);
+      fs.writeFileSync(file, found.settings);
       return file;
     };
   } catch (error) {
