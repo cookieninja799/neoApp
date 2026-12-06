@@ -467,4 +467,32 @@ describe("fetchNeoDay", () => {
     expect(signalAborted).toBe(true);
     expect(JSON.stringify(result)).not.toContain(TEST_KEY);
   });
+
+  it("returns a timeout error with signal aborted when response.json() never resolves", async () => {
+    let signalAborted = false;
+    const hungJsonFetch: typeof fetch = async (_input, init) => {
+      init?.signal?.addEventListener("abort", () => {
+        signalAborted = true;
+      });
+      return {
+        ok: true,
+        status: 200,
+        json: () => new Promise<unknown>(() => {}),
+      } as Response;
+    };
+
+    const result = await fetchNeoDay({
+      apiKey: TEST_KEY,
+      fetchImpl: hungJsonFetch,
+      now: () => new Date("2026-12-06T12:00:00.000Z"),
+      timeoutMs: 25,
+    });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe("timeout");
+    }
+    expect(signalAborted).toBe(true);
+    expect(JSON.stringify(result)).not.toContain(TEST_KEY);
+  });
 });

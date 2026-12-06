@@ -33,6 +33,7 @@ export interface NeoDayLoaderOptions {
   now?: () => Date;
   store?: NeoDayStore;
   snapshot?: NeoDay | null;
+  logError?: (message: string) => void;
 }
 
 interface CacheEntry {
@@ -57,9 +58,12 @@ export function createNeoDayLoader(
   const store = options.store ?? createInMemoryNeoDayStore();
   const snapshot =
     options.snapshot === undefined ? getSnapshotNeoDay() : options.snapshot;
+  const logError =
+    options.logError ?? ((message: string) => console.error(message));
 
   let cached: CacheEntry | null = null;
   let inFlight: InFlightEntry | null = null;
+  let loggedMissingApiKey = false;
 
   return async function loadNeoDay(): Promise<NeoDayResult> {
     const nowDate = now();
@@ -94,6 +98,13 @@ export function createNeoDayLoader(
           // Best-effort persistence: a live day still returns even if the store write fails.
         }
         return result;
+      }
+
+      if (result.error.code === "missing-api-key" && !loggedMissingApiKey) {
+        loggedMissingApiKey = true;
+        logError(
+          "NASA_API_KEY is not set; serving fallback NEO day data instead of live NASA NeoWs responses."
+        );
       }
 
       let storedDay: NeoDay | null = null;

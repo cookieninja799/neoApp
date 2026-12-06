@@ -366,5 +366,46 @@ describe("createNeoDayLoader (server page loader & cache)", () => {
       expect(first.ok && first.day.source).toBe("snapshot");
       expect(second.ok && second.day.source).toBe("live");
     });
+
+    it("logs once naming NASA_API_KEY when missing, and does not log on HTTP failure or timeout", async () => {
+      const missingKeyLogs: string[] = [];
+      const loadMissingKey = createNeoDayLoader({
+        apiKey: () => "   ",
+        fetchImpl: async () => makeJsonResponse(fixture20261206),
+        now: () => TODAY,
+        store: createInMemoryNeoDayStore(),
+        logError: (message) => missingKeyLogs.push(message),
+      });
+
+      const first = await loadMissingKey();
+      const second = await loadMissingKey();
+
+      expect(first.ok && first.day.source).toBe("snapshot");
+      expect(second.ok && second.day.source).toBe("snapshot");
+      expect(missingKeyLogs).toHaveLength(1);
+      expect(missingKeyLogs[0]).toContain("NASA_API_KEY");
+
+      const outageLogs: string[] = [];
+      const loadHttpError = createNeoDayLoader({
+        apiKey: () => TEST_KEY,
+        fetchImpl: async () => new Response("down", { status: 503 }),
+        now: () => TODAY,
+        store: createInMemoryNeoDayStore(),
+        logError: (message) => outageLogs.push(message),
+      });
+      await loadHttpError();
+
+      const loadTimeout = createNeoDayLoader({
+        apiKey: () => TEST_KEY,
+        fetchImpl: () => new Promise<Response>(() => {}),
+        now: () => TODAY,
+        timeoutMs: 20,
+        store: createInMemoryNeoDayStore(),
+        logError: (message) => outageLogs.push(message),
+      });
+      await loadTimeout();
+
+      expect(outageLogs).toEqual([]);
+    });
   });
 });
