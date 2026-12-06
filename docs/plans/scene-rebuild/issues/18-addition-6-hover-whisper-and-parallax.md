@@ -8,7 +8,7 @@ Hovering a NEO on desktop softly brightens its path arc and shows a small floati
 
 Spec sections: Slice 4 ("Pointer hover whisper and subtle parallax"), Slice 5 ("Pointer hover whisper pill"), Slice 6 (on phones and reduced motion), Story 40, Principles 1, 3, 5.
 
-**Blocked by:** 10, 11, 12.
+**Blocked by:** 10, 11, 12, connected-system 04.
 
 **Stops at:** None.
 
@@ -29,3 +29,5 @@ Spec sections: Slice 4 ("Pointer hover whisper and subtle parallax"), Slice 5 ("
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-06 (connected-system overtakes): hover targets are screen-space markers; the path arc it brightens is a straight true-speed path or a short drawn line (connected-system 09's trail); parallax moves the camera-attached sky.

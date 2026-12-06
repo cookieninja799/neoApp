@@ -22,10 +22,12 @@ Spec sections: Slice 4 ("Ride-along camera"), Slice 5 ("Ride-along trigger and H
 
 **Size:** S to M.
 
-**Status:** ready-for-agent
+**Status:** wontfix (superseded 2026-12-06 by connected-system 07)
 
 - [ ] Tests first: the pure part, the vantage point for a NEO (position and look-at target from its Scene values) is a function tested for finiteness and for looking toward Earth for any NEO; seen failing before it exists.
 - [ ] Runtime check, screenshots: ride along from the panel, `Esc` and "Back to Earth" both return; the pill shows `NASA` numbers and the `drawn` credit; phone width and reduced motion behave as described. The builder says what was not seen.
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- Superseded 2026-12-06 by connected-system 07 (the view from a NEO); the pill, the exits and the reduced-motion rule carry over. Reopen as filed only if the user's verdict on the prototype is that the NEO view does not work (the user kept all three moments, spec question 1, so this stands closed).

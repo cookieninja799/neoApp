@@ -12,6 +12,8 @@ Written 2026-12-06 by the chief of staff's spec writer, from the vision grilling
 
 Written 2026-12-06 (`to-tickets`), from the slices in "Order and dependencies". Tickets 13 to 20 are the eight additions (1 to 8 in [amped.md](amped.md)), one each, so each can be built, judged and dropped alone; additions 9 to 13 of amped.md are held and have no ticket. Ticket 21 (slice 7) is meant to be built last.
 
+Compressed distances are now a named mode; see `docs/plans/connected-system/spec.md`. Tickets 13, 20 and 22 are closed (`wontfix`) into that plan's tickets 07, 10, and 05 and 10; they are not deleted.
+
 | # | Ticket | Blocked by | Status |
 |---|---|---|---|
 | 01 | [Upgrade to Next 16, React 19 and ESLint 9, with a test runner](issues/01-upgrade-next-react-eslint-test-runner.md) | - | done |
@@ -26,16 +28,16 @@ Written 2026-12-06 (`to-tickets`), from the slices in "Order and dependencies". 
 | 10 | [The Scene is the page: full-screen layout, title, date, legend](issues/10-full-screen-scene-page-overlays.md) | 05, 07, 09 | done |
 | 11 | [Tap a NEO: the panel with its true numbers and terms](issues/11-neo-panel-true-numbers.md) | 07, 08, 10 | done |
 | 12 | [Phone Scene and reduced-motion Scene](issues/12-phone-scene-and-reduced-motion.md) | 10, 11 | ready-for-agent |
-| 13 | [Addition 1: Ride-along camera](issues/13-addition-1-ride-along-camera.md) | 11, 12 | ready-for-agent |
-| 14 | [Addition 2: 24-hour Close approach scrubber](issues/14-addition-2-24-hour-close-approach-scrubber.md) | 03, 10, 12 | ready-for-agent |
+| 13 | [Addition 1: Ride-along camera](issues/13-addition-1-ride-along-camera.md) | 11, 12 | wontfix |
+| 14 | [Addition 2: 24-hour Close approach scrubber](issues/14-addition-2-24-hour-close-approach-scrubber.md) | 03, 10, 12, connected-system 01 | ready-for-agent |
 | 15 | [Addition 3: Shareable postcard](issues/15-addition-3-shareable-postcard.md) | 11, 12 | ready-for-agent |
 | 16 | [Addition 4: Interactive size comparison stage](issues/16-addition-4-size-comparison-stage.md) | 11, 12 | ready-for-agent |
 | 17 | [Addition 5: Daily sky signature and factual caption](issues/17-addition-5-daily-sky-signature.md) | 10, 12 | ready-for-agent |
-| 18 | [Addition 6: Pointer hover whisper and starfield parallax](issues/18-addition-6-hover-whisper-and-parallax.md) | 10, 11, 12 | ready-for-agent |
-| 19 | [Addition 7: Guided Highlight Tour](issues/19-addition-7-tour-today.md) | 11, 12, 13 | ready-for-agent |
-| 20 | [Addition 8: True-scale reality check](issues/20-addition-8-true-scale-toggle.md) | 10, 12 | ready-for-agent |
+| 18 | [Addition 6: Pointer hover whisper and starfield parallax](issues/18-addition-6-hover-whisper-and-parallax.md) | 10, 11, 12, connected-system 04 | ready-for-agent |
+| 19 | [Addition 7: Guided Highlight Tour](issues/19-addition-7-tour-today.md) | 11, 12, connected-system 05, connected-system 07 | ready-for-agent |
+| 20 | [Addition 8: True-scale reality check](issues/20-addition-8-true-scale-toggle.md) | 10, 12 | wontfix |
 | 21 | [Clean-up, metadata and README](issues/21-clean-up-metadata-readme.md) | 12 | ready-for-agent |
-| 22 | [Earth's size in the default view](issues/22-earth-size-in-the-default-view.md) | 10 | needs-info |
+| 22 | [Earth's size in the default view](issues/22-earth-size-in-the-default-view.md) | 10 | wontfix |
 
 ## Problem Statement
 

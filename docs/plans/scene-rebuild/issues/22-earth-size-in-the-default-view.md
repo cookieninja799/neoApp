@@ -28,9 +28,9 @@ Spec sections: Slice 4 (compressed distances, Earth and the Moon's orbit), Slice
 
 **Size:** S to M.
 
-**Status:** needs-info
+**Status:** wontfix (superseded 2026-12-06 by connected-system 05 and 10)
 
-- Open question (user): (2026-12-06, from the chief of staff) How big should Earth be when the page opens? Proposed: Earth's width is at least 15% of the screen's shorter side, so about 120 px on a 1280 by 800 screen and about 59 px on a 390 by 844 phone, with every NEO of the day and the whole Moon's orbit still in view. For comparison it is about 6% on desktop today and about 14% on the phone; before the camera fit it was about 9% on desktop. Recommended: 15%. (The ticket's minimum Earth diameter share; the builder reads the number from the answer, and if 15% cannot be reached without a NEO or the Moon's orbit leaving the frame, reports the largest share that holds.)
+- Answered (user, 2026-12-06, via connected-system question 4, "Compressed, Earth 15%+"): Earth's width is at least 15% of the shorter side in the compressed overview, with every NEO and the Moon's orbit in frame; the number moved to connected-system 10. The question as asked: (2026-12-06, from the chief of staff) How big should Earth be when the page opens? Proposed: Earth's width is at least 15% of the screen's shorter side, so about 120 px on a 1280 by 800 screen and about 59 px on a 390 by 844 phone, with every NEO of the day and the whole Moon's orbit still in view. For comparison it is about 6% on desktop today and about 14% on the phone; before the camera fit it was about 9% on desktop. Recommended: 15%. (The ticket's minimum Earth diameter share; the builder reads the number from the answer, and if 15% cannot be reached without a NEO or the Moon's orbit leaving the frame, reports the largest share that holds.)
 - [ ] Tests first: a pure test on the values and camera fit that, for a day with the farthest NEO the data allows and for a day with only near NEOs, at a desktop aspect and a phone aspect, projects Earth's drawn diameter and every NEO and the Moon's orbit into the viewport, and asserts that Earth's diameter is at least the confirmed share of the shorter side and that every NEO and the whole Moon's orbit are inside the frame; seen failing before the change.
 - [ ] Earth's diameter share is stated in the report for both widths, measured from the screenshots, next to the numbers above.
 - [ ] Runtime check with browser screenshots at 1280x800 and 390x844: Earth clearly the subject, every NEO of the day and the Moon's orbit in frame, the title, date and legend overlays not covering Earth. The builder says what was not seen.
@@ -38,3 +38,5 @@ Spec sections: Slice 4 (compressed distances, Earth and the Moon's orbit), Slice
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- Superseded 2026-12-06 by connected-system 05 (the opening frame, where Earth is large) and 10 (the compressed overview, with this ticket's projection test and its 15% share). Reason: Earth at 15% with every NEO in frame is impossible in true proportion.

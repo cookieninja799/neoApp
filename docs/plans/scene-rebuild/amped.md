@@ -1,6 +1,6 @@
 # Scene rebuild: amped-up additions
 
-> **User pick (2026-12-06):** Additions 1 to 8 are in (woven into [spec.md](spec.md)); additions 9 to 13 are held for a second round, to be judged once the Scene exists.
+> **User pick (2026-12-06):** Additions 1 to 8 are in (woven into [spec.md](spec.md)); additions 9 to 13 are held for a second round, to be judged once the Scene exists. Additions 12 and 13 (rocky shapes with trails; bloom and glow on desktop) were picked 2026-12-06 (connected-system question 5) and are built by connected-system 09 and 08.
 
 Proposals to turn the plain Scene rebuild ([spec.md](spec.md)) into a showpiece people play with and send to a friend. Written 2026-12-06 against `docs/VISION.md`, `GLOSSARY.md`, and the user's decisions in `docs/agents/wiki/scene-rebuild-decisions.md`.
 

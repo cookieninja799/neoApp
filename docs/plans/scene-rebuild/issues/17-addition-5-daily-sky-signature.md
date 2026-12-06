@@ -29,3 +29,5 @@ Spec sections: Slice 4 ("Daily sky signature and calm palette"), Slice 5 ("Daily
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-06 (connected-system overtakes): wire the sky tint and Earth's rim through one prop or uniform so connected-system 04 and 08 can keep it (08 provides the hook). The pure functions are independent of the layout. The caption's example ("closest passes inside the Moon's orbit at 0.72 lunar distances") stays true in true proportion.

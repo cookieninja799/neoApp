@@ -32,3 +32,5 @@ Spec sections: Slice 7 (all), Stories 30 to 34, Further Notes (the history note:
 ## Comments
 
 - Ticket 10 already replaced the page title and description in `src/app/layout.tsx` (from "Create Next App"); check them here (and add Open Graph metadata if cheap) instead of redoing them.
+
+- 2026-12-06 (connected-system overtakes): describe true proportion by default and the compressed view as a named mode (the README's "distances compressed" line changes), and take the screenshots of the new Scene, not the prototype.

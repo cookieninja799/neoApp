@@ -4,11 +4,11 @@ Parent spec: [../spec.md](../spec.md). Addition 7 in [../amped.md](../amped.md);
 
 ## What to build
 
-A "Tour today" pill starts a three-stop tour of the closest (lowest Miss distance), largest (highest midpoint estimated diameter) and fastest (highest relative speed) NEOs, with Next and Stop controls and one calm factual sentence per stop (numbers tagged `NASA`; never "most dangerous"), then returns to the Earth-and-Moon overview. It reuses ticket 13's camera-glide helper. Ties break by id; one NEO holding two titles is shown once with both. Zero NEOs: no tour button. Phone: compact Next/Stop above the sheet. Reduced motion: never auto-advances, never glides; each Next cuts to a still view.
+A "Tour today" pill starts a three-stop tour of the closest (lowest Miss distance), largest (highest midpoint estimated diameter) and fastest (highest relative speed) NEOs, with Next and Stop controls and one calm factual sentence per stop (numbers tagged `NASA`; never "most dangerous"), then returns to the Earth-and-Moon overview. It travels along the camera track (connected-system 05) and uses the view from a NEO (connected-system 07). Ties break by id; one NEO holding two titles is shown once with both. Zero NEOs: no tour button. Phone: compact Next/Stop above the sheet. Reduced motion: never auto-advances, never glides; each Next cuts to a still view.
 
 Spec sections: Slice 4 ("Guided 3-stop Highlight Tour"), Slice 5 ("Highlight Tour controls"), Slice 6 (on phones and reduced motion), Story 41, Principles 4, 5.
 
-**Blocked by:** 13 (the glide helper), 11, 12.
+**Blocked by:** 11, 12, connected-system 05, connected-system 07.
 
 **Stops at:** None.
 
@@ -16,7 +16,7 @@ Spec sections: Slice 4 ("Guided 3-stop Highlight Tour"), Slice 5 ("Highlight Tou
 
 **Removes:** Nothing.
 
-**One-way door:** no. Can be dropped alone; it must come out before 13 if both are dropped.
+**One-way door:** no. Can be dropped alone; it must come out before connected-system 07 if both are dropped.
 
 **Builder fit:** narrow for the selector, broad for the controls. Standard row or above.
 
@@ -29,3 +29,5 @@ Spec sections: Slice 4 ("Guided 3-stop Highlight Tour"), Slice 5 ("Highlight Tou
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-06 (connected-system overtakes): the tour is a scripted trip along the track: Earth, then the closest, largest and fastest NEOs' views (or stops), then Today. The pure highlight selector, its tie and dedupe rules, the caption rules and the reduced-motion rule are unchanged.

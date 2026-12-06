@@ -30,3 +30,5 @@ Spec sections: Slice 4 ("On-demand frame capture"), Slice 5 ("Shareable postcard
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-06 (connected-system overtakes): a true-proportion overview of a far day is nearly black, so the postcard includes the readout line (camera distance and light time) and the distance mode label ("compressed" when it is), as well as the usual lines.

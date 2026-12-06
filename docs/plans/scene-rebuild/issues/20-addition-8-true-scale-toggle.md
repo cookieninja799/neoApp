@@ -22,10 +22,12 @@ Spec sections: Slice 4 ("True-scale reality check layout"), Slice 5 ("True-scale
 
 **Size:** S to M.
 
-**Status:** ready-for-agent
+**Status:** wontfix (superseded 2026-12-06 by connected-system 01 and 10)
 
 - [ ] Tests first: the pure true-scale layout curve keeps Earth's radius at its real ratio to the Moon ring, maps a NEO at x lunar distances to x times the ring radius, keeps extreme values (zero, very large) finite; seen failing before it exists.
 - [ ] Runtime check, screenshots of compressed and true-scale views of the same day, and phone width; reduced motion switches instantly.
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- Superseded 2026-12-06 by connected-system 01 (the true layout and its tests) and 10 (the control, reversed as "Distances: true / compressed"). The toggle's job is now the desktop default; the pure curve test moved to 01, the smooth interpolation and the reduced-motion instant switch to 10.
