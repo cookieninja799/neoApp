@@ -141,3 +141,17 @@ Models: coordinator claude sonnet (pane `pc-coord2`, `supervised`; `pc-coord` to
 **For the user.** The HUD covers the rock's lower edge. On the phone the Distances control highlights Compressed while the legend and the NEO view are in true proportion (ticket 10's control shows at NEO views). The legend overlaps the stop buttons on the phone (ticket 16).
 
 **Merge danger.** Not a one-way door: `git revert 32c104a` undoes it. Blast radius: the NEO panel button, the camera at a NEO and its HUD on `/`.
+
+## 2026-12-06: ticket 06, the light ruler, landed
+
+Landed on `master` at `e22d162` (builder `e8dc65d`, rebased as `9e73c59`) and pushed, at 9:22 PM EST, on the user's yes at 20:18 EST. Status `done`.
+
+Models: coordinator Claude Sonnet 5.5 (pane `pc-coord2`, `supervised`), builder Claude Sonnet (pane `cs06`), spec review agy gemini-4-hydrogen-medium, standards review agy gemini-4-hydrogen-medium, Google reading an Anthropic build.
+
+**Summary.** The light ruler on the track: rates, clock, light pulse, ring labels and arrival markers (`ruler.ts`, `copy.ruler.ts`, `rulerController.ts` and the ruler UI). The ruler stands down in a NEO view.
+
+**Evidence.** Baseline: the three new test files (`ruler.test.ts`, `copy.ruler.test.ts`, `rulerController.test.ts`) fail on `master` and pass on the branch. `./wf check` green on the land branch: 389 tests, build ok. Reviews: spec 1 deviation, non-blocking (`sceneStore.playbackRate` is not used; the builder kept its own multiple because `trackController` divides stop-to-stop move durations by it); standards 0 blocking, non-blocking per-frame allocations and layout reads noted as a later cleanup. The coordinator looked at screenshots at 1280x800 and 390x844 (far fixture day only): the ruler reads fine; one phone defect, the "10 lunar distances" label is overlapped by the "View from a NEO" select (non-blocking, ticket 16's HUD layout). Not shown: the close day, a real phone or GPU.
+
+**For the user.** Builder findings not fixed: on phones the compressed default hides the pulse and labels until True is picked; the phone legend covers the readout stop buttons (ticket 16).
+
+**Merge danger.** Not a one-way door: UI only, none of the one-way doors apply; `git revert e22d162` undoes it. Blast radius: the Scene ruler, readout and HUD on `/`.

@@ -25,7 +25,7 @@ The visitor can run the track at light speed, with a clock, and see how long lig
 
 **Size:** M.
 
-**Status:** done (2026-12-06, on branch connected-system-06, not merged)
+**Status:** done (2026-12-06, landed on master at e22d162)
 
 Files you own: the ruler layer file and `RulerHud.tsx` (the stubs from tickets 04 and 05), `copy.ruler.ts` and its test, and new pure helpers for the ruler in `src/lib/scene/` (for example `ruler.ts` and its test). Do not edit the canvas component, the Scene state module, `track.ts`, `space.ts`, `copy.ts`, `NeoObject.tsx` or `Earth.tsx`. If an arrival marker needs a hook on the NEO marker, mount it from the ruler layer (a label positioned from the NEO's world position), not from `NeoObject.tsx`.
 
