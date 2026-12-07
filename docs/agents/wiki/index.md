@@ -25,6 +25,8 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 - [approval-cards-are-the-users](approval-cards-are-the-users.md): 2026-12-06, the user's yes that a chief of staff does not press an approval or trust card for them, even on their yes.
 
+- [opus-builders-for-larger-tickets](opus-builders-for-larger-tickets.md): 2026-12-06, the user's standing pick of the Opus builder row for larger tickets after a Sonnet-built readout read "Closer than Earth"; what "larger" was read to mean, and why running builders were not swapped.
+
 ## Carried over
 - [carried-over-lessons](carried-over-lessons.md): 2026-12-06, lessons from the repo this workflow was proven in. Leads to check here, not rules.
 
