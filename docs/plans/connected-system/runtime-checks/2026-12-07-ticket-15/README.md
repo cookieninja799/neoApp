@@ -20,6 +20,13 @@ Run on 2026-12-07, local (desktop-2o35kmv), `next dev` on port 3115 from the bra
 - **Pull-back seconds**, from Skip shown to Skip gone (ticket 05's measure, `duration`): desktop far 5.98, desktop close 5.81, phone far 5.39, phone close 5.25. The cap is 6. They are longer than ticket 13's 4.6 to 5.5 because the Earth stop now sits near the track's near end (3.02 against 2.75 Earth radii), so the span from Earth to Today is almost the whole track.
 - No console errors in `shots`.
 
+## Leaving a NEO view (fix round, 2026-12-07)
+
+The spec review asked whether leaving a NEO view folds the NEO view camera's elevation into the drag offset. `neoview` scenario (desktop far): no drag, Today or the Earth stop button, pick the first NEO in "View from a NEO…", wait 5 s, press "Back to Earth", wait 8 s, read the camera. The track's elevation at the Earth stop is 9.2°.
+
+- Before the fix: the camera came back at **−30.8°** (entered from Today) and **−36.7°** (entered from the Earth stop), below the Moon's plane. The NEO view's move back, which places the camera after the track layer each frame, had been read as a drag and clamped to −0.8 rad.
+- After the fix: **9.2°** in both cases (`desktop-far-neoview-from-*-back-to-earth.png`). The `drag` scenario, run again, still keeps a real drag (17.7° at Today, 18.0° above the undragged camera after the scroll).
+
 ## What was not seen
 
 - Nothing ran on a real GPU or in a real browser window: headless software GL only, at a few frames a second. Damping and the ring's fade were read at held clocks, not watched in motion at 60 fps.

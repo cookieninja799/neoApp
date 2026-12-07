@@ -164,6 +164,33 @@ const scenarios = {
       '| sliders', d.afterScroll.slider, n.afterScroll.slider);
   },
 
+  // No drag: enter a NEO view from Today and from the Earth stop, press Back to Earth, and read the
+  // camera's elevation against the track's (the Earth stop's is 0.16 rad, 9.2 degrees).
+  async neoview(browser) {
+    for (const from of ['today', 'earth']) {
+      const { ctx, page } = await open(browser, 'desktop', 'far');
+      await waitSkip(page);
+      await page.locator('[data-testid="skip-opening"]').waitFor({ state: 'detached', timeout: 120000 });
+      await page.waitForTimeout(1500);
+      if (from === 'earth') {
+        await page.getByRole('button', { name: 'Earth', exact: true }).click();
+        await page.waitForTimeout(6000);
+      }
+      const before = { slider: await sliderValue(page), ...(await look(page)) };
+      const picker = page.locator('[data-testid="neo-picker"]');
+      const value = await picker.locator('option').nth(1).getAttribute('value');
+      await picker.selectOption(value);
+      await page.waitForTimeout(5000);
+      const inView = await look(page);
+      await page.locator('[data-testid="neo-view-back"]').click();
+      await page.waitForTimeout(8000);
+      const after = { slider: await sliderValue(page), ...(await look(page)) };
+      await page.screenshot({ path: `${OUT}/desktop-far-neoview-from-${from}-back-to-earth.png` });
+      log('neo view from', from, JSON.stringify({ before: [before.slider, before.elevationDeg], inView: inView.elevationDeg, after: [after.slider, after.dist, after.elevationDeg], trackElevationAtEarthStopDeg: 9.2 }));
+      await ctx.close();
+    }
+  },
+
   // Pull-back seconds, Skip shown to gone (ticket 05's measure).
   async duration(browser) {
     for (const fixture of (process.env.RC_FIXTURES || 'far,close').split(',')) {

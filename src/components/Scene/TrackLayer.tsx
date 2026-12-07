@@ -14,6 +14,7 @@ import { distanceAtTrackPosition } from "@/lib/scene/readout";
 import { sceneStore, type ClosestNeo } from "@/lib/scene/sceneState";
 import type { NeoSpaceValue } from "@/lib/scene/space";
 import {
+  CAMERA_ELEVATION_SETTLE_SEC,
   composeCameraElevation,
   createCameraTrack,
   elevationAtTrackPosition,
@@ -50,6 +51,8 @@ export function TrackLayer({ space, closest, controlsRef }: TrackLayerProps) {
   const posedRef = useRef(false);
   const elevationRef = useRef({
     offset: 0,
+    drag: 0,
+    sceneMoved: false,
     lastSetElevation: 0,
     lastTrackElevation: 0,
   });
@@ -132,10 +135,14 @@ export function TrackLayer({ space, closest, controlsRef }: TrackLayerProps) {
 
   // Before OrbitControls' own update (priority -1), so its damping works from
   // the pose set here.
-  useFrame((state) => {
+  useFrame((state, delta) => {
     sceneController.tick();
     const published = sceneStore.getState();
     const current = published.track;
+    if (current && published.neoViewTarget !== null) {
+      // The NEO view layer has the camera: what it does is not the visitor's drag.
+      elevationRef.current.sceneMoved = true;
+    }
     if (!current || published.neoViewTarget !== null) return;
 
     const camera = state.camera as THREE.PerspectiveCamera;
@@ -148,6 +155,8 @@ export function TrackLayer({ space, closest, controlsRef }: TrackLayerProps) {
       camera.position.set(pose.position.x, pose.position.y, pose.position.z);
       posedRef.current = true;
       elevationState.offset = 0;
+      elevationState.drag = 0;
+      elevationState.sceneMoved = false;
       elevationState.lastSetElevation = trackElevation;
       elevationState.lastTrackElevation = trackElevation;
       const controls = controlsRef.current;
@@ -165,13 +174,24 @@ export function TrackLayer({ space, closest, controlsRef }: TrackLayerProps) {
       const length = tmp.length();
       const cameraElevation = Math.asin(THREE.MathUtils.clamp(tmp.y / length, -1, 1));
       const azimuth = Math.atan2(tmp.x, tmp.z);
+      // The NEO view layer, moving the camera back to the track, orbits a
+      // point off Earth until its move ends (then the target is Earth again).
+      // That move, and the frame after it, is the Scene's, not a drag.
+      const target = controlsRef.current?.target;
+      const sceneMovingNow = target ? target.lengthSq() > 1e-12 : false;
       const composed = composeCameraElevation({
         offset: elevationState.offset,
+        drag: elevationState.drag,
         cameraElevation,
         lastSetElevation: elevationState.lastSetElevation,
         lastTrackElevation: elevationState.lastTrackElevation,
         trackElevation,
+        movedByScene: sceneMovingNow || elevationState.sceneMoved,
+        deltaSec: delta,
+        settleSec: reducedMotion ? 0 : CAMERA_ELEVATION_SETTLE_SEC,
       });
+      elevationState.sceneMoved = sceneMovingNow;
+      elevationState.drag = composed.drag;
       elevationState.offset = composed.offset;
       elevationState.lastSetElevation = composed.elevation;
       elevationState.lastTrackElevation = trackElevation;

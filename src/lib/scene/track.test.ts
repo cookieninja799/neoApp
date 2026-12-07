@@ -542,6 +542,70 @@ describe("the camera's elevation: the track's plus the visitor's drag (ticket 15
     });
     expect(next.offset).toBe(0.6);
   });
+
+  // Leaving a NEO view: the NEO view layer moves the camera back along the direction it left the
+  // NEO by (about -4 degrees for the far day's first NEO), after the track layer each frame.
+  function leaveNeoView(opts: { drag: number; settleSec?: number; trackElevation: number }) {
+    const frames: number[] = [];
+    let state = { drag: opts.drag, offset: opts.drag };
+    let lastSet = opts.trackElevation + opts.drag;
+    // Two frames of the scene's own move (the move's last frame, and the one after it).
+    for (let i = 0; i < 2; i++) {
+      const next = composeCameraElevation({
+        ...state,
+        cameraElevation: -0.075,
+        lastSetElevation: lastSet,
+        lastTrackElevation: opts.trackElevation,
+        trackElevation: opts.trackElevation,
+        movedByScene: true,
+        deltaSec: 1 / 60,
+        settleSec: opts.settleSec,
+      });
+      state = { drag: next.drag, offset: next.offset };
+      lastSet = next.elevation;
+    }
+    frames.push(lastSet);
+    // Then three seconds with nobody touching the camera.
+    for (let i = 0; i < 180; i++) {
+      const next = composeCameraElevation({
+        ...state,
+        cameraElevation: lastSet,
+        lastSetElevation: lastSet,
+        lastTrackElevation: opts.trackElevation,
+        trackElevation: opts.trackElevation,
+        deltaSec: 1 / 60,
+        settleSec: opts.settleSec,
+      });
+      state = { drag: next.drag, offset: next.offset };
+      lastSet = next.elevation;
+      frames.push(lastSet);
+    }
+    return { frames, state };
+  }
+
+  it("does not take a move by the scene (leaving a NEO view) as a drag: the camera eases back to the track's elevation", () => {
+    for (const trackElevation of [0.16, 0.96]) {
+      const { frames, state } = leaveNeoView({ drag: 0, trackElevation });
+      expect(state.drag).toBe(0);
+      // It starts where the scene left it, then eases back with no jump.
+      expect(frames[0]).toBeCloseTo(-0.075, 10);
+      for (let i = 1; i < frames.length; i++) {
+        expect(Math.abs(frames[i] - frames[i - 1])).toBeLessThan(0.05);
+      }
+      expect(Math.abs(frames[frames.length - 1] - trackElevation)).toBeLessThan(0.001);
+    }
+  });
+
+  it("keeps the visitor's own drag through a NEO view", () => {
+    const { frames, state } = leaveNeoView({ drag: 0.2, trackElevation: 0.16 });
+    expect(state.drag).toBe(0.2);
+    expect(Math.abs(frames[frames.length - 1] - 0.36)).toBeLessThan(0.001);
+  });
+
+  it("cuts straight back to the track's elevation under reduced motion (no settle time)", () => {
+    const { frames } = leaveNeoView({ drag: 0, settleSec: 0, trackElevation: 0.96 });
+    expect(frames[1]).toBeCloseTo(0.96, 12);
+  });
 });
 
 describe("stop merging and edge-case days", () => {

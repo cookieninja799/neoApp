@@ -156,6 +156,12 @@ export const CAMERA_DRAG_OFFSET_MAX_RAD = 0.8;
 export const CAMERA_ELEVATION_MIN_RAD = -1.2;
 export const CAMERA_ELEVATION_MAX_RAD = 1.35;
 
+/**
+ * How quickly an elevation the Scene left (a NEO view's move back) eases back to the track's plus
+ * the visitor's drag: the time constant, in seconds (about 95% there after three of them).
+ */
+export const CAMERA_ELEVATION_SETTLE_SEC = 0.35;
+
 /** A change in the camera's elevation smaller than this between frames is rounding, not a drag. */
 const CAMERA_DRAG_EPSILON_RAD = 1e-6;
 
@@ -651,8 +657,22 @@ export function elevationAtTrackPosition(track: CameraTrack, u: number): number 
 }
 
 export interface CameraElevationInput {
-  /** The visitor's drag offset kept so far, in radians. */
+  /** The offset above or below the track applied on the last frame, in radians. */
   readonly offset: number;
+  /** The visitor's own drag offset kept so far (default: `offset`). */
+  readonly drag?: number;
+  /**
+   * True when the camera was moved by the Scene itself since the last frame, not by the visitor
+   * (a NEO view's move back to the track). Such a move is not a drag.
+   */
+  readonly movedByScene?: boolean;
+  /** Seconds since the last frame (default 0). */
+  readonly deltaSec?: number;
+  /**
+   * How quickly an offset the Scene left eases back to the visitor's drag, in seconds (the time
+   * constant; default `CAMERA_ELEVATION_SETTLE_SEC`). 0 cuts back at once (reduced motion).
+   */
+  readonly settleSec?: number;
   /** The camera's elevation now, after the controls moved it (the visitor's drag and damping). */
   readonly cameraElevation: number;
   /** The elevation the camera was set to on the last frame. */
@@ -666,30 +686,50 @@ export interface CameraElevationInput {
 /**
  * The camera's elevation for this frame: the track's elevation plus the visitor's own drag offset
  * (ticket 15). When the controls moved the camera since the last frame, the visitor dragged, and the
- * offset becomes what the visitor now sees above or below the track (bounded by
- * `CAMERA_DRAG_OFFSET_MAX_RAD`); otherwise the offset is kept, so travel never undoes a drag. The
+ * drag becomes what the visitor now sees above or below the track (bounded by
+ * `CAMERA_DRAG_OFFSET_MAX_RAD`); otherwise the drag is kept, so travel never undoes a drag. The
  * total is clamped short of either pole; the offset is not, so leaving the clamp gives the drag back.
  * A camera nobody dragged follows the track exactly.
+ *
+ * A move by the Scene itself (`movedByScene`: a NEO view's move back to the track) is not a drag:
+ * the offset follows where the Scene put the camera and the drag is kept; afterwards the offset
+ * eases back to the drag (`settleSec`), so the camera returns to the track's elevation with no jump.
  */
 export function composeCameraElevation(input: CameraElevationInput): {
+  readonly drag: number;
   readonly offset: number;
   readonly elevation: number;
 } {
-  const dragged =
-    Math.abs(input.cameraElevation - input.lastSetElevation) > CAMERA_DRAG_EPSILON_RAD;
-  const offset = dragged
-    ? clamp(
-        input.cameraElevation - input.lastTrackElevation,
-        -CAMERA_DRAG_OFFSET_MAX_RAD,
-        CAMERA_DRAG_OFFSET_MAX_RAD
-      )
-    : input.offset;
+  let drag = input.drag ?? input.offset;
+  let offset: number;
+  if (input.movedByScene) {
+    offset = input.cameraElevation - input.lastTrackElevation;
+  } else if (
+    Math.abs(input.cameraElevation - input.lastSetElevation) > CAMERA_DRAG_EPSILON_RAD
+  ) {
+    drag = clamp(
+      input.cameraElevation - input.lastTrackElevation,
+      -CAMERA_DRAG_OFFSET_MAX_RAD,
+      CAMERA_DRAG_OFFSET_MAX_RAD
+    );
+    offset = drag;
+  } else {
+    const settleSec = input.settleSec ?? CAMERA_ELEVATION_SETTLE_SEC;
+    const deltaSec = input.deltaSec ?? 0;
+    if (!(settleSec > 0)) {
+      offset = drag;
+    } else {
+      const keep = deltaSec > 0 ? Math.exp(-deltaSec / settleSec) : 1;
+      offset = drag + (input.offset - drag) * keep;
+    }
+  }
+  if (!Number.isFinite(offset)) offset = drag;
   const elevation = clamp(
     input.trackElevation + offset,
     CAMERA_ELEVATION_MIN_RAD,
     CAMERA_ELEVATION_MAX_RAD
   );
-  return { offset, elevation };
+  return { drag, offset, elevation };
 }
 
 function computeTrackPoseForDistance(
