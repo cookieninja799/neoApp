@@ -21,16 +21,22 @@ Each NEO looks like a rock up close and carries a trail, on the true-proportion 
 
 **Size:** M.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, on branch connected-system-09, not merged)
 
 Files you own: new `RockyNeo.tsx` and `NeoTrail.tsx` with their pure helpers and tests, `NeoObject.tsx` (mounting the mesh and the trail only), `SceneLegend.tsx` and its test (the trails line only), and `copy.trails.ts` and its test. Do not edit `Earth.tsx`, the canvas component, `space.ts`, `track.ts` or `copy.ts`.
 
-- [ ] Tests first: the rock generator is deterministic for an id, differs for different ids, keeps its vertices inside a stated bound of the true radius (so the silhouette stays a rock of that size) and has fewer faces at the phone tier; the trail length function is never below the floor, never above the cap, never shorter for a faster NEO, and finite for zero and very large speeds; `copy.trails.ts` and the legend's trails line (present, tagged `drawn`), seen failing first.
-- [ ] Runtime check, screenshots of both fixture days at the Today stop and at a near camera, desktop and phone width and reduced motion: rocks differ by NEO, the hazardous one reads distinct without menace, trails visible and short, the legend's trails line present, phone and reduced motion trails static. The builder says what was not seen.
-- [ ] A trail never reads as a prediction (a short line, no arc to Earth, no destination), checked by eye and stated; the legend says its length is stretched.
-- [ ] The marker pick target and the pixel floor from ticket 04 are unchanged (the existing tests pass without an assertion weakened).
-- [ ] `./wf check` passes.
+- [x] Tests first: the rock generator is deterministic for an id, differs for different ids, keeps its vertices inside a stated bound of the true radius (so the silhouette stays a rock of that size) and has fewer faces at the phone tier; the trail length function is never below the floor, never above the cap, never shorter for a faster NEO, and finite for zero and very large speeds; `copy.trails.ts` and the legend's trails line (present, tagged `drawn`), seen failing first.
+- [x] Runtime check, screenshots of both fixture days at the Today stop and at a near camera, desktop and phone width and reduced motion: rocks differ by NEO, the hazardous one reads distinct without menace, trails visible and short, the legend's trails line present, phone and reduced motion trails static. The builder says what was not seen.
+- [x] A trail never reads as a prediction (a short line, no arc to Earth, no destination), checked by eye and stated; the legend says its length is stretched.
+- [x] The marker pick target and the pixel floor from ticket 04 are unchanged (the existing tests pass without an assertion weakened).
+- [x] `./wf check` passes.
 
 ## Comments
 
 - Decided without the user (2026-12-06, at cutting): trails are a short fixed-screen-length line along the invented direction of motion, and on phones and at reduced motion a static line instead of none. The user chose "Trails are drawn, length exaggerated" and had not said what happens on phones; the static line is held addition 12's own phone rule. Dropping trails on phones is a one-line change. (confirmed by the user 2026-12-06)
+- Built (builder, 2026-12-06): `rockGeometry.ts` (seeded rock from `shapeSeed`; vertices clamped to 0.6 to 1.3 of true radius; icosahedron detail 3 desktop / 1 phone, hazardous dodecahedron detail 1 / 0), `RockyNeo.tsx`, `trailGeometry.ts` (24 to 64 px from relative speed; direction from the seed, always perpendicular to the Earth line), `NeoTrail.tsx` (fixed screen length, `raycast` disabled, no animation in any tier; fade texture on desktop only), `copy.trails.ts`, the trails line in `SceneLegend.tsx`, mounting in `NeoObject.tsx`. Ticket 04's marker, pixel floor and pick target code is untouched; its tests pass unchanged.
+- Removed: `buildNeoGeometry` (the plain icosahedron and dodecahedron) in `NeoObject.tsx`. There was no world-space trail or arc.
+- Decided without the user: a trail's direction is always sideways to the Earth line, so it never points at or away from Earth. Its helper is in `trailGeometry.ts` because I do not own `space.ts`.
+- Decided without the user: desktop trails fade by a static gradient; "no animated flow" holds in every tier because nothing animates.
+- For the chief of staff: (1) `MOON_ORBIT_LABEL` in `src/lib/neo/overlay.ts` still reads "to scale of nothing else", wrong beside the true-proportion line; (2) `SCENE_LEGEND_DRAWN` there is unused; (3) the panel's drawn-values line could list the trail; (4) at the shipped near plane (0.05) no real NEO mesh outgrows its marker, so rocks show only when a later camera (ticket 06) lowers `near`; (5) the rock reads pale under today's lights, tune by eye once a near view exists.
+- Runtime check: `docs/plans/connected-system/runtime-checks/2026-12-06-ticket-09/` (README says what was not seen).

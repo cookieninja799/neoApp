@@ -1,5 +1,6 @@
 import { MOON_ORBIT_LABEL } from "@/lib/neo/overlay";
 import { TRUE_LEGEND } from "@/lib/scene/copy";
+import { TRAILS_LEGEND } from "@/lib/scene/copy.trails";
 import { TERMS } from "@/lib/terms";
 
 function TagBadge({ tag }: { tag: "NASA" | "drawn" }) {
@@ -16,7 +17,7 @@ function TagBadge({ tag }: { tag: "NASA" | "drawn" }) {
   );
 }
 
-/** Always-visible bottom legend. Ticket 09 adds the trails line; ticket 10 changes the wording by mode. */
+/** Always-visible bottom legend. Ticket 10 changes the wording by mode. */
 export default function SceneLegend() {
   return (
     <footer className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex justify-center sm:inset-x-4 sm:bottom-4">
@@ -27,6 +28,10 @@ export default function SceneLegend() {
       >
         <p className="leading-snug text-slate-100">
           <span>{TRUE_LEGEND}</span>
+          <TagBadge tag="drawn" />
+        </p>
+        <p className="mt-1 leading-snug text-slate-200">
+          <span>{TRAILS_LEGEND}</span>
           <TagBadge tag="drawn" />
         </p>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-200">

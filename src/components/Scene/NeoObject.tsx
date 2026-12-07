@@ -12,33 +12,11 @@ import {
   NEO_SPIN_RATE_RAD_PER_SEC,
   SCENE_COLORS,
 } from "./constants";
+import { useSceneTier } from "@/lib/scene/useSceneTier";
 import { getDiscTexture, getRingTexture } from "./markerTextures";
-
-/**
- * A NEO's true shape, at radius 1; the mesh's scale is the NEO's true radius in
- * Earth radii. Potentially hazardous NEOs get the faceted dodecahedron silhouette.
- */
-function buildNeoGeometry(
-  shapeScale: NeoSpaceValue["invented"]["shapeScale"],
-  isPotentiallyHazardous: boolean,
-): THREE.BufferGeometry {
-  const base = isPotentiallyHazardous
-    ? new THREE.DodecahedronGeometry(1, 0)
-    : new THREE.IcosahedronGeometry(1, 1);
-
-  const position = base.attributes.position;
-  for (let i = 0; i < position.count; i++) {
-    position.setXYZ(
-      i,
-      position.getX(i) * shapeScale.x,
-      position.getY(i) * shapeScale.y,
-      position.getZ(i) * shapeScale.z,
-    );
-  }
-
-  base.computeVertexNormals();
-  return base;
-}
+import { NeoTrail } from "./NeoTrail";
+import { RockyNeo } from "./RockyNeo";
+import { trailDirection } from "./trailGeometry";
 
 export interface NeoObjectProps {
   neo: Neo;
@@ -92,9 +70,10 @@ export function NeoObject({
     [invented.spinAxis],
   );
 
-  const geometry = useMemo(
-    () => buildNeoGeometry(invented.shapeScale, isPotentiallyHazardous),
-    [invented.shapeScale, isPotentiallyHazardous],
+  const tier = useSceneTier();
+  const motion = useMemo(
+    () => trailDirection(invented.shapeSeed, invented.direction),
+    [invented.shapeSeed, invented.direction],
   );
 
   // The marker's size when the true size is far smaller (from far away).
@@ -111,12 +90,6 @@ export function NeoObject({
 
   const discTexture = useMemo(() => getDiscTexture(), []);
   const ringTexture = useMemo(() => getRingTexture(), []);
-
-  useEffect(() => {
-    return () => {
-      geometry.dispose();
-    };
-  }, [geometry]);
 
   useEffect(() => {
     if (!hovered) return;
@@ -188,8 +161,6 @@ export function NeoObject({
     setHovered(false);
   };
 
-  const emissiveIntensity =
-    (isSelected ? 0.65 : hovered ? 0.5 : 0.22) * invented.glow + 0.12;
   const markerColor = isPotentiallyHazardous
     ? SCENE_COLORS.neoHazardous
     : SCENE_COLORS.neoStandard;
@@ -227,27 +198,24 @@ export function NeoObject({
         />
       </sprite>
 
-      {/* The true mesh, at true radius, shown once it is bigger than the marker */}
-      <mesh
+      {/* The true mesh, a rock at true radius, shown once it is bigger than the marker */}
+      <RockyNeo
         ref={bodyRef}
-        name={`neo-body-${neo.id}`}
-        geometry={geometry}
-        scale={radius}
-        visible={false}
-      >
-        <meshStandardMaterial
-          color={markerColor}
-          emissive={
-            isPotentiallyHazardous
-              ? SCENE_COLORS.neoHazardousEmissive
-              : SCENE_COLORS.neoStandardEmissive
-          }
-          emissiveIntensity={emissiveIntensity}
-          roughness={isPotentiallyHazardous ? 0.55 : 0.72}
-          metalness={isPotentiallyHazardous ? 0.25 : 0.12}
-          flatShading
-        />
-      </mesh>
+        id={neo.id}
+        radius={radius}
+        invented={invented}
+        isPotentiallyHazardous={isPotentiallyHazardous}
+        phone={tier.phone}
+        emphasis={isSelected ? 1 : hovered ? 0.65 : 0}
+      />
+
+      {/* The trail (drawn): short, soft, fixed screen length, not pickable */}
+      <NeoTrail
+        id={neo.id}
+        relativeSpeedKmPerSec={neo.relativeSpeedKmPerSec}
+        direction={motion}
+        fade={!tier.phone && !tier.reducedMotion}
+      />
 
       {/* Potentially hazardous: thin warm-gold ring around the marker, screen-space, calm, no pulse */}
       {isPotentiallyHazardous && (

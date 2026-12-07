@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import SceneLegend from "@/components/Scene/SceneLegend";
 import { MOON_ORBIT_LABEL } from "@/lib/neo/overlay";
 import { TRUE_LEGEND } from "@/lib/scene/copy";
+import { TRAILS_LEGEND } from "@/lib/scene/copy.trails";
 import { TERMS } from "@/lib/terms";
 
 function render(): string {
@@ -28,6 +29,15 @@ describe("SceneLegend", () => {
     const html = render();
     expect(html).toContain(MOON_ORBIT_LABEL);
     expect(html).toContain(TERMS.potentiallyHazardous.label);
+  });
+
+  it("has a trails line that says the length is stretched, tagged drawn", () => {
+    const html = render();
+    expect(html).toContain(TRAILS_LEGEND);
+    const afterLine = html.slice(
+      html.indexOf(TRAILS_LEGEND) + TRAILS_LEGEND.length,
+    );
+    expect(afterLine.slice(0, 400)).toContain(">drawn<");
   });
 
   it("uses no alarm words", () => {
