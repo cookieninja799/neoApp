@@ -7,6 +7,7 @@ import {
   NEO_LABEL_REVEAL_FRACTION,
   compareLabelPriority,
   earthShareOfView,
+  ringCaptionGivesWay,
   layoutLabels,
   showEarthLabel,
   showMoonLabel,
@@ -238,6 +239,25 @@ describe("layoutLabels", () => {
       const gapY = Math.max(p.rect.y0 - anchor.y, anchor.y - p.rect.y1, 0);
       if (Math.max(gapX, gapY) > 16) expect(p.leader).toBe(true);
     }
+  });
+});
+
+describe("ringCaptionGivesWay", () => {
+  // The Moon stop at 1280 by 800 (desktop-close-5-moon-stop.png): the 1 lunar
+  // distance ring's caption sits on the ring's far side, where the Moon's label is.
+  const ringCaption: LabelRect = { x0: 538, y0: 294, x1: 742, y1: 316 };
+  const moonLabel: LabelRect = { x0: 560, y0: 298, x1: 700, y1: 316 };
+  const earthLabel: LabelRect = { x0: 600, y0: 410, x1: 680, y1: 428 };
+
+  it("fades a ring caption that covers the Moon's or Earth's label", () => {
+    expect(ringCaptionGivesWay(ringCaption, [moonLabel])).toBe(true);
+    expect(ringCaptionGivesWay(ringCaption, [earthLabel, moonLabel])).toBe(true);
+    expect(ringCaptionGivesWay({ x0: 560, y0: 400, x1: 700, y1: 422 }, [earthLabel])).toBe(true);
+  });
+
+  it("keeps a ring caption that is clear of every label", () => {
+    expect(ringCaptionGivesWay(ringCaption, [earthLabel])).toBe(false);
+    expect(ringCaptionGivesWay(ringCaption, [])).toBe(false);
   });
 });
 

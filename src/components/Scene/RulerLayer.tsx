@@ -10,6 +10,7 @@ import {
   arrivalLine,
   ringLabel,
 } from "@/lib/scene/copy.ruler";
+import { ringCaptionGivesWay } from "@/lib/scene/labelLayout";
 import { distanceAtTrackPosition } from "@/lib/scene/readout";
 import {
   RING_LUNAR_DISTANCES,
@@ -174,18 +175,8 @@ function declutter(labels: readonly Label[]): void {
   const named = [...sceneLabelShared.stackRects, ...sceneLabelShared.namedRects];
   for (const label of labels) {
     if (label.kind !== "ring" || !label.rect) continue;
-    label.el.classList.toggle("opacity-0", overlapsAny(label.rect, named));
+    label.el.classList.toggle("opacity-0", ringCaptionGivesWay(label.rect, named));
   }
-}
-
-function overlapsAny(rect: Rect, others: readonly Rect[]): boolean {
-  return others.some(
-    (other) =>
-      rect.x0 < other.x1 &&
-      rect.x1 > other.x0 &&
-      rect.y0 < other.y1 &&
-      rect.y1 > other.y0,
-  );
 }
 
 function subscribeTrack(listener: () => void): () => void {

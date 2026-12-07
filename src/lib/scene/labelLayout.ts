@@ -220,6 +220,17 @@ function insideViewport(rect: LabelRect, viewport: { width: number; height: numb
   );
 }
 
+/**
+ * Whether one of the ruler's ring captions (ticket 06) gives way: it does
+ * where it would cover a NEO's name stack or Earth's or the Moon's label.
+ */
+export function ringCaptionGivesWay(
+  caption: LabelRect,
+  named: readonly LabelRect[],
+): boolean {
+  return named.some((rect) => overlaps(caption, rect));
+}
+
 function overlaps(a: LabelRect, b: LabelRect, slack = 0): boolean {
   return (
     a.x0 - slack < b.x1 &&

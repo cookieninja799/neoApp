@@ -50,6 +50,8 @@ async function labels(page) {
     const items = [];
     for (const el of neo) if (shown(el)) items.push({ kind: 'neo', id: el.dataset.testid.slice(10), text: el.innerText.replace(/\s+/g, ' '), name: el.getAttribute('aria-label'), border: el.style.borderColor, ...box(el) });
     for (const el of document.querySelectorAll('[data-testid^="ruler-arrival-"]')) if (shown(el)) items.push({ kind: 'arrival', id: el.dataset.testid.slice(14), text: el.innerText.replace(/\s+/g, ' '), ...box(el) });
+    // The ruler's ring captions (ticket 06): they must give way to every label here.
+    for (const el of document.querySelectorAll('[data-testid^="ruler-ring-label-"]')) if (shown(el)) items.push({ kind: 'ring', text: el.innerText.replace(/\s+/g, ' '), ...box(el) });
     const earth = document.querySelector('[data-testid="earth-pip-label"]');
     if (shown(earth)) items.push({ kind: 'earth', text: earth.innerText, ...box(earth) });
     const moon = document.querySelector('[data-testid="moon-label"]');
@@ -74,6 +76,7 @@ function summary(l) {
     earth: l.items.find((r) => r.kind === 'earth')?.text ?? null,
     moon: l.items.find((r) => r.kind === 'moon')?.text ?? null,
     arrivals: l.items.filter((r) => r.kind === 'arrival').length,
+    rings: l.items.filter((r) => r.kind === 'ring').map((r) => r.text),
     overlaps: l.overlaps,
     outside: l.outside,
   });
