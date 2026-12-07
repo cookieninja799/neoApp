@@ -23,6 +23,8 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 - [agy-builder-pause-2026-12-06](agy-builder-pause-2026-12-06.md): 2026-12-06 19:09 EST, the user paused Antigravity (Neon) builders for at least two hours to save quota; builders on Claude Sonnet, Hydrogen kept for reviews.
 
+- [approval-cards-are-the-users](approval-cards-are-the-users.md): 2026-12-06, the user's yes that a chief of staff does not press an approval or trust card for them, even on their yes.
+
 ## Carried over
 - [carried-over-lessons](carried-over-lessons.md): 2026-12-06, lessons from the repo this workflow was proven in. Leads to check here, not rules.
 

@@ -25,6 +25,7 @@ Built blockers-first. The build order and which tickets can run at once are unde
 | 13 | [`./wf check` runs the workflow's own tests](issues/13-check-runs-workflow-tests.md) | - | ready-for-agent |
 | 14 | [The plan check reads a RUNS.md entry that covers several tickets](issues/14-plan-check-multi-ticket-models.md) | - | ready-for-agent |
 | 15 | [Docs and the `coordinator-panes` skill: cards, `herdr.md`, the rules the commands cannot hold](issues/15-docs-and-coordinator-panes-skill.md) | 05, 06, 07, 08, 09, 10, 11 | ready-for-agent |
+| 16 | [Approval and trust cards the user answers for an agent (Antigravity and Claude Code)](issues/16-approval-and-trust-cards.md) | - | ready-for-agent |
 
 ## Problem Statement
 
