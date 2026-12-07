@@ -8,6 +8,9 @@ Brief: [coordinate-pc-night.md](coordinate-pc-night.md). Takes over from `pc-coo
 2. "Leave the rung alone." Tally only; no promotion proposal.
 3. "yes write the follow-up ticket" (about 21:10): ticket 18 (`issues/18-neo-view-clear-rock-and-honest-control.md`), blocked by 06; Claude Sonnet builder, agy Hydrogen reviews, browser check at both sizes on both fixture days. **Its landing is NOT covered by a yes: ready to land and stop.** 15 and 16 are now also blocked by 18.
 
+4. (21:31 EST, via the chief of staff) "gemini 5hr usage reset so we can un pause it again": agy Neon builders are allowed again. A new small ticket or new builder follows `docs/agents/models.md` "Picking a local builder"; larger tickets stay on the Opus row; do not swap a running builder (its fix rounds stay with it); Hydrogen keeps reviews.
+5. (21:34 EST) "the larger tickets can go too neon too if you think the load on claude pool is a lot": for 14 to 17, Opus stays the default, but I may start one on an agy Neon builder row when Claude usage or the count of Claude panes is heavy. I write one `Decided without the user` line with the reason, and a Neon build gets its reviews on Claude review rows, not Hydrogen. No running builder is swapped. (Brief on master at `fadce0a` says the same.)
+
 ## Tickets
 
 | Ticket | Built at | Reviews | Landed at or what blocks it |
