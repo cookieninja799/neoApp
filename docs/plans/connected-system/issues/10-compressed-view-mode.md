@@ -23,7 +23,7 @@ Compressed distances stay, as a named mode used at the overview stops, always la
 
 **Size:** M.
 
-**Status:** done (2026-12-06, on branch connected-system-10, not merged)
+**Status:** done (2026-12-06, landed on master at ec54540)
 
 Files you own: the distance mode layer file and `DistanceModeControl.tsx` (the stubs from tickets 04 and 05), `SceneLegend.tsx` and its test (wording by mode), `copy.mode.ts` and its test, and new pure helpers for the compressed fit in `src/lib/scene/` with their tests. Do not edit the track layer file, `track.ts`, the Scene state module, `space.ts`, `copy.ts` or `NeoObject.tsx`.
 

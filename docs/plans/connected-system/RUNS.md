@@ -113,3 +113,17 @@ Models: coordinator claude sonnet (pane `pc-coord`, `supervised`), builder claud
 **For the user.** At the shipped near plane (0.05) no real NEO's rock outgrows its marker, so users see a marker and a trail only until a later camera lowers `near` (ticket 06 or 07); the rocks were seen only in near shots with `near` lowered by hand. They look pale under today's lights. `MOON_ORBIT_LABEL` in `src/lib/neo/overlay.ts` is still wrong beside the legend (ticket 10 has it noted).
 
 **Merge danger.** Not a one-way door: `git revert 1a2d867` undoes it. Blast radius: NEO markers and the legend on `/`. A stray unsent line in the builder's input box ("start the reviews", later "Land it on master") was cleared each time and never sent. `./wf pull` refused on a diverged master; `git pull --rebase origin master` then `./wf push` fixed it.
+
+## 2026-12-06: ticket 10, the compressed view as a named mode, landed
+
+Landed on `master` at `ec54540` (builder `6ec355e`, rebased by the builder as `4e6e501`, then by `./wf land`) and pushed, on the user's yes at 20:18 EST (relayed by the chief of staff). Status `done`.
+
+Models: coordinator claude sonnet (pane `pc-coord2`, `supervised`; the earlier coordinator `pc-coord` took 10 through build, reviews and baseline), builder claude sonnet (pane `cs10`, lane F), spec review agy gemini-4-hydrogen-medium (`cs10-spec`), standards review agy gemini-4-hydrogen-medium (`cs10-std`), Google reading an Anthropic build.
+
+**Summary.** A named True and Compressed distance control (`DistanceModeControl.tsx`, `DistanceModeLayer.tsx`, `compressedFit.ts`) that blends the layout, labels the compressed picture as drawn in the legend and readout, defaults by tier until the visitor chooses and then persists in `sessionStorage`. Earth keeps 15 to 16 percent of the shorter side in the compressed overview.
+
+**Evidence.** Baseline (the four new test files copied onto `master`): all four fail there. `./wf check` green in `./wf land`: 320 tests in 31 files, build ok. Reviews: spec no blocking finding, 4 non-blocking; standards 0 blocking, 4 non-blocking judgement calls, left unfixed (a 36px phone touch target on the radio labels, an unused import `compressedPlacement`, helpers exported from `compressedFit.ts`, duplicated magic numbers). Earth was 16.0 percent of the shorter side on desktop and 15.5 percent on the phone against the 15 percent target. The coordinator looked at `desktop-close-earth-stop-control-compressed.png` (1280x800) and `phone-far-today-compressed.png` (390x844): the control reads, Earth is a clear disc, the Moon's orbit ring is labeled. On the phone the legend sits over the bottom of the track readout and clips the stop buttons; ticket 16 (phone Key button) is the planned fix.
+
+**For the user.** `TrackReadout.tsx` was edited outside the ticket's ownership list so the readout can say "compressed" and name the rings; it is a 20-line conditional. The control shows at Earth and NEO views too, not only at the overview (the spec says the overview); the spec review asked for this call. `DistanceModeLayer.tsx` blends with a tightened compressed curve instead of `space.ts` `blendedDistance` so Earth can reach 15 percent. `MOON_ORBIT_LABEL` ("to scale of nothing else") is still shown in the legend and is ticket 12's.
+
+**Merge danger.** Not a one-way door: `git revert ec54540` undoes it. Blast radius: the Scene readout, legend and distance layout on `/`.

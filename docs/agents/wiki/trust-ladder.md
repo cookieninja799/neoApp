@@ -27,19 +27,19 @@ Updated by whoever lands a ticket built or reviewed by a row below `trusted` (Co
 | `chief-of-staff` / `claude` / `claude-fable-5-2` / `default` | `trusted` | 0 | 2026-12-06 |
 | `chief-of-staff` / `agy` / `gemini-4-neon-medium` / `medium` | `supervised` | 0 | 2026-12-06 |
 | `builder` / `agy` / `gemini-4-neon-medium` / `medium` | `standard` | 5 | 2026-12-06 |
-| `builder` / `claude` / `sonnet` / `default` | `standard` | 9 | 2026-12-06 |
+| `builder` / `claude` / `sonnet` / `default` | `standard` | 10 | 2026-12-06 |
 | `builder` / `grok` / `grok-4.7` / `medium` | `supervised` | 0 | 2026-12-06 |
 | `builder` / `agy` / `gemini-4-neon-low` / `low` | `supervised` | 0 | 2026-12-06 |
 | `builder` / `claude` / `opus` / `medium` | `trusted` | 0 | 2026-12-06 |
 | `standards-review` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `standards-review` / `claude` / `sonnet` / `default` | `trusted` | 0 | 2026-12-06 |
 | `standards-review` / `agy` / `gemini-4-hydrogen-low` / `low` | `supervised` | 0 | 2026-12-06 |
-| `standards-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 9 | 2026-12-06 |
+| `standards-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 10 | 2026-12-06 |
 | `standards-review` / `grok` / `grok-4.7` / `low` | `supervised` | 0 | 2026-12-06 |
 | `spec-review` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `spec-review` / `claude` / `sonnet` / `default` | `trusted` | 0 | 2026-12-06 |
 | `spec-review` / `agy` / `gemini-4-hydrogen-low` / `low` | `supervised` | 0 | 2026-12-06 |
-| `spec-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 9 | 2026-12-06 |
+| `spec-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 10 | 2026-12-06 |
 | `spec-review` / `grok` / `grok-4.7` / `low` | `supervised` | 0 | 2026-12-06 |
 | `researcher` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `researcher` / `grok` / `grok-4.7` / `medium` | `supervised` | 0 | 2026-12-06 |
@@ -79,3 +79,4 @@ The comparisons start from whichever harness wrote the briefs, the cards and mos
 - 2026-12-06: connected-system 05 (builder `claude` `sonnet`, reviewed by `agy` `gemini-4-hydrogen-medium` spec: no findings; standards: 0 blocking, 3 non-blocking, left unfixed) landed as `7d87250`. Tally +1 each for the builder `sonnet` row and the two `hydrogen-medium` review rows (6 to 7). No escape, no demotion.
 - 2026-12-06: connected-system 08 (builder `claude` `sonnet`, reviewed by `agy` `gemini-4-hydrogen-medium` spec: no findings; standards: 0 blocking, 4 non-blocking, left unfixed) landed as `12dc948`. Tally +1 each (7 to 8). No escape, no demotion.
 - 2026-12-06: connected-system 09 (builder `claude` `sonnet`, reviewed by `agy` `gemini-4-hydrogen-medium` spec: no blocking finding; standards: 0 blocking, 3 non-blocking, left unfixed) landed as `1a2d867`. Tally +1 each (8 to 9). No escape, no demotion.
+- 2026-12-06: connected-system 10 (builder `claude` `sonnet`, reviewed by `agy` `gemini-4-hydrogen-medium` spec: 0 blocking, 4 non-blocking; standards: 0 blocking, 4 non-blocking, left unfixed) landed as `ec54540`. Tally +1 each (9 to 10). No escape, no demotion. The `hydrogen-medium` review rows (`supervised`) are past 5 clean landings: a promotion proposal is the user's call, raised in the pc-coord2 report.
