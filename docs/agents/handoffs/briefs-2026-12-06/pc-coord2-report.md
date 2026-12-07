@@ -20,9 +20,11 @@ Brief: [coordinate-pc-night.md](coordinate-pc-night.md). Takes over from `pc-coo
 | 06 light ruler | `901927a`, rebased `9e73c59` | spec 1 non-blocking deviation, standards 0 | **landed `e22d162`** (21:22 EST), recorded `4b1cf3d` |
 | 12 wording | `f1977eb`, rebased `83c5b44` | 0 blocking x2 | **landed `c450cb0`** (21:25 EST), recorded |
 | chores 01 | `a9a3d4a`, final `e367ebb` | 0 blocking x2 | **landed `f35010b`** (21:25 EST), recorded; no new test |
-| 13 pull-back | `68c62b7` | spec passes, standards no findings (on master `b54ab17`) | baseline seen (type error on master, see below); `cs13` (`wK:p21`) rebasing and re-taking its browser check since 21:29; then my look, then land |
-| 18 NEO view clear rock, honest control | not built | none | `cs18` (`wK:p2H`, Sonnet, worktree `../neoApp-connected-system-18` cut from `e22d162`, brief `build-cs18.md`) dispatched 21:23; then baseline, reviews, browser check; ready to land only |
-| 14, 15, 16, 17 | not started | | 14 needs 06, 07, 12 (landed: **ready to dispatch**); 17 needs 06, 07 (**ready to dispatch**); 15 needs 07, 10, 13, 18; 16 needs 06, 07, 10, 12, 13, 18. Opus builders, `--model opus --lane <X>`, briefs from `docs/agents/roles/briefs/builder.md`. Landings not covered: stop at ready to land. |
+| 13 pull-back | `68c62b7`, rebased `da8a481` | spec passes, standards no findings | **landed `94b26ae`** (21:38 EST), recorded `5f27900` |
+| 18 NEO view clear rock, honest control | building | none | `cs18` (`wK:p2H`, Sonnet, `../neoApp-connected-system-18`, brief `build-cs18.md`) dispatched 21:23. Ticket changed at `3ba3871` (card budget constant, "What is drawn here" behind a toggle, drawn tags always visible): `update-cs18.md` queued in its pane 21:41. Then baseline, reviews, browser check; ready to land only |
+| 14 names in the scene | building | none | `cs14` (`wK:p2J`, Opus, lane A, `../neoApp-connected-system-14`, `build-cs14.md`) dispatched 21:40; ready to land only |
+| 17 rocks light and pulse | building | none | `cs17` (`wK:p2M`, agy `gemini-4-neon-medium`, lane B, `../neoApp-connected-system-17`, `build-cs17.md`) dispatched 21:43; reviews on Claude rows (not Hydrogen); ready to land only. 14 and 17 may both touch `RulerLayer.tsx`: the later one rebases |
+| 15, 16 | not started | | 15 needs 18; 16 needs 18; both after 18 lands. 19 (new, S, blocked by 16) is not mine yet |
 
 ## Waits on the user (for the chief of staff)
 
@@ -37,7 +39,12 @@ Brief: [coordinate-pc-night.md](coordinate-pc-night.md). Takes over from `pc-coo
 - Landed 06 with the phone label overlap above. A Sonnet subagent looked at the screenshots at both sizes (far day only); I did not look at the PNGs myself.
 - **13's baseline:** the new tests cannot fail at runtime on `master` (the change removes a flag and an extra property is ignored). They fail the type-check on `master` (`seenThisSession` is required in `OpeningInput`; 6 errors in `trackController.test.ts`). I take that as the baseline seen. The removed test ("a reload in the session opens on Today") fails on the branch by design.
 
+- **17 goes to an agy Neon builder** (the user's 21:34 permission): Claude panes are many (two coordinators, 14 on Opus, 18, plus four other Claude panes in the other workspaces) and 17's ownership list is separate from 14's code except possibly `RulerLayer.tsx`. Reviews of 17 go to Claude rows, not Hydrogen. 14 stays on Opus; no running builder swapped.
+- 13 landed after a Sonnet subagent looked at the after-rebase screenshots (reload and reduced motion, both sizes, far day); I did not look at the PNGs myself. The close-pass day was not re-seen.
+
 ## Friction
+
+- `./wf dispatch --cwd <worktree I made>` for an agy builder stops at Antigravity's trust card (not pressed: the user's); removing the worktree and using `--worktree <branch>` lets dispatch make it and answer the card itself.
 
 - The hook `One command per call` refuses chains, pipes and `ls | grep`.
 - `./wf pull` and `./wf land` refuse a dirty tree, untracked briefs included: commit them first. `./wf land` also refuses while local master is ahead of origin (`./wf push` first), and again if origin moved during the check (rerun).
