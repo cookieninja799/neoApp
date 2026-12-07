@@ -31,7 +31,7 @@ Likely cause (looked at, not fixed): the control highlights its own remembered c
 
 **Size:** S.
 
-**Status:** done (2026-12-06, built on connected-system-18; reviews and landing pending)
+**Status:** done (2026-12-06, landed on master at 78def95)
 
 Builder: the Assignment's `claude` `sonnet` builder row.
 

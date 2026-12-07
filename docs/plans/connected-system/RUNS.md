@@ -197,3 +197,17 @@ Models: coordinator Claude Sonnet 5.5 (pane `pc-coord2`, `supervised`), builder 
 **For the user.** Other defects seen in the shots belong to other tickets: panels cover Earth; the phone legend covers the stop buttons (ticket 16); the NEO select overlaps labels; the phone compressed mode is inconsistent with the legend text (ticket 18).
 
 **Merge danger.** Not a one-way door: UI and pure logic, none of the one-way doors apply; `git revert 94b26ae` undoes it. Blast radius: the opening camera on `/`.
+
+## 2026-12-06: ticket 18, the rock clear of the card at a NEO view, and a Distances control that shows what is drawn, landed
+
+Landed on `master` at `78def95` (built at `91f27ae`, rebased on `7683e31`), at about 10:15 PM EST. Status `done`.
+
+Models: coordinator Claude Sonnet (pane `pc-coord2`, `supervised`), builder Claude Sonnet 5.5 (the Assignment's claude sonnet builder row, pane `cs18`), spec review agy gemini-4-hydrogen-medium, standards review agy gemini-4-hydrogen-medium, Google reading an Anthropic build.
+
+**Summary.** At a NEO view the rock sits clear of the card, and the Distances control shows what is drawn (it agrees with the legend).
+
+**Evidence.** Baseline: the 4 new or changed test files (`DistanceModeControl.test.tsx`, `NeoViewHud.test.tsx`, `compressedFit.test.ts`, `track.test.ts`) fail on `master` (12 tests). `./wf check` green on the rebased branch: 406 tests, production build ok. Reviews: spec passes, 0 blocking; non-blocking: the rock is about 0.27 of the shorter side on desktop and 0.21 on the phone, not a third, because `NEO_VIEW_ROCK_REACH` is 1.25 (the builder logged this as `Decided without the user:`; the review says it should go to the user, who may prefer 1/3 on desktop); the toggle's click, Enter and Space were verified only in the browser, not in unit tests. Standards: 0 blocking, 1 non-blocking (the brittle `BUTTON_CLASS.replace("sm:min-h-8","sm:min-h-11")` in `NeoViewHud.tsx`; it cites no written rule). Screenshots at 1280x800 and 390x844 on both fixture days, toggle closed and open, were looked at by a Sonnet subagent, not by the coordinator: the rock is whole and above the card in all 8, the card is the same height closed and open, the drawn tags are visible closed, and the control agrees with the legend in every shot of the control sequence.
+
+**For the user.** Open: your choice on the rock reach (about 0.27 of the shorter side on desktop now; 1/3 is possible). An unsent line, "keep the larger rock, set the reach to 1", was in the builder's input box; it was not sent and its author is unknown. The phone legend covering the stop buttons is ticket 16's known defect.
+
+**Merge danger.** Not a one-way door: UI only; `git revert 78def95` undoes it. Blast radius: the NEO view HUD, the camera framing at a NEO and the Distances control on `/`.
