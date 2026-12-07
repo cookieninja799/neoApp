@@ -9,7 +9,7 @@ No agent is stuck and no approval card was seen. My background waits end with th
 | Ticket | Branch tip | State | Next steps, in order |
 |---|---|---|---|
 | 15 | `ffaf5cd`, Lane B (`cs15` `wK:p2W`, done) | Reviews of the build (`a6d3fbd`, now `9cdaa46`) both pass. Baseline seen: 3 test files, 12 tests fail on `master`. Shots looked at. | `ffaf5cd` ("leaving a NEO view is not a drag") is a code fix after the reviews: read `cs15`'s done line (not read), have that commit reviewed (Hydrogen medium), baseline its new test, then ready |
-| 16 | `b7d5d8f`, Lane C (`cs16` `wK:p2X`, done) | Standards passes. Spec review `cs16-spec` (`wK:p20`) still running. Baseline seen: 5 files, 32 tests fail on `master`. Shots looked at: defects below. | Read the spec findings in `../neoApp-cs16-review-spec/docs/agents/handoffs/briefs-2026-12-07/`; one fix round to `cs16` with those and the defects below; review the fix commit; rebase through the builder |
+| 16 | `b7d5d8f`, Lane C (`cs16` `wK:p2X`, done) | Standards and spec both pass (spec finished after the hand-over: no blocking finding, notes in `review-cs16-spec-findings.md`; it did not stop on the defects below). Baseline seen: 5 files, 32 tests fail on `master`. Shots looked at: defects below. | One fix round to `cs16` with the defects below (and any spec note worth taking); review the fix commit; rebase through the builder |
 | 17 | `ae04b86`, Lane A (`cs17` `wK:p2M`, still working at 18:41; tree clean) | Fix round 3 committed; **its shots have not been opened**. Rounds 1 to 3: no review of `7ecf302`'s successors yet. | After its done line, a subagent opens the hazardous-rock PNGs (bar: median luminance 60 of 255 or more, 3 whole craters countable) and the four Today ruler shots (slider at its end, pulse readable). Then spec and standards reviews of the fix commits on **Claude** review rows (builder is Neon), baseline (new tests: pulseProfile, rockGeometry, sceneLights), rebase |
 
 ### 16: defects seen in its own screenshots (by a sonnet subagent, by eye; not yet sent to the builder)
@@ -25,7 +25,7 @@ The user's clutter complaint itself looks fixed at 1264x779: Earth and the cente
 Look at the opening and Today again together: 16 was shot with the old, smaller Earth, and 15 with the old panels (where, on the phone, panels hid Earth at Today).
 
 ### Housekeeping
-- Findings go from review worktrees to this folder, then close the pane, remove the worktree and `git branch -d` its branch. Still open: `../neoApp-cs16-review-spec`, and `../neoApp-cs16-review-std` (findings copied and pane closed; worktree and branch not removed).
+- Findings go from review worktrees to this folder, then close the pane, remove the worktree and `git branch -d` its branch. Left to do: `../neoApp-cs16-review-spec` (findings copied; pane `wK:p20`, worktree and branch still there) and `../neoApp-cs16-review-std` (findings copied and pane closed; worktree and branch still there).
 - Resume a builder with `herdr pane send-keys <pane> ctrl+u`, then `./wf dispatch --resume <name> builder <brief> --model opus` (`gemini-4-neon-medium` for 17).
 - `cs16`'s input box showed unsent text, "keep the ruler and distances folded on phone, that's fine". Nobody I know of typed it (it may be the harness's suggestion). It is not the user's yes; ctrl+u clears it.
 - Waiting on agy: `herdr agent wait` returns while its browser check runs; wait for a new commit plus a clean tree, then the done line.
