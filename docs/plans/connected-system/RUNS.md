@@ -86,4 +86,16 @@ Models: coordinator claude sonnet (pane `pc-coord`, `supervised`), builder claud
 
 **Merge danger.** Not a one-way door: no deploy, key, secret or history change; `git revert 7d87250` undoes it. Blast radius: camera movement and the readout on `/`; tickets 06, 07 and 10 build on its state module and HUD slots.
 
-Layout note: on a 390x844 phone the readout and legend take the lower 40% of the screen; on desktop the readout overlaps Earth's bottom edge by about 10 px in the opening frame. A stray unsent line in the builder's input box ("start the reviews", later "Land it on master") was cleared each time and never sent. `./wf pull` refused on a diverged master; `git pull --rebase origin master` then `./wf push` fixed it.
+Layout note: on a 390x844 phone the readout and legend take the lower 40% of the screen; on desktop the readout overlaps Earth's bottom edge by about 10 px in the opening frame.
+
+## 2026-12-06: ticket 08, art: Earth, sky and desktop bloom, landed
+
+Landed on `master` at `12dc948` (builder `2f3f321`, a coordinator note, a spec-table row fix `c50e9b5`, rebased by the builder and again by `./wf land`) and pushed, on the user's yes at 20:10 EST. Status `done`. Built in parallel with 05 and 09 (different files).
+
+Models: coordinator claude sonnet (pane `pc-coord`, `supervised`), builder claude sonnet (pane `cs08`, lane B), spec review agy gemini-4-hydrogen-medium (`cs08-spec`), standards review agy gemini-4-hydrogen-medium (`cs08-std`), Google reading an Anthropic build.
+
+**Summary.** `Earth.tsx` gets a lit day and night edge and an atmosphere rim (custom shaders with the four log-depth chunks); `Starfield.tsx` a richer camera-attached field (900 stars on phones, 2600 on desktop, a faint band); the effects layer runs selective bloom on desktop only (skipped entirely on phones and under reduced motion), and the sky tint hook (`sky.ts`, defaulting to today's colors) is ready for scene-rebuild 17. No data-driven value changed (grep clean).
+
+**Evidence.** Baseline (`sky.test.ts` and `toneCompensation.test.ts` copied onto `master`): both fail (modules missing); 271 tests in 25 files pass on the rebased branch in `./wf land`; `./wf check` green. Reviews: spec passes, no findings; standards 0 blocking, 4 non-blocking, left as they are (per-frame ACES solve with array allocations in `EffectsLayer.tsx` on desktop, `det3` duplication, duplicated sun-direction and tint constants and now-unused `STAR_*`/`EARTH_*` in `constants.ts`, a weak band assertion). Bloom works with the logarithmic depth buffer per the builder (zero console errors at five camera distances on both days). Phone frame rate 14.2 to 31.9 fps in software GL against ticket 04's 22.3 and 17.4. The coordinator looked at `desktop-far-close-earth.png` and `phone-close-today.png`; after the rebase only the builder re-looked, at desktop on the close day (the Earth stop shows the lit side, rim and stars; no console errors); phone width, reduced motion and the far day were not re-seen. Note: the committed `rc.mjs` camera moves no longer stick since ticket 05's track owns the camera; its close-earth and terminator shots predate the rebase. Not shown: a real phone or GPU.
+
+**Merge danger.** Not a one-way door: `git revert 12dc948` undoes it. Blast radius: Earth, sky and the effects layer on `/`. A stray unsent line in the builder's input box ("start the reviews", later "Land it on master") was cleared each time and never sent. `./wf pull` refused on a diverged master; `git pull --rebase origin master` then `./wf push` fixed it.

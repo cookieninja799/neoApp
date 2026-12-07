@@ -23,7 +23,7 @@ The Scene's Earth and sky look finished, on the true-proportion Scene from ticke
 
 **Size:** M.
 
-**Status:** done (2026-12-06, on branch connected-system-08, not merged)
+**Status:** done (2026-12-06, landed on `master` at `12dc948`)
 
 Files you own: `Earth.tsx` (shaders and look), `Starfield.tsx`, the effects layer file (the stub from ticket 04), and any new file for the shaders or the bloom. Do not edit `NeoObject.tsx`, the canvas component (the effects layer is already mounted), `space.ts`, `track.ts` or any `copy` file.
 
