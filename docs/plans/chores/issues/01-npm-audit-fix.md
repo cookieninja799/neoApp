@@ -41,7 +41,7 @@ Files you own: `package-lock.json`, and `package.json` only if `npm audit fix` c
 
 **`package.json`:** unchanged (empty diff). The ticket's trap does not apply today: `package.json` already has `eslint ^9.39.5`, `eslint-config-next ^16.5.0`, `next ^16.5.0` and `react ~19.3.1`, and `npm audit fix` touched none of them. The Quirks note about the `^8` pin looks out of date.
 
-**Versions in the lockfile now:** `brace-expansion` 1.1.22 and 2.1.8, `fflate` 0.8.3, `picomatch` 2.3.2, `postcss-selector-parser` 6.1.6, `yaml` 2.9.1, `sucrase` 3.35.1.
+**Versions in the lockfile now:** `brace-expansion` 1.1.22 (top level) and 5.1.2 (under `@typescript-eslint/typescript-estree`), `fflate` 0.8.3, `picomatch` 2.3.2, `postcss-selector-parser` 6.1.6, `yaml` 2.9.1, `sucrase` 3.35.1.
 
 **Side effect of the npm version:** the lockfile lost every `"libc": ["glibc"|"musl"]` field on the optional native packages (sharp, lightningcss, swc, etc.). The local npm writes the lockfile without them. It is noise in the diff and may make npm consider both libc variants on Linux; it is not a version change.
 
