@@ -5,6 +5,12 @@ import { ValueTagBadge } from "@/components/AccessibleNeoList";
 import { formatDerivedLines } from "@/lib/derived-lines";
 import { formatNeoLines } from "@/lib/neo/format";
 import type { Neo } from "@/lib/neo/types";
+import {
+  VIEW_FROM_HERE_DESCRIPTION,
+  VIEW_FROM_HERE_LABEL,
+} from "@/lib/scene/copy.view";
+import { neoViewControl, registerNeo } from "@/lib/scene/neoViewControl";
+import { useSceneState } from "@/lib/scene/useSceneState";
 import { TERMS, type TermContent, type TermId } from "@/lib/terms";
 
 export interface NeoPanelProps {
@@ -99,6 +105,24 @@ export default function NeoPanel({
   useEffect(() => {
     headingRef.current?.focus();
   }, [neo.id]);
+
+  // A view from a NEO started somewhere else (a double tap, the NEO picker, `]` at Today) clears the
+  // panel from the Scene. A panel opened during a view stays: the visitor asked for it.
+  const { neoViewTarget } = useSceneState();
+  const previousViewTarget = useRef(neoViewTarget);
+  useEffect(() => {
+    if (previousViewTarget.current === null && neoViewTarget !== null) {
+      onClose();
+    }
+    previousViewTarget.current = neoViewTarget;
+  }, [neoViewTarget, onClose]);
+
+  const handleViewFromHere = () => {
+    registerNeo(neo);
+    if (neoViewControl.enter(neo.id)) {
+      onClose();
+    }
+  };
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -205,6 +229,16 @@ export default function NeoPanel({
           {expandedTermId === "neo" && (
             <TermNote term={TERMS.neo} noteId={getNoteId("neo")} />
           )}
+
+          <button
+            type="button"
+            onClick={handleViewFromHere}
+            title={VIEW_FROM_HERE_DESCRIPTION}
+            data-testid="neo-view-from-here"
+            className="mt-2.5 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-sky-600/80 bg-sky-950/80 px-3.5 py-2 text-sm font-medium text-sky-100 transition-colors hover:border-sky-300 hover:bg-sky-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:min-h-9"
+          >
+            {VIEW_FROM_HERE_LABEL}
+          </button>
         </div>
 
         {/* Scrollable details body */}

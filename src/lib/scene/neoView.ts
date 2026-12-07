@@ -1,0 +1,213 @@
+/**
+ * The pure parts of the view from a NEO (spec Slice 5): where Earth is from the
+ * camera (and so where its edge marker goes), the blend between two camera
+ * poses that lets the camera move continuously to, between and away from NEO
+ * views, and the track position that matches a camera distance. No `three`, no
+ * DOM; plain numbers, so it is tested without a GPU.
+ */
+import type { CameraPose, CameraTrack, TrackVec3 } from "@/lib/scene/track";
+
+const WORLD_UP: TrackVec3 = { x: 0, y: 1, z: 0 };
+const ORIGIN: TrackVec3 = { x: 0, y: 0, z: 0 };
+
+/** How long a move to, between or away from NEO views takes, in seconds (a cut under reduced motion). */
+export const NEO_VIEW_MOVE_SEC = 1.4;
+
+/** The Earth edge marker keeps this far (in the half-height unit) inside the frame's edge. */
+export const EARTH_MARKER_INSET = 0.12;
+
+function sub(a: TrackVec3, b: TrackVec3): TrackVec3 {
+  return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
+}
+
+function add(a: TrackVec3, b: TrackVec3): TrackVec3 {
+  return { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z };
+}
+
+function scale(a: TrackVec3, k: number): TrackVec3 {
+  return { x: a.x * k, y: a.y * k, z: a.z * k };
+}
+
+function dot(a: TrackVec3, b: TrackVec3): number {
+  return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+function cross(a: TrackVec3, b: TrackVec3): TrackVec3 {
+  return {
+    x: a.y * b.z - a.z * b.y,
+    y: a.z * b.x - a.x * b.z,
+    z: a.x * b.y - a.y * b.x,
+  };
+}
+
+function length(a: TrackVec3): number {
+  return Math.hypot(a.x, a.y, a.z);
+}
+
+function unit(a: TrackVec3, fallback: TrackVec3): TrackVec3 {
+  const len = length(a);
+  if (!Number.isFinite(len) || len === 0) return fallback;
+  return scale(a, 1 / len);
+}
+
+function clamp01(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(Math.max(value, 0), 1);
+}
+
+// ---------------------------------------------------------------------------
+// Where Earth is, seen from the camera
+// ---------------------------------------------------------------------------
+
+export interface EarthDirection {
+  /** True when Earth's center projects inside the frame. */
+  readonly inFrame: boolean;
+  /** Angle between the look axis and the direction to Earth, in degrees, 0 to 180. */
+  readonly degreesOffAxis: number;
+  /** Screen direction of Earth: radians counterclockwise from "right", so pi/2 is straight up. */
+  readonly screenAngleRad: number;
+  /**
+   * Where the edge marker sits, in normalized device coordinates (-1 to 1, +y up): on the frame's
+   * edge (inset by `EARTH_MARKER_INSET`) along the screen direction of Earth. Only meaningful
+   * when `inFrame` is false.
+   */
+  readonly edge: { readonly x: number; readonly y: number };
+}
+
+/**
+ * Where Earth's center is, seen from a camera posed by `pose` (a pinhole camera with +Y up, as
+ * `three`'s `lookAt` builds it) with a vertical field of view `fovDeg` and a viewport of `aspect`
+ * (width over height).
+ */
+export function earthDirectionFromPose(
+  pose: CameraPose,
+  fovDeg: number,
+  aspect: number,
+  earthCenter: TrackVec3 = ORIGIN,
+  inset: number = EARTH_MARKER_INSET
+): EarthDirection {
+  const forward = unit(sub(pose.lookAt, pose.position), { x: 0, y: 0, z: -1 });
+  const right = unit(cross(forward, WORLD_UP), { x: 1, y: 0, z: 0 });
+  const up = cross(right, forward);
+
+  const toEarth = sub(earthCenter, pose.position);
+  const distance = length(toEarth);
+  const xc = dot(toEarth, right);
+  const yc = dot(toEarth, up);
+  const zc = dot(toEarth, forward);
+
+  const cosOff = distance > 0 ? Math.min(Math.max(zc / distance, -1), 1) : 1;
+  const degreesOffAxis = (Math.acos(cosOff) * 180) / Math.PI;
+
+  const tanHalfV = Math.tan((fovDeg * Math.PI) / 360);
+  const tanHalfH = tanHalfV * aspect;
+  const inFrame =
+    zc > 0 && Math.abs(xc / zc) <= tanHalfH && Math.abs(yc / zc) <= tanHalfV;
+
+  const planar = Math.hypot(xc, yc);
+  const screenAngleRad = planar > 0 ? Math.atan2(yc, xc) : 0;
+
+  // The ray from the frame's center along that direction, in units where the half height is 1 and
+  // the half width is `aspect`, stopped at the inset rectangle.
+  const cos = Math.cos(screenAngleRad);
+  const sin = Math.sin(screenAngleRad);
+  const halfW = Math.max(aspect - inset * aspect, 0);
+  const halfH = Math.max(1 - inset, 0);
+  const tx = Math.abs(cos) > 1e-12 ? halfW / Math.abs(cos) : Number.POSITIVE_INFINITY;
+  const ty = Math.abs(sin) > 1e-12 ? halfH / Math.abs(sin) : Number.POSITIVE_INFINITY;
+  const t = Math.min(tx, ty);
+  return {
+    inFrame,
+    degreesOffAxis,
+    screenAngleRad,
+    edge: { x: (t * cos) / aspect, y: t * sin },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// A continuous move between two camera poses
+// ---------------------------------------------------------------------------
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function geometricLerp(a: number, b: number, t: number): number {
+  const safeA = Math.max(a, Number.MIN_VALUE);
+  const safeB = Math.max(b, Number.MIN_VALUE);
+  return Math.exp(lerp(Math.log(safeA), Math.log(safeB), t));
+}
+
+/** Spherical interpolation of two unit vectors; straight and renormalized when nearly parallel. */
+function slerpUnit(a: TrackVec3, b: TrackVec3, t: number): TrackVec3 {
+  const cosAngle = Math.min(Math.max(dot(a, b), -1), 1);
+  const angle = Math.acos(cosAngle);
+  if (angle < 1e-9) {
+    return unit(add(scale(a, 1 - t), scale(b, t)), a);
+  }
+  if (Math.PI - angle < 1e-6) {
+    // Opposite: turn about any axis perpendicular to a.
+    const axis = unit(cross(a, WORLD_UP), { x: 0, y: 0, z: 1 });
+    const turned = Math.PI * t;
+    return add(scale(a, Math.cos(turned)), scale(cross(axis, a), Math.sin(turned)));
+  }
+  const sinAngle = Math.sin(angle);
+  return add(
+    scale(a, Math.sin((1 - t) * angle) / sinAngle),
+    scale(b, Math.sin(t * angle) / sinAngle)
+  );
+}
+
+/**
+ * A pose a fraction `t` (0 to 1) of the way from `from` to `to`, for a move to, between or away
+ * from NEO views. The camera's offset from `pivot` (the NEO the move is near the end of, or the
+ * start of) turns smoothly and its length changes by the same factor each moment (geometrically),
+ * so a move from thousands of Earth radii to four rock radii spends equal time on each power of
+ * ten and never jumps. The look-at point moves in a straight line; near and far change
+ * geometrically. At `t` 0 it is exactly `from`, at 1 exactly `to`.
+ */
+export function blendPoses(
+  from: CameraPose,
+  to: CameraPose,
+  pivot: TrackVec3,
+  t: number
+): CameraPose {
+  const e = clamp01(t);
+  if (e <= 0) return from;
+  if (e >= 1) return to;
+
+  const offsetFrom = sub(from.position, pivot);
+  const offsetTo = sub(to.position, pivot);
+  const lengthFrom = length(offsetFrom);
+  const lengthTo = length(offsetTo);
+  const direction = slerpUnit(
+    unit(offsetFrom, { x: 0, y: 0, z: 1 }),
+    unit(offsetTo, { x: 0, y: 0, z: 1 }),
+    e
+  );
+  return {
+    position: add(pivot, scale(direction, geometricLerp(lengthFrom, lengthTo, e))),
+    lookAt: {
+      x: lerp(from.lookAt.x, to.lookAt.x, e),
+      y: lerp(from.lookAt.y, to.lookAt.y, e),
+      z: lerp(from.lookAt.z, to.lookAt.z, e),
+    },
+    near: geometricLerp(from.near, to.near, e),
+    far: geometricLerp(from.far, to.far, e),
+  };
+}
+
+/**
+ * The track position whose camera distance from Earth is `distance` (the inverse of the track's
+ * logarithmic mapping), clamped to the track. At a NEO view the camera is about as far from Earth
+ * as the NEO is, so this is the position the readout should show, and the one a move back to the
+ * track starts from.
+ */
+export function trackPositionForDistance(
+  track: CameraTrack,
+  distance: number
+): number {
+  const span = track.logMax - track.logMin;
+  if (!(span > 0) || !(distance > 0) || !Number.isFinite(distance)) return 0;
+  return clamp01((Math.log(distance) - track.logMin) / span);
+}

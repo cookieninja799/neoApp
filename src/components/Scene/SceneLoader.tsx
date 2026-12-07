@@ -6,6 +6,7 @@ import AccessibleNeoList from "@/components/AccessibleNeoList";
 import NeoPanel from "@/components/NeoPanel";
 import { formatSceneOverlay } from "@/lib/neo/overlay";
 import type { Neo, NeoDay, NeoDayResult } from "@/lib/neo/types";
+import { registerNeos } from "@/lib/scene/neoViewControl";
 import {
   reportSceneError,
   useSceneAvailability,
@@ -121,6 +122,11 @@ function SceneView({
   const wasPanelOpenRef = useRef(false);
   const panelReturnFocusRef = useRef<HTMLElement | null>(null);
   const overlay = formatSceneOverlay(day);
+
+  // The view from a NEO words its pill and caption from NASA's numbers for today's NEOs.
+  useEffect(() => {
+    registerNeos(day.neos);
+  }, [day.neos]);
 
   const handleSelectNeoFromScene = useCallback((neo: Neo) => {
     if (!wasPanelOpenRef.current) {

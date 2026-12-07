@@ -22,14 +22,32 @@ export const DEFAULT_PULLBACK_DURATION_SEC = 6;
 export const DEFAULT_NEO_STANDOFF_RADII = 4;
 
 /**
- * Fraction of the NEO stand-off distance used for the camera near plane in NEO views.
- * Strictly below 0.75 (the NEO's front surface at 4 NEO radii stand-off) so the NEO is never clipped.
+ * Where the near plane sits in a NEO view, as a fraction of the depth of the rock's front surface
+ * along the look axis (the camera looks at the rock's center, so that depth is the stand-off minus
+ * the rock's radius). Below 1 so the rock is never clipped; derived from the stand-off, so changing
+ * `DEFAULT_NEO_STANDOFF_RADII` keeps it true.
  */
-export const DEFAULT_NEO_NEAR_STANDOFF_FRACTION = 0.25;
+export const DEFAULT_NEO_NEAR_FRONT_FRACTION = 0.5;
+
+/** The rock's share of the frame's shorter side at a NEO view (spec Slice 5: about a third). */
+export const DEFAULT_NEO_VIEW_SHARE = 1 / 3;
 
 /**
- * Depth strategy for NEO views: NEO views keep `near < standOffDistance` and `far` past Earth
- * so neither the NEO nor Earth is clipped, giving up the 1e5 standard-buffer ratio cap and
+ * How high in the frame the rock's center sits at a NEO view, in normalized device coordinates
+ * (0 is the middle, 1 the top edge). The caption, pill and readout take the lower part of the
+ * screen, so the camera looks a little below the rock and the rock rides in the clear upper part.
+ */
+export const DEFAULT_NEO_VIEW_CENTER_Y = 0.5;
+
+/**
+ * The drawn rock's front surface is never closer than `near / this`, so the viewing scale cannot
+ * push the rock into the near plane.
+ */
+const NEO_VIEW_FRONT_MARGIN = 0.9;
+
+/**
+ * Depth strategy for NEO views: NEO views keep `near` below the rock's front surface and `far` past
+ * Earth and the Moon's orbit so neither the NEO nor Earth is clipped, giving up the 1e5 standard-buffer ratio cap and
  * requiring the logarithmic depth buffer path (spec Slice 2 / Slice 5). On-track poses keep
  * `far / near <= DEFAULT_MAX_DEPTH_RATIO` (1e5).
  */
@@ -137,6 +155,14 @@ export interface NeoViewStop {
   readonly neoDistance: number;
   readonly neoRadius: number;
   readonly standOffDistance: number;
+  /** The NEO's center, in Earth radii from Earth's center (the camera looks here). */
+  readonly neoCenter: TrackVec3;
+  /**
+   * The viewing scale (drawn): the factor on the NEO's true radius that makes the rock fill
+   * `DEFAULT_NEO_VIEW_SHARE` of the shorter side of the viewport at this pose. Below 1 means the
+   * rock is drawn smaller than its true size from this stand-off; above 1, larger.
+   */
+  readonly viewingScale: number;
   /** Earth's apparent angular diameter in radians seen from this NEO. */
   readonly earthAngularDiameterRad: number;
   /** True when `pose.far / pose.near` exceeds `DEFAULT_MAX_DEPTH_RATIO` and requires the log-depth path. */
@@ -169,7 +195,9 @@ export interface CameraTrack {
 const ORIGIN: TrackVec3 = { x: 0, y: 0, z: 0 };
 const DEFAULT_NEO_DIRECTION: TrackVec3 = { x: 1, y: 0, z: 0 };
 
-// Unit weights (0.6^2 + 0.8^2 = 1) placing the camera beside and slightly behind the NEO looking toward Earth.
+// Unit weights (0.6^2 + 0.8^2 = 1) placing the camera beside the NEO and a little outward of it. The camera
+// looks at the NEO, so Earth (about straight inward of the NEO) sits acos(0.6) = 53 degrees off the look
+// axis: outside a 45 degree field of view, which is why the view draws an edge marker toward Earth.
 const NEO_STANDOFF_OUTWARD_WEIGHT = 0.6;
 const NEO_STANDOFF_SIDE_WEIGHT = 0.8;
 
@@ -230,14 +258,121 @@ function perpendicularUnit(dir: TrackVec3): TrackVec3 {
   return normalizeVec3({ x: cx, y: cy, z: cz }, { x: 0, y: 0, z: 1 });
 }
 
+/**
+ * The factor on a rock's true radius that makes it fill `share` of the shorter viewport side when
+ * a camera at `position` looking at `lookAt` sees its center at `center` (camera up is +Y).
+ *
+ * A sphere of radius rho whose center is at camera coordinates (A across the measured axis, B in
+ * depth) projects to a span of 2 rho sqrt(A^2 + B^2 - rho^2) / (B^2 - rho^2) in tangent units
+ * (the two tangent planes through the camera); setting that equal to `share` of the full tangent
+ * span of the shorter side and solving for rho (a quadratic in rho^2) gives the drawn radius, so
+ * it is exact for a rock off the look axis too. Returns 1 when the numbers are not usable.
+ */
+function computeViewingScale(
+  radius: number,
+  position: TrackVec3,
+  center: TrackVec3,
+  lookAt: TrackVec3,
+  fovDeg: number,
+  aspect: number,
+  share: number
+): number {
+  const f = {
+    x: lookAt.x - position.x,
+    y: lookAt.y - position.y,
+    z: lookAt.z - position.z,
+  };
+  const fLength = Math.hypot(f.x, f.y, f.z);
+  const rightLength = Math.hypot(f.x, f.z);
+  if (!(radius > 0) || !(fLength > 0) || !(rightLength > 1e-9 * fLength)) {
+    return 1;
+  }
+  const forward = { x: f.x / fLength, y: f.y / fLength, z: f.z / fLength };
+  // right = forward x (0, 1, 0), made a unit vector.
+  const planar = Math.hypot(forward.x, forward.z);
+  const right = { x: -forward.z / planar, y: 0, z: forward.x / planar };
+  const up = {
+    x: right.y * forward.z - right.z * forward.y,
+    y: right.z * forward.x - right.x * forward.z,
+    z: right.x * forward.y - right.y * forward.x,
+  };
+  const toCenter = {
+    x: center.x - position.x,
+    y: center.y - position.y,
+    z: center.z - position.z,
+  };
+  const tanHalfV = Math.tan((fovDeg * Math.PI) / 360);
+  const landscape = aspect >= 1;
+  const axis = landscape ? up : right;
+  const tanHalfShort = landscape ? tanHalfV : tanHalfV * aspect;
+  const across = toCenter.x * axis.x + toCenter.y * axis.y + toCenter.z * axis.z;
+  const depth = toCenter.x * forward.x + toCenter.y * forward.y + toCenter.z * forward.z;
+  if (!(depth > 0)) return 1;
+
+  const t2 = (share * tanHalfShort) ** 2;
+  const b2 = depth * depth;
+  const s = across * across + b2;
+  const mid = s + 2 * t2 * b2;
+  const disc = mid * mid - 4 * (1 + t2) * t2 * b2 * b2;
+  const rhoSquared = (mid - Math.sqrt(Math.max(disc, 0))) / (2 * (1 + t2));
+  return Math.sqrt(Math.max(rhoSquared, 0)) / radius;
+}
+
+/**
+ * The point the camera looks at so the rock (at `center`) rides `DEFAULT_NEO_VIEW_CENTER_Y` of the
+ * way up the frame: the rock's center moved down, in the camera's own up direction, by that share of
+ * the visible half height at the rock's distance. Camera up is +Y, as `three`'s `lookAt` builds it.
+ */
+function computeViewLookAt(
+  position: TrackVec3,
+  center: TrackVec3,
+  fovDeg: number
+): TrackVec3 {
+  const toCenter = {
+    x: center.x - position.x,
+    y: center.y - position.y,
+    z: center.z - position.z,
+  };
+  const distance = Math.hypot(toCenter.x, toCenter.y, toCenter.z);
+  // right = forward x (0, 1, 0), which has no y part; it is undefined when looking straight up or down.
+  const rightLength = Math.hypot(toCenter.x, toCenter.z);
+  if (!(distance > 0) || !(rightLength > 1e-9 * distance)) return center;
+  const r = { x: -toCenter.z / rightLength, y: 0, z: toCenter.x / rightLength };
+  const forward = {
+    x: toCenter.x / distance,
+    y: toCenter.y / distance,
+    z: toCenter.z / distance,
+  };
+  // up = right x forward
+  const up = {
+    x: r.y * forward.z - r.z * forward.y,
+    y: r.z * forward.x - r.x * forward.z,
+    z: r.x * forward.y - r.y * forward.x,
+  };
+  const tanHalfV = Math.tan((fovDeg * Math.PI) / 360);
+  const drop = DEFAULT_NEO_VIEW_CENTER_Y * tanHalfV * distance;
+  return {
+    x: center.x - up.x * drop,
+    y: center.y - up.y * drop,
+    z: center.z - up.z * drop,
+  };
+}
+
 function buildNeoViewStop(
   neo: TrackNeoInput,
   earthRadius: number,
-  moonOrbitRadius: number
+  moonOrbitRadius: number,
+  fovDeg: number,
+  aspect: number
 ): NeoViewStop {
   const dir = normalizeVec3(neo.direction, DEFAULT_NEO_DIRECTION);
   const side = perpendicularUnit(dir);
   const standOff = DEFAULT_NEO_STANDOFF_RADII * neo.radius;
+  const neoCenter: TrackVec3 = {
+    x: dir.x * neo.distance,
+    y: dir.y * neo.distance,
+    z: dir.z * neo.distance,
+  };
 
   const position: TrackVec3 = {
     x:
@@ -251,13 +386,35 @@ function buildNeoViewStop(
       side.z * (standOff * NEO_STANDOFF_SIDE_WEIGHT),
   };
 
-  // Near is strictly below standOff (and below the NEO's front surface) so the rock is never clipped.
-  // Far reaches past Earth and the Moon's orbit; this gives up the 1e5 standard-buffer ratio cap and
-  // requires the logarithmic depth buffer path (signaled via `requiresLogDepth` and `NEO_VIEW_DEPTH_STRATEGY`).
+  // A near plane clips by depth along the view axis, not by straight-line distance. The camera looks a little
+  // below the rock's center (`DEFAULT_NEO_VIEW_CENTER_Y`, about 10 degrees), so the rock's front is about
+  // `standOff * cos(tilt) - radius * viewingScale` deep along the axis; near sits `DEFAULT_NEO_NEAR_FRONT_FRACTION`
+  // of the way to `standOff - radius`, well short of that (the test measures the real depth along the look
+  // axis). Far reaches past Earth and the Moon's orbit; this gives up the
+  // 1e5 standard-buffer ratio cap and requires the logarithmic depth buffer path (signaled via
+  // `requiresLogDepth` and `NEO_VIEW_DEPTH_STRATEGY`).
+  const frontDepth = standOff - neo.radius;
   const near =
-    standOff > 0
-      ? standOff * DEFAULT_NEO_NEAR_STANDOFF_FRACTION
+    frontDepth > 0
+      ? frontDepth * DEFAULT_NEO_NEAR_FRONT_FRACTION
       : MIN_NEO_SAFE_NEAR;
+  const lookAt = computeViewLookAt(position, neoCenter, fovDeg);
+  // Never let the viewing scale push the drawn rock's front into the near plane.
+  const viewingScale =
+    neo.radius > 0
+      ? Math.min(
+          computeViewingScale(
+            neo.radius,
+            position,
+            neoCenter,
+            lookAt,
+            fovDeg,
+            aspect,
+            DEFAULT_NEO_VIEW_SHARE
+          ),
+          (standOff - near / NEO_VIEW_FRONT_MARGIN) / neo.radius
+        )
+      : 1;
   const far = Math.max(
     neo.distance + earthRadius * NEO_FAR_EARTH_MARGIN_RADII + moonOrbitRadius,
     standOff * NEO_FAR_STANDOFF_MULTIPLIER,
@@ -275,6 +432,8 @@ function buildNeoViewStop(
     neoDistance: neo.distance,
     neoRadius: neo.radius,
     standOffDistance: standOff,
+    neoCenter,
+    viewingScale,
     earthAngularDiameterRad: computeApparentAngularDiameterRad(
       earthRadius,
       neo.distance
@@ -282,7 +441,7 @@ function buildNeoViewStop(
     requiresLogDepth,
     pose: {
       position,
-      lookAt: ORIGIN,
+      lookAt,
       near,
       far,
     },
@@ -559,7 +718,7 @@ export function createCameraTrack(input: TrackInput): CameraTrack {
   });
 
   const neoStops: NeoViewStop[] = neos.map((neo) =>
-    buildNeoViewStop(neo, earthRadius, moonOrbitRadius)
+    buildNeoViewStop(neo, earthRadius, moonOrbitRadius, fovDeg, aspect)
   );
   const stops: TrackStop[] = [...trackStops, ...neoStops];
 

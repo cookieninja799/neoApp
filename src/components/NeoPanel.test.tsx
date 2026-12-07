@@ -6,6 +6,7 @@ import NeoPanel from "@/components/NeoPanel";
 import { formatDerivedLines } from "@/lib/derived-lines";
 import { formatNeoLines } from "@/lib/neo/format";
 import { WORKED_FROM_NOTE } from "@/lib/scene/copy";
+import { VIEW_FROM_HERE_LABEL } from "@/lib/scene/copy.view";
 import type { Neo, NeoDay } from "@/lib/neo/types";
 import { TERMS, type TermId } from "@/lib/terms";
 
@@ -165,6 +166,22 @@ describe("NeoPanel", () => {
     expect(second).toBeGreaterThan(first);
     expect(html).toContain(term.linkLabel);
     expect(html).toContain(term.secondaryLinkLabel);
+  });
+
+  it("offers one \"View from here\" button for every NEO, hazardous or not, and no \"Ride along\"", () => {
+    for (const isPotentiallyHazardous of [false, true]) {
+      const html = decodeHtmlEntities(
+        renderToStaticMarkup(
+          <NeoPanel
+            neo={makeNeo({ isPotentiallyHazardous })}
+            onClose={() => {}}
+          />
+        )
+      );
+      expect(html.split('data-testid="neo-view-from-here"').length - 1).toBe(1);
+      expect(html).toContain(VIEW_FROM_HERE_LABEL);
+      expect(html).not.toMatch(/ride along/i);
+    }
   });
 
   it("uses a calm tone with no red styling, pulsing, warning symbols, or alarmist wording", () => {

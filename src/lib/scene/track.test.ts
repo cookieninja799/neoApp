@@ -18,16 +18,22 @@ import {
   DEFAULT_FIRST_VISIT_STOP,
   DEFAULT_MAX_DEPTH_RATIO,
   DEFAULT_MOON_ORBIT_RADIUS,
-  DEFAULT_NEO_NEAR_STANDOFF_FRACTION,
+  DEFAULT_NEO_NEAR_FRONT_FRACTION,
   DEFAULT_NEO_STANDOFF_RADII,
+  DEFAULT_NEO_VIEW_CENTER_Y,
+  DEFAULT_NEO_VIEW_SHARE,
   DEFAULT_PULLBACK_DURATION_SEC,
   DEFAULT_STOP_MERGE_FACTOR,
   DEFAULT_TODAY_STOP_MODE,
   NEO_VIEW_DEPTH_STRATEGY,
   type CameraPose,
+  type NeoViewStop,
   type TrackInput,
   type TrackVec3,
 } from "@/lib/scene/track";
+import { mapNeosToSpace } from "@/lib/scene/space";
+import { CLOSE_PASS_DAY, FAR_DAY } from "@/lib/scene/space.fixtures";
+import { toTrackInput } from "@/lib/scene/trackAdapter";
 
 // Fixtures defined inline as plain numbers (no import from space.ts).
 // Close-pass day: nearest ~18 ER (~0.3 LD), farthest ~480 ER (~8 LD).
@@ -122,8 +128,9 @@ describe("track module constants", () => {
     expect(DEFAULT_CAMERA_FOV_DEG).toBe(45);
     expect(DEFAULT_EARTH_SHARE).toBeCloseTo(0.4, 6);
     expect(DEFAULT_NEO_STANDOFF_RADII).toBe(4);
-    expect(DEFAULT_NEO_NEAR_STANDOFF_FRACTION).toBeGreaterThan(0);
-    expect(DEFAULT_NEO_NEAR_STANDOFF_FRACTION).toBeLessThan(1);
+    expect(DEFAULT_NEO_NEAR_FRONT_FRACTION).toBeGreaterThan(0);
+    expect(DEFAULT_NEO_NEAR_FRONT_FRACTION).toBeLessThan(1);
+    expect(DEFAULT_NEO_VIEW_SHARE).toBeCloseTo(1 / 3, 10);
     expect(NEO_VIEW_DEPTH_STRATEGY).toBe("logarithmic-depth-buffer");
     expect(DEFAULT_PULLBACK_DURATION_SEC).toBe(6);
     expect(DEFAULT_STOP_MERGE_FACTOR).toBe(1.5);
@@ -482,10 +489,22 @@ describe("NEO views and apparent angular size", () => {
       expect(cameraToNeoDist).toBeCloseTo(expectedStandOff, 10);
       expect(stop.standOffDistance).toBeCloseTo(expectedStandOff, 12);
 
-      // Look direction (lookAt - position, normalized) points directly at Earth's center.
+      // Changed in ticket 07: the look direction points at the NEO, a little below its center so the
+      // rock rides high in the frame (it used to point at Earth's center, which left the rock about 53
+      // degrees off axis and out of frame). Earth is off axis.
       const lookDir = normalize(sub(stop.pose.lookAt, stop.pose.position));
+      const toNeoDir = normalize(sub(neoCenter, stop.pose.position));
+      expect(Math.acos(Math.min(1, dot(lookDir, toNeoDir)))).toBeCloseTo(
+        Math.atan(
+          DEFAULT_NEO_VIEW_CENTER_Y * Math.tan((DEFAULT_CAMERA_FOV_DEG * Math.PI) / 360)
+        ),
+        3
+      );
+      expect(stop.neoCenter.x).toBeCloseTo(neoCenter.x, 9);
+      expect(stop.neoCenter.y).toBeCloseTo(neoCenter.y, 9);
+      expect(stop.neoCenter.z).toBeCloseTo(neoCenter.z, 9);
       const toEarthDir = normalize(sub(earthCenter, stop.pose.position));
-      expect(dot(lookDir, toEarthDir)).toBeCloseTo(1, 10);
+      expect(dot(lookDir, toEarthDir)).toBeLessThan(1);
 
       // Apparent angular diameter equals 2 * atan(R / d).
       expect(stop.earthAngularDiameterRad).toBeCloseTo(
@@ -498,24 +517,222 @@ describe("NEO views and apparent angular size", () => {
     }
   });
 
-  it("never clips the NEO at a NEO view (near < standOffDistance) for every NEO in close-pass and far-day inputs", () => {
+  it("never clips the rock at a NEO view: near is below the depth of the rock's front along the look axis", () => {
+    for (const neos of [CLOSE_PASS_NEOS, FAR_DAY_NEOS]) {
+      for (const aspect of [DESKTOP_ASPECT, PHONE_ASPECT]) {
+        const track = createCameraTrack({ neos, aspect });
+        for (const stop of track.neoStops) {
+          const forward = normalize(sub(stop.pose.lookAt, stop.pose.position));
+          // Depth is measured along the view axis, as the near plane clips it: the nearest point of
+          // the drawn rock (radius times the viewing scale) projected on the look direction.
+          const centerDepth = dot(sub(stop.neoCenter, stop.pose.position), forward);
+          const frontDepth = centerDepth - stop.neoRadius * stop.viewingScale;
+          expect(frontDepth, stop.id).toBeGreaterThan(0);
+          expect(stop.pose.near, stop.id).toBeGreaterThan(0);
+          expect(stop.pose.near, stop.id).toBeLessThan(frontDepth);
+          // A real margin, not a hair: the plane sits at most the named fraction of the way in.
+          expect(stop.pose.near, stop.id).toBeLessThanOrEqual(
+            frontDepth * 0.9
+          );
+        }
+      }
+    }
+  });
+
+  it("keeps the far plane past Earth and the Moon's orbit at every NEO view", () => {
     for (const neos of [CLOSE_PASS_NEOS, FAR_DAY_NEOS]) {
       const track = createCameraTrack({ neos, aspect: DESKTOP_ASPECT });
       for (const stop of track.neoStops) {
-        expect(stop.pose.near).toBeGreaterThan(0);
-        // Near plane must sit strictly closer than the NEO's stand-off distance (and its front surface).
-        expect(stop.pose.near).toBeLessThan(stop.standOffDistance);
-        expect(stop.pose.near).toBeLessThan(
-          stop.standOffDistance - stop.neoRadius
-        );
-        // Far plane reaches past Earth so Earth and Moon remain inside the frustum under log depth.
         expect(stop.pose.far).toBeGreaterThan(
-          stop.neoDistance + DEFAULT_EARTH_RADIUS
+          stop.neoDistance + DEFAULT_EARTH_RADIUS + DEFAULT_MOON_ORBIT_RADIUS
         );
-        expect(stop.requiresLogDepth).toBe(
-          stop.pose.far / stop.pose.near > DEFAULT_MAX_DEPTH_RATIO
+        for (const v of [
+          stop.pose.position.x,
+          stop.pose.position.y,
+          stop.pose.position.z,
+          stop.pose.lookAt.x,
+          stop.pose.lookAt.y,
+          stop.pose.lookAt.z,
+          stop.pose.near,
+          stop.pose.far,
+        ]) {
+          expect(Number.isFinite(v), stop.id).toBe(true);
+        }
+        expect(stop.pose.far).toBeGreaterThan(stop.pose.near);
+      }
+    }
+  });
+
+  it("marks every real NEO view as needing the logarithmic depth buffer, and a huge rock as not", () => {
+    for (const day of [FAR_DAY, CLOSE_PASS_DAY]) {
+      const track = createCameraTrack(toTrackInput(mapNeosToSpace(day), DESKTOP_ASPECT));
+      expect(track.neoStops.length).toBeGreaterThan(0);
+      for (const stop of track.neoStops) {
+        expect(stop.requiresLogDepth, stop.id).toBe(true);
+        expect(stop.pose.far / stop.pose.near, stop.id).toBeGreaterThan(
+          DEFAULT_MAX_DEPTH_RATIO
         );
       }
+    }
+    // A made-up rock of 100 Earth radii at 120: a depth ratio of tens, which a standard buffer holds.
+    const huge = createCameraTrack({
+      neos: [{ id: "huge", distance: 120, radius: 100 }],
+      aspect: DESKTOP_ASPECT,
+    });
+    expect(huge.neoStops[0].requiresLogDepth).toBe(false);
+    expect(huge.neoStops[0].pose.far / huge.neoStops[0].pose.near).toBeLessThan(
+      DEFAULT_MAX_DEPTH_RATIO
+    );
+  });
+});
+
+interface RockProjection {
+  readonly centerX: number;
+  readonly centerY: number;
+  /** Projected diameter over the shorter viewport side, from a sampled sphere. */
+  readonly shareOfShorterSide: number;
+  readonly allInFront: boolean;
+}
+
+/**
+ * Projects a sphere of `radius` around `center` through a pinhole camera built from `pose`
+ * (the same camera `three` builds from lookAt, up = +Y) by sampling its surface, so it does not
+ * share the module's formula. Coordinates are normalized device coordinates, -1 to 1.
+ */
+function projectSphere(
+  pose: CameraPose,
+  center: TrackVec3,
+  radius: number,
+  fovDeg: number,
+  aspect: number
+): RockProjection {
+  const forward = normalize(sub(pose.lookAt, pose.position));
+  const right = normalize(cross(forward, { x: 0, y: 1, z: 0 }));
+  const up = cross(right, forward);
+  const tanHalfV = Math.tan((fovDeg * Math.PI) / 360);
+  const tanHalfH = tanHalfV * aspect;
+
+  const samples = 4000;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let allInFront = true;
+  for (let i = 0; i < samples; i++) {
+    const y = 1 - (2 * (i + 0.5)) / samples;
+    const ring = Math.sqrt(1 - y * y);
+    const theta = golden * i;
+    const point: TrackVec3 = {
+      x: center.x + radius * ring * Math.cos(theta),
+      y: center.y + radius * y,
+      z: center.z + radius * ring * Math.sin(theta),
+    };
+    const v = sub(point, pose.position);
+    const depth = dot(v, forward);
+    if (depth <= 0) {
+      allInFront = false;
+      continue;
+    }
+    const x = dot(v, right) / (depth * tanHalfH);
+    const yy = dot(v, up) / (depth * tanHalfV);
+    minX = Math.min(minX, x);
+    maxX = Math.max(maxX, x);
+    minY = Math.min(minY, yy);
+    maxY = Math.max(maxY, yy);
+  }
+  const widthShare = (maxX - minX) / 2;
+  const heightShare = (maxY - minY) / 2;
+  return {
+    centerX: (minX + maxX) / 2,
+    centerY: (minY + maxY) / 2,
+    shareOfShorterSide: aspect >= 1 ? heightShare : widthShare,
+    allInFront,
+  };
+}
+
+describe("the rock is in frame at a NEO view", () => {
+  const VIEWPORTS = [
+    { label: "1280 by 800", aspect: 1280 / 800 },
+    { label: "390 by 844", aspect: 390 / 844 },
+  ];
+  const DAYS = [
+    { label: "far day", day: FAR_DAY },
+    { label: "close-pass day", day: CLOSE_PASS_DAY },
+  ];
+  // The projected diameter is within 0.01 of a third of the shorter side (the silhouette is exact,
+  // so the slack is only the sampling).
+  const SHARE_TOLERANCE = 0.01;
+
+  it("puts the rock's projected center inside the viewport and its diameter at about a third of the shorter side, for every NEO of both fixture days at both viewports", () => {
+    for (const { label: dayLabel, day } of DAYS) {
+      for (const { label: viewportLabel, aspect } of VIEWPORTS) {
+        const track = createCameraTrack(toTrackInput(mapNeosToSpace(day), aspect));
+        expect(track.neoStops.length, dayLabel).toBe(day.length);
+        for (const stop of track.neoStops) {
+          const where = `${dayLabel} ${viewportLabel} ${stop.id}`;
+          const projection = projectSphere(
+            stop.pose,
+            stop.neoCenter,
+            stop.neoRadius * stop.viewingScale,
+            DEFAULT_CAMERA_FOV_DEG,
+            aspect
+          );
+          expect(projection.allInFront, where).toBe(true);
+          expect(Math.abs(projection.centerX), where).toBeLessThan(1);
+          expect(Math.abs(projection.centerY), where).toBeLessThan(1);
+          // And where the pose puts it: on the vertical middle line, high in the frame.
+          expect(Math.abs(projection.centerX), where).toBeLessThan(0.01);
+          expect(Math.abs(projection.centerY - DEFAULT_NEO_VIEW_CENTER_Y), where).toBeLessThan(0.03);
+          expect(projection.shareOfShorterSide, where).toBeGreaterThan(
+            DEFAULT_NEO_VIEW_SHARE - SHARE_TOLERANCE
+          );
+          expect(projection.shareOfShorterSide, where).toBeLessThan(
+            DEFAULT_NEO_VIEW_SHARE + SHARE_TOLERANCE
+          );
+        }
+      }
+    }
+  });
+
+  it("keeps the rock in frame while Earth is off axis: the look axis is near the rock, and Earth is outside the frame", () => {
+    for (const { label: dayLabel, day } of DAYS) {
+      for (const { aspect } of VIEWPORTS) {
+        const track = createCameraTrack(toTrackInput(mapNeosToSpace(day), aspect));
+        for (const stop of track.neoStops) {
+          const forward = normalize(sub(stop.pose.lookAt, stop.pose.position));
+          const toRock = normalize(sub(stop.neoCenter, stop.pose.position));
+          // The look axis is within the field of view of the rock (a tilt under half the field).
+          expect(
+            Math.acos(Math.min(1, dot(forward, toRock))),
+            `${dayLabel} ${stop.id}`
+          ).toBeLessThan((DEFAULT_CAMERA_FOV_DEG * Math.PI) / 360);
+          const earth = projectSphere(
+            stop.pose,
+            { x: 0, y: 0, z: 0 },
+            DEFAULT_EARTH_RADIUS,
+            DEFAULT_CAMERA_FOV_DEG,
+            aspect
+          );
+          // Earth is a few degrees off axis at most 53 degrees: outside a 45 degree field of view.
+          const outside =
+            Math.abs(earth.centerX) > 1 || Math.abs(earth.centerY) > 1 || !earth.allInFront;
+          expect(outside, `${dayLabel} ${stop.id} earth outside frame`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("derives the viewing scale only from the NEO's stand-off, the field of view and the viewport", () => {
+    const base = createCameraTrack(toTrackInput(mapNeosToSpace(CLOSE_PASS_DAY), 1280 / 800));
+    const phone = createCameraTrack(toTrackInput(mapNeosToSpace(CLOSE_PASS_DAY), 390 / 844));
+    for (let i = 0; i < base.neoStops.length; i++) {
+      const a: NeoViewStop = base.neoStops[i];
+      const b: NeoViewStop = phone.neoStops[i];
+      // Narrower shorter side means a smaller scale to hold a third of it.
+      expect(b.viewingScale).toBeLessThan(a.viewingScale);
+      // The scale never grows the rock past the point where its front reaches the near plane.
+      expect(a.viewingScale * a.neoRadius).toBeLessThan(a.standOffDistance - a.pose.near);
     }
   });
 });
@@ -559,9 +776,11 @@ describe("navigation, playback, easing, and reduced motion", () => {
   });
 
   it("advances track position by playback rate multiple and scales pull-back duration proportionally with span and rate", () => {
+    // A 0.01 s step: small enough that 20x does not reach the end of the track and saturate.
     const u0 = 0.1;
-    const u1x = advanceTrackPosition(u0, 0.5, 1);
-    const u20x = advanceTrackPosition(u0, 0.5, 20);
+    const u1x = advanceTrackPosition(u0, 0.01, 1);
+    const u20x = advanceTrackPosition(u0, 0.01, 20);
+    expect(u20x).toBeLessThan(1);
     expect(u1x).toBeGreaterThan(u0);
     expect(u20x).toBeGreaterThan(u1x);
     expect(u20x - u0).toBeCloseTo(
