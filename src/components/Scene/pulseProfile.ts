@@ -11,15 +11,15 @@
  */
 
 /** Leading-edge Gaussian sigma as a share of the pulse's radius. */
-export const PULSE_LEADING_SIGMA = 0.025;
+export const PULSE_LEADING_SIGMA = 0.015;
 /** Inward trailing glow width as a share of the pulse's radius. */
-export const PULSE_TRAIL_WIDTH = 0.28;
+export const PULSE_TRAIL_WIDTH = 0.2;
 /** Peak contribution of the bright leading edge. */
-export const PULSE_LEADING_PEAK = 0.62;
+export const PULSE_LEADING_PEAK = 0.72;
 /** Peak contribution of the soft inward trail. */
-export const PULSE_TRAIL_PEAK = 0.23;
+export const PULSE_TRAIL_PEAK = 0.2;
 /** Maximum opacity at any point on the wavefront (calm, never a flash). */
-export const PULSE_ALPHA_CAP = 0.85;
+export const PULSE_ALPHA_CAP = 0.88;
 
 /**
  * Pure intensity at `normalizedRadius` (r / pulseRadius).

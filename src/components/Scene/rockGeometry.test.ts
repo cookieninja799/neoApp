@@ -101,34 +101,57 @@ describe("buildRockGeometry", () => {
     }
   });
 
-  it("places vertices inside crater bowls on a built rock", () => {
+  it("carves crater bowls inward relative to their surrounding rims on a built rock", () => {
     const { invented, geometry } = buildRock("3542519");
     const pos = geometry.attributes.position;
     const craters = generateCraters(invented.shapeSeed, false);
     expect(craters.length).toBeGreaterThan(0);
 
-    let inBowl = 0;
+    // Undo the triaxial stretch so we measure radial carving on the unit-sphere frame.
+    const dirs: [number, number, number, number][] = [];
     for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i) / invented.shapeScale.x;
-      const y = pos.getY(i) / invented.shapeScale.y;
-      const z = pos.getZ(i) / invented.shapeScale.z;
-      const len = Math.hypot(x, y, z);
-      const nx = x / len;
-      const ny = y / len;
-      const nz = z / len;
-      for (const crater of craters) {
+      const ux = pos.getX(i) / invented.shapeScale.x;
+      const uy = pos.getY(i) / invented.shapeScale.y;
+      const uz = pos.getZ(i) / invented.shapeScale.z;
+      const r = Math.hypot(ux, uy, uz);
+      dirs.push([ux / r, uy / r, uz / r, r]);
+    }
+
+    let bowlCount = 0;
+    let totalDip = 0;
+    let measuredCraters = 0;
+    for (const crater of craters) {
+      let bowlSum = 0;
+      let bowlN = 0;
+      let rimSum = 0;
+      let rimN = 0;
+      for (const [nx, ny, nz, r] of dirs) {
         const dot = Math.max(
           -1,
           Math.min(1, nx * crater.dir.x + ny * crater.dir.y + nz * crater.dir.z),
         );
-        if (Math.acos(dot) < crater.radius) {
-          inBowl++;
-          break;
+        const angle = Math.acos(dot);
+        if (angle < crater.radius * 0.45) {
+          bowlSum += r;
+          bowlN++;
+        } else if (angle >= crater.radius * 1.0 && angle <= crater.radius * 1.25) {
+          rimSum += r;
+          rimN++;
         }
+      }
+      bowlCount += bowlN;
+      if (bowlN > 0 && rimN > 0) {
+        totalDip += rimSum / rimN - bowlSum / bowlN;
+        measuredCraters++;
       }
     }
     geometry.dispose();
-    expect(inBowl).toBeGreaterThan(20);
+
+    expect(bowlCount).toBeGreaterThan(20);
+    expect(measuredCraters).toBeGreaterThan(0);
+    // Across the rock's craters, bowls sit measurably below their raised rims
+    // (fails if craterProfile returns 0 everywhere).
+    expect(totalDip / measuredCraters).toBeGreaterThan(0.05);
   });
 
   it("has smooth normals: no two vertices at one position have different normals", () => {
@@ -187,15 +210,34 @@ describe("buildRockGeometry", () => {
     expect(meanRadius(hazCraters)).toBeGreaterThan(meanRadius(stdCraters));
   });
 
-  it("leaves no crack: vertices at the same spot move together", () => {
-    const array = positionsOf("3542519");
-    const seen = new Map<string, number>();
-    for (let i = 0; i < array.length; i += 3) {
-      const key = [array[i], array[i + 1], array[i + 2]]
-        .map((v) => v.toFixed(5))
-        .join(",");
-      seen.set(key, (seen.get(key) ?? 0) + 1);
+  it("leaves no crack: coincident UV-seam and pole vertices land at the same displaced position", () => {
+    // SphereGeometry duplicates vertices along the UV seam (ix = 0 and widthSegments)
+    // and along the north/south poles (iy = 0 and heightSegments). Every coincident
+    // pair must displace identically so no crack opens along the seam or poles.
+    for (const { phone, width, height } of [
+      { phone: false, width: 96, height: 72 },
+      { phone: true, width: 32, height: 24 },
+    ]) {
+      const { geometry } = buildRock("3542519", { phone });
+      const pos = geometry.attributes.position;
+      const stride = width + 1;
+
+      for (let iy = 1; iy < height; iy++) {
+        const first = iy * stride;
+        const last = first + width;
+        expect(pos.getX(first)).toBeCloseTo(pos.getX(last), 5);
+        expect(pos.getY(first)).toBeCloseTo(pos.getY(last), 5);
+        expect(pos.getZ(first)).toBeCloseTo(pos.getZ(last), 5);
+      }
+      for (const row of [0, height]) {
+        const start = row * stride;
+        for (let ix = 1; ix <= width; ix++) {
+          expect(pos.getX(start + ix)).toBeCloseTo(pos.getX(start), 5);
+          expect(pos.getY(start + ix)).toBeCloseTo(pos.getY(start), 5);
+          expect(pos.getZ(start + ix)).toBeCloseTo(pos.getZ(start), 5);
+        }
+      }
+      geometry.dispose();
     }
-    expect([...seen.values()].some((count) => count > 1)).toBe(true);
   });
 });

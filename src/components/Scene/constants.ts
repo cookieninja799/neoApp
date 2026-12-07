@@ -75,11 +75,11 @@ export const HEMISPHERE_LIGHT_INTENSITY = 0.75;
 export const KEY_LIGHT_INTENSITY = 2.6;
 export const FILL_LIGHT_INTENSITY = 0.65;
 
-// Drawn, not data: NEO-view light intensities (hard sunlight, dark shadow side; prototype C).
-export const NEO_VIEW_AMBIENT_LIGHT_INTENSITY = 0.07;
+// Drawn, not data: NEO-view light intensities (hard sunlight, dark shadow side, readable backlit crescents).
+export const NEO_VIEW_AMBIENT_LIGHT_INTENSITY = 0.08;
 export const NEO_VIEW_HEMISPHERE_LIGHT_INTENSITY = 0;
 export const NEO_VIEW_KEY_LIGHT_INTENSITY = 3.6;
-export const NEO_VIEW_FILL_LIGHT_INTENSITY = 0.22;
+export const NEO_VIEW_FILL_LIGHT_INTENSITY = 0.65;
 
 // Drawn, not data: Scene camera vertical field of view in degrees.
 export const CAMERA_FOV = 45;

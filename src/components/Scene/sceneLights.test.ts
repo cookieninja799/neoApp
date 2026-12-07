@@ -19,11 +19,11 @@ describe("blendLightRig", () => {
   it("returns the NEO-view rig at 1 (hard sunlight, dark shadow side)", () => {
     const rig = blendLightRig(1);
     expect(rig).toEqual(NEO_VIEW_LIGHT_RIG);
-    expect(rig.ambient.intensity).toBeCloseTo(0.07, 4);
+    expect(rig.ambient.intensity).toBeCloseTo(0.08, 4);
     expect(rig.hemisphere.intensity).toBe(0);
     expect(rig.key.intensity).toBeCloseTo(3.6, 4);
     expect(rig.key.position).toEqual(SUN_DIRECTION);
-    expect(rig.fill.intensity).toBeCloseTo(0.22, 4);
+    expect(rig.fill.intensity).toBeCloseTo(0.65, 4);
     // Fill comes from behind the sun (opposite side).
     const dot =
       rig.fill.position[0] * SUN_DIRECTION[0] +

@@ -140,15 +140,15 @@ const scenarios = {
           await page.waitForTimeout(200);
         }
 
-        // Start from Today stop: pulse visible at the Today stop / restarting from Earth
-        // First jump to Moon stop so mid-travel has a clear ring, start 20x, capture mid-travel
-        const moonStop = page.locator('[data-testid="track-stop-moon"]');
-        if ((await moonStop.count()) > 0) {
-          await moonStop.click();
-          await page.waitForTimeout(1800);
-        }
+        // Mid-travel frame: jump to Moon stop (far) or slider 350 (close), run at 20x, pause so pulse stays visible
+        const slider = page.locator('[data-testid="track-slider"]');
+        await slider.fill(fixture === 'close' ? '350' : '500');
+        await slider.dispatchEvent('input');
+        await page.waitForTimeout(300);
         await page.locator('[data-testid="ruler-play"]').click();
-        await page.waitForTimeout(1200);
+        await page.waitForTimeout(fixture === 'close' ? 180 : 1000);
+        await page.locator('[data-testid="ruler-play"]').click(); // pause with pulse still engaged
+        await page.waitForTimeout(200);
         await page.screenshot({ path: `${OUT}/${vw}-${fixture}-ruler-mid.png` });
         const midInfo = await page.evaluate(() => {
           const s = window.__scene?.get();
@@ -157,14 +157,14 @@ const scenarios = {
         });
         log(vw, fixture, 'ruler-mid:', JSON.stringify(midInfo));
 
-        // Pause, jump near Today stop, then resume at 20x to see pulse at Today scale
-        await page.locator('[data-testid="ruler-play"]').click(); // pause
-        const slider = page.locator('[data-testid="track-slider"]');
-        await slider.fill('920');
+        // Today-stop scale frame: jump near Today stop, run at 20x, pause so pulse is visible at Today scale
+        await slider.fill(fixture === 'close' ? '820' : '900');
         await slider.dispatchEvent('input');
-        await page.waitForTimeout(400);
+        await page.waitForTimeout(300);
         await page.locator('[data-testid="ruler-play"]').click(); // play from near Today
-        await page.waitForTimeout(600);
+        await page.waitForTimeout(fixture === 'close' ? 150 : 600);
+        await page.locator('[data-testid="ruler-play"]').click(); // pause with pulse still engaged
+        await page.waitForTimeout(200);
         await page.screenshot({ path: `${OUT}/${vw}-${fixture}-ruler-today.png` });
         const todayInfo = await page.evaluate(() => {
           const s = window.__scene?.get();

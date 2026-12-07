@@ -187,11 +187,11 @@ const getNoTrack = () => null;
  * The light ruler in the Scene (ticket 06). Each frame it advances the ruler
  * (the track position moves, so the camera, the readout and the slider follow).
  * It draws the rings at 10 and 100 lunar distances (the Moon's own ring is
- * `MoonOrbitRing`), their labels with the Moon's, the thin pulse at the
- * camera's travel distance while the ruler runs, and by each NEO a label with
- * its light travel time that lights quietly when the camera or the pulse
- * reaches it. Under reduced motion no pulse is drawn and nothing moves on its
- * own; the ring labels and light times are simply shown.
+ * `MoonOrbitRing`), their labels with the Moon's, the soft additive light
+ * wavefront at the camera's travel distance while the ruler runs, and by each
+ * NEO a label with its light travel time that lights quietly when the camera
+ * or the pulse reaches it. Under reduced motion no pulse is drawn and nothing
+ * moves on its own; the ring labels and light times are simply shown.
  *
  * Labels are plain DOM elements over the canvas (real text, not canvas text;
  * drei's `Html` raises a React warning in development, as ticket 04 found),

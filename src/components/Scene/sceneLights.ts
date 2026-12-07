@@ -83,11 +83,11 @@ export const OVERVIEW_LIGHT_RIG: LightRig = {
   },
 };
 
-/** NEO-view rig: hard sunlight from SUN_DIRECTION, dim cool bounce, faint rear fill. */
+/** NEO-view rig: hard sunlight from SUN_DIRECTION, dim bounce, angled cool-neutral rear fill. */
 export const NEO_VIEW_LIGHT_RIG: LightRig = {
   ambient: {
     intensity: NEO_VIEW_AMBIENT_LIGHT_INTENSITY,
-    color: hexToRgb("#8fa8c8"),
+    color: hexToRgb("#9eb8d8"),
   },
   hemisphere: {
     intensity: NEO_VIEW_HEMISPHERE_LIGHT_INTENSITY,
@@ -101,8 +101,8 @@ export const NEO_VIEW_LIGHT_RIG: LightRig = {
   },
   fill: {
     intensity: NEO_VIEW_FILL_LIGHT_INTENSITY,
-    color: hexToRgb("#7ea4d4"),
-    position: [-SUN_DIRECTION[0], -SUN_DIRECTION[1], -SUN_DIRECTION[2]],
+    color: hexToRgb("#c8dcf2"),
+    position: [-12, 8, -22],
   },
 };
 

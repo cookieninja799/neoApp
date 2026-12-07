@@ -271,16 +271,12 @@ export function buildRockGeometry(input: RockInput): THREE.BufferGeometry {
       }
     }
 
-    const length = THREE.MathUtils.clamp(
-      disp,
-      ROCK_RADIUS_MIN / 1.2,
-      ROCK_RADIUS_MAX / 1.2,
-    );
-
+    // Apply triaxial stretch, then the final clamp so the [0.6, 1.3] bound always holds
+    // without prematurely flattening ridges or crater rims.
     v.set(
-      v.x * length * input.shapeScale.x,
-      v.y * length * input.shapeScale.y,
-      v.z * length * input.shapeScale.z,
+      v.x * disp * input.shapeScale.x,
+      v.y * disp * input.shapeScale.y,
+      v.z * disp * input.shapeScale.z,
     );
     const final = THREE.MathUtils.clamp(
       v.length(),
