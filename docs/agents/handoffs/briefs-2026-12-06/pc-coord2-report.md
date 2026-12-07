@@ -18,6 +18,12 @@ Per-ticket recipe (worked for 06, 12, chores 01, 13): copy findings from the rev
 
 Update the Tickets table below (it is current to 21:44 EST except the wrap-up call above).
 
+## HAND-OVER 22:25 EST (third session): context past 150k, a fresh coordinator takes over
+
+**Do next, in order.** (1) `./wf pull`; `git log --oneline master..connected-system-14` and `-17`; `herdr agent list`. (2) **14**: its reviews are running in lane tab `wK:tS` (`spec review 14 (Hydrogen)` wK:p2Q, `standards review 14 (Hydrogen)` wK:p2R, worktrees `../neoApp-cs14-review-spec` and `-std`, branches `cs14-review-spec|std`); when each findings file `docs/agents/handoffs/briefs-2026-12-06/review-cs14-{spec,standards}-findings.md` appears in its review worktree, have a subagent read it for blocking findings, copy both to master, commit, close the review panes and remove worktrees and branches. Then baseline (tests-first commit `81eac2d`; copy the branch's new test files onto master with a script like `/tmp/claude-1000/s/678056830616/scratchpad/baseline18.sh`, which uses the cwd, run as `./wf baseline -- bash <script>`), screenshots looked at via a Sonnet subagent (`docs/plans/connected-system/runtime-checks/2026-12-06-ticket-14/`), then `./wf land connected-system-14` (18 landed, so it rebases onto it; if the rebase conflicts in `RulerLayer.tsx` or `SceneCanvas.tsx`, send it back to cs14 with `./wf dispatch --resume cs14 builder <brief> --model opus`), record as for 18 (`git show d182f52`), push. (3) **17**: agy Neon builder `cs17` (`wK:p2M`, lane B tab `wK:tV`) had no commits at 22:20 and was running its browser check; read its pane for a done line. Reviews on Claude rows (`--model sonnet`), not Hydrogen. Same landing steps; the later of 14 and 17 rebases. (4) Start nothing new (15, 16, 19 stay unstarted). Done line when 14 and 17 are landed or one is stuck.
+
+**Open for the user, via the chief of staff:** the rock size at a NEO view (below); the refused cleanup of cs18's pane and worktree (below).
+
 ## UPDATE 22:20 EST (third session, same pane `pc-coord2`)
 
 - **18 landed `78def95`** (22:15 EST), recorded `d182f52`. Baseline seen (4 test files, 12 tests fail on master). Spec review passes, standards 0 blocking. A Sonnet subagent looked at its 21 screenshots (both sizes, both days, toggle closed and open): rock clear in all, control agrees with legend. I did not look at the PNGs myself.
