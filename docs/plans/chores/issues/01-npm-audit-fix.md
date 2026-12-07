@@ -22,7 +22,7 @@ Parent spec: [../spec.md](../spec.md).
 
 **Size:** S.
 
-**Status:** done
+**Status:** done (2026-12-06, landed on master at f35010b)
 
 Files you own: `package-lock.json`, and `package.json` only if `npm audit fix` changes it. Do not edit source, tests or docs other than this ticket's Comments.
 

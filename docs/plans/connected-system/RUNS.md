@@ -155,3 +155,31 @@ Models: coordinator Claude Sonnet 5.5 (pane `pc-coord2`, `supervised`), builder 
 **For the user.** Builder findings not fixed: on phones the compressed default hides the pulse and labels until True is picked; the phone legend covers the readout stop buttons (ticket 16).
 
 **Merge danger.** Not a one-way door: UI only, none of the one-way doors apply; `git revert e22d162` undoes it. Blast radius: the Scene ruler, readout and HUD on `/`.
+
+## 2026-12-06: ticket 12, wording fixes, landed
+
+Landed on `master` at `c450cb0` (builder `f1977eb`, rebased as `83c5b44`) and pushed, at about 9:25 PM EST, with the user's yes relayed by the chief of staff. Status `done`.
+
+Models: coordinator Claude Sonnet 5.5 (pane `pc-coord2`, `supervised`), builder Claude Sonnet (pane `cs12`), spec review agy gemini-4-hydrogen-medium, standards review agy gemini-4-hydrogen-medium, Google reading an Anthropic build.
+
+**Summary.** Wording fixes nobody owns (the Moon label, "1 times", "NaN km", "not to scale", "Close to Earth"): strings only, in `overlay.ts`, `copy.ts`, `terms.ts` and `copy.opening.ts` with their tests.
+
+**Evidence.** Baseline: five tests fail on `master` (in `overlay.test.ts`, `copy.test.ts`, `readout.test.ts` and `terms.test.ts`) and pass on the branch. `./wf check` green on the land branch: 353 tests, build ok. Reviews: spec 0 blocking; standards 0 blocking, non-blocking: `formatKilometers` is unguarded elsewhere. No browser check (wording only).
+
+**For the user.** Nothing new. `formatKilometers` is still unguarded in other callers (non-blocking, not fixed here).
+
+**Merge danger.** Not a one-way door: strings only, none of the one-way doors apply; `git revert c450cb0` undoes it. Blast radius: the Scene's labels and sentences on `/`.
+
+## 2026-12-06: chores 01, `npm audit fix`, landed
+
+Landed on `master` at `f35010b` (builder `a9a3d4a`, rebased, then `e367ebb` with the spec table row) and pushed, at about 9:25 PM EST, with the user's yes relayed by the chief of staff. Status `done`. The chores plan has no RUNS file, so the entry is here.
+
+Models: coordinator Claude Sonnet 5.5 (pane `pc-coord2`, `supervised`), builder Claude Sonnet (pane `ch01`), spec review agy gemini-4-hydrogen-medium, standards review agy gemini-4-hydrogen-medium, Google reading an Anthropic build.
+
+**Summary.** `npm audit fix` without `--force`: 7 findings (4 high, 3 moderate) cleared, `npm audit` now reports 0 vulnerabilities. `package.json` unchanged; only `package-lock.json` changed.
+
+**Evidence.** No new test, so no baseline (a chore with no behavior change). `./wf check` green on the land branch: 351 tests, build ok; 0 vulnerabilities. Reviews: both 0 blocking. The spec review named what `package-lock.json` lost: about 530 lines, 27 transitive packages, mostly the `glob@10` tree dropped when `sucrase` went from 3.35.0 to 3.35.1; nothing was downgraded; every resolved host is `registry.npmjs.org`. Non-blocking: the ticket's Comments said `brace-expansion` 2.1.8 where the lockfile has 5.1.2 under `typescript-estree` (the builder was told to fix it; `f95ddde` corrected it). No browser check (no screen changed).
+
+**For the user.** Nothing outstanding.
+
+**Merge danger.** Lockfile change, no deploy: `git revert f35010b` undoes it. Blast radius: the dependency tree for `npm ci`.

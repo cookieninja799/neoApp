@@ -31,7 +31,7 @@ Items 2 to 5 are the four non-blocking findings of the post-landing re-review of
 
 **Size:** S.
 
-**Status:** done (2026-12-06, on branch connected-system-12, not merged)
+**Status:** done (2026-12-06, landed on master at c450cb0)
 
 Files you own: `src/lib/neo/overlay.ts` and `overlay.test.ts` (the constant and its test only), `src/lib/scene/copy.ts` and `copy.test.ts`, `src/lib/terms.ts` and `terms.test.ts`, and for item 6 `src/lib/scene/copy.opening.ts` and `readout.test.ts` (the two label functions and the strings pinned in the test; nothing else in them). Tickets 06, 07 and 10 each write their own new `copy.*.ts` and do not edit these files. Do not edit `SceneLegend.tsx` or any component. American spelling, no alarm words.
 
