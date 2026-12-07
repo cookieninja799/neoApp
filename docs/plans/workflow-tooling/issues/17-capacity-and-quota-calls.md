@@ -44,6 +44,14 @@ The builder of this ticket chooses among these (one or several), and says in Com
 - Answered (user, 2026-12-06, about 21:30 EST): "yes thats fine for 17 no calls missed we good". The question (from filing) was: when a provider's quota runs low (the Antigravity Neon builders on 2026-12-06), may a chief of staff move builds to the next builder row for that provider's pause on its own and write the pause down, asking the user only when no row has usage left or when the pause would run past a day? The answer is yes. The rule below is the answer; a builder needs nothing else from the user.
 - Rule to write (folded in from the answer): on a quota pause, a chief of staff moves builds to the next builder row with usage left by itself, and writes the pause down with the date, the paused row, the row used instead and an end (a time or an end condition). It asks the user only when no builder row has usage left, or when the pause would run past a day. A reserved call stays the user's: how much to spend, and on which providers; the rule only decides the order within what the user already allowed. Where the pause is written, and how a chief of staff learns a harness is low, are the builder's to choose among the candidate changes above.
 
+## Rule added by the user: headless browser work runs on the main PC
+
+Added to this ticket's scope by the user, 2026-12-06 about 21:32 EST ("yes add the rule to 17"). It changes neither the Status nor the other rules.
+
+- Rule to write: headless browser work (screenshots, rendered-page research, browser runtime checks) runs on the main PC, never on the laptop (`omarchy`). If the main PC has no usable browser or no capacity, the agent says so and stops, or reports its findings as unseen. It does not fall back to the laptop.
+- Evidence: on 2026-12-06 at 21:27 EST a researcher subagent of the eleventh chief-of-staff session ran two headless Chromium instances on `omarchy` to render https://tora-apps.pages.dev/ (a WebGL particle page, software-rendered). They used 226% and 156% CPU on 4 cores, the load average reached 7.39, and the user closed their dev server because the laptop's fans were loud ("it sounded like my laptop was about to blast off into space"). The chief of staff killed the browsers and moved the pass to the PC over ssh.
+- Where it is written is the builder's to choose: `docs/agents/environments.md`, the researcher's and the runtime-check role cards in `docs/agents/roles/`, or all of them.
+
 **Blocked by:** None.
 
 **Stops at:** None.
@@ -57,6 +65,7 @@ The builder of this ticket chooses among these (one or several), and says in Com
 - [ ] The ticket's Comments say which candidate changes were built and why, and for each of the five dated cases above whether the change removes the user's call, answers it or leaves it to the user.
 - [ ] Tests first, seen failing, for any dispatch or capacity change (`dispatch.test.ts` and the capacity check's test, fake runner): a refusal lists the holders with their state and the closable ones; a queued dispatch retries on capacity only and leaves no worktree or branch behind.
 - [ ] A written fallback rule exists for a low quota (row order, how a pause is written, how it ends), in `models.md` or the card it belongs to. It says a chief of staff moves to the next row with usage left by itself and asks the user only when no row has usage left or the pause would run past a day.
+- [ ] The headless browser rule (main PC only, never the laptop; no capacity or no browser there means say so and stop or report findings as unseen) is written where a researcher and a runtime-check brief will read it. `docs/agents/environments.md` and the researcher and runtime-check role cards are the candidate places; the builder chooses and names them in Comments.
 - [ ] `./wf check` passes, and `./wf selftest` passes.
 
 ## Comments
