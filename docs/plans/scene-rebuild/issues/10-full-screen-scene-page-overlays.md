@@ -22,7 +22,7 @@ Spec sections: Slice 5 (layout, overlays, legend, nested-layout fix, "Marking re
 
 **Size:** M.
 
-**Status:** done (2026-12-06, on branch scene-rebuild-10, not merged)
+**Status:** done (2026-12-06, merged to master as ae4d9b5)
 
 - [x] Tests first: a pure function for the overlay's date and source text (live, last-good, snapshot, empty day) tested for each case, so the date shown is never today's when the day is stored; seen failing before it exists.
 - [x] Runtime check with screenshots at desktop and phone widths: Scene fills the screen without scrolling, legend and title legible (WCAG AA), last-good label shown with the stored day's date, an empty day shows the sentence. The builder says what was not seen.
