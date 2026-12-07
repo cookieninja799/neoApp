@@ -113,6 +113,8 @@ describe("terms content", () => {
     expect(explanation).toMatch(/384,400 km/);
     expect(explanation).toMatch(/true proportion/i);
     expect(explanation).toMatch(/compressed/i);
+    expect(explanation).not.toMatch(/to scale/i);
+    expect(explanation).toMatch(/not in true proportion/i);
   });
 
   it("uses American spelling in all explanations", () => {

@@ -75,14 +75,14 @@ describe("currentStopLabel and sliderText", () => {
     );
   });
 
-  it("says closer than Earth before the first stop, and beyond the last after it", () => {
+  it("says close to the first stop before it, and farther out than the last after it", () => {
     const first = track.trackStops[0];
     const last = track.trackStops[track.trackStops.length - 1];
     if (first.trackPosition > 0.05) {
-      expect(currentStopLabel(track, 0)).toBe(`Closer than ${first.name}`);
+      expect(currentStopLabel(track, 0)).toBe(`Close to ${first.name}`);
     }
     if (last.trackPosition < 0.95) {
-      expect(currentStopLabel(track, 1)).toBe(`Beyond ${last.name}`);
+      expect(currentStopLabel(track, 1)).toBe(`Farther out than ${last.name}`);
     }
   });
 

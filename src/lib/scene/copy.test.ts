@@ -146,7 +146,18 @@ describe("pull-back captions", () => {
     );
   });
 
-  it("is calm and non-empty, even for an alarming-sounding name", () => {
+  it("leaves out the number rather than printing NaN km", () => {
+    for (const bad of [NaN, Infinity, -5]) {
+      expect(earthCaption(bad)).toBe("Earth");
+      expect(moonOrbitCaption(bad, 1)).toBe(
+        "The Moon's orbit, 1 lunar distance"
+      );
+    }
+    expect(earthCaption(NaN)).not.toContain("NaN");
+    expect(moonOrbitCaption(NaN, 1)).not.toContain("NaN");
+  });
+
+  it("is calm and non-empty for the captions it words", () => {
     expectCalmAmericanText(earthCaption(12742));
     expectCalmAmericanText(moonOrbitCaption(384400, 1));
     expectCalmAmericanText(todayCaption("2024 AB", 100));
@@ -154,6 +165,14 @@ describe("pull-back captions", () => {
 });
 
 describe("viewFromNeoSentence", () => {
+  it("says the same width, never 1 times, for a ratio that rounds to 1", () => {
+    for (const ratio of [1, 1.04, 0.99]) {
+      const sentence = viewFromNeoSentence(100, 38_440_000, ratio);
+      expect(sentence).toContain("about the same width as");
+      expect(sentence).not.toContain("1 times");
+    }
+  });
+
   it("words 100 lunar distances at 38 million km as about 1/27th of the full Moon", () => {
     expect(viewFromNeoSentence(100, 38_440_000, 1 / 27.2)).toBe(
       "From here Earth is 38 million km away (100 lunar distances) and looks about 1/27th as wide as the full Moon does from your backyard"

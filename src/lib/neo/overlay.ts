@@ -8,7 +8,7 @@ import type { NeoDay } from "@/lib/neo/types";
 export const SCENE_LEGEND_DRAWN =
   "Sizes and speeds are relative; distances compressed; shapes and directions invented";
 
-export const MOON_ORBIT_LABEL = "Moon's orbit, to scale of nothing else";
+export const MOON_ORBIT_LABEL = "Moon's orbit, in true proportion";
 
 export interface SceneOverlayText {
   readonly title: string;

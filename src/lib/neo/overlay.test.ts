@@ -147,6 +147,6 @@ describe("formatSceneOverlay", () => {
     expect(SCENE_LEGEND_DRAWN).toBe(
       "Sizes and speeds are relative; distances compressed; shapes and directions invented"
     );
-    expect(MOON_ORBIT_LABEL).toBe("Moon's orbit, to scale of nothing else");
+    expect(MOON_ORBIT_LABEL).toBe("Moon's orbit, in true proportion");
   });
 });

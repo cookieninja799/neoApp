@@ -31,16 +31,17 @@ Items 2 to 5 are the four non-blocking findings of the post-landing re-review of
 
 **Size:** S.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, on branch connected-system-12, not merged)
 
 Files you own: `src/lib/neo/overlay.ts` and `overlay.test.ts` (the constant and its test only), `src/lib/scene/copy.ts` and `copy.test.ts`, `src/lib/terms.ts` and `terms.test.ts`, and for item 6 `src/lib/scene/copy.opening.ts` and `readout.test.ts` (the two label functions and the strings pinned in the test; nothing else in them). Tickets 06, 07 and 10 each write their own new `copy.*.ts` and do not edit these files. Do not edit `SceneLegend.tsx` or any component. American spelling, no alarm words.
 
-- [ ] Tests first: `overlay.test.ts` expects the new label; `copy.test.ts` has a case that a ratio of 1 and 1.04 does not say "1 times" and that `earthCaption(NaN)` and `moonOrbitCaption(NaN, 1)` contain no "NaN"; `terms.test.ts` asserts the `lunarDistance` explanation does not contain "to scale". All seen failing first.
-- [ ] Item 6: `readout.test.ts` expects "Close to Earth" below the first stop and "Farther out than <last stop>" past the last, seen failing first; "Closer than" appears nowhere in `src/`.
-- [ ] Item 5's test passes a name with an alarm-sounding word, or is renamed to what it checks.
-- [ ] `./wf check` passes.
+- [x] Tests first: `overlay.test.ts` expects the new label; `copy.test.ts` has a case that a ratio of 1 and 1.04 does not say "1 times" and that `earthCaption(NaN)` and `moonOrbitCaption(NaN, 1)` contain no "NaN"; `terms.test.ts` asserts the `lunarDistance` explanation does not contain "to scale". All seen failing first.
+- [x] Item 6: `readout.test.ts` expects "Close to Earth" below the first stop and "Farther out than <last stop>" past the last, seen failing first; "Closer than" appears nowhere in `src/`.
+- [x] Item 5's test passes a name with an alarm-sounding word, or is renamed to what it checks.
+- [x] `./wf check` passes.
 
 ## Comments
 
 - 2026-12-06: cut by a subagent of the chief of staff from the carried-over "four small 03 items" and the open `MOON_ORBIT_LABEL` word. Checked that no ticket owns the label: ticket 10 owns `SceneLegend.tsx` and the legend line by mode but not `overlay.ts`; 06 and 07 do not touch either. The ticket waits at `needs-info` only for the user's yes on item 1's wording; items 2 to 5 need no decision, so the chief of staff may split them out as `ready-for-agent` if they should not wait.
 - 2026-12-06 (about 20:30 EST): the user said yes to item 1's wording ("recs are fine go ahead") and added item 6 (their screenshot of "Closer than Earth"); recorded by a subagent of the chief of staff. Nothing now waits on the user, so the ticket is `ready-for-agent`. Item 6 touches `copy.opening.ts` and `readout.test.ts`, which tickets 06, 07 and 10 (being built on another machine) do not edit.
+- 2026-12-06 (builder): all six items built test-first on `connected-system-12`. `MOON_ORBIT_LABEL` was not replaced on master (checked `origin/master`), so item 1 is done here. Item 2: a ratio at or above 1 that formats as "1" says "about the same width as". Item 3: `earthCaption` and `moonOrbitCaption` drop the km figure when it is not finite or is negative. Item 4: "not in true proportion". Item 5: the test passed no alarm word, and `expectCalmAmericanText` would fail on one by design, so it is renamed to "is calm and non-empty for the captions it words". Item 6: `closerThanLabel` is "Close to X", `beyondLabel` is "Farther out than X"; the `readout.test.ts` case (title and two pinned strings) changed because those strings are the thing being fixed. Spoken slider text reads "Close to Earth, 17,520 kilometers, 0.05 lunar distances" and the caption reads "Close to Earth": both read well aloud. No browser check (wording only): tests plus a grep for each removed string (the only "Closer than" left in `src/` is a code comment in `trackController.ts`, unrelated).

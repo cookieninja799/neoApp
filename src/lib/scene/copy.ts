@@ -104,6 +104,9 @@ function formatMoonRatio(ratio: number): string | null {
     return null;
   }
   if (ratio >= 1) {
+    if (formatNumber(ratio, 1) === "1") {
+      return "about the same width as";
+    }
     return `about ${formatNumber(ratio, 1)} times as wide as`;
   }
   const denominator = Math.round(1 / ratio);
@@ -162,6 +165,9 @@ export function lightTravelTimeLine(seconds: number): string {
 
 // Pull-back captions. The numbers come from the space module, later.
 export function earthCaption(diameterKm: number): string {
+  if (!isUsable(diameterKm) || diameterKm < 0) {
+    return "Earth";
+  }
   return `Earth, ${formatKilometers(diameterKm)} across`;
 }
 
@@ -169,6 +175,9 @@ export function moonOrbitCaption(
   distanceKm: number,
   lunarDistances: number
 ): string {
+  if (!isUsable(distanceKm) || distanceKm < 0) {
+    return `The Moon's orbit, ${lunarDistancePhrase(lunarDistances)}`;
+  }
   return `The Moon's orbit: ${formatKilometers(distanceKm)}, ${lunarDistancePhrase(lunarDistances)}`;
 }
 

@@ -79,11 +79,11 @@ export function stretchBetweenLabel(from: string, to: string): string {
 }
 
 export function closerThanLabel(stop: string): string {
-  return `Closer than ${stop}`;
+  return `Close to ${stop}`;
 }
 
 export function beyondLabel(stop: string): string {
-  return `Beyond ${stop}`;
+  return `Farther out than ${stop}`;
 }
 
 export function betweenLabel(from: string, to: string): string {

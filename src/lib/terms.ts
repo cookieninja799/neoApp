@@ -61,7 +61,7 @@ export const TERMS: Readonly<Record<TermId, TermContent>> = {
     id: "lunarDistance",
     label: "lunar distance",
     explanation:
-      "The average distance between Earth and the Moon, about 384,400 km (1 LD). The Scene draws it in true proportion by default, so a Miss distance of 10 LD sits ten times as far out as the Moon's orbit; where the page says its distances are compressed, they are not to scale.",
+      "The average distance between Earth and the Moon, about 384,400 km (1 LD). The Scene draws it in true proportion by default, so a Miss distance of 10 LD sits ten times as far out as the Moon's orbit; where the page says its distances are compressed, they are not in true proportion.",
     url: "https://cneos.jpl.nasa.gov/glossary/LD.html",
     linkLabel: "NASA CNEOS Glossary: Lunar Distance (LD)",
   },
