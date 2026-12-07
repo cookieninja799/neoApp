@@ -27,6 +27,7 @@ import {
 import type { CameraTrack } from "@/lib/scene/track";
 import { useSceneTier } from "@/lib/scene/useSceneTier";
 import { SCENE_COLORS } from "./constants";
+import { sceneLabelShared } from "./SceneLabels";
 
 const RING_SEGMENTS = 128;
 /** A ring label shows once its ring is at least this many CSS pixels in radius. */
@@ -107,32 +108,42 @@ function placeLabels(
   );
   for (const label of labels) {
     label.rect = null;
-    const visible = label.kind === "ring" ? input.trueLayout : input.showNeos;
-    if (!visible) {
+    if (label.kind === "neo") {
+      // Placed by the labels layer (ticket 14), under the NEO's name as one
+      // stack; here it is only lit, and said to be wanted or not.
+      const lit = reached.has(label.id);
+      if (lit !== label.lit) {
+        label.lit = lit;
+        label.el.className = lit ? ARRIVAL_LIT_CLASS : ARRIVAL_CLASS;
+        label.el.setAttribute("data-lit", lit ? "true" : "false");
+      }
+      const handed = sceneLabelShared.arrivals.get(label.id);
+      if (handed) handed.wanted = input.showNeos;
+      continue;
+    }
+    if (!input.trueLayout) {
       label.el.classList.add("hidden");
       continue;
     }
-    if (label.kind === "ring") {
-      // A ring a few pixels wide is a dot on Earth: its label would sit on the
-      // others' and on Earth's pip label, so it waits until the ring is wider.
-      const fovRad = (((camera as THREE.PerspectiveCamera).fov ?? 45) * Math.PI) / 180;
-      const ringPx =
-        (label.distance * (size.height / 2)) /
-        (Math.max(camera.position.length(), 1e-9) * Math.tan(fovRad / 2));
-      if (ringPx < RING_LABEL_MIN_RADIUS_PX) {
-        label.el.classList.add("hidden");
-        continue;
-      }
-      // The far side of the ring from the camera: it sits above the ring on
-      // screen, clear of the HUD panels at the bottom.
-      const horizontal = Math.hypot(camera.position.x, camera.position.z);
-      if (horizontal > 1e-9) {
-        label.world.set(
-          (-camera.position.x / horizontal) * label.distance,
-          0,
-          (-camera.position.z / horizontal) * label.distance,
-        );
-      }
+    // A ring a few pixels wide is a dot on Earth: its label would sit on the
+    // others' and on Earth's label, so it waits until the ring is wider.
+    const fovRad = (((camera as THREE.PerspectiveCamera).fov ?? 45) * Math.PI) / 180;
+    const ringPx =
+      (label.distance * (size.height / 2)) /
+      (Math.max(camera.position.length(), 1e-9) * Math.tan(fovRad / 2));
+    if (ringPx < RING_LABEL_MIN_RADIUS_PX) {
+      label.el.classList.add("hidden");
+      continue;
+    }
+    // The far side of the ring from the camera: it sits above the ring on
+    // screen, clear of the HUD panels at the bottom.
+    const horizontal = Math.hypot(camera.position.x, camera.position.z);
+    if (horizontal > 1e-9) {
+      label.world.set(
+        (-camera.position.x / horizontal) * label.distance,
+        0,
+        (-camera.position.z / horizontal) * label.distance,
+      );
     }
     scratch.copy(label.world).project(camera);
     if (scratch.z > 1 || scratch.z < -1) {
@@ -141,62 +152,29 @@ function placeLabels(
     }
     const x = ((scratch.x + 1) / 2) * size.width;
     const y = ((1 - scratch.y) / 2) * size.height;
-    if (label.kind === "neo") {
-      const lit = reached.has(label.id);
-      if (lit !== label.lit) {
-        label.lit = lit;
-        label.el.className = lit ? ARRIVAL_LIT_CLASS : ARRIVAL_CLASS;
-        label.el.setAttribute("data-lit", lit ? "true" : "false");
-      }
-      // Beside the marker; on the left of it when there is no room on the right.
-      if (label.width === 0) label.width = label.el.offsetWidth;
-      const flip = x + 10 + label.width > size.width;
-      label.el.style.transform = flip
-        ? `translate(${x - 10}px, ${y}px) translate(-100%, -50%)`
-        : `translate(${x + 10}px, ${y}px) translateY(-50%)`;
-      const left = flip ? x - 10 - label.width : x + 10;
-      label.rect = {
-        x0: left,
-        y0: y - LABEL_HALF_HEIGHT_PX,
-        x1: left + label.width,
-        y1: y + LABEL_HALF_HEIGHT_PX,
-      };
-    } else {
-      label.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-      if (label.width === 0) label.width = label.el.offsetWidth;
-      label.rect = {
-        x0: x - label.width / 2,
-        y0: y - LABEL_HALF_HEIGHT_PX,
-        x1: x + label.width / 2,
-        y1: y + LABEL_HALF_HEIGHT_PX,
-      };
-    }
+    label.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    if (label.width === 0) label.width = label.el.offsetWidth;
+    label.rect = {
+      x0: x - label.width / 2,
+      y0: y - LABEL_HALF_HEIGHT_PX,
+      x1: x + label.width / 2,
+      y1: y + LABEL_HALF_HEIGHT_PX,
+    };
     label.el.classList.remove("hidden");
   }
   declutter(labels);
 }
 
 /**
- * Where NEO labels overlap, the reached ones keep their place and then the
- * nearer NEOs do; the rest fade out (still in the page for a screen reader)
- * until the camera moves and they are clear. A ring's label fades where a
- * NEO's covers it.
+ * A ring's label fades where a NEO's name stack covers it (the stacks are
+ * where the labels layer put them on the last frame), and comes back when the
+ * camera moves and it is clear.
  */
 function declutter(labels: readonly Label[]): void {
-  const placed: Rect[] = [];
-  const neos = labels.filter((label) => label.kind === "neo");
-  const ordered = [...neos.filter((l) => l.lit), ...neos.filter((l) => !l.lit)];
-  for (const label of ordered) {
-    const rect = label.rect;
-    if (!rect) continue;
-    const clear = !overlapsAny(rect, placed);
-    if (clear) placed.push(rect);
-    label.el.classList.toggle("opacity-0", !clear);
-  }
-  // The rings' labels give way to the NEOs'.
+  const stacks = sceneLabelShared.stackRects;
   for (const label of labels) {
     if (label.kind !== "ring" || !label.rect) continue;
-    label.el.classList.toggle("opacity-0", overlapsAny(label.rect, placed));
+    label.el.classList.toggle("opacity-0", overlapsAny(label.rect, stacks));
   }
 }
 
@@ -228,9 +206,9 @@ const getNoTrack = () => null;
  *
  * Labels are plain DOM elements over the canvas (real text, not canvas text;
  * drei's `Html` raises a React warning in development, as ticket 04 found),
- * moved each frame to where their world position is on screen. A NEO's label
- * is placed from its invented direction times its distance on the track, so
- * nothing is needed from `NeoObject.tsx`.
+ * moved each frame to where their world position is on screen. A NEO's light
+ * time is handed to the labels layer (`SceneLabels`, ticket 14), which places
+ * it under that NEO's name label as one stack and lays the stacks out together.
  */
 export function RulerLayer() {
   const { reducedMotion } = useSceneTier();
@@ -314,6 +292,7 @@ export function RulerLayer() {
       note.textContent = ` ${stop.name}, ${WORKED_FROM_NOTE}`;
       el.append(tag, note);
       host.appendChild(el);
+      sceneLabelShared.arrivals.set(stop.neoId, { el, wanted: false });
       made.push({
         el,
         world: new THREE.Vector3(direction.x, direction.y, direction.z)
@@ -330,7 +309,12 @@ export function RulerLayer() {
 
     labelsRef.current = made;
     return () => {
-      for (const label of made) label.el.remove();
+      for (const label of made) {
+        label.el.remove();
+        if (sceneLabelShared.arrivals.get(label.id)?.el === label.el) {
+          sceneLabelShared.arrivals.delete(label.id);
+        }
+      }
       labelsRef.current = [];
     };
   }, [gl, track]);

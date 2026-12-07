@@ -1,0 +1,577 @@
+"use client";
+
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame, useThree, type RootState } from "@react-three/fiber";
+import * as THREE from "three";
+import type { Neo } from "@/lib/neo/types";
+import {
+  CLOSEST_TAG,
+  HAZARDOUS_NOTE,
+  moonLabel,
+  nearbyLine,
+  neoLabelAccessibleName,
+  neoLabelDistance,
+} from "@/lib/scene/copy.labels";
+import {
+  earthShareOfView,
+  labelBoxAt,
+  layoutLabels,
+  showMoonLabel,
+  showNeoLabel,
+  type LabelInput,
+  type LabelLayout,
+  type LabelRect,
+} from "@/lib/scene/labelLayout";
+import { sceneStore } from "@/lib/scene/sceneState";
+import type { NeoSpaceValue } from "@/lib/scene/space";
+import { sceneController } from "@/lib/scene/trackController";
+import { useSceneTier } from "@/lib/scene/useSceneTier";
+import { SCENE_COLORS } from "./constants";
+
+/** Run the layout at most this often; between runs each label follows its NEO on its side. */
+const LAYOUT_INTERVAL_MS = 100;
+/** Room for the "+N nearby" text on a label, in CSS pixels (the span's 60 px and the gap). */
+const NEARBY_PX = 66;
+/** Between a NEO's name label and 06's light-time line under it. */
+const STACK_GAP_PX = 2;
+/** A leader line starts this far out from the marker's center. */
+const LEADER_START_PX = 6;
+const MOON_DOT_HALF_PX = 3;
+
+const BUTTON_CLASS =
+  "pointer-events-auto absolute left-0 top-0 z-[6] hidden items-center gap-1.5 whitespace-nowrap rounded-full border bg-slate-950/85 px-2 py-0.5 text-[11px] text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300";
+const LEADER_CLASS =
+  "pointer-events-none absolute left-0 top-0 z-[5] hidden h-px origin-left bg-slate-400/70";
+const MOON_CLASS =
+  "pointer-events-none absolute left-0 top-0 z-[5] hidden items-center gap-1.5 whitespace-nowrap";
+
+const BORDER_STANDARD = "rgba(100, 116, 139, 0.7)";
+const BORDER_CLOSEST = "rgba(56, 189, 248, 0.75)";
+const BORDER_SELECTED = "#f8fafc";
+const DOT_STANDARD = "#e2e8f0";
+const DOT_CLOSEST = "#7dd3fc";
+
+/**
+ * What the labels layer shares with the two layers that draw labels of their
+ * own: `EarthPip` writes where Earth's label is each frame (the layout keeps
+ * NEO labels off it), and the ruler (ticket 06) hands over its light-time
+ * line per NEO, which this layer places under that NEO's name as one stack.
+ * The ruler reads back where the stacks are, so its ring labels give way.
+ */
+export const sceneLabelShared: {
+  earthLabelRect: LabelRect | null;
+  readonly arrivals: Map<string, { readonly el: HTMLElement; wanted: boolean }>;
+  stackRects: readonly LabelRect[];
+} = {
+  earthLabelRect: null,
+  arrivals: new Map(),
+  stackRects: [],
+};
+
+interface Size {
+  width: number;
+  height: number;
+}
+
+interface NeoLabel extends Size {
+  readonly neo: Neo;
+  readonly closest: boolean;
+  readonly button: HTMLButtonElement;
+  readonly distanceText: HTMLSpanElement;
+  readonly nearbyText: HTMLSpanElement;
+  readonly leader: HTMLDivElement;
+  object: THREE.Object3D | null;
+  /** This frame's anchor, or null when the label does not show. */
+  anchor: { x: number; y: number } | null;
+  nearby: number;
+  selected: boolean;
+}
+
+interface MoonLabel extends Size {
+  readonly el: HTMLDivElement;
+  readonly text: HTMLSpanElement;
+  object: THREE.Object3D | null;
+}
+
+/** Everything the labels layer keeps between frames. */
+interface LayerState {
+  readonly host: HTMLElement;
+  labels: NeoLabel[];
+  moon: MoonLabel | null;
+  layout: LabelLayout | undefined;
+  lastLayoutAt: number;
+  layoutKey: string;
+  selectedId: string | null;
+  short: boolean;
+  readonly projected: THREE.Vector3;
+  readonly world: THREE.Vector3;
+}
+
+export interface SceneLabelsProps {
+  neos: readonly Neo[];
+  /** Today's NEOs, nearest first (`mapNeosToSpace`): the first is the closest. */
+  space: readonly NeoSpaceValue[];
+  selectedNeoId: string | null;
+  onSelectNeo: (neo: Neo) => void;
+}
+
+/**
+ * The names in the Scene (ticket 14): a label per NEO (its name, its Miss
+ * distance in lunar distances, "Closest" on the nearest, gold border and dot
+ * for a Potentially hazardous one), "Moon · 1 lunar distance" by the Moon,
+ * and, through `EarthPip`, Earth's. A NEO's label is a button: a tap, click or
+ * Enter stops an automatic move and opens its panel, as a tap on its marker
+ * does.
+ *
+ * Each label shows once the camera has pulled back far enough for it
+ * (`showNeoLabel`), or while the ruler shows that NEO's light time; none at a
+ * NEO view, where 07's own labels are. The layout (`layoutLabels`) runs about
+ * ten times a second and decides each label's side or hides it; between runs
+ * labels follow their NEOs on the same side.
+ *
+ * Labels are plain DOM elements over the canvas (real text; drei's `Html`
+ * raises a React warning in development, as ticket 04 found), in the same box
+ * as `EarthPip`'s and the ruler's, in order of Miss distance so the Tab order
+ * runs nearest first. Runs at the default frame priority, mounted last, so the
+ * camera and every NEO are where this frame draws them.
+ */
+export function SceneLabels({ neos, space, selectedNeoId, onSelectNeo }: SceneLabelsProps) {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const { phone } = useSceneTier();
+  const layerRef = useRef<LayerState | null>(null);
+  const onSelectRef = useRef(onSelectNeo);
+
+  useEffect(() => {
+    onSelectRef.current = onSelectNeo;
+  }, [onSelectNeo]);
+
+  const closestId = space[0]?.id ?? null;
+  const ordered = useMemo(() => {
+    const byId = new Map(neos.map((neo) => [neo.id, neo]));
+    return space.map((s) => byId.get(s.id)).filter((neo): neo is Neo => neo !== undefined);
+  }, [neos, space]);
+
+  // One button (and leader line) per NEO, in order of Miss distance, and the Moon's label.
+  useEffect(() => {
+    // The canvas sits in a wrapper div that is itself in the Scene's positioned box.
+    const host = gl.domElement.parentElement?.parentElement;
+    if (!host) return;
+    const canvas = gl.domElement;
+    const select = (neo: Neo) => onSelectRef.current(neo);
+    const layer: LayerState = {
+      host,
+      labels: ordered.map((neo) =>
+        createNeoLabel(neo, neo.id === closestId, host, canvas, select),
+      ),
+      moon: createMoonLabel(host),
+      layout: undefined,
+      lastLayoutAt: -Infinity,
+      layoutKey: "",
+      selectedId: null,
+      short: false,
+      projected: new THREE.Vector3(),
+      world: new THREE.Vector3(),
+    };
+    layerRef.current = layer;
+    return () => {
+      removeLayer(layer);
+      layerRef.current = null;
+    };
+  }, [gl, ordered, closestId]);
+
+  useFrame((state) => {
+    const layer = layerRef.current;
+    if (!layer) return;
+    setOptions(layer, phone, selectedNeoId);
+    frameLabels(layer, state, scene);
+  });
+
+  return null;
+}
+
+function createNeoLabel(
+  neo: Neo,
+  closest: boolean,
+  host: HTMLElement,
+  canvas: HTMLCanvasElement,
+  select: (neo: Neo) => void,
+): NeoLabel {
+  const hazardous = neo.isPotentiallyHazardous;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.setAttribute("data-testid", `neo-label-${neo.id}`);
+  button.className = BUTTON_CLASS;
+  button.style.borderColor = borderColor(neo, closest, false);
+  if (hazardous) button.title = HAZARDOUS_NOTE;
+  button.setAttribute("aria-label", accessibleName(neo, closest, 0));
+
+  const dot = document.createElement("span");
+  dot.className = "inline-block h-2 w-2 shrink-0 rounded-full";
+  dot.style.backgroundColor = hazardous
+    ? SCENE_COLORS.neoHazardousHalo
+    : closest
+      ? DOT_CLOSEST
+      : DOT_STANDARD;
+
+  const name = document.createElement("span");
+  name.className = "font-medium";
+  name.textContent = neo.name;
+
+  const distanceText = document.createElement("span");
+  distanceText.className = "text-[10px] text-slate-300";
+  distanceText.textContent = neoLabelDistance(neo.missDistanceLunar, false);
+
+  const parts: HTMLElement[] = [dot, name, distanceText];
+  if (closest) {
+    const tag = document.createElement("span");
+    tag.className =
+      "rounded bg-sky-500/20 px-1 text-[9px] uppercase tracking-wider text-sky-200";
+    tag.textContent = CLOSEST_TAG;
+    parts.push(tag);
+  }
+
+  const nearbyText = document.createElement("span");
+  nearbyText.className = "hidden w-[60px] shrink-0 text-[10px] text-slate-400";
+  parts.push(nearbyText);
+  // The button's accessible name says all of it, spelled out.
+  for (const part of parts) part.setAttribute("aria-hidden", "true");
+  button.append(...parts);
+
+  // A press here is the label's own: it must not reach the Scene's pointer
+  // handling on this same box (which would count it as a press on empty space
+  // and close the panel this opens). A wheel turn still moves the camera.
+  const stop = (event: Event) => event.stopPropagation();
+  for (const type of ["pointerdown", "pointerup", "click", "dblclick", "contextmenu"]) {
+    button.addEventListener(type, stop);
+  }
+  button.addEventListener("click", () => {
+    sceneController.interrupt();
+    select(neo);
+  });
+  button.addEventListener(
+    "wheel",
+    (event) => {
+      event.preventDefault();
+      canvas.dispatchEvent(new WheelEvent("wheel", event));
+    },
+    { passive: false },
+  );
+
+  const leader = document.createElement("div");
+  leader.setAttribute("aria-hidden", "true");
+  leader.className = LEADER_CLASS;
+
+  host.append(leader, button);
+  return {
+    neo,
+    closest,
+    button,
+    distanceText,
+    nearbyText,
+    leader,
+    object: null,
+    width: 0,
+    height: 0,
+    anchor: null,
+    nearby: 0,
+    selected: false,
+  };
+}
+
+function createMoonLabel(host: HTMLElement): MoonLabel {
+  const el = document.createElement("div");
+  el.setAttribute("data-testid", "moon-label");
+  el.className = MOON_CLASS;
+  const dot = document.createElement("span");
+  dot.setAttribute("aria-hidden", "true");
+  dot.className = "inline-block h-1.5 w-1.5 rounded-full bg-slate-200/90";
+  const text = document.createElement("span");
+  text.setAttribute("aria-hidden", "true");
+  text.className = "rounded bg-slate-950/70 px-1.5 py-0.5 text-[10px] text-slate-200";
+  text.textContent = moonLabel(false);
+  const spoken = document.createElement("span");
+  spoken.className = "sr-only";
+  spoken.textContent = moonLabel(false);
+  el.append(dot, text, spoken);
+  host.appendChild(el);
+  return { el, text, object: null, width: 0, height: 0 };
+}
+
+function removeLayer(layer: LayerState): void {
+  for (const label of layer.labels) {
+    label.button.remove();
+    label.leader.remove();
+    sceneLabelShared.arrivals.get(label.neo.id)?.el.classList.add("hidden");
+  }
+  layer.moon?.el.remove();
+  sceneLabelShared.stackRects = [];
+}
+
+function borderColor(neo: Neo, closest: boolean, selected: boolean): string {
+  if (selected) return BORDER_SELECTED;
+  if (neo.isPotentiallyHazardous) return SCENE_COLORS.neoHazardousHalo;
+  return closest ? BORDER_CLOSEST : BORDER_STANDARD;
+}
+
+function accessibleName(neo: Neo, closest: boolean, nearby: number): string {
+  return neoLabelAccessibleName({
+    name: neo.name,
+    lunarDistances: neo.missDistanceLunar,
+    closest,
+    hazardous: neo.isPotentiallyHazardous,
+    nearby,
+  });
+}
+
+/**
+ * The words that change with the viewport (lunar distances spelled out, or
+ * "LD" on a phone; the accessible name always spells them out) and the
+ * selected NEO, which lays out again at once.
+ */
+function setOptions(layer: LayerState, short: boolean, selectedId: string | null): void {
+  if (short !== layer.short) {
+    layer.short = short;
+    for (const label of layer.labels) {
+      label.distanceText.textContent = neoLabelDistance(label.neo.missDistanceLunar, short);
+      // Measure again, without the "+N nearby" text (the layout adds room for it).
+      setNearby(label, 0);
+      label.width = 0;
+    }
+    if (layer.moon) {
+      layer.moon.text.textContent = moonLabel(short);
+      layer.moon.width = 0;
+    }
+    layer.lastLayoutAt = -Infinity;
+  }
+  if (selectedId !== layer.selectedId) {
+    layer.selectedId = selectedId;
+    for (const label of layer.labels) {
+      label.selected = label.neo.id === selectedId;
+      label.button.style.borderColor = borderColor(label.neo, label.closest, label.selected);
+    }
+    layer.lastLayoutAt = -Infinity;
+  }
+}
+
+function setNearby(label: NeoLabel, nearby: number): void {
+  if (nearby === label.nearby) return;
+  label.nearby = nearby;
+  label.nearbyText.textContent = nearby > 0 ? nearbyLine(nearby) : "";
+  label.nearbyText.classList.toggle("hidden", nearby === 0);
+  label.button.setAttribute("aria-label", accessibleName(label.neo, label.closest, nearby));
+}
+
+function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): void {
+  const camera = state.camera as THREE.PerspectiveCamera;
+  const viewport = { width: state.size.width, height: state.size.height };
+  const { labels, moon, projected, world } = layer;
+
+  if (sceneStore.getState().neoViewTarget !== null) {
+    for (const label of labels) hideNeoLabel(label);
+    if (moon) setShown(moon.el, false);
+    sceneLabelShared.stackRects = [];
+    layer.layout = undefined;
+    return;
+  }
+
+  const cameraDistance = camera.position.length();
+  const earthShare = earthShareOfView(cameraDistance, camera.fov, viewport);
+  const toScreen = (point: THREE.Vector3): { x: number; y: number } | null => {
+    projected.copy(point).project(camera);
+    if (projected.z > 1 || projected.z < -1) return null; // behind the camera
+    return {
+      x: ((projected.x + 1) / 2) * viewport.width,
+      y: ((1 - projected.y) / 2) * viewport.height,
+    };
+  };
+
+  // The Moon's label, at the Moon's world position: the dot on the Moon, the words to its right.
+  const obstacles: LabelRect[] = [];
+  if (moon) {
+    if (!moon.object || !moon.object.parent) {
+      moon.object = scene.getObjectByName("moon") ?? null;
+    }
+    const at =
+      moon.object && showMoonLabel(cameraDistance)
+        ? toScreen(moon.object.getWorldPosition(world))
+        : null;
+    if (at) {
+      if (moon.width === 0) measure(moon.el, moon);
+      const x0 = at.x - MOON_DOT_HALF_PX;
+      const y0 = at.y - moon.height / 2;
+      moon.el.style.transform = `translate(${x0}px, ${y0}px)`;
+      setShown(moon.el, true);
+      obstacles.push({ x0, y0, x1: x0 + moon.width, y1: y0 + moon.height });
+    } else {
+      setShown(moon.el, false);
+    }
+  }
+  if (sceneLabelShared.earthLabelRect) obstacles.push(sceneLabelShared.earthLabelRect);
+
+  // Each NEO's anchor this frame, when its label (or its ruler line) shows.
+  const inputs = new Map<string, LabelInput>();
+  let visibleKey = "";
+  for (const label of labels) {
+    label.anchor = null;
+    const arrival = sceneLabelShared.arrivals.get(label.neo.id);
+    const arrivalWanted = arrival?.wanted ?? false;
+    if (!label.object || !label.object.parent) {
+      label.object = scene.getObjectByName(`neo-${label.neo.id}`) ?? null;
+    }
+    if (!label.object) continue;
+    label.object.getWorldPosition(world);
+    const revealed =
+      arrivalWanted ||
+      showNeoLabel({ cameraDistance, neoDistance: world.length(), earthShare });
+    if (!revealed) continue;
+    const at = toScreen(world);
+    if (!at) continue;
+    label.anchor = at;
+    if (label.width === 0) measure(label.button, label);
+    const arrivalSize = arrivalWanted && arrival ? measureArrival(arrival.el) : null;
+    visibleKey += `${label.neo.id}:${arrivalSize ? 1 : 0},`;
+    inputs.set(label.neo.id, {
+      id: label.neo.id,
+      anchor: at,
+      width: Math.max(label.width, arrivalSize?.width ?? 0),
+      height: label.height + (arrivalSize ? arrivalSize.height + STACK_GAP_PX : 0),
+      selected: label.selected,
+      closest: label.closest,
+      hazardous: label.neo.isPotentiallyHazardous,
+      missDistanceLunar: label.neo.missDistanceLunar,
+    });
+  }
+
+  // Lay out again every ~100 ms, or at once when the set of labels or the viewport changes.
+  const now = performance.now();
+  const key = `${visibleKey}|${viewport.width}x${viewport.height}`;
+  if (key !== layer.layoutKey || now - layer.lastLayoutAt >= LAYOUT_INTERVAL_MS) {
+    layer.layout = layoutLabels({
+      labels: [...inputs.values()],
+      viewport,
+      obstacles: [...obstacles, ...overlayPanels(layer.host)],
+      previous: layer.layout,
+      nearbyWidth: NEARBY_PX,
+    });
+    layer.layoutKey = key;
+    layer.lastLayoutAt = now;
+  }
+
+  const stackRects: LabelRect[] = [];
+  for (const label of labels) {
+    const input = inputs.get(label.neo.id);
+    const placement = layer.layout?.get(label.neo.id);
+    if (!input || !placement || !placement.shown || !label.anchor) {
+      hideNeoLabel(label);
+      continue;
+    }
+    setNearby(label, placement.nearby);
+    const extra = placement.nearby > 0 ? NEARBY_PX : 0;
+    // The layout's box for this side, at this frame's anchor.
+    const rect = labelBoxAt(label.anchor, input.width + extra, input.height, placement, viewport);
+    stackRects.push(rect);
+
+    // The stack's rows line up on the side away from the anchor.
+    const rightAligned = placement.side === "left";
+    const nameX = rightAligned ? rect.x1 - (label.width + extra) : rect.x0;
+    label.button.style.transform = `translate(${nameX}px, ${rect.y0}px)`;
+    setShown(label.button, true);
+
+    const arrival = sceneLabelShared.arrivals.get(label.neo.id);
+    if (arrival?.wanted) {
+      const arrivalWidth = measureArrival(arrival.el).width;
+      const ax = rightAligned ? rect.x1 - arrivalWidth : rect.x0;
+      const ay = rect.y0 + label.height + STACK_GAP_PX;
+      arrival.el.style.transform = `translate(${ax}px, ${ay}px)`;
+      arrival.el.classList.remove("hidden");
+    } else {
+      arrival?.el.classList.add("hidden");
+    }
+
+    if (placement.leader) {
+      // From just outside the marker to the nearest point of the box.
+      const endX = Math.min(Math.max(label.anchor.x, rect.x0), rect.x1);
+      const endY = Math.min(Math.max(label.anchor.y, rect.y0), rect.y1);
+      const dx = endX - label.anchor.x;
+      const dy = endY - label.anchor.y;
+      const length = Math.hypot(dx, dy);
+      const start = Math.min(LEADER_START_PX, length);
+      const angle = Math.atan2(dy, dx);
+      label.leader.style.width = `${length - start}px`;
+      label.leader.style.transform = `translate(${label.anchor.x + Math.cos(angle) * start}px, ${label.anchor.y + Math.sin(angle) * start}px) rotate(${angle}rad)`;
+      label.leader.classList.remove("hidden");
+    } else {
+      label.leader.classList.add("hidden");
+    }
+  }
+  sceneLabelShared.stackRects = stackRects;
+}
+
+/**
+ * The page's own panels over the Scene (the header, the HUD, an open panel):
+ * every box the visitor can press that is not in the Scene's box itself. A
+ * label under one could be neither read nor tapped, so the layout keeps off
+ * them. In the host's CSS pixels.
+ */
+function overlayPanels(host: HTMLElement): LabelRect[] {
+  const page = host.closest("main") ?? document.body;
+  const origin = host.getBoundingClientRect();
+  const rects: LabelRect[] = [];
+  for (const el of page.querySelectorAll<HTMLElement>(".pointer-events-auto")) {
+    if (host.contains(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    rects.push({
+      x0: r.left - origin.left,
+      y0: r.top - origin.top,
+      x1: r.right - origin.left,
+      y1: r.bottom - origin.top,
+    });
+  }
+  return rects;
+}
+
+/** Show or hide a label drawn as a flex row. */
+function setShown(el: HTMLElement, shown: boolean): void {
+  el.classList.toggle("hidden", !shown);
+  el.classList.toggle("flex", shown);
+}
+
+function hideNeoLabel(label: NeoLabel): void {
+  setShown(label.button, false);
+  label.leader.classList.add("hidden");
+  sceneLabelShared.arrivals.get(label.neo.id)?.el.classList.add("hidden");
+}
+
+/** Measure a flex-row label: shown but invisible for one read. */
+function measure(el: HTMLElement, into: Size): void {
+  const wasHidden = el.classList.contains("hidden");
+  if (wasHidden) {
+    setShown(el, true);
+    el.classList.add("invisible");
+  }
+  into.width = el.offsetWidth;
+  into.height = el.offsetHeight;
+  if (wasHidden) {
+    setShown(el, false);
+    el.classList.remove("invisible");
+  }
+}
+
+const arrivalSizes = new WeakMap<HTMLElement, Size>();
+
+/** The ruler's light-time line (a block, not a flex row), measured once. */
+function measureArrival(el: HTMLElement): Size {
+  let known = arrivalSizes.get(el);
+  if (!known || known.width === 0) {
+    const wasHidden = el.classList.contains("hidden");
+    el.classList.remove("hidden");
+    el.classList.add("invisible");
+    known = { width: el.offsetWidth, height: el.offsetHeight };
+    el.classList.remove("invisible");
+    if (wasHidden) el.classList.add("hidden");
+    arrivalSizes.set(el, known);
+  }
+  return known;
+}

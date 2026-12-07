@@ -33,6 +33,7 @@ import { MoonOrbitRing } from "./MoonOrbitRing";
 import { NeoObject } from "./NeoObject";
 import { NeoViewLayer } from "./NeoViewLayer";
 import { RulerLayer } from "./RulerLayer";
+import { SceneLabels } from "./SceneLabels";
 import { Starfield } from "./Starfield";
 import { TrackLayer } from "./TrackLayer";
 
@@ -193,6 +194,7 @@ export default function SceneCanvas({
         />
       )}
       <DistanceModeLayer />
+      <SceneLabels neos={neos} space={spaceValues} selectedNeoId={selectedNeoId} onSelectNeo={onSelectNeo} />
 
       <DevHandle controlsRef={controlsRef} />
 

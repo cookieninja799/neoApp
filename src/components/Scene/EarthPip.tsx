@@ -4,22 +4,33 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { EARTH_UNDER_PIXEL_LABEL } from "@/lib/scene/copy";
+import { EARTH_LABEL } from "@/lib/scene/copy.labels";
+import { showEarthLabel } from "@/lib/scene/labelLayout";
+import { sceneStore } from "@/lib/scene/sceneState";
 import { EARTH_PIP_BELOW_PX, EARTH_PIP_PX, SCENE_COLORS } from "./constants";
 import { getRingTexture } from "./markerTextures";
+import { sceneLabelShared } from "./SceneLabels";
 
-const LABEL_OFFSET_Y_PX = 18;
+/** Gap between Earth's drawn edge (or the ring) and its label, in CSS pixels. */
+const LABEL_GAP_PX = 6;
 
 /**
- * A locator for Earth when it is drawn under about 2 CSS pixels (a far day at
- * the default framing): a small ring and the label from `copy.ts`. It shows
- * only then. Earth's size is never changed; this is a drawn pointer to it.
+ * Earth's name in the Scene and, when Earth is drawn under about 2 CSS pixels
+ * (a far day at the default framing), a small ring that points to it. The
+ * label reads "Earth" once Earth no longer fills the view (`showEarthLabel`)
+ * and the under-a-pixel line from `copy.ts` while the ring shows. None in a
+ * NEO view (ticket 07), whose own markers name Earth there. Earth's size is
+ * never changed; the ring is a drawn pointer to it.
  *
  * The label is a plain DOM element laid over the canvas (real text, not canvas
- * text), moved each frame to where Earth is on screen.
+ * text), moved each frame to just below Earth on screen. Its box is shared
+ * with the labels layer, which keeps NEO labels off it.
  */
 export function EarthPip() {
   const spriteRef = useRef<THREE.Sprite>(null);
   const labelRef = useRef<HTMLDivElement | null>(null);
+  const textRef = useRef<string>("");
+  const sizeRef = useRef({ width: 0, height: 0 });
   const texture = useMemo(() => getRingTexture(), []);
   const gl = useThree((state) => state.gl);
   const origin = useMemo(() => new THREE.Vector3(0, 0, 0), []);
@@ -33,12 +44,13 @@ export function EarthPip() {
     label.setAttribute("data-testid", "earth-pip-label");
     label.className =
       "pointer-events-none absolute left-0 top-0 z-[5] hidden whitespace-nowrap rounded bg-slate-950/80 px-1.5 py-0.5 text-xs text-slate-100";
-    label.textContent = EARTH_UNDER_PIXEL_LABEL;
     host.appendChild(label);
     labelRef.current = label;
+    textRef.current = "";
     return () => {
       label.remove();
       labelRef.current = null;
+      sceneLabelShared.earthLabelRect = null;
     };
   }, [gl]);
 
@@ -52,26 +64,41 @@ export function EarthPip() {
     const distance = Math.max(camera.position.distanceTo(earthWorld), 1e-9);
     // Earth's drawn diameter in CSS pixels: 2 * 1 over the visible height at that distance.
     const earthPx = heightPx / (distance * Math.tan(fovRad / 2));
-    const show = earthPx < EARTH_PIP_BELOW_PX;
+    const underPixel = earthPx < EARTH_PIP_BELOW_PX;
 
     if (spriteRef.current) {
-      spriteRef.current.visible = show;
+      spriteRef.current.visible = underPixel;
       const s = (EARTH_PIP_PX * 2 * Math.tan(fovRad / 2)) / Math.max(heightPx, 1);
       spriteRef.current.scale.set(s, s, 1);
     }
 
     const label = labelRef.current;
-    if (label) {
-      if (show) {
-        projected.copy(earthWorld).project(camera);
-        const x = ((projected.x + 1) / 2) * state.size.width;
-        const y = ((1 - projected.y) / 2) * heightPx;
-        label.style.transform = `translate(${x}px, ${y + LABEL_OFFSET_Y_PX}px) translateX(-50%)`;
-        label.classList.remove("hidden");
-      } else {
-        label.classList.add("hidden");
-      }
+    if (!label) return;
+    const inNeoView = sceneStore.getState().neoViewTarget !== null;
+    projected.copy(earthWorld).project(camera);
+    const onScreen = projected.z >= -1 && projected.z <= 1;
+    const show = !inNeoView && onScreen && (underPixel || showEarthLabel(distance));
+    if (!show) {
+      label.classList.add("hidden");
+      sceneLabelShared.earthLabelRect = null;
+      return;
     }
+
+    const text = underPixel ? EARTH_UNDER_PIXEL_LABEL : EARTH_LABEL;
+    label.classList.remove("hidden");
+    if (text !== textRef.current) {
+      textRef.current = text;
+      label.textContent = text;
+      sizeRef.current = { width: label.offsetWidth, height: label.offsetHeight };
+    }
+    const x = ((projected.x + 1) / 2) * state.size.width;
+    const y = ((1 - projected.y) / 2) * heightPx;
+    const below = Math.max(earthPx / 2, EARTH_PIP_PX / 2) + LABEL_GAP_PX;
+    const { width, height } = sizeRef.current;
+    const x0 = x - width / 2;
+    const y0 = y + below;
+    label.style.transform = `translate(${x0}px, ${y0}px)`;
+    sceneLabelShared.earthLabelRect = { x0, y0, x1: x0 + width, y1: y0 + height };
   });
 
   return (

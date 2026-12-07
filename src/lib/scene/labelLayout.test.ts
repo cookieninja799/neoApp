@@ -3,9 +3,10 @@ import {
   EARTH_LABEL_MIN_CAMERA_DISTANCE,
   MOON_LABEL_MAX_CAMERA_DISTANCE,
   MOON_LABEL_MIN_CAMERA_DISTANCE,
-  NEO_LABEL_MIN_CAMERA_DISTANCE,
+  NEO_LABEL_MAX_EARTH_SHARE,
   NEO_LABEL_REVEAL_FRACTION,
   compareLabelPriority,
+  earthShareOfView,
   layoutLabels,
   showEarthLabel,
   showMoonLabel,
@@ -222,20 +223,26 @@ describe("compareLabelPriority", () => {
 
 describe("the reveal rule", () => {
   it("names its numbers", () => {
-    expect(NEO_LABEL_MIN_CAMERA_DISTANCE).toBe(12);
+    expect(NEO_LABEL_MAX_EARTH_SHARE).toBe(0.2);
     expect(NEO_LABEL_REVEAL_FRACTION).toBe(0.45);
     expect(EARTH_LABEL_MIN_CAMERA_DISTANCE).toBe(45);
     expect(MOON_LABEL_MIN_CAMERA_DISTANCE).toBe(18);
     expect(MOON_LABEL_MAX_CAMERA_DISTANCE).toBe(1800);
   });
 
-  it("shows a NEO's label from 0.45 times its distance, never within 12 Earth radii", () => {
-    expect(showNeoLabel(100, 1000)).toBe(false);
-    expect(showNeoLabel(449, 1000)).toBe(false);
-    expect(showNeoLabel(450, 1000)).toBe(true);
-    expect(showNeoLabel(5000, 1000)).toBe(true);
-    expect(showNeoLabel(12, 10)).toBe(false);
-    expect(showNeoLabel(12.5, 10)).toBe(true);
+  it("the Earth-share floor is the prototype's 12 Earth radii at 1280 by 800", () => {
+    expect(earthShareOfView(12, 45, VIEWPORT)).toBeCloseTo(0.2, 1);
+    expect(earthShareOfView(11, 45, VIEWPORT)).toBeGreaterThan(NEO_LABEL_MAX_EARTH_SHARE);
+    expect(earthShareOfView(13, 45, VIEWPORT)).toBeLessThan(NEO_LABEL_MAX_EARTH_SHARE);
+  });
+
+  it("shows a NEO's label from 0.45 times its distance, never while Earth fills the view", () => {
+    const far = 0.05;
+    expect(showNeoLabel({ cameraDistance: 100, neoDistance: 1000, earthShare: far })).toBe(false);
+    expect(showNeoLabel({ cameraDistance: 449, neoDistance: 1000, earthShare: far })).toBe(false);
+    expect(showNeoLabel({ cameraDistance: 450, neoDistance: 1000, earthShare: far })).toBe(true);
+    expect(showNeoLabel({ cameraDistance: 5000, neoDistance: 1000, earthShare: far })).toBe(true);
+    expect(showNeoLabel({ cameraDistance: 12, neoDistance: 10, earthShare: 0.4 })).toBe(false);
   });
 
   for (const [dayName, day] of [
@@ -253,16 +260,23 @@ describe("the reveal rule", () => {
       const earth = track.trackStops.find((stop) => stop.kind === "earth")!;
       const today = getTodayStop(track);
 
+      const at = (cameraDistance: number, neoDistance: number) =>
+        showNeoLabel({
+          cameraDistance,
+          neoDistance,
+          earthShare: earthShareOfView(cameraDistance, track.fovDeg, viewport),
+        });
+
       it(`no NEO label at the Earth stop (${dayName} day, ${viewName})`, () => {
         for (const neo of space) {
-          expect(showNeoLabel(earth.distance, neo.distance)).toBe(false);
+          expect(at(earth.distance, neo.distance)).toBe(false);
         }
         expect(showEarthLabel(earth.distance)).toBe(false);
       });
 
       it(`every NEO label at the Today stop (${dayName} day, ${viewName})`, () => {
         for (const neo of space) {
-          expect(showNeoLabel(today.distance, neo.distance)).toBe(true);
+          expect(at(today.distance, neo.distance)).toBe(true);
         }
       });
     }
