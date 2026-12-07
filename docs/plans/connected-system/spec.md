@@ -32,7 +32,7 @@ Tickets 01 to 03 were cut first (wave 1, 2026-12-06: the parts the spec marked f
 | 13 | [The opening pull-back plays on every page load](issues/13-pullback-every-load.md) | - | ready-for-agent |
 | 14 | [Names in the Scene: NEO labels, Earth and the Moon](issues/14-names-in-the-scene.md) | 06, 07, 12 | ready-for-agent |
 | 15 | [The opening and the camera path, as in the prototype](issues/15-opening-and-camera-path.md) | 07, 10, 13 | ready-for-agent |
-| 16 | [A compact readout, stops at the side, plain words](issues/16-readout-declutter.md) | 06, 07, 10, 12, 13 | needs-info |
+| 16 | [A compact readout, stops at the side, plain words](issues/16-readout-declutter.md) | 06, 07, 10, 12, 13 | ready-for-agent |
 | 17 | [Rocks, sunlight and the light pulse at the prototype's quality](issues/17-rocks-light-and-pulse.md) | 06, 07 | ready-for-agent |
 
 Numbers 01 to 11 below and in the companion files are these tickets' numbers (the spec first called them P01 to P11).
