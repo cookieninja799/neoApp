@@ -34,7 +34,7 @@ So this is not a missing feature and not a defect in the code: it is ticket 05's
 
 **Size:** S.
 
-**Status:** done (2026-12-06, built on branch `connected-system-13`, not yet landed)
+**Status:** done (2026-12-06, landed on master at 94b26ae)
 
 Files you own: `src/lib/scene/opening.ts` and `opening.test.ts`, `src/components/Scene/TrackLayer.tsx` (the opening effect only), and a one-line note in the spec's Slice 4 (`docs/plans/connected-system/spec.md`, "It plays once per session; a reload within the session opens on the Today stop") saying that ticket 13 changed it to every page load. Do not edit `track.ts`, `trackController.ts`, `sceneState.ts`, `copy.opening.ts`, `SceneHud.tsx` or any other component. If `trackController.test.ts` or another test names `seenThisSession`, change only that argument.
 

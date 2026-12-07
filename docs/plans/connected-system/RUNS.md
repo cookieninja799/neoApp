@@ -183,3 +183,17 @@ Models: coordinator Claude Sonnet 5.5 (pane `pc-coord2`, `supervised`), builder 
 **For the user.** Nothing outstanding.
 
 **Merge danger.** Lockfile change, no deploy: `git revert f35010b` undoes it. Blast radius: the dependency tree for `npm ci`.
+
+## 2026-12-06: ticket 13, the pull-back on every load, landed
+
+Landed on `master` at `94b26ae` (builder `68c62b7`, rebased as `da8a481`; the rebase needed one compile fix after ticket 10) and pushed, at about 9:38 PM EST, on the user's yes ("yes land 13 when reviews pass"). Status `done`.
+
+Models: coordinator Claude Sonnet 5.5 (pane `pc-coord2`, `supervised`), builder Claude Sonnet (pane `cs13`), spec review agy gemini-4-hydrogen-medium, standards review agy gemini-4-hydrogen-medium, Google reading an Anthropic build.
+
+**Summary.** The opening pull-back plays on every page load: the `seenThisSession` flag is removed, so only reduced motion opens on Today, still.
+
+**Evidence.** Baseline: the new tests cannot fail at runtime on `master` (the change removes the `seenThisSession` flag); they fail the type-check on `master` (`seenThisSession` is required in `OpeningInput`, 6 errors in `trackController.test.ts`). Accepted as baseline seen. `./wf check` green on the land branch: 388 tests, build ok. Reviews: spec passes; standards no findings. Browser check after the rebase (far fixture day, 1280x800 and 390x844, screenshots looked at via a Sonnet subagent): first load and reload both open near Earth with Skip, pull back in about 5.1 to 5.9 s and end on Today with NEOs in frame; reduced motion lands on Today with no Skip; `sessionStorage` is empty after a reload. Not seen: the close-pass day after the rebase.
+
+**For the user.** Other defects seen in the shots belong to other tickets: panels cover Earth; the phone legend covers the stop buttons (ticket 16); the NEO select overlaps labels; the phone compressed mode is inconsistent with the legend text (ticket 18).
+
+**Merge danger.** Not a one-way door: UI and pure logic, none of the one-way doors apply; `git revert 94b26ae` undoes it. Blast radius: the opening camera on `/`.
