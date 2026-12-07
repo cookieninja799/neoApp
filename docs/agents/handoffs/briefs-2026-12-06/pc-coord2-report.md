@@ -2,6 +2,22 @@
 
 Brief: [coordinate-pc-night.md](coordinate-pc-night.md). Takes over from `pc-coord` ([pc-coord-report.md](pc-coord-report.md)). Pane `wK:p2E`. Second session in this pane (fresh start after the first one's context filled). Updated 21:30 EST.
 
+## HAND-OVER (about 21:50 EST): my context passed 150k; a fresh coordinator takes over
+
+**Newest call (21:46 EST, wrap-up, brief `coordinate-pc-night.md` "Wrap-up" bullet): 18, 14 and 17 are now COVERED for landing** on the same conditions as 13 (both reviews no blocking finding, rebased through the builder with green `./wf check`, baseline seen, browser check looked at on both sizes). Land each as soon as ready; the later of 14 and 17 rebases. **Start nothing new tonight: no 15, 16, 19.** Done line when all three are landed or one is stuck. (This overrides the "not covered" lines below.)
+
+Landed tonight by me: 06 `e22d162`, 12 `c450cb0`, chores 01 `f35010b`, 13 `94b26ae`; all recorded. Panes and worktrees of those are closed and removed.
+
+In flight (check `git status`, `herdr agent list`, each pane tail):
+- **cs18** `wK:p2H` (Sonnet, `../neoApp-connected-system-18`): was building; `update-cs18.md` (the ticket's 21:37 additions) was queued in its pane at 21:41. Next: its done line; baseline (new test files `DistanceModeControl.test.tsx`, `compressedFit.test.ts`, `track.test.ts` on the branch must fail on `master`; script pattern in `/tmp/claude-1000/s/830521041692/scratchpad/baseline12.sh`, but use the cwd in the script, not an absolute repo path); reviews on `agy gemini-4-hydrogen-medium` (briefs like `review-cs13-spec.md` and `-standards.md`; base `e22d162`; ticket 18's new section as the spec); look at its screenshots at both sizes on both fixture days (a Sonnet subagent can look and report in 8 lines); land.
+- **cs14** `wK:p2J` (Opus, lane A, `../neoApp-connected-system-14`, `build-cs14.md`) dispatched 21:40: no done line seen yet. Reviews on Hydrogen.
+- **cs17** `wK:p2M` (agy `gemini-4-neon-medium`, lane B, `../neoApp-connected-system-17`, `build-cs17.md`) dispatched 21:43: no done line seen yet. **Reviews on Claude rows, not Hydrogen** (`./wf dispatch spec-review|standards-review ... --model sonnet` or haiku; see `docs/agents/models.md`). A fix round stays with the Neon builder.
+- 14 and 17 may both touch `RulerLayer.tsx`; the later to land rebases through its builder.
+
+Per-ticket recipe (worked for 06, 12, chores 01, 13): copy findings from the review worktrees to `docs/agents/handoffs/briefs-2026-12-06/` and commit; baseline; `update-csNN.md` with `ctrl+u` then `./wf dispatch --resume csNN builder <brief> --model <same>` (for a builder, `--model sonnet|opus|gemini-4-neon-medium`); on its done line look at its screenshots; commit any untracked brief (the tree must be clean), `./wf push`, `./wf land connected-system-NN` (rerun if origin moved); record via a subagent (RUNS entry, ticket Status, trust-ladder rows and log line, as `git show 4b1cf3d`), commit with `git commit -m ... -- <paths>`, `./wf push`; `herdr pane close`, `git worktree remove`, `git cherry master <branch>`, `git branch -D <branch>`. Review panes: close them after the findings are copied.
+
+Update the Tickets table below (it is current to 21:44 EST except the wrap-up call above).
+
 ## The user's calls, relayed by the chief of staff
 
 1. "yes land 13 when reviews pass." 13 is covered like 06, 07, 10, 12 and chores 01 (reviews clean, rebased with green check, baseline seen, my own look at the reload browser check at 1280x800 and 390x844). 14, 15, 16, 17 are NOT covered: ready to land, then stop.
