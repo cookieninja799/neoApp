@@ -21,7 +21,7 @@ Each NEO looks like a rock up close and carries a trail, on the true-proportion 
 
 **Size:** M.
 
-**Status:** done (2026-12-06, on branch connected-system-09, not merged)
+**Status:** done (2026-12-06, landed on `master` at `1a2d867`)
 
 Files you own: new `RockyNeo.tsx` and `NeoTrail.tsx` with their pure helpers and tests, `NeoObject.tsx` (mounting the mesh and the trail only), `SceneLegend.tsx` and its test (the trails line only), and `copy.trails.ts` and its test. Do not edit `Earth.tsx`, the canvas component, `space.ts`, `track.ts` or `copy.ts`.
 
