@@ -119,3 +119,11 @@ The handoff has the odd tail "counted yes" in its line, and its own "Judgment ca
 6. A `coordinator` role in `./wf dispatch` and a row in the Assignment (workflow-tooling 05; item 5).
 7. The bucket calls: "yes to a card rule already on the role card" is staffing, a landing yes at a supervised rung is no bucket or its own, and one message that answers several recommendations is listed per call (item 7).
 8. A handoff's updates edit the to-do they replace (item 8).
+
+## Added after the page was written, 2026-12-06 20:16 EST
+
+Added by the chief of staff at the user's word ("add to retro real quick"), not by the retro's writer.
+
+- The session twice told the user it was done, and that they were good to clear, ending on the role card's `DONE chief-of-staff` line with no thumbs-up. The user asked "where my thumbs up emoji?". [index](index.md) recorded on 2026-12-06 (`6739412`) that the thumbs-up emoji is the user's done line. The session had read the index at its start and did not apply that line.
+
+9. (candidate) The chief-of-staff card's done signal names the thumbs-up as what the user sees last, so the rule does not live only in the wiki.
