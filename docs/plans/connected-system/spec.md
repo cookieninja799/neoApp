@@ -21,7 +21,7 @@ Tickets 01 to 03 were cut first (wave 1, 2026-12-06: the parts the spec marked f
 | 02 | [Track module (pure)](issues/02-track-module.md) | - | done |
 | 03 | [Words](issues/03-words.md) | - | done |
 | 04 | [The Scene in true proportion](issues/04-scene-in-true-proportion.md) | 01 | done |
-| 05 | [One camera track in the Scene](issues/05-camera-track-in-the-scene.md) | 02, 04 | ready-for-agent |
+| 05 | [One camera track in the Scene](issues/05-camera-track-in-the-scene.md) | 02, 04 | done |
 | 06 | [The light ruler](issues/06-light-ruler.md) | 05 | ready-for-agent |
 | 07 | [The view from a NEO](issues/07-view-from-a-neo.md) | 02, 05 | ready-for-agent |
 | 08 | [Art: Earth, sky and desktop bloom](issues/08-art-earth-sky-bloom.md) | 04 | ready-for-agent |

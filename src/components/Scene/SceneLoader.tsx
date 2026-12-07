@@ -11,6 +11,7 @@ import {
   useSceneAvailability,
   type SceneAvailability,
 } from "./sceneAvailability";
+import SceneHud from "./SceneHud";
 import SceneLegend from "./SceneLegend";
 
 const WEBGL_UNAVAILABLE_SENTENCE =
@@ -357,6 +358,7 @@ function SceneView({
         />
       )}
 
+      <SceneHud escapeEnabled={!listOpen && !selectedNeo} />
       <SceneLegend />
     </main>
   );

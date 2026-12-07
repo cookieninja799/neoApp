@@ -12,6 +12,7 @@ import {
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import type { Neo } from "@/lib/neo/types";
+import type { ClosestNeo } from "@/lib/scene/sceneState";
 import { mapNeosToSpace, TRUE_LAYOUT } from "@/lib/scene/space";
 import {
   AMBIENT_LIGHT_INTENSITY,
@@ -22,7 +23,6 @@ import {
   HEMISPHERE_LIGHT_INTENSITY,
   INITIAL_CAMERA_POSITION,
   KEY_LIGHT_INTENSITY,
-  MIN_CAMERA_DISTANCE,
   SCENE_COLORS,
 } from "./constants";
 import { DistanceModeLayer } from "./DistanceModeLayer";
@@ -33,7 +33,6 @@ import { MoonOrbitRing } from "./MoonOrbitRing";
 import { NeoObject } from "./NeoObject";
 import { NeoViewLayer } from "./NeoViewLayer";
 import { RulerLayer } from "./RulerLayer";
-import { sceneFraming } from "./sceneFraming";
 import { Starfield } from "./Starfield";
 import { TrackLayer } from "./TrackLayer";
 
@@ -50,8 +49,17 @@ export interface SceneCanvasProps {
  * runtime check. In a production build the branch is dead code and nothing is
  * loaded.
  */
-function useDevFixtureNeos(neos: readonly Neo[]): readonly Neo[] {
+function useDevFixtureNeos(neos: readonly Neo[]): {
+  neos: readonly Neo[];
+  /** A fixture day was asked for and has not loaded yet: the camera waits for it. */
+  pending: boolean;
+} {
   const [fixture, setFixture] = useState<readonly Neo[] | null>(null);
+  const [wanted] = useState(() => {
+    if (process.env.NODE_ENV === "production") return false;
+    const which = new URLSearchParams(window.location.search).get("fixture");
+    return which === "far" || which === "close";
+  });
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production") return;
@@ -68,58 +76,7 @@ function useDevFixtureNeos(neos: readonly Neo[]): readonly Neo[] {
     };
   }, []);
 
-  return fixture ?? neos;
-}
-
-/**
- * Frames every NEO of the day and the Moon's orbit once per day of data, and
- * keeps the zoom limits right. A resize does not move the visitor's camera.
- * The camera track (ticket 05) replaces this.
- */
-function CameraFitter({
-  neoDistances,
-  controlsRef,
-}: {
-  neoDistances: readonly number[];
-  controlsRef: RefObject<ComponentRef<typeof OrbitControls> | null>;
-}) {
-  const get = useThree((state) => state.get);
-  const size = useThree((state) => state.size);
-  const fittedForRef = useRef<readonly number[] | null>(null);
-
-  useEffect(() => {
-    if (size.width <= 0 || size.height <= 0) return;
-
-    const framing = sceneFraming({
-      aspect: size.width / size.height,
-      fovDeg: CAMERA_FOV,
-      neoDistances,
-    });
-
-    const { camera } = get();
-    if (fittedForRef.current !== neoDistances) {
-      fittedForRef.current = neoDistances;
-      camera.position.set(
-        framing.position[0],
-        framing.position[1],
-        framing.position[2]
-      );
-      camera.lookAt(0, 0, 0);
-      camera.updateProjectionMatrix();
-    }
-
-    const controls = controlsRef.current;
-    if (controls) {
-      controls.minDistance = framing.minDistance;
-      controls.maxDistance = Math.max(
-        framing.maxDistance,
-        camera.position.length()
-      );
-      controls.update();
-    }
-  }, [controlsRef, get, neoDistances, size.height, size.width]);
-
-  return null;
+  return { neos: fixture ?? neos, pending: wanted && fixture === null };
 }
 
 /** Development only: expose the camera and controls for the runtime check. */
@@ -147,7 +104,7 @@ export default function SceneCanvas({
   onClearSelection,
 }: SceneCanvasProps) {
   const controlsRef = useRef<ComponentRef<typeof OrbitControls> | null>(null);
-  const neos = useDevFixtureNeos(dayNeos);
+  const { neos, pending: fixturePending } = useDevFixtureNeos(dayNeos);
 
   const neosById = useMemo(() => {
     const map = new Map<string, Neo>();
@@ -161,10 +118,13 @@ export default function SceneCanvas({
     () => mapNeosToSpace(neos, TRUE_LAYOUT),
     [neos]
   );
-  const neoDistances = useMemo(
-    () => spaceValues.map((value) => value.distance),
-    [spaceValues]
-  );
+  const closest = useMemo<ClosestNeo | null>(() => {
+    const first = spaceValues[0];
+    const neo = first ? neosById.get(first.id) : undefined;
+    return neo
+      ? { name: neo.name, lunarDistances: neo.missDistanceLunar }
+      : null;
+  }, [spaceValues, neosById]);
 
   return (
     <Canvas
@@ -225,19 +185,26 @@ export default function SceneCanvas({
       <EffectsLayer />
       <RulerLayer />
       <NeoViewLayer />
-      <TrackLayer />
+      {!fixturePending && (
+        <TrackLayer
+          space={spaceValues}
+          closest={closest}
+          controlsRef={controlsRef}
+        />
+      )}
       <DistanceModeLayer />
 
-      <CameraFitter neoDistances={neoDistances} controlsRef={controlsRef} />
       <DevHandle controlsRef={controlsRef} />
 
+      {/* Dragging rotates the camera around Earth. Zoom is the track's (wheel,
+          pinch, slider, keys), so OrbitControls' own zoom and pan are off. */}
       <OrbitControls
         ref={controlsRef}
         makeDefault
         enablePan={false}
+        enableZoom={false}
         enableDamping
         dampingFactor={0.08}
-        minDistance={MIN_CAMERA_DISTANCE}
       />
     </Canvas>
   );

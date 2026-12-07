@@ -1,0 +1,345 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { mapNeosToSpace } from "@/lib/scene/space";
+import { FAR_DAY } from "@/lib/scene/space.fixtures";
+import {
+  DEFAULT_PULLBACK_DURATION_SEC,
+  createCameraTrack,
+  getTodayStop,
+  type CameraTrack,
+} from "@/lib/scene/track";
+import { toTrackInput } from "@/lib/scene/trackAdapter";
+import { createSceneStore, type SceneStore } from "@/lib/scene/sceneState";
+import {
+  createTrackController,
+  pinchDeltaU,
+  wheelDeltaU,
+  type TrackController,
+} from "@/lib/scene/trackController";
+
+function buildTrack(aspect = 1.6): CameraTrack {
+  return createCameraTrack(toTrackInput(mapNeosToSpace(FAR_DAY), aspect));
+}
+
+let clock = 0;
+let store: SceneStore;
+let controller: TrackController;
+let track: CameraTrack;
+
+function advance(ms: number): void {
+  clock += ms;
+  controller.tick();
+}
+
+beforeEach(() => {
+  clock = 1000;
+  store = createSceneStore();
+  controller = createTrackController(store, () => clock);
+  track = buildTrack();
+  controller.setTrack(track);
+});
+
+const earthU = () => track.trackStops.find((s) => s.kind === "earth")!.trackPosition;
+const todayU = () => getTodayStop(track).trackPosition;
+
+describe("the opening", () => {
+  it("first visit: starts on Earth, then eases out to Today in at most 6 seconds", () => {
+    controller.open({ reducedMotion: false, seenThisSession: false });
+    expect(store.getState().trackPosition).toBeCloseTo(earthU(), 9);
+    expect(store.getState().pullbackActive).toBe(true);
+
+    advance(1000);
+    const early = store.getState().trackPosition;
+    expect(early).toBeGreaterThan(earthU());
+    expect(early).toBeLessThan(todayU());
+
+    advance(DEFAULT_PULLBACK_DURATION_SEC * 1000);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+    expect(store.getState().pullbackActive).toBe(false);
+  });
+
+  it("is still running at 2 seconds and over by 6, however the clock ticks", () => {
+    controller.open({ reducedMotion: false, seenThisSession: false });
+    advance(2000);
+    expect(store.getState().pullbackActive).toBe(true);
+    advance(4000);
+    expect(store.getState().pullbackActive).toBe(false);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+  });
+
+  it("a reload in the session opens on Today, still", () => {
+    controller.open({ reducedMotion: false, seenThisSession: true });
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+    expect(store.getState().pullbackActive).toBe(false);
+    advance(3000);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+  });
+
+  it("reduced motion opens on Today, still; nothing starts on its own", () => {
+    controller.setReducedMotion(true);
+    controller.open({ reducedMotion: true, seenThisSession: false });
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+    expect(store.getState().pullbackActive).toBe(false);
+    advance(10_000);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+  });
+
+  it("opens only once", () => {
+    expect(controller.open({ reducedMotion: false, seenThisSession: false })).not.toBeNull();
+    expect(controller.open({ reducedMotion: false, seenThisSession: false })).toBeNull();
+  });
+});
+
+describe("any input stops an automatic move", () => {
+  beforeEach(() => {
+    controller.open({ reducedMotion: false, seenThisSession: false });
+    advance(2000);
+  });
+
+  it("Skip goes straight to Today", () => {
+    controller.skip();
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+    expect(store.getState().pullbackActive).toBe(false);
+  });
+
+  it("an interrupt (a tap or a drag on the Scene) stops it where it is", () => {
+    const at = store.getState().trackPosition;
+    expect(controller.interrupt()).toBe(true);
+    advance(3000);
+    expect(store.getState().trackPosition).toBe(at);
+    expect(store.getState().pullbackActive).toBe(false);
+  });
+
+  it("a wheel turn stops it and then moves by its own meaning", () => {
+    const at = store.getState().trackPosition;
+    controller.scrollBy(100, 0, false);
+    expect(store.getState().pullbackActive).toBe(false);
+    expect(store.getState().trackPosition).toBeGreaterThan(at);
+    const after = store.getState().trackPosition;
+    advance(3000);
+    expect(store.getState().trackPosition).toBe(after);
+  });
+
+  it("a key stops it and then acts on its own meaning", () => {
+    controller.step("prev");
+    expect(store.getState().pullbackActive).toBe(false);
+  });
+});
+
+describe("Space plays and pauses", () => {
+  it("pauses a move in progress, and resumes it toward the same stop", () => {
+    controller.open({ reducedMotion: false, seenThisSession: false });
+    advance(2000);
+    controller.togglePlay();
+    const paused = store.getState().trackPosition;
+    advance(3000);
+    expect(store.getState().trackPosition).toBe(paused);
+
+    controller.togglePlay();
+    advance(DEFAULT_PULLBACK_DURATION_SEC * 1000);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+  });
+
+  it("with nothing moving, plays toward Today", () => {
+    controller.setPosition(earthU());
+    controller.togglePlay();
+    advance(DEFAULT_PULLBACK_DURATION_SEC * 1000);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+  });
+
+  it("at Today (or beyond) it does nothing", () => {
+    controller.setPosition(todayU());
+    controller.togglePlay();
+    advance(2000);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+    controller.setPosition(1);
+    controller.togglePlay();
+    advance(2000);
+    expect(store.getState().trackPosition).toBe(1);
+  });
+
+  it("with reduced motion it does nothing: nothing travels on its own", () => {
+    controller.setReducedMotion(true);
+    controller.setPosition(earthU());
+    controller.togglePlay();
+    advance(DEFAULT_PULLBACK_DURATION_SEC * 1000);
+    expect(store.getState().trackPosition).toBeCloseTo(earthU(), 9);
+  });
+});
+
+describe("[ and ] step between stops", () => {
+  it("] goes to the next stop out, [ to the one in", () => {
+    controller.setPosition(earthU());
+    const stops = track.trackStops;
+    controller.step("next");
+    advance(10_000);
+    expect(store.getState().trackPosition).toBeCloseTo(stops[1].trackPosition, 9);
+    controller.step("prev");
+    advance(10_000);
+    expect(store.getState().trackPosition).toBeCloseTo(stops[0].trackPosition, 9);
+  });
+
+  it("from between two stops, ] goes to the one beyond and [ to the one behind", () => {
+    const stops = track.trackStops;
+    const mid = (stops[0].trackPosition + stops[1].trackPosition) / 2;
+    controller.setPosition(mid);
+    controller.step("next");
+    advance(10_000);
+    expect(store.getState().trackPosition).toBeCloseTo(stops[1].trackPosition, 9);
+
+    controller.setPosition(mid);
+    controller.step("prev");
+    advance(10_000);
+    expect(store.getState().trackPosition).toBeCloseTo(stops[0].trackPosition, 9);
+  });
+
+  it("past either end does nothing and changes nothing", () => {
+    const stops = track.trackStops;
+    controller.setPosition(stops[0].trackPosition);
+    const before = store.getState();
+    controller.step("prev");
+    advance(5000);
+    expect(store.getState()).toBe(before);
+
+    controller.setPosition(stops[stops.length - 1].trackPosition);
+    const atEnd = store.getState();
+    controller.step("next");
+    advance(5000);
+    expect(store.getState()).toBe(atEnd);
+  });
+
+  it("with reduced motion a step is a cut", () => {
+    controller.setReducedMotion(true);
+    controller.setPosition(earthU());
+    controller.step("next");
+    expect(store.getState().trackPosition).toBeCloseTo(
+      track.trackStops[1].trackPosition,
+      9,
+    );
+  });
+});
+
+describe("Esc goes back toward Today, then Earth", () => {
+  it("from beyond Today goes to Today", () => {
+    if (todayU() >= 0.999) return;
+    controller.setPosition(1);
+    controller.escape();
+    advance(10_000);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+  });
+
+  it("from Today goes to Earth", () => {
+    controller.setPosition(todayU());
+    controller.escape();
+    advance(10_000);
+    expect(store.getState().trackPosition).toBeCloseTo(earthU(), 9);
+  });
+
+  it("from a NEO view goes to Today and clears the target", () => {
+    controller.setPosition(todayU());
+    store.setNeoViewTarget("3542519");
+    controller.escape();
+    advance(10_000);
+    expect(store.getState().neoViewTarget).toBeNull();
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+  });
+
+  it("at Earth does nothing", () => {
+    controller.setPosition(earthU());
+    const before = store.getState();
+    controller.escape();
+    advance(5000);
+    expect(store.getState()).toBe(before);
+  });
+});
+
+describe("the visitor moving", () => {
+  it("scrolling down moves out, up moves in, and stays inside [0, 1]", () => {
+    controller.setPosition(0.5);
+    controller.scrollBy(100, 0, false);
+    expect(store.getState().trackPosition).toBeGreaterThan(0.5);
+    controller.setPosition(0.5);
+    controller.scrollBy(-100, 0, false);
+    expect(store.getState().trackPosition).toBeLessThan(0.5);
+    controller.scrollBy(-1e9, 0, false);
+    expect(store.getState().trackPosition).toBe(0);
+  });
+
+  it("scrolling works with reduced motion: that is the visitor moving", () => {
+    controller.setReducedMotion(true);
+    controller.setPosition(0.5);
+    controller.scrollBy(100, 0, false);
+    expect(store.getState().trackPosition).toBeGreaterThan(0.5);
+  });
+
+  it("wheelDeltaU treats a line or page wheel as more than a pixel wheel", () => {
+    expect(wheelDeltaU(1, 1, false)).toBeGreaterThan(wheelDeltaU(1, 0, false));
+    expect(wheelDeltaU(1, 2, false)).toBeGreaterThan(wheelDeltaU(1, 1, false));
+    expect(wheelDeltaU(1, 0, true)).toBeGreaterThan(wheelDeltaU(1, 0, false));
+    expect(wheelDeltaU(Number.NaN, 0, false)).toBe(0);
+  });
+
+  it("pinching apart moves in, together moves out, by the same share each way", () => {
+    expect(pinchDeltaU(track, 100, 200)).toBeLessThan(0);
+    expect(pinchDeltaU(track, 200, 100)).toBeGreaterThan(0);
+    expect(pinchDeltaU(track, 100, 200)).toBeCloseTo(-pinchDeltaU(track, 200, 100), 9);
+    expect(pinchDeltaU(track, 100, 100)).toBe(0);
+    expect(pinchDeltaU(track, 0, 100)).toBe(0);
+    expect(pinchDeltaU(track, 100, Number.NaN)).toBe(0);
+  });
+
+  it("the slider sets the position and stops a move", () => {
+    controller.open({ reducedMotion: false, seenThisSession: false });
+    advance(1000);
+    controller.setPosition(0.3);
+    expect(store.getState().trackPosition).toBe(0.3);
+    expect(store.getState().pullbackActive).toBe(false);
+    advance(5000);
+    expect(store.getState().trackPosition).toBe(0.3);
+  });
+
+  it("tapping a stop moves there by an eased move (a cut with reduced motion)", () => {
+    controller.setPosition(0);
+    controller.goToStop("moon");
+    expect(store.getState().trackPosition).toBe(0);
+    advance(10_000);
+    const moon = track.trackStops.find((s) => s.kind === "moon")!;
+    expect(store.getState().trackPosition).toBeCloseTo(moon.trackPosition, 9);
+
+    controller.setReducedMotion(true);
+    controller.goToStop("earth");
+    expect(store.getState().trackPosition).toBeCloseTo(earthU(), 9);
+  });
+
+  it("a stop that does not exist does nothing", () => {
+    controller.setPosition(0.4);
+    const before = store.getState();
+    controller.goToStop("nowhere");
+    expect(store.getState()).toBe(before);
+  });
+});
+
+describe("a resize never resets the camera", () => {
+  it("keeps the camera's distance when the track is rebuilt at a new aspect", () => {
+    controller.setPosition(0.6);
+    const oldDistance = Math.exp(
+      track.logMin + (track.logMax - track.logMin) * 0.6,
+    );
+    const next = buildTrack(0.46);
+    controller.setTrack(next);
+    const u = store.getState().trackPosition;
+    const newDistance = Math.exp(next.logMin + (next.logMax - next.logMin) * u);
+    expect(newDistance).toBeCloseTo(oldDistance, 6);
+  });
+
+  it("keeps a move going toward Today across a rebuild", () => {
+    controller.open({ reducedMotion: false, seenThisSession: false });
+    advance(2000);
+    const next = buildTrack(0.46);
+    controller.setTrack(next);
+    advance(DEFAULT_PULLBACK_DURATION_SEC * 1000);
+    expect(store.getState().trackPosition).toBeCloseTo(
+      getTodayStop(next).trackPosition,
+      9,
+    );
+  });
+});
