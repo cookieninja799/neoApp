@@ -3,6 +3,10 @@
 Written about 20:15 EST. Brief: [coordinate-pc-evening.md](coordinate-pc-evening.md), with its 19:20 update (the user's yes to land 04 and start the next wave).
 
 
+## The user's yes for 06, 07 and 10 (20:18 EST, relayed by the chief of staff)
+
+"yes land 06 07 and 10 when reviews pass." So for 06, 07 and 10 I land without asking again, one at a time, each only after: both reviews on `master` with no blocking finding (a blocking finding goes back to the same builder as a fix round first), the branch rebased through its builder with a green `./wf check`, the baseline showing the new tests failing on `master`, and my look at a browser check at both sizes. This yes covers those three tickets only. The "Waits on the user" lines below for 06, 07 and 10 are superseded by it.
+
 ## Update, 20:20 EST: 04, 05, 08 and 09 are landed; wave 4 is building
 
 On the user's yes at 20:10 EST (relayed by the chief of staff) I landed 05 (`7d87250`), 08 (`12dc948`) and 09 (`1a2d867`), one at a time, each after: the new tests seen failing on `master` (`./wf baseline`), the branch brought up to `master` through its builder, a look at the builder's screenshots at desktop and phone widths, and `./wf check` green in `./wf land` (271 tests after 08, 292 after 09). Each has its RUNS.md entry, ticket status, spec row, trust-ladder tally (builder `sonnet` and both `hydrogen-medium` review rows are now at 9 each), closed pane, removed worktree and branch. Details and what was not re-seen after each rebase are in `docs/plans/connected-system/RUNS.md`.
