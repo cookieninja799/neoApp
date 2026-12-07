@@ -72,4 +72,18 @@ Models: coordinator claude sonnet (Herdr pane `pc-coord`, `supervised`; earlier 
 
 **Merge danger.** Not a one-way door: no deploy, key, secret or history change; `git revert 0c95dac` undoes it. Blast radius: the Scene on `/`, and tickets 05 to 10, which edit the files this ticket created.
 
-Friction: `./wf dispatch --resume cs04 builder` labeled the Claude pane with the default builder row's model (`gemini-4-neon-medium`); no Neon agent started, and the label was corrected by hand. A stray unsent line in the builder's input box ("start the reviews", later "Land it on master") was cleared each time and never sent. `./wf pull` refused on a diverged master; `git pull --rebase origin master` then `./wf push` fixed it.
+Friction: `./wf dispatch --resume cs04 builder` labeled the Claude pane with the default builder row's model (`gemini-4-neon-medium`); no Neon agent started, and the label was corrected by hand.
+
+## 2026-12-06: ticket 05, one camera track in the Scene, landed
+
+Landed on `master` at `7d87250` (builder `83caee8`, a coordinator note `99ea803`, rebased by the builder and again by `./wf land`) and pushed, on the user's yes at 20:10 EST. Status `done`. Built on the main PC in a Herdr pane in parallel with tickets 08 and 09 (different files).
+
+Models: coordinator claude sonnet (pane `pc-coord`, `supervised`), builder claude sonnet (pane `cs05`, lane A), spec review agy gemini-4-hydrogen-medium (pane `cs05-spec`), standards review agy gemini-4-hydrogen-medium (pane `cs05-std`), Google reading an Anthropic build.
+
+**Summary.** The Scene moves on one camera track: adapter from `space.ts` to the track input, a shared Scene state store with all four fields, the track layer (wheel, pinch, slider, Space, `[`, `]`, `Esc`), a readout with a labeled slider and stop buttons, the opening pull-back with Skip (once per session, 4.7 to 5.4 s measured), reduced-motion landing, `SceneHud.tsx` with three empty slots, `copy.opening.ts`. Ticket 04's temporary framing function is removed.
+
+**Evidence.** Baseline (`./wf baseline`, the six new test files copied onto `master`): all six fail (modules missing); 259 tests in 23 files pass on the branch; `./wf check` green in the builder (twice) and in `./wf land`. Reviews: spec passes, no findings; standards 0 blocking, 3 non-blocking (`0.01` literal that should be `AT_STOP_TOLERANCE`, bracketing-stops code duplicated in `opening.ts` and `readout.ts`, stop buttons 36 px and slider 32 px tall on a phone), left as they are. Runtime check by the builder in headless Chromium; the coordinator looked at `desktop-far-1-opening.png` and `phone-far-3-today.png` (Skip, readout, slider and stops show; all fixture NEOs in frame; Earth a labeled pip on the far day) and did not re-run the script after the rebase. Screenshots in `docs/plans/connected-system/runtime-checks/2026-12-06-ticket-05/`. Not shown: a real phone or GPU, real touch pinch, a screen reader.
+
+**Merge danger.** Not a one-way door: no deploy, key, secret or history change; `git revert 7d87250` undoes it. Blast radius: camera movement and the readout on `/`; tickets 06, 07 and 10 build on its state module and HUD slots.
+
+Layout note: on a 390x844 phone the readout and legend take the lower 40% of the screen; on desktop the readout overlaps Earth's bottom edge by about 10 px in the opening frame. A stray unsent line in the builder's input box ("start the reviews", later "Land it on master") was cleared each time and never sent. `./wf pull` refused on a diverged master; `git pull --rebase origin master` then `./wf push` fixed it.

@@ -26,7 +26,7 @@ The visitor moves through the Scene on one camera track: the page opens on a lar
 
 **Size:** M to L.
 
-**Status:** done (2026-12-06, on branch connected-system-05, not merged)
+**Status:** done (2026-12-06, landed on `master` at `7d87250`)
 
 Files you own: new track layer file (the stub from 04), new readout and slider component, new adapter and Scene state modules with their tests, `SceneHud.tsx` and the three HUD stubs, `copy.opening.ts` and its test, `SceneCanvas.tsx` (camera controls only), `SceneLoader.tsx` (landing, the skip control and mounting `SceneHud` only). Do not edit `Earth.tsx`, `NeoObject.tsx`, `SceneLegend.tsx` or `track.ts` (if you find a defect in `track.ts`, write it under Comments; ticket 07 fixes the NEO view's, and anything else goes to the chief of staff).
 
