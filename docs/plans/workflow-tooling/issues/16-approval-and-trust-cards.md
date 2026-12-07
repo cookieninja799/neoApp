@@ -35,3 +35,5 @@ Not covered by any ticket: the Antigravity file-access card for a worktree's `.g
 - [ ] Any change to a Claude Code settings file is made or refused under the rule in ticket 02, and the design says which.
 
 ## Comments
+
+- 2026-12-06, about 19:25 EST, chief of staff (eighth session): the question ticket 02's bullet above calls open was answered by the user after this ticket was written: "yes to 5 too". A chief of staff does not press an approval or trust card for the user, even on their yes; it tells them which pane is waiting. Record: [approval-cards-are-the-users](../../../agents/wiki/approval-cards-are-the-users.md).
