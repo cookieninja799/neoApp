@@ -59,4 +59,12 @@ Interventions: staffing 3 · guidance 1 · product 2 · reserved 0 · counted ye
 
 Finish line at the start of this session: clean streak 0 of 5; regression count 5 sessions (sixth to tenth). This session makes it 6. Classes: quota (the un-pause) and load (the laptop), both already covered by workflow-tooling 17, which waits for a tooling session.
 
+**Update, 21:41 EST by `date` (after the retro reported; times below are the retro's, from the transcript):**
+
+- The retro is on `master`: [wiki/retro-2026-12-06-eleventh-cos-session.md](../wiki/retro-2026-12-06-eleventh-cos-session.md) (`21f9783`). Its count differs from the line above: staffing 2, guidance 2 (it puts the ticket 17 rule under guidance), product 1. The line above stands as this session's count; either way the streak is broken.
+- A correction it found, not yet written into ticket 17: the two Chromiums at 21:27 ran from two different scratchpad folders, so one was probably the tenth session's researcher's, not both this session's. The evidence paragraph added to workflow-tooling 17 at `5f7c293` says both were the eleventh session's researcher's, and this session's `pkill` stopped the other agent's browser too. The retro's inference; no subagent transcript was read. Whoever builds 17 corrects the wording.
+- The first relay to `pc-coord2` (the un-pause) was read: its commit `7bbe2f6` at 21:35:52. Nothing shows the 21:33 and 21:39 relays were. To do 1 stands.
+- Candidates this session would pursue, all left for a tooling session under the finish-line rule (none built here): a handoff lists its running subagents and how to check them before a restart; the browser-on-the-PC line goes into the researcher card and brief template when 17 is built; times in notes come from a `date` call in the same turn.
+- The user was asked about missed staffing or token calls at about 21:40 and had not answered when this was written.
+
 DONE chief-of-staff 2026-12-06k: 06, 12, 13 and chores 01 landed, Neon un-paused, the clutter research in and its picks written into 16, 18 and new ticket 19, the headless-browser rule added to tooling 17.
