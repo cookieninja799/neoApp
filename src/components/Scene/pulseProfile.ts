@@ -11,15 +11,15 @@
  */
 
 /** Leading-edge Gaussian sigma as a share of the pulse's radius. */
-export const PULSE_LEADING_SIGMA = 0.015;
+export const PULSE_LEADING_SIGMA = 0.018;
 /** Inward trailing glow width as a share of the pulse's radius. */
-export const PULSE_TRAIL_WIDTH = 0.2;
+export const PULSE_TRAIL_WIDTH = 0.14;
 /** Peak contribution of the bright leading edge. */
-export const PULSE_LEADING_PEAK = 0.72;
+export const PULSE_LEADING_PEAK = 0.82;
 /** Peak contribution of the soft inward trail. */
-export const PULSE_TRAIL_PEAK = 0.2;
+export const PULSE_TRAIL_PEAK = 0.28;
 /** Maximum opacity at any point on the wavefront (calm, never a flash). */
-export const PULSE_ALPHA_CAP = 0.88;
+export const PULSE_ALPHA_CAP = 0.9;
 
 /**
  * Pure intensity at `normalizedRadius` (r / pulseRadius).
@@ -71,7 +71,7 @@ export const PULSE_FRAGMENT = /* glsl */ `
     float alpha = min(leading + trail, ${PULSE_ALPHA_CAP});
 
     float edgeMix = clamp(leading / ${PULSE_LEADING_PEAK}, 0.0, 1.0);
-    vec3 col = mix(vec3(0.38, 0.76, 1.0), vec3(0.90, 0.97, 1.0), edgeMix);
+    vec3 col = mix(vec3(0.22, 0.74, 0.98), vec3(0.88, 0.97, 1.0), edgeMix);
     gl_FragColor = vec4(col, alpha);
   }
 `;

@@ -102,7 +102,7 @@ export const NEO_VIEW_LIGHT_RIG: LightRig = {
   fill: {
     intensity: NEO_VIEW_FILL_LIGHT_INTENSITY,
     color: hexToRgb("#c8dcf2"),
-    position: [-12, 8, -22],
+    position: [-24, 14, -4],
   },
 };
 

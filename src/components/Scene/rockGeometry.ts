@@ -16,12 +16,12 @@ export const ROCK_RADIUS_MAX = 1.3;
 /** Crater rim extends this many crater radii from the center. */
 export const CRATER_RIM_OUTER_RATIO = 1.25;
 /** Raised rim height as a fraction of crater depth. */
-const CRATER_RIM_HEIGHT_RATIO = 0.26;
+const CRATER_RIM_HEIGHT_RATIO = 0.3;
 
-// Indexed SphereGeometry segments per tier. Phones get 9x fewer faces while keeping craters readable.
+// Indexed SphereGeometry segments per tier. Phones get 4x fewer faces while keeping craters sharp.
 const SPHERE_SEGMENTS = {
   desktop: { width: 96, height: 72 },
-  phone: { width: 32, height: 24 },
+  phone: { width: 48, height: 36 },
 } as const;
 
 // Multi-octave rocky ridge amplitudes (prototype C's recipe; hazardous slightly craggier).
@@ -33,7 +33,7 @@ const MICRO_AMP = 0.008;
 // Crater count and size ranges. Potentially hazardous rocks have fewer, larger, deeper craters.
 const CRATER_CONFIG = {
   standard: { count: 10, minRadius: 0.14, radiusSpan: 0.26, minDepth: 0.045, depthSpan: 0.085 },
-  hazardous: { count: 6, minRadius: 0.24, radiusSpan: 0.24, minDepth: 0.065, depthSpan: 0.085 },
+  hazardous: { count: 7, minRadius: 0.18, radiusSpan: 0.16, minDepth: 0.095, depthSpan: 0.075 },
 } as const;
 
 // Height-based vertex color palettes (prototype C): cool stone vs warmer ochre-stone.
@@ -257,6 +257,7 @@ export function buildRockGeometry(input: RockInput): THREE.BufferGeometry {
     let disp =
       1.0 + n1 * broadAmp + n2 * MEDIUM_AMP + n3 * FINE_AMP + n4 * MICRO_AMP;
     let craterTint = 0;
+    let rimTint = 0;
 
     for (const crater of craters) {
       const dot =
@@ -268,11 +269,19 @@ export function buildRockGeometry(input: RockInput): THREE.BufferGeometry {
         if (sample.floorFactor > craterTint) {
           craterTint = sample.floorFactor;
         }
+        if (sample.displacement > 0) {
+          const rimStrength = THREE.MathUtils.clamp(
+            sample.displacement / (crater.depth * CRATER_RIM_HEIGHT_RATIO),
+            0,
+            1,
+          );
+          if (rimStrength > rimTint) rimTint = rimStrength;
+        }
       }
     }
 
-    // Apply triaxial stretch, then the final clamp so the [0.6, 1.3] bound always holds
-    // without prematurely flattening ridges or crater rims.
+    // Apply triaxial stretch, then clamp to [0.6, 1.25] so both the [0.6, 1.3]
+    // rock bound and ticket 18's NEO_VIEW_ROCK_REACH (1.25) clearance always hold.
     v.set(
       v.x * disp * input.shapeScale.x,
       v.y * disp * input.shapeScale.y,
@@ -281,7 +290,7 @@ export function buildRockGeometry(input: RockInput): THREE.BufferGeometry {
     const final = THREE.MathUtils.clamp(
       v.length(),
       ROCK_RADIUS_MIN,
-      ROCK_RADIUS_MAX,
+      Math.min(ROCK_RADIUS_MAX, 1.249),
     );
     v.setLength(final);
     position.setXYZ(i, v.x, v.y, v.z);
@@ -291,8 +300,11 @@ export function buildRockGeometry(input: RockInput): THREE.BufferGeometry {
     if (heightNorm > 0.62) {
       col.lerp(baseLight, (heightNorm - 0.62) * 1.45);
     }
+    if (rimTint > 0) {
+      col.lerp(baseLight, rimTint * 0.45);
+    }
     if (craterTint > 0) {
-      col.lerp(baseDark, craterTint * 0.5);
+      col.lerp(baseDark, craterTint * 0.65);
     }
     colors[i * 3] = col.r;
     colors[i * 3 + 1] = col.g;

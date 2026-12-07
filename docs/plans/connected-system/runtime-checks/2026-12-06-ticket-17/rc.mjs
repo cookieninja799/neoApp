@@ -140,36 +140,50 @@ const scenarios = {
           await page.waitForTimeout(200);
         }
 
-        // Mid-travel frame: jump to Moon stop (far) or slider 350 (close), run at 20x, pause so pulse stays visible
-        const slider = page.locator('[data-testid="track-slider"]');
-        await slider.fill(fixture === 'close' ? '350' : '500');
-        await slider.dispatchEvent('input');
-        await page.waitForTimeout(300);
+        // Mid-travel frame: jump to Moon stop, run at 20x, pause with pulse engaged
+        const moonStop = page.getByRole('button', { name: 'Moon', exact: true });
+        if ((await moonStop.count()) > 0) {
+          await moonStop.click({ force: true });
+          await page.waitForTimeout(1600);
+        }
         await page.locator('[data-testid="ruler-play"]').click();
-        await page.waitForTimeout(fixture === 'close' ? 180 : 1000);
+        await page.waitForTimeout(fixture === 'close' ? 220 : 1100);
         await page.locator('[data-testid="ruler-play"]').click(); // pause with pulse still engaged
         await page.waitForTimeout(200);
         await page.screenshot({ path: `${OUT}/${vw}-${fixture}-ruler-mid.png` });
         const midInfo = await page.evaluate(() => {
           const s = window.__scene?.get();
           const p = s?.scene.getObjectByName('ruler-pulse');
-          return p ? { visible: p.visible, type: p.type, scale: Number(p.scale.x.toFixed(2)) } : null;
+          const r = document.querySelector('[data-testid="track-readout-distance"]')?.textContent?.trim();
+          return { pulse: p ? { visible: p.visible, scale: Number(p.scale.x.toFixed(1)) } : null, readout: r };
         });
         log(vw, fixture, 'ruler-mid:', JSON.stringify(midInfo));
 
-        // Today-stop scale frame: jump near Today stop, run at 20x, pause so pulse is visible at Today scale
-        await slider.fill(fixture === 'close' ? '820' : '900');
-        await slider.dispatchEvent('input');
+        // Real Today stop frame: click the real Today stop button (via DOM click on phone where
+        // the legend footer overlaps the stop row), nudge slider back slightly so Play doesn't
+        // reset to Earth, run at 20x right at Today's distance, then pause with pulse engaged
+        await page.evaluate(() => {
+          const btn = document.querySelector('[data-testid="stop-today"]');
+          if (btn instanceof HTMLElement) btn.click();
+        });
+        await page.waitForTimeout(2200);
+        const slider = page.locator('[data-testid="track-slider"]');
+        await slider.focus();
+        const stepsBack = fixture === 'close' ? 40 : 15;
+        for (let k = 0; k < stepsBack; k++) {
+          await page.keyboard.press('ArrowLeft');
+        }
         await page.waitForTimeout(300);
-        await page.locator('[data-testid="ruler-play"]').click(); // play from near Today
-        await page.waitForTimeout(fixture === 'close' ? 150 : 600);
+        await page.locator('[data-testid="ruler-play"]').click();
+        await page.waitForTimeout(fixture === 'close' ? 100 : 350);
         await page.locator('[data-testid="ruler-play"]').click(); // pause with pulse still engaged
         await page.waitForTimeout(200);
         await page.screenshot({ path: `${OUT}/${vw}-${fixture}-ruler-today.png` });
         const todayInfo = await page.evaluate(() => {
           const s = window.__scene?.get();
           const p = s?.scene.getObjectByName('ruler-pulse');
-          return p ? { visible: p.visible, type: p.type, scale: Number(p.scale.x.toFixed(2)) } : null;
+          const r = document.querySelector('[data-testid="track-readout-distance"]')?.textContent?.trim();
+          return { pulse: p ? { visible: p.visible, scale: Number(p.scale.x.toFixed(1)) } : null, readout: r };
         });
         log(vw, fixture, 'ruler-today:', JSON.stringify(todayInfo), 'errors:', JSON.stringify(errors));
         await ctx.close();
