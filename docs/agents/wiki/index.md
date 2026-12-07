@@ -21,6 +21,8 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 - [scale-and-wow-factor](scale-and-wow-factor.md): 2026-12-06, the user's complaint that the Scene has no wow factor and draws everything "as close as apartment neighbors", the numbers behind it, why ticket 22 pulls the other way, and the three-variant `prototype-scale` branch.
 
+- [agy-builder-pause-2026-12-06](agy-builder-pause-2026-12-06.md): 2026-12-06 19:09 EST, the user paused Antigravity (Neon) builders for at least two hours to save quota; builders on Claude Sonnet, Hydrogen kept for reviews.
+
 ## Carried over
 - [carried-over-lessons](carried-over-lessons.md): 2026-12-06, lessons from the repo this workflow was proven in. Leads to check here, not rules.
 
