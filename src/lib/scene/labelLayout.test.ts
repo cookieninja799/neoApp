@@ -103,6 +103,41 @@ describe("layoutLabels", () => {
     }
   });
 
+  it("keeps off the page's panels; the closest gives up a panel before the Moon's label, and hidden ones are still counted", () => {
+    // Panels above and below a band the anchors sit in; the Moon's label fills the band around them.
+    const panels: LabelRect[] = [
+      { x0: 0, y0: 0, x1: 1280, y1: 230 },
+      { x0: 0, y0: 272, x1: 1280, y1: 800 },
+    ];
+    const moon: LabelRect = { x0: 440, y0: 232, x1: 840, y1: 270 };
+    const labels = crowded({ x: 640, y: 250 });
+    const layout = layoutLabels({ labels, viewport: VIEWPORT, obstacles: [moon], panels, nearbyWidth: 60 });
+    const placed = shown(layout);
+    expect(layout.get("neo-0")?.shown).toBe(true);
+    for (const p of placed) {
+      expect(overlaps(p.rect, moon)).toBe(false);
+      if (!p.id.match(/^neo-(0|7)$/)) for (const panel of panels) expect(overlaps(p.rect, panel)).toBe(false);
+    }
+    const hidden = [...layout.values()].filter((p) => !p.shown);
+    expect(placed.reduce((sum, p) => sum + p.nearby, 0)).toBe(hidden.length);
+  });
+
+  it("gives no label to a NEO under a panel, even the closest, so a NEO in view keeps its own", () => {
+    const panels: LabelRect[] = [{ x0: 0, y0: 500, x1: 1280, y1: 800 }];
+    const layout = layoutLabels({
+      labels: [
+        label("under", 640, 600, { closest: true, missDistanceLunar: 1 }),
+        label("seen", 900, 200, { missDistanceLunar: 5 }),
+      ],
+      viewport: VIEWPORT,
+      panels,
+      nearbyWidth: 60,
+    });
+    expect(layout.get("under")).toEqual({ id: "under", shown: false, countedBy: null });
+    const seen = layout.get("seen");
+    expect(seen?.shown).toBe(true);
+  });
+
   it("always shows the closest and the selected label", () => {
     const layout = layoutLabels({ labels: crowded(), viewport: VIEWPORT });
     expect(layout.get("neo-0")?.shown).toBe(true);

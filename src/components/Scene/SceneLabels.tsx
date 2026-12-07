@@ -62,10 +62,13 @@ export const sceneLabelShared: {
   earthLabelRect: LabelRect | null;
   readonly arrivals: Map<string, { readonly el: HTMLElement; wanted: boolean }>;
   stackRects: readonly LabelRect[];
+  /** Where the Moon's and Earth's labels are this frame. */
+  namedRects: readonly LabelRect[];
 } = {
   earthLabelRect: null,
   arrivals: new Map(),
   stackRects: [],
+  namedRects: [],
 };
 
 interface Size {
@@ -306,6 +309,7 @@ function removeLayer(layer: LayerState): void {
   }
   layer.moon?.el.remove();
   sceneLabelShared.stackRects = [];
+  sceneLabelShared.namedRects = [];
 }
 
 function borderColor(neo: Neo, closest: boolean, selected: boolean): string {
@@ -371,6 +375,7 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
     for (const label of labels) hideNeoLabel(label);
     if (moon) setShown(moon.el, false);
     sceneLabelShared.stackRects = [];
+    sceneLabelShared.namedRects = [];
     layer.layout = undefined;
     return;
   }
@@ -408,6 +413,7 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
     }
   }
   if (sceneLabelShared.earthLabelRect) obstacles.push(sceneLabelShared.earthLabelRect);
+  sceneLabelShared.namedRects = obstacles;
 
   // Each NEO's anchor this frame, when its label (or its ruler line) shows.
   const inputs = new Map<string, LabelInput>();
@@ -450,7 +456,8 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
     layer.layout = layoutLabels({
       labels: [...inputs.values()],
       viewport,
-      obstacles: [...obstacles, ...overlayPanels(layer.host)],
+      obstacles,
+      panels: overlayPanels(layer.host),
       previous: layer.layout,
       nearbyWidth: NEARBY_PX,
     });

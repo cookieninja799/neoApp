@@ -166,15 +166,15 @@ function placeLabels(
 }
 
 /**
- * A ring's label fades where a NEO's name stack covers it (the stacks are
- * where the labels layer put them on the last frame), and comes back when the
- * camera moves and it is clear.
+ * A ring's label fades where a NEO's name stack, or Earth's or the Moon's
+ * label, covers it (where the labels layer put them on the last frame), and
+ * comes back when the camera moves and it is clear.
  */
 function declutter(labels: readonly Label[]): void {
-  const stacks = sceneLabelShared.stackRects;
+  const named = [...sceneLabelShared.stackRects, ...sceneLabelShared.namedRects];
   for (const label of labels) {
     if (label.kind !== "ring" || !label.rect) continue;
-    label.el.classList.toggle("opacity-0", overlapsAny(label.rect, stacks));
+    label.el.classList.toggle("opacity-0", overlapsAny(label.rect, named));
   }
 }
 

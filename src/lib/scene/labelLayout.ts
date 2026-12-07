@@ -133,6 +133,12 @@ export interface LayoutInput {
   readonly viewport: { readonly width: number; readonly height: number };
   /** Boxes no label may cover: the Earth and Moon labels. */
   readonly obstacles?: readonly LabelRect[];
+  /**
+   * The page's panels over the Scene. Labels keep off them too, but the
+   * closest and the selected label give them up before they give up the
+   * Earth and Moon labels.
+   */
+  readonly panels?: readonly LabelRect[];
   /** The last layout, so a label keeps its side while it still fits. */
   readonly previous?: LabelLayout;
   /** Extra width a label needs for its "+N nearby" text. */
@@ -248,9 +254,12 @@ export function layoutLabels(input: LayoutInput): Map<string, LabelPlacement> {
   const placed: Placed[] = [];
   const hiddenBy = new Map<string, string | null>();
 
-  const isFree = (rect: LabelRect, skip: Placed | null, slack: number): boolean =>
+  const panels = input.panels ?? [];
+  /** In the viewport and clear of every placed label and Earth's and the Moon's; of the panels too unless `overPanels`. */
+  const isFree: IsFree = (rect, skip, slack, overPanels = false) =>
     insideViewport(rect, viewport) &&
     !obstacles.some((o) => overlaps(rect, o, slack)) &&
+    (overPanels || !panels.some((o) => overlaps(rect, o, slack))) &&
     !placed.some((p) => p !== skip && overlaps(rect, p.rect, slack));
 
   for (const label of sorted) {
@@ -261,7 +270,9 @@ export function layoutLabels(input: LayoutInput): Map<string, LabelPlacement> {
       anchor.x >= 0 &&
       anchor.y >= 0 &&
       anchor.x <= viewport.width &&
-      anchor.y <= viewport.height;
+      anchor.y <= viewport.height &&
+      // A NEO under one of the page's panels cannot be seen there either.
+      !panels.some((p) => anchor.x >= p.x0 && anchor.x <= p.x1 && anchor.y >= p.y0 && anchor.y <= p.y1);
     if (!onScreen) {
       hiddenBy.set(label.id, null);
       continue;
@@ -280,13 +291,15 @@ export function layoutLabels(input: LayoutInput): Map<string, LabelPlacement> {
       }
     }
     if (!chosen && mustShow) {
-      // Always shown: the first place clear of the other labels, even over an
-      // Earth or Moon label; failing that, the first place in the viewport.
+      // Always shown: the first place clear of the other labels and Earth's
+      // and the Moon's, even under a panel; then clear of the other labels;
+      // failing that, the first place in the viewport.
       const tries = CANDIDATES.map((candidate) => ({
         candidate,
         rect: labelBoxAt(anchor, label.width, label.height, candidate, viewport),
       }));
       const pick =
+        tries.find((t) => isFree(t.rect, null, 0, true)) ??
         tries.find(
           (t) =>
             insideViewport(t.rect, viewport) &&
@@ -335,9 +348,26 @@ export function layoutLabels(input: LayoutInput): Map<string, LabelPlacement> {
 function countOnNearest(
   hidden: LabelInput,
   placed: Placed[],
-  isFree: (rect: LabelRect, skip: Placed | null, slack: number) => boolean,
+  isFree: IsFree,
   nearbyWidth: number,
   viewport: { width: number; height: number },
+): string | null {
+  // First a label with room clear of the panels; then one that may grow under a panel.
+  return (
+    countOn(hidden, placed, isFree, nearbyWidth, viewport, false) ??
+    countOn(hidden, placed, isFree, nearbyWidth, viewport, true)
+  );
+}
+
+type IsFree = (rect: LabelRect, skip: Placed | null, slack: number, overPanels?: boolean) => boolean;
+
+function countOn(
+  hidden: LabelInput,
+  placed: Placed[],
+  isFree: IsFree,
+  nearbyWidth: number,
+  viewport: { width: number; height: number },
+  overPanels: boolean,
 ): string | null {
   const byDistance = [...placed].sort((a, b) => {
     const da = Math.hypot(a.input.anchor.x - hidden.anchor.x, a.input.anchor.y - hidden.anchor.y);
@@ -355,7 +385,7 @@ function countOnNearest(
     const own = { side: target.side, leader: target.leader };
     for (const candidate of [own, ...CANDIDATES]) {
       const rect = labelBoxAt(target.input.anchor, width, target.input.height, candidate, viewport);
-      if (isFree(rect, target, 0)) {
+      if (isFree(rect, target, 0, overPanels)) {
         target.rect = rect;
         target.side = candidate.side;
         target.leader = candidate.leader;
