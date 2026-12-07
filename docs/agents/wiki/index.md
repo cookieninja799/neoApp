@@ -27,6 +27,8 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 - [opus-builders-for-larger-tickets](opus-builders-for-larger-tickets.md): 2026-12-06, the user's standing pick of the Opus builder row for larger tickets after a Sonnet-built readout read "Closer than Earth"; what "larger" was read to mean, and why running builders were not swapped.
 
+- [prototype-gap-list-2026-12-06](prototype-gap-list-2026-12-06.md): 2026-12-06, the user called the dev build "a small regression" against the prototypes; what the prototype had that master lacked (names in the Scene, labels, a bigger opening Earth, a rising camera, an uncluttered readout) and the candidate tickets.
+
 ## Carried over
 - [carried-over-lessons](carried-over-lessons.md): 2026-12-06, lessons from the repo this workflow was proven in. Leads to check here, not rules.
 
