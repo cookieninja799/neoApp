@@ -23,14 +23,27 @@ The Scene's Earth and sky look finished, on the true-proportion Scene from ticke
 
 **Size:** M.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-06, on branch connected-system-08, not merged)
 
 Files you own: `Earth.tsx` (shaders and look), `Starfield.tsx`, the effects layer file (the stub from ticket 04), and any new file for the shaders or the bloom. Do not edit `NeoObject.tsx`, the canvas component (the effects layer is already mounted), `space.ts`, `track.ts` or any `copy` file.
 
-- [ ] Tests first: where something is pure, test it (the star field generator is deterministic for a seed, stays inside its band, and its phone count is lower than desktop's; the tint function returns today's default with no tint), seen failing first. Rendering stays untested by automation (spec, "Testing Decisions"); say so.
-- [ ] Runtime check, screenshots of both fixture days at the Today stop and close to Earth, desktop and phone width: the atmosphere, the day and night edge, the stars; bloom present on desktop and absent on phone width and at reduced motion; no z-fighting or hiding behind objects with the log-depth chunks. The builder says what was not seen.
-- [ ] Frame rate on the phone-width emulation is no worse than ticket 04's reported figure by more than a stated amount, and the report gives both numbers.
-- [ ] No data-driven value changes (a grep that no file under the layer reads a NEO value other than for a color it was passed).
-- [ ] `./wf check` passes.
+- [x] Tests first: where something is pure, test it (the star field generator is deterministic for a seed, stays inside its band, and its phone count is lower than desktop's; the tint function returns today's default with no tint), seen failing first. Rendering stays untested by automation (spec, "Testing Decisions"); say so.
+- [x] Runtime check, screenshots of both fixture days at the Today stop and close to Earth, desktop and phone width: the atmosphere, the day and night edge, the stars; bloom present on desktop and absent on phone width and at reduced motion; no z-fighting or hiding behind objects with the log-depth chunks. The builder says what was not seen.
+- [x] Frame rate on the phone-width emulation is no worse than ticket 04's reported figure by more than a stated amount, and the report gives both numbers.
+- [x] No data-driven value changes (a grep that no file under the layer reads a NEO value other than for a color it was passed).
+- [x] `./wf check` passes.
 
 ## Comments
+
+Builder notes, 2026-12-06 (runtime check: `../runtime-checks/2026-12-06-ticket-08/`).
+
+- Bloom survived the logarithmic depth buffer (spec Assumption 6 holds): three's own `EffectComposer` + `UnrealBloomPass` + `OutputPass` (from `three/examples/jsm`, so no new dependency; `@react-three/postprocessing` is not installed and `package.json` is not mine) render fine with it, no z-fighting or hiding, at close and far camera on both fixture days. Every custom shader (Earth, atmosphere, stars) includes the four log-depth chunks.
+- Decided without the user: the tint hook is an optional `tint` prop (`{ sky?, rim? }`, defaults `DEFAULT_SKY_TINT` = today's `#050814` and `#6aa6e8`) on `Earth` and `Starfield`; `SceneCanvas` is not mine, so 17 passes it there. `sky` sets the scene background only when given.
+- Decided without the user: bloom and the lighter star field read the existing `useSceneTier()` (phone or reduced motion means no bloom, 900 stars on phone, 2600 on desktop).
+- Decided without the user: the bloom path tone-maps the clear color (the plain path never does), so it draws a background pre-compensated through an inverse of three's ACES (`src/lib/scene/toneCompensation.ts`, tested), keeping the sky the same color on both tiers.
+- Decided without the user: the lit surface is soft-capped under the bloom threshold (0.95) so only the limb light glows; snow caps otherwise glowed. The gold halo (luminance under the threshold) stays a ring.
+- Look values live in `artConstants.ts` (new), not `constants.ts`, to avoid a conflict with the parallel tickets. The old `STAR_*` and `EARTH_*` material constants in `constants.ts` are now unused; left in place for the same reason (a later cleanup can remove them).
+- The plain Earth look (`meshStandardMaterial`, the back-side `meshBasicMaterial` rim) is replaced in place. `EarthFallback` (the Suspense fallback) is unchanged.
+- No-data grep: no `neo.`, `space.`, `spaceValues`, missDistance or diameter read in `Earth.tsx`, `Starfield.tsx`, `EffectsLayer.tsx`, `earthShaders.ts`, `sky.ts` or `toneCompensation.ts`; none of them take a NEO.
+- Frame rate, phone width, software GL: no worse than 3.5 fps below ticket 04's figure. Measured four times: far 25.8, 27.5, 23.3, 31.9 (04: 22.3); close 14.2, 14.9, 17.0, 17.0 (04: 17.4). The lowest close run is 3.2 under, inside the stated amount, and the figures swing that much between identical runs. Desktop with bloom in software GL is 2 to 3 fps; that is the CPU doing the bloom, not a measure of a real GPU (not seen).
+- Not seen: a real phone or GPU, desktop bloom speed on a GPU, a tint actually wired. Rendering is untested by automation (spec, "Testing Decisions"); the pure parts (star field generator, tint, ACES compensation) are tested: 12 new tests, seen failing first.
