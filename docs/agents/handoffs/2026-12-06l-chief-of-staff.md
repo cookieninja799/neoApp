@@ -64,4 +64,19 @@ Finish line at the start of this session: clean streak 0 of 5; regression count 
 - The user, about 22:25, when told the retro questioned the landing read: "yeah land 14 and 17 thats what i meant it a good stopping point after those yes". The judgment call above is confirmed; the session stops after 14 and 17.
 - 14 and 17 had not landed at 22:25 (`master` at `2a7753c`).
 
-DONE chief-of-staff 2026-12-06l: 18 landed and pulled into the dev build, 14 and 17 covered for landing and still in review or building, the lane rule written, the clutter screenshot filed under ticket 16.
+**Final update, 22:46 EST by `date`. Where this differs from the text above, this is the state to resume from.**
+
+- **Landed tonight:** 18 (`78def95`) and 14 (`1763ce8`, recorded `50dfd6d`). Both are pulled on omarchy; `npm install` was run at 22:44 and port 3000 answered 200 after it. The dev server on omarchy was left running.
+- **17 is not landed, on the user's word** (22:43): "stop here, leave 17 for next session ive check the build already not satified yet but maybe future tickets bring that closer to the vision later." It is on `connected-system-17` at `7ecf302` (build plus one fix round), on the main PC only: the branch is not on origin. `./wf check` was green there and the baseline seen, by the coordinator's report. Open:
+  - the spec re-review's blocking finding: the ruler shots labeled "Today stop" were taken at 12 s and 34 s of light travel, not at Today;
+  - the Potentially hazardous rock at a NEO view is murky dark brown with a thin lit rim and no readable craters (the chief of staff opened `desktop-close-hazardous.png` at 22:42; the builder's report said otherwise). The standards finding (the weakened "leaves no crack" test) is fixed;
+  - the branch is not rebased onto 18 and 14 (`RulerLayer.tsx` may conflict with 14).
+  - The coordinator's last hand-over, with the commands for a second fix round: [briefs-2026-12-06/pc-coord2-final.md](briefs-2026-12-06/pc-coord2-final.md). Findings: `review-cs17-spec-findings.md`, `review-cs17-standards-findings.md` in the same folder. That hand-over also lists things 14 left unfixed (the close-pass NEO not named or counted at Today; 06's ring captions overlapping on the real day's opening frame; no Scene labels on the phone at Today with motion on): none has a ticket; ticket 21's audit is the place to weigh them.
+- **The main PC's workspace `wK` after cleanup** (the user: "clean up the workspace as thing wrap up too"): one pane, builder 17 (`wK:p2M`, agy Neon, idle at its done line, kept for the fix round), and two worktrees besides the checkout: `../neoApp-connected-system-17` and `../neoApp-prototype-scale` (the user: "yeah keep that we might need it for next cos"). Closed and removed by this session: the panes, worktrees and branches of 18 and 14, 17's two reviewers, and `pc-coord2`'s pane. No coordinator is running. No `next dev` or browser of this repo was running on the PC at 22:43.
+- **To do, replacing the list above:**
+  1. 17: start a coordinator on the main PC (`./wf dispatch`, a lane for the builder), send fix round 2 to `cs17` (`./wf dispatch --resume`): the rock's lighting so craters read, shots at the real Today stop, rebase onto `master`. Someone opens the hazardous-rock PNG before it is called done. Then re-review on Claude rows and ask the user before landing: tonight's yes ended with "stop here".
+  2. Then the queue: 15 and 16 (18 has landed), 19 after 16, 20 after 17, and 21 (the audit) once 14 to 17 are in.
+  3. The rock size from 18 and the k handoff's carried items are still open for the user.
+- No subagent or background wait of this session is running that the next session needs.
+
+DONE chief-of-staff 2026-12-06l: 18 and 14 landed and in the dev build, 17 stopped at one fix round on the user's word, tickets 20 and 21 filed, the lane rule written, the main PC's workspace cleaned up.

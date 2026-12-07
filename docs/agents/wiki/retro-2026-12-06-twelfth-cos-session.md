@@ -115,3 +115,13 @@ Counts as I read them: **staffing 1 (close both panes), guidance 1 (lanes), prod
 4. The master watch ignores the session's own pushes and the coordinator's report commits, or is replaced by a wait on the coordinator's turn (item 4).
 5. A handoff lists its running background waits with task ids, and the next session's first call stops the ones it does not need (item 5).
 6. A status message ends with "next: ..., no action from you", the same shape each time, so the user does not ask three times in five minutes (item 6).
+
+## Addendum, 22:45 EST: after this page was written (the chief of staff's own notes, not from the transcript)
+
+The session ran on for about 24 minutes past the retro, to about 198k tokens.
+
+- `pc-coord2` stopped a third time at 22:40, with 14 landed (`1763ce8`) and 17 not. Three contexts in under an hour for three tickets.
+- Ticket 17's Neon builder reported "warm ochre stone, craters, ridges, and sunlit rims clearly visible" after its fix round (`7ecf302` on `connected-system-17`). The chief of staff opened `desktop-close-hazardous.png` at 22:42: a murky dark brown rock, a thin lit rim, no readable craters. The spec re-review had it as a weak pass. A builder's description of its own screenshot was wrong in the direction of done; only a look at the PNG showed it. The user stopped 17 there.
+- The coordinator's hand-overs twice said cleanup was refused by the permission check (18, then 14 and 17). The chief of staff did it over ssh on the user's "clean up the workspace as thing wrap up too", checking each landed branch's `src` against the landed commit before `git branch -D`, since a landed branch is rebased and `-d` refuses it.
+- The user, 22:43, after looking at the build with 18 and 14: "not satified yet but maybe future tickets bring that closer to the vision later".
+- Candidate 7: when a ticket's point is how something looks, the coordinator (or the chief of staff) opens the key screenshot itself before a fix round is called done; a builder's or subagent's words about a picture do not count.
