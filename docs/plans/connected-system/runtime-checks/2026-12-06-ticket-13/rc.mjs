@@ -87,8 +87,8 @@ async function threeFrames(page, tag) {
 const scenarios = {
   // Load, three frames; reload the same tab (same sessionStorage), three frames again.
   async shots(browser) {
-    for (const fixture of ['far', 'close']) {
-      for (const view of ['desktop', 'phone']) {
+    for (const fixture of (process.env.RC_FIXTURES || 'far,close').split(',')) {
+      for (const view of (process.env.RC_VIEWS || 'desktop,phone').split(',')) {
         const { ctx, page, errors } = await open(browser, view, fixture, { startFrozen: true });
         await threeFrames(page, `${view}-${fixture}-load1`);
         await page.reload({ waitUntil: 'networkidle' });
@@ -103,8 +103,8 @@ const scenarios = {
 
   // Pull-back seconds, Skip shown to gone, on a first load and on a reload.
   async duration(browser) {
-    for (const fixture of ['far', 'close']) {
-      for (const view of ['desktop', 'phone']) {
+    for (const fixture of (process.env.RC_FIXTURES || 'far,close').split(',')) {
+      for (const view of (process.env.RC_VIEWS || 'desktop,phone').split(',')) {
         const { ctx, page } = await open(browser, view, fixture);
         for (const which of ['load', 'reload']) {
           if (which === 'reload') await page.reload({ waitUntil: 'networkidle' });
@@ -148,7 +148,7 @@ const scenarios = {
 
   // Reduced motion: opens on Today, still, on a load and on a reload.
   async reduced(browser) {
-    for (const view of ['desktop', 'phone']) {
+    for (const view of (process.env.RC_VIEWS || 'desktop,phone').split(',')) {
       const { ctx, page } = await open(browser, view, 'far', { reducedMotion: 'reduce' });
       for (const which of ['load', 'reload']) {
         if (which === 'reload') await page.reload({ waitUntil: 'networkidle' });
