@@ -1,0 +1,4 @@
+Both reviews of a6d3fbd pass. Before ticket 15 is ready to land:
+1. Rebase onto the local `master` branch.
+2. The spec review noted one unexercised path: when a NEO view is left (`neoViewTarget` back to null), `composeCameraElevation` may fold the difference between the NEO view camera's elevation and `lastSetElevation` into the visitor's drag offset, so the camera comes back tilted although nobody dragged. Check it in a browser: with no drag, enter a NEO view from Today and from the Earth stop, press Back to Earth, and read the camera's elevation against the track's. If it is off, fix it test first (seen failing) and commit; if it is not, say how you measured and change nothing.
+3. `./wf check`. Stop your dev server. Do not push or land. End with your done line, naming the commit and what you saw.
