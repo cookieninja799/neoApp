@@ -1,122 +1,104 @@
-# How tora-apps manages visual clutter, and what neoApp could take
+# How tora-apps.pages.dev keeps a full-screen scene uncluttered
 
-Researched 2026-12-06 (about 21:30 EST) at the user's request: "can you send a research agent to study this portfolio site so we can bring in inspiration on how to manage visual clutter? https://tora-apps.pages.dev/". Candidates only: nothing here is decided, and no ticket or code was edited.
+Researcher findings, 2026-12-06, for the tenth chief-of-staff session. Question (the user's): study this portfolio site "so we can bring in inspiration on how to manage visual clutter". Tickets this adds to: [14](../plans/connected-system/issues/14-names-in-the-scene.md), [16](../plans/connected-system/issues/16-readout-declutter.md), [18](../plans/connected-system/issues/18-neo-view-clear-rock-and-honest-control.md). Checked against [VISION.md](../VISION.md).
 
-## What was seen and what was inferred
+**Method.** Loaded `https://tora-apps.pages.dev/` on 2026-12-06 in headless Chromium (software GL, so animation was slow; measurements are CSS pixels, not timings). Viewports 1280x800 and 390x844 (phone at device scale 1 in the final run). Read its single HTML file (CSS and inline module JS) and measured computed styles with a script. Nothing was submitted or signed in to. Requests went to the site, Google Fonts and jsDelivr only. Everything below is described in my own words. "Saw" means in a screenshot or a measurement I took; "infer" means my reading of why. The Japanese copy is not reproduced. Scratch screenshots (not committed, 18 files) are in `/tmp/claude-1000/s/733557415051/scratchpad/tora-research/`; two are committed here: [desktop](2026-12-06-tora-apps-visual-clutter/desktop-2-room.png) and [phone](2026-12-06-tora-apps-visual-clutter/phone-2-room.png) (the room view, no third-party artwork).
 
-- **Read from source (2026-12-06):** the whole page, fetched with curl from https://tora-apps.pages.dev/ (one HTML file, 98,504 bytes; the CSS, the markup and the Three.js script are inline). Every CSS and layout claim below cites a line of that file and is read, not seen. Line numbers refer to the fetched copy.
-- **Rendered (second pass, 2026-12-06, about 21:45 EST):** a first pass with bare command-line screenshots showed only the intro particle field, because the page waits at a "TAP TO ENTER" gate. The second pass drove the already-installed Playwright Chromium 1248 on the main PC over the DevTools protocol (a small Node script: one browser at a time, closed after each capture, nothing installed), clicked the gate, waited for the HUD to appear, opened GAMES, opened a "WHY I MADE IT" toggle and scrolled the list, at 1280 by 800 and at 390 by 844 (phone emulation). I looked at the room view, the list, the open toggle and (phone) the scrolled list. The screenshots are not kept in the repo. **Findings marked (R) below were seen rendered; (S) were read in source only; (I) are inference.** Not captured: the TOOLS list, a hover state, the lamp being aimed (the charge meter), the transitions (a still image shows no motion), and anything at a touch device's real pixel ratio. A first browser run on the user's laptop was stopped at the coordinator's request because it overheated the machine.
-- **Result of the rendered pass:** nothing in the source reading was contradicted. The additions are in findings 2, 5, 6, 7 and 12 and in candidates 4, 6 and 7.
-- **Not looked at:** the pages the site links to. The only outward links are to App Store listings and three small sibling tools (`shigodeki-mac.pages.dev`, `shigodeki-windows.pages.dev`, `kantan-pdf.pages.dev`), to `musmus.main.jp` and to `https://x.com/tora_apple`. Those are other products, not more of this site's layout, so I did not study them.
-- **neoApp side:** read from `docs/` only (tickets 14, 16 and 18 under `docs/plans/connected-system/issues/`, the gap list and the scale note). I did not open http://localhost:3000.
-- The site is in Japanese (`<html lang="ja">`). Nothing was translated by a service; the few strings quoted are my reading.
+## What the site is (saw)
 
-## What kind of site it is
+A personal portfolio of six app and tool pages, in Japanese, built as one full-screen WebGL scene (three.js, bloom pass) of a wireframe room with a lamp. The page itself never scrolls (`html, body` are `overflow:hidden`). A fixed-position HUD sits over the scene. The visitor aims the lamp, or taps the words GAMES and TOOLS drawn inside the room. A fly-in animation then opens a bordered full-screen "sheet" (a dialog) holding the cards, which scrolls inside itself. A Back button, or Escape, returns to the room. The whole page is black, white and grey. So it is structurally close to neoApp: a scene that is the page, chrome laid over it, and detail one tap away.
 
-A portfolio of six small apps, shown as a dark 3D "server room" with one lamp. A visitor aims the lamp's light at the word GAMES or TOOLS, and a framed list opens (source comment, lines 15 to 19; markup, lines 178 to 210; works data, lines 250 to 261: two games, four tools). It is a very different job from neoApp (a data-dense Scene), so the lessons are about restraint and layering, not about copying the look.
+## Techniques, with measurements
 
-## Findings: what it does about clutter
+### 1. The HUD is edge-hugging and the middle is left empty (saw)
 
-Each finding: the technique, the source, and how sure I am. (R) = seen rendered in the second pass, (S) = read in source, (I) = inferred.
+In the room at 1280x800 the HUD is 13 visible text elements: a title and tagline top left, two small links top right, a two-line readout bottom left, a credit bottom right and one instruction line bottom center. Everything sits in a 14 to 34 px margin: four 22 px corner brackets at 14 px, text at 34 px (desktop) or 20 px (phone). The scene occupies the middle with nothing over it. At 390x844 it is 9 text elements, about 15 words in all. All of it is in the top 60 px and bottom 60 px of the screen, and the middle 724 px is scene only.
 
-1. **A three-value palette, written down.** The design brief in the file's first comment (lines 15 to 19) says: only black `#000`, white `#f4f4f4` and grey `#8a8a8a`; white is made to glow instead of adding colours; only the work thumbnails carry real colour. Tokens at line 28 (`--bg`, `--ink`, `--dim`). Hierarchy is made by white versus grey, not by hue. (S)
-2. **One focal element, everything else is thin.** The HUD is four hairline corner brackets (lines 49 to 53, 1 px borders), a title top left (line 54), two small text links top right (lines 58 to 62), a numeric readout bottom left (line 63) and one hint line at bottom center (line 67). All text is 10 to 14 px except the title (18 px). The only big thing on screen is the 3D room. (R, desktop and phone, the room view: the HUD is exactly that, and reads as quiet. But the room itself is a dense white wireframe box on a perspective floor grid, with a glowing lamp, so the picture is busy; it stays calm because every line is thin and grey and the brightest thing is the lamp.)
-3. **A hint that goes away once used.** The bottom hint ("drag the lamp or tap the words") gets class `dim` and fades to opacity 0 on the first touch (`dimTip`, line 1036; CSS line 69). The charge meter exists in the DOM but is at opacity 0 until the lamp actually hovers a word (lines 70 to 71, 1351 to 1352). Instructions and meters appear only when they are useful. (S for the rules; R only that the hint is shown before any touch, and that no meter is visible at rest. The fade after a touch and the meter on a word were not captured.)
-4. **The HUD leaves when a dialog arrives.** Opening a list adds `off` to the HUD (line 949; CSS lines 46 to 48: opacity 0 in 0.4 s and pointer events off), and it returns when the list closes (line 988). Only one layer of chrome is ever on screen. (S, and R: in the list screenshots at both sizes no title, links, readout or hint shows; only the list and the dim floor grid behind it.)
-5. **Phone: remove, do not shrink.** At 620 px wide and below, the readout is `display: none`, the tagline beside the title is `display: none`, the credit line is re-centered and drops to 9 px, and the top-right gap tightens (lines 154 to 165). The "likes" label text is hidden and only the count stays (line 139, comment: so the work name does not wrap). The grid drops to one column at 860 px (line 153). The phone keeps the same layout with less in it. (S, and R at 390 by 844: the room view has the title and two links at the top, the hint and a tiny credit at the bottom, and no readout or tagline; in the list the heart count shows without its words and the cards are one column. One thing the phone room view shows that I did not expect: the room box is clipped to a wide strip in the middle of a tall screen, with the floor grid filling the rest, so the phone view is mostly empty floor.)
-6. **Progressive disclosure inside a card.** Each work card shows a thumbnail, a name, one line and a link. The longer "why I made it" text is behind a small "WHY I MADE IT" toggle, collapsed by default, opened with a `grid-template-rows: 0fr to 1fr` transition, with `aria-expanded` (lines 110 to 122, 877, 888). One line of text is always visible, the rest is one tap away. (R at both sizes: closed, a card is thumbnail, name, heart count, one line, a small bordered toggle and a link bar; open, the toggle's text appears under it, with the other card unchanged. The card on the desktop gets taller and the neighbor keeps its size, so the grid does not jump.)
-7. **The list is a framed sheet over a dark scene, not a card on top of the picture.** The list takes the whole viewport (`min(1180px, 100vw - gutters)`, line 76), has a solid `#030303` background and a faint 40 px grid (line 78), and the room behind it is out of play (the HUD is off). A sticky header (line 85) keeps the title and a "back" button on screen while the cards scroll, so the back control never has to be hunted for. The Escape key closes it (line 993). (S, and R: the sheet has a bright 2 px frame with a glow and a solid dark fill; on the phone scrolled shot the header stays pinned. A cost the source did not show: on the phone the pinned header (title, count, back button) takes about 155 px of 844, roughly 18%, all the time. A pinned control is cheap only when it is small.)
-8. **Hover reveals extras and does not occupy space.** The corner ticks on a thumbnail, the sweep line and the thumbnail zoom exist only on hover or focus (lines 98 to 106); at rest a card is a border, an image, a name, a line and a link. (S)
-9. **Motion is slow, single-axis and sparing.** A 0.7 s clip-path wipe opens the list (line 78), the gate text "breathes" in opacity (line 43), cards fade up 12 px over 0.5 s (line 94). No bouncing, no simultaneous motion in several places. `prefers-reduced-motion` stops the gate pulse, the wipe, the card fade and the hover sweep (lines 45, 174); a JS flag `reduce` also exists (line 229). I did not check what the flag changes in the 3D part. (S)
-10. **Decoration is separate from content, and cheap to remove.** Scan lines (`.scan`, line 25) and a dark vignette (`.veil`, line 24) sit on top at `pointer-events: none`. They add mood but also a little visual noise; this is the part least worth copying. (S)
-11. **Cost is capped.** Pixel ratio is capped at 1.75 in the main canvas (line 288) and 2 in a second one (line 1383), and a `visibilitychange` handler exists (line 839; I did not read what it does). Not clutter, but it keeps the effects smooth. (S)
-12. **Typography discipline.** Three families, each with one job: a wide display face for the title and the one big list heading, a Japanese gothic for body text, a monospace for numbers (line 20 of the brief, `--disp`, `--goth`, `--mono`). The numbers use `font-variant-numeric: tabular-nums` (line 63) so a changing readout does not jitter. (S for the CSS; R that the readout is two small grey lines, "bearing 180.0 degrees" and "elevation 18.8 degrees" in Japanese labels, bottom left on desktop. Whether it jitters was not observed.)
+- Where: the room, both sizes (screenshots linked above).
+- Maps to: 16 (the user's prototype also kept the center free; this is a second example of the same rule, with numbers). Phone budget for neoApp's HUD: this site spends about 14% of the screen height (top and bottom bands) at the room view; ticket 16's 211 px (25%) budget is looser than that.
 
-## What these do not teach
+### 2. The phone drops whole items instead of shrinking them (saw, in CSS)
 
-- tora-apps shows six items. neoApp may show dozens of NEOs at once, so "fewer things" is not available; tora-apps has no crowding case, no label-collision problem and no data panel. For those, ticket 14's own layout function is the answer, not this site.
-- Its HUD is decorative. neoApp's HUD carries facts a kid must read (the distance, what is drawn larger than true), so some of what tora-apps removes cannot be removed here, only folded or moved.
+At 620 px and below the two-line instrument readout and the tagline are `display:none`; the credit shrinks from 10 to 9 px and re-centers; the links tighten their gap (22 to 16 px). Desktop 13 text elements become phone 9. Nothing is stacked or wrapped to fit.
 
-## neoApp today, from the docs (not re-measured)
+- Where: the `@media (max-width:620px)` block; confirmed by element counts above.
+- Maps to: 16. neoApp's legend fold on a phone is already this idea; the readout line "light takes ... to reach it" and any second-level caption are candidates to drop (not fold) on a phone. Infer: dropped items must still be available at one tap (principle 3).
 
-- Phone: the readout and the legend took about a third of the screen, and the legend overlaps the stop buttons (gap list, "Worse for a kid or layman"; ticket 16, "What is true now"). Ticket 16 already specifies a compact readout top left, a stops column on the right, a phone-only folded legend ("Key") and a 211 px phone budget.
-- NEO view: the HUD card covers about 8% of the rock on desktop and about 15% on the phone (ticket 18, defect 1, the coordinator's figures).
-- Labels: none in the Scene except Earth (under 2 px) until ticket 14 lands.
+### 3. One thing at a time: the HUD is switched off while a detail view is open (saw)
 
-## Ranked candidate changes for neoApp
+When a list opens the state machine goes room, startle (0.6 s), fly (0.75 s), open; the `hud` gets `opacity:0` over 0.4 s with `pointer-events:none` on all its children. It returns, over 0.4 s, when the visitor goes back. While a list is open, the only chrome is the list's own frame and header. Closing runs 0.65 s.
 
-Ranked by how much clutter each removes for its size, and by how well tora-apps shows it working. "Size": S is under a day for one builder, M is a ticket's worth, L spans several tickets.
+- Where: `openWord` and `landed` in the page script; the list screenshots show no HUD behind the sheet.
+- Maps to: 18 and 16. At a NEO view, neoApp could hide the track readout, legend and stops while the card is open, or let the readout shrink to one line. Conflicts to check: the readout carries true numbers (principle 3), so hiding it must leave a one-tap way back to it. Also the Distances control must stay honest (ticket 18's second defect), so do not hide it instead of fixing it.
 
-1. **Hide a tip or meter until it is needed, and fade the hint after first use.**
-   - tora-apps: the hint dims on first touch; the charge meter is invisible until the lamp is on a word (findings 3).
-   - neoApp would: show the "drag to move along the track" hint and the track position meter only until the first scroll or drag, and show the ruler controls (ticket 06) and the distance control (ticket 10) only at the stops where they apply, not at all stops. Keep every fact reachable.
-   - Ticket: 16 (the HUD slots it lays out). Size: S to M.
-   - Vision check: does not go against it (principle 5, spectacle beats information density, supports it); the hint and meter must stay reachable again, so principle 3 holds.
+### 4. A hint that goes away once used (saw in code, partly in screenshot)
 
-2. **Phone removes, desktop keeps: a rule, not a shrink.**
-   - tora-apps: below 620 px the readout, the tagline and a label's text are hidden outright and the rest keeps its size (finding 5).
-   - neoApp would: state per HUD part whether it stays, folds or is dropped on a phone, in one table in ticket 16, and add the tora-apps habit of removing a label's words and keeping its number (for example "0.3 LD" without "light takes 0.13 s" at Today on a phone, the long line one tap away). Fits the already-agreed phone-only legend fold.
-   - Ticket: 16. Size: S (a table and a few classes, on top of 16's work).
-   - Vision check: touches principle 3 (a true number always one tap away) and 6 (terms explained where they appear) if a dropped phone line carried a number or a term; it is fine only if each dropped line stays one tap away. Principle 7 (phones get a lighter scene) supports it.
+The bottom-center instruction line is 14 px; the first drag or tap sets a flag that fades it to opacity 0 in 0.6 s, and it does not come back that visit. A progress meter shares the same slot and appears (0.2 s) only while the lamp is lit on something.
 
-3. **One layer of chrome at a time: hide the HUD when a panel is open.**
-   - tora-apps: the HUD fades out when the list opens and returns on close (finding 4).
-   - neoApp would: when the NEO panel (or the phone's Key sheet) is open, fade the readout, stops column and legend to opacity 0 with pointer events off, and restore on close, instead of laying everything out so nothing overlaps. This is the cheapest way to guarantee "no two HUD parts overlap" in ticket 16's runtime check. It must not hide anything a person needs while the panel is open (the readout's distance is probably fine to hide; the Back control is not).
-   - Ticket: 16. Size: S. Rendered check: tora-apps' list at both sizes does show nothing else while open (R), so the pattern works there.
-   - Vision check: strains principle 1 (the scene is the page; everything else overlays it) and principle 3 if the readout's true distance disappears while a panel is open; the readout would need to stay or be repeated in the panel.
+- Where: `dimTip`, the `.tip` block; the instruction is visible in both room screenshots.
+- Maps to: new (no current ticket). neoApp's "how to look around" or legend-first-line text could show on the first visit and fade after the first interaction. Infer: the legend's first line (must stay, ticket 16) is a different case; this is for orientation hints only.
 
-4. **Keep the thing the screen is for clear: size the card from a budget, not the other way round.**
-   - tora-apps: one big element in the middle, with chrome as hairlines at the edges (finding 2, 7).
-   - neoApp would: treat a NEO view's card as a fixed-height strip with a written pixel budget at each size, and make everything past the budget a collapsed toggle (finding 6's pattern: one line visible, the rest behind a button with `aria-expanded`). Ticket 18 already prefers "a pure rule pinned by a test with the card's budget as a constant"; this adds "and the card's overflow folds, not wraps" for the phone, where it now wraps to many lines.
-   - Ticket: 18 (the card's inner layout and length), with 16 placing it. Size: M.
-   - Vision check: does not go against it; the facts and `drawn` tags stay (principle 3), and a clear rock serves principle 1.
+### 5. A tight palette and type scale (saw, measured)
 
-5. **Progressive disclosure for the NEO card and panel: one line, then "More".**
-   - tora-apps: "WHY I MADE IT" is a small bordered toggle that opens an animated drawer (finding 6).
-   - neoApp would: in the NEO view card, show the name, Miss distance and speed (with their `NASA` tags) and keep "What is drawn here" and the Earth sentence behind one small toggle, closed by default, `aria-expanded`, and open it automatically only under reduced motion if the facts would otherwise be unreachable. Facts stay, only their default state changes.
-   - Ticket: 18 (card contents), touching `copy.view.ts`. Size: S to M. Rendered evidence: the toggle pattern works on both sizes (R).
-   - Vision check: principle 3 and 6 need care. The `drawn` tags (an invented value must not pose as real) and "what is drawn here" explain terms where they appear; folding them by default weakens that, so keep the `drawn` tags visible and fold only the longer prose.
+The room uses 2 text colors (#f4f4f4 and #8a8a8a) and 5 sizes (9/10 to 18 px) on the phone, 6 on desktop. The list adds white, a light grey and a 75%-white, so 5 text colors in all, and 9 sizes on desktop (86, 28, 22, 17, 14, 13, 12, 11, 10.5), with the 86 px heading the only big one and everything else 10.5 to 28 px. Hierarchy is carried by color step (bright for what to read, dim for labels) and by monospace for numbers, not by boxes. The header comment of the page states the rule: black, white and grey only, with the work images the only true colour. (I did not check contrast ratios; dim grey #8a8a8a on black is about 6:1 by my arithmetic, infer.)
 
-6. **Colour restraint as a written rule.**
-   - tora-apps: the brief states the palette at the top of the file; hierarchy comes from white versus grey (finding 1).
-   - neoApp would: add a short HUD palette note (text, dim text, one accent, gold only for Potentially hazardous as ticket 14 already says) so new HUD parts follow it, and check the existing HUD against it. neoApp's Scene already uses gold for the hazard halo, so this is mostly writing down what exists.
-   - Ticket: new (a style note, or a line in ticket 16's acceptance). Size: S. Rendered note: the room view shows that a dense picture stays calm when every line is thin grey and only one thing is bright (finding 2, R); that is the colour rule working, and it supports this candidate.
-   - Vision check: does not go against it (principle 4: gold calm, never menacing).
+- Where: computed styles on every visible text element, list and room.
+- Maps to: 16 and 14. Labels in the Scene (14) could use two steps (name bright, distance dim) instead of a pill with a border, a dot and a tag. neoApp's HUD uses many more accents (gold halo, rings, amber, sky blue in the prototype); this suggests keeping color for the data (hazardous gold, closest) and greys for chrome. Vision principle 4 (calm) agrees.
 
-7. **A sticky header that keeps one control always in the same place.**
-   - tora-apps: the list's header with its back button stays at the top while content scrolls (finding 7).
-   - neoApp would: keep "Back to Earth" and Skip in one fixed place at every stop (the stops column or the title card), so a card that grows never pushes them. Supports ticket 18's "Back to Earth" check and ticket 16's placement.
-   - Ticket: 16. Size: S. Caution from the rendered phone list: the pinned header costs about 18% of the phone's height; neoApp's pinned controls must be a single small row, or this trades one clutter for another.
-   - Vision check: does not go against it.
+### 6. Detail is a disclosure: the label is always there, the text is not (saw)
 
-8. **Tabular numbers and a three-job type system.**
-   - tora-apps: monospace for numbers with tabular figures, a body face and one display face (finding 12).
-   - neoApp would: apply `font-variant-numeric: tabular-nums` to the live distance and light-time readout so it does not jitter while the camera moves (a small readability win, not a clutter one). Check whether it already does.
-   - Ticket: 16 (the readout). Size: S.
-   - Vision check: does not go against it.
+Each card carries a small "why I made it" button (10.5 px, 124x23 px) that opens one paragraph below it. The paragraph animates its row height from 0 to about 151 px on phone over 0.3 s (CSS grid row `0fr` to `1fr`), and the button's plus turns to a minus. `aria-expanded` is set (saw: "true" after the click). Other cards do not move (saw, desktop screenshot).
 
-9. **Hover or focus reveals secondary detail on a NEO label.**
-   - tora-apps: corner ticks and the sweep exist only on hover or focus (finding 8).
-   - neoApp would: show a NEO label as a name only, and reveal "1.8 lunar distances" and the "Closest" tag on hover, focus or the nearest few. On a phone, which has no hover, this does not apply; show the name only and the number for the nearest NEO. This lowers label width and so reduces overlap before ticket 14's layout function has to hide anything.
-   - Ticket: 14. Size: S to M. (Check it against ticket 14's decision that a label shows the distance; that wording is the user's to confirm.)
-   - Vision check: goes against principle 3 (a true number is always one tap away) in spirit if the distance is hidden until hover, and a phone has no hover; it is acceptable only for the extras (the "Closest" tag), not for the distance. Treat this candidate as the weakest of the ranked ones. Also, tora-apps' own hover states were not captured, so its evidence is source only (S).
+- Where: every card, list view, both sizes.
+- Maps to: 18 and 14. The NEO card's "What is drawn here" and the working note (ticket 18 lets the builder move it under the heading) fit this pattern exactly: heading always visible, text opens on tap, `aria-expanded`, height animation about 0.3 s. neoApp's legend "Key" fold (16) is the same pattern. The tap target is too small (see below); neoApp must make it 44 px.
 
-10. **Do not copy: scan lines, vignette and glow.**
-    - tora-apps: decorative overlays (finding 10).
-    - neoApp would: not add them. They are mood, not clutter control, and neoApp's audience needs the picture and numbers clear. Listed so nobody proposes them later.
-    - Ticket: none. Size: none.
-    - Vision check: not applicable. Also not to copy: the phone room view (R), which leaves a wide strip of scene in the middle of mostly empty floor; neoApp's phone Scene must keep the picture large (principle 1).
+### 7. Hover and focus reveal decoration, never information (saw)
 
-Ranking after the rendered pass: unchanged. The pass supported candidates 4, 5 and 6, added a caution to 7 and a "weakest" mark to 9; no candidate moved by more than that. Vision summary: none of the ten flatly breaks the vision; candidates 3 and 9 strain principles 1 and 3, and 2 and 5 are fine only if the folded text stays one tap away.
+On hover or keyboard focus a card gets two 14 px corner brackets (0.25 s), the image scales to 1.035 (0.7 s), and a light bar sweeps once (0.9 s). The card's text and its link are visible without hover. On a phone, with no hover, those effects do not appear (saw in the phone screenshots).
 
-## Open questions for the user (not decided here)
+- Maps to: 14. A NEO label could brighten and grow on hover or focus, but must show its name and distance without it. New, small. Infer: neoApp is touch-first for kids, so any reveal that needs hover is out.
 
-- Is hiding the whole HUD while a panel is open (candidate 3) acceptable, given the vision's wish to keep the distance in view? tora-apps can do it because its HUD carries no facts.
-- Should a label's distance show only on hover and focus (candidate 9)? That changes what a kid sees without touching anything.
+### 8. Cards: few, large, one column on a phone (saw)
 
-## Sources
+Desktop: 2 columns, each card 531x456 px, gap 33 px, padding 38/40 px, with 02 or 04 shown in a counter. Phone: one column, card 318x342 px, gap 18 px, padding 20/16 px. A sticky header keeps the title, the count and the back button while the sheet scrolls (saw in the scrolled screenshot). The list has only 2 and 4 items, so the site never faces crowding.
 
-- https://tora-apps.pages.dev/ , fetched and read 2026-12-06 (HTML, inline CSS and JS).
-- Screenshots, not kept in the repo: the first pass (intro only) in the session scratchpad `tora/` folder, and the second pass (room, list, open toggle, scrolled list at 1280 by 800 and 390 by 844) in the same scratchpad under `pcshots/`.
-- `docs/VISION.md`, read 2026-12-06, for the vision checks.
-- neoApp: `docs/plans/connected-system/issues/14-names-in-the-scene.md`, `16-readout-declutter.md`, `18-neo-view-clear-rock-and-honest-control.md`; `docs/agents/wiki/prototype-gap-list-2026-12-06.md`; `docs/agents/wiki/scale-and-wow-factor.md`.
+- Maps to: ticket 14's crowding rule, loosely. Its "+N nearby" and hiding of low-priority labels is the neoApp answer to what this site avoids by showing 2 to 4 items. Do not read this as proof a dense layout works; it does not test that.
+
+### 9. Motion is slow and short in total, and it is tied to a state change (saw in code, timings not measured live)
+
+Fade 0.4 s (HUD), 0.6 s (hint), sheet reveal 0.7 s with a cubic ease, card fade-up 12 px over 0.5 s, why-text 0.3 s, hover 0.2 to 0.35 s. Reduced motion turns off the gate pulse, the sheet transition and the card fade, though the three.js intro and the lamp motion check a `reduce` flag only partly (infer from 4 hits for `prefers-reduced-motion` or `matchMedia` in the file). The site spends its spectacle on the transition, not on the resting view: the room at rest is still apart from the lamp.
+
+- Maps to: 15 (opening). Infer: a quiet resting HUD with the show happening during a state change is a rule neoApp can adopt without touching VISION principle 5 (spectacle beats information density; it never beats a true number).
+
+### 10. Safe-area and fixed offsets (saw in CSS; neoApp side from a grep)
+
+Every corner element is placed with `max(14px, env(safe-area-inset-*))` or the same plus an offset, and the viewport meta has `viewport-fit=cover`. A grep of `/home/cookieninja/Projects/neoApp/src` for `safe-area` returned no hit, so neoApp's HUD does not use these insets today (I did not check the `viewport` meta). New: phones with a notch or a home bar can cover the stops row.
+
+## What does not transfer, and why
+
+- **A live readout.** The site's readout is two static lines (azimuth, pitch) that it can hide with no loss. neoApp's readout holds the true numbers of the day; principle 3 means anything hidden must stay one tap away, and the track stops are controls, not decoration.
+- **Detail on a separate sheet that replaces the scene.** The site's list covers the scene entirely. neoApp's NEO view and card must keep the rock in view (ticket 18), so a full-screen sheet is the wrong answer there. The idea that carries over is "one thing at a time", not "cover everything".
+- **Few items.** 2 and 4 cards per list is not a crowding test; day-to-day neoApp has a dozen NEOs and a close-pass day can stack them.
+- **The look.** Scan lines (a 3 px, 3.5%-white overlay), a vignette (70% black at the edges), glow, bloom and letter-spaced caps are a sci-fi mood. Against principle 4 (inform, don't alarm) and the kid and layman audience, the scan lines and glow add noise; they are not recommended. The 9 to 12 px dim-grey labels are also hard for a child to read.
+- **Small targets.** The "why" button is 124x23 px, the X link 88x28, the sound toggle 42x28 and the credit 65x13 (phone). Only Back (98x45) clears 44 px. Do not copy this.
+- **Narrow audience assumptions.** The site is a portfolio read by adults on a phone or a laptop; it needs no explanation of its own terms. neoApp must explain terms where they appear (principle 6), which costs words the site never has to spend.
+
+## Candidate changes, ranked (none decided; the user picks)
+
+1. At a NEO view, hide or reduce everything but the card, the Back control and a one-line readout, so the rock has only one overlay (feeds 18 and 16; check principle 3: the true distance stays one tap away).
+2. Make the card's "What is drawn here" a disclosure (always-visible heading, text opens on tap, `aria-expanded`, about 0.3 s height animation), as the site does for its "why" text (feeds 18).
+3. On a phone, drop (not fold) the second-level readout lines (the light line, the second caption) and keep the first; a budget of one top band and one bottom band, the middle only the Scene (feeds 16).
+4. NEO labels in two grey-or-white steps: the name bright, the distance dim, color only for hazardous gold and the closest tag; no pill border on a phone (feeds 14).
+5. Orientation hint that fades after the first drag or tap and stays gone for the visit (new).
+6. Use `env(safe-area-inset-*)` with `viewport-fit=cover` for every corner HUD part (new; needs the viewport meta checked).
+7. Hover and focus may add decoration (brackets, a small scale) to labels and stops, never information; nothing depends on hover on a phone (feeds 14).
+8. Keep the whole HUD's resting state still and spend motion on transitions only (touches 15).
+
+## Not checked
+
+- The WebGL in-scene text (GAMES and TOOLS on the wall) is drawn in the canvas, so I did not count its tap target; the real tap and lamp-drag interaction was not driven (I opened the lists through the site's own hidden keyboard buttons, which call the same open function).
+- Live animation timings (software GL ran slowly; the times above are from the CSS and script constants).
+- Contrast ratios, tap-target size in the room view of the in-scene words, and screen-reader behavior.
+- Slow-network and no-JS behavior; sound (muted).
+- How the site behaves in landscape phone widths (the CSS has a rule for short heights; I did not run it).
+- Whether the site changes after 2026-12-06.
