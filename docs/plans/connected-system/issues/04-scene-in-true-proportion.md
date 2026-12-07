@@ -27,7 +27,7 @@ The Scene stops drawing distances on the compressed curve and draws Earth, the M
 
 **Size:** L. The one risky ticket (depth, precision, picking, phone frame rate): a broad builder on a standard row or above.
 
-**Status:** done (2026-12-06, on branch connected-system-04, not merged)
+**Status:** done (2026-12-06, landed on `master` at `0c95dac`)
 
 Files you own: `src/components/Scene/SceneCanvas.tsx`, `Earth.tsx` (geometry and placement only), `MoonOrbitRing.tsx`, `NeoObject.tsx`, `Starfield.tsx`, `constants.ts`, `cameraFit.ts` and its test (removed or rewritten), the new layer stub files, new `SceneLegend.tsx` and its test, and in `SceneLoader.tsx` only the legend block. In `copy.ts` and `copy.test.ts` you may change only `EARTH_UNDER_PIXEL_LABEL`. Do not edit `space.ts`, `track.ts`, `values.ts`, `AccessibleNeoList.tsx` or `NeoPanel.tsx` (ticket 11 edits those at the same time).
 
@@ -56,3 +56,10 @@ Builder notes, 2026-12-06 (branch `connected-system-04`).
 - Decided without the user: the Moon's orbit label in the legend still reads "Moon's orbit, to scale of nothing else" (`MOON_ORBIT_LABEL` in `src/lib/neo/overlay.ts`, not a file this ticket owns). It is now wrong (the orbit is to scale with Earth and the NEOs); it needs a word change by whoever owns `overlay.ts` (ticket 03's follow-up, or 10). `SCENE_LEGEND_DRAWN` in the same file is no longer used by the Scene.
 - Decided without the user: `SceneLoader.tsx` also lost three imports and its legend-only `TERMS` import with the block; `TagBadge` stays there (still used by the fallback header) and is duplicated in `SceneLegend.tsx` rather than shared, to keep `SceneLoader.tsx` to the legend block.
 - Decided without the user: the camera is framed once per day of data; a resize only updates the zoom limits (the lesson of scene-rebuild 12). The initial fit uses the window size at that moment.
+
+Coordinator notes, 2026-12-06 (landed `0c95dac`, the user's yes at about 19:20 EST).
+
+- **Reviews**: spec review passes, no findings (`docs/agents/handoffs/briefs-2026-12-06/review-cs04-spec-findings.md`); standards review 0 blocking, 4 non-blocking (`review-cs04-standards-findings.md`). Both `agy` `gemini-4-hydrogen-medium`, reading a Claude Sonnet build. Not fixed (no written rule cited, none blocking): duplicated `TagBadge` (SceneLegend, SceneLoader), unused `SCENE_LEGEND_DRAWN` and `values.ts` exports, uncached per-frame DOM writes in `EarthPip.tsx`, `origin` mutated in place in `EarthPip.tsx`. The two `EarthPip.tsx` ones are cheap; whoever next edits that file may take them.
+- **Coordinator runtime check** (headless Chromium, SwiftShader, 1280x800 and 390x844, both fixture days): no console errors; `logarithmicDepthBuffer` true; all 4 fixture NEOs inside the viewport and visible in every screenshot; Earth a labeled pip by design; legend carries the true-proportion line tagged DRAWN. Screenshots, script and notes: `docs/plans/connected-system/runtime-checks/2026-12-06-ticket-04/`. Phone frame rate 22.3 fps (far) and 17.4 fps (close) is software GL, not a real phone.
+- **Left for others**: `MOON_ORBIT_LABEL` in `src/lib/neo/overlay.ts` still says "to scale of nothing else" (wrong now, visible in the legend; no wave 3 ticket owns `overlay.ts`, so it needs a words ticket or ticket 10); `SCENE_LEGEND_DRAWN` is unused. Ticket 08 needs the log-depth chunks in any shader (in its brief). The Next dev badge covers the legend's first row at phone width (development only).
+- **Baseline**: `sceneFraming.test.ts`, `SceneLegend.test.tsx` and the changed `copy.test.ts` line fail on `master` (module missing; "a pip" wording) and pass on the branch.
