@@ -95,7 +95,10 @@ export function createRulerController(
 
     play() {
       const track = store.getState().track;
-      if (reducedMotion || !track) return;
+      // In a NEO view the camera is not posed from the track position.
+      if (reducedMotion || !track || store.getState().neoViewTarget !== null) {
+        return;
+      }
       interruptTrack();
       const fromEnd = store.getState().trackPosition >= AT_END;
       if (fromEnd) store.setTrackPosition(0);
@@ -120,7 +123,7 @@ export function createRulerController(
     tick(frameSeconds) {
       if (state.status !== "running") return;
       const track = store.getState().track;
-      if (!track) {
+      if (!track || store.getState().neoViewTarget !== null) {
         stop();
         return;
       }

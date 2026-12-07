@@ -64,6 +64,54 @@ const scenarios = {
     }
   },
 
+  // After the rebase onto master (tickets 07 and 10 landed): the ruler running on the far day,
+  // the pip wording, then the Distances control and a NEO view with the ruler.
+  async after(browser) {
+    for (const view of ['desktop', 'phone']) {
+      const { ctx, page, errors } = await open(browser, view, 'far');
+      await fromEarth(page);
+      if (view === 'phone') {
+        // Ticket 10: the phone opens in the compressed layout. The ruler's controls and clock still run;
+        // its drawn parts (pulse, rings, labels) wait for the true layout.
+        await page.locator('[data-testid="ruler-rate-20"]').click();
+        await page.locator('[data-testid="ruler-play"]').click();
+        await page.waitForTimeout(3000);
+        await page.screenshot({ path: `${OUT}/phone-far-0-default-compressed-run.png` });
+        log(view, 'default layout run', JSON.stringify({ clock: await clock(page), pulse: await pulse(page), ringLabelsShown: await page.locator('[data-testid^="ruler-ring-label-"]:not(.hidden)').count(), arrivalsShown: await page.locator('[data-testid^="ruler-arrival-"]:not(.hidden)').count() }));
+        await page.keyboard.press('Escape');
+        await page.locator('label[for="' + await page.locator('[data-testid="distance-mode-true"]').getAttribute('id') + '"]').click();
+        await page.locator('[data-testid="stop-earth"]').click(); await page.waitForTimeout(7000);
+      }
+      await page.locator('[data-testid="ruler-rate-20"]').click();
+      await page.locator('[data-testid="ruler-play"]').click();
+      await page.waitForTimeout(2500);
+      await page.screenshot({ path: `${OUT}/${view}-far-1-run-early.png` });
+      await page.waitForTimeout(view === 'desktop' ? 11000 : 5000);
+      await page.screenshot({ path: `${OUT}/${view}-far-2-run-lit.png` });
+      const pip = await page.locator('[data-testid="earth-pip-label"]').evaluate((el) => ({ text: el.textContent, hidden: el.classList.contains('hidden') })).catch(() => null);
+      log(view, 'run', JSON.stringify({ clock: await clock(page), lit: await lit(page), pulse: await pulse(page), rings: await page.locator('[data-testid^="ruler-ring-label-"]:not(.hidden)').allInnerTexts(), pip }));
+      // Compressed: the ruler's drawn parts stand down; the controls stay.
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(500);
+      await page.locator('[data-testid="stop-today"]').evaluate((el) => el.click()); await page.waitForTimeout(7000);
+      await page.locator('label[for="' + await page.locator('[data-testid="distance-mode-compressed"]').getAttribute('id') + '"]').click(); await page.waitForTimeout(1500);
+      await page.locator('[data-testid="ruler-play"]').click(); await page.waitForTimeout(1500);
+      await page.screenshot({ path: `${OUT}/${view}-far-3-compressed-run.png` });
+      log(view, 'compressed', JSON.stringify({ clock: await clock(page), pulse: await pulse(page), rings: await page.locator('[data-testid^="ruler-ring-label-"]:not(.hidden)').count(), arrivals: await page.locator('[data-testid^="ruler-arrival-"]:not(.hidden)').count() }));
+      await page.locator('label[for="' + await page.locator('[data-testid="distance-mode-true"]').getAttribute('id') + '"]').click(); await page.waitForTimeout(500);
+      // A NEO view: no ruler panel, no labels.
+      await page.locator('[data-testid="stop-today"]').evaluate((el) => el.click()); await page.waitForTimeout(7000);
+      const picker = page.locator('[data-testid="neo-picker"]');
+      const inView = (await picker.count()) > 0;
+      await picker.selectOption({ index: 1 });
+      await page.waitForTimeout(6000);
+      await page.screenshot({ path: `${OUT}/${view}-far-4-neo-view.png` });
+      log(view, 'neo view', JSON.stringify({ pickerSeen: inView, neoViewHud: await page.locator('[data-testid="neo-view-hud"]').count(), rulerHud: await page.locator('[data-testid="ruler-hud"]').count(), arrivals: await page.locator('[data-testid^="ruler-arrival-"]:not(.hidden)').count() }));
+      log(view, 'errors', JSON.stringify(errors));
+      await ctx.close();
+    }
+  },
+
   // The clock names the multiple at every preset.
   async clock(browser) {
     const { ctx, page } = await open(browser, 'desktop', 'far');
@@ -81,7 +129,7 @@ const scenarios = {
     const cases = [
       ['Esc', 'desktop', async (page) => { await page.keyboard.press('Escape'); }],
       ['tap on the Today stop', 'phone', async (page) => { await page.locator('[data-testid="stop-today"]').tap(); }],
-      ['click on the Today stop', 'desktop', async (page) => { await page.locator('[data-testid="stop-today"]').click(); }],
+      ['click on the Today stop', 'desktop', async (page) => { await page.locator('[data-testid="stop-today"]').evaluate((el) => el.click()); }],
       ['wheel', 'desktop', async (page) => { await page.mouse.move(400, 300); await page.mouse.wheel(0, 120); }],
       ['key x', 'desktop', async (page) => { await page.keyboard.press('x'); }],
       ['mouse press on the Scene', 'desktop', async (page) => { await page.mouse.click(300, 200); }],

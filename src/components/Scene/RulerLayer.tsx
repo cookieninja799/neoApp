@@ -342,7 +342,9 @@ export function RulerLayer() {
     const scene = sceneStore.getState();
     const current = scene.track;
     const engaged = rulerController.getState().status !== "idle";
-    const trueLayout = scene.distanceMode === 0;
+    // True layout only, and not from inside a NEO view (ticket 07), where the
+    // camera is the NEO view's and these labels would crowd it.
+    const trueLayout = scene.distanceMode === 0 && scene.neoViewTarget === null;
 
     if (ringsRef.current) ringsRef.current.visible = trueLayout;
     const pulse = pulseRef.current;

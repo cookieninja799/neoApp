@@ -142,6 +142,22 @@ describe("ruler controller", () => {
     expect(ruler.getState().status).toBe("idle");
   });
 
+  it("does not start in a NEO view, and stops when one opens", () => {
+    const { ruler, store } = setup();
+    store.setNeoViewTarget("n1");
+    ruler.play();
+    expect(ruler.getState().status).toBe("idle");
+    store.setNeoViewTarget(null);
+    ruler.setMultiple(20);
+    ruler.play();
+    expect(ruler.getState().status).toBe("running");
+    store.setNeoViewTarget("n1");
+    const u = store.getState().trackPosition;
+    ruler.tick(0.05);
+    expect(ruler.getState().status).toBe("idle");
+    expect(store.getState().trackPosition).toBe(u);
+  });
+
   it("does nothing without a track", () => {
     const store = createSceneStore();
     const ruler = createRulerController(store, () => {});

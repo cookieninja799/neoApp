@@ -34,7 +34,7 @@ function inRuler(target: EventTarget | null): boolean {
 export function RulerHud() {
   const { reducedMotion } = useSceneTier();
   const ruler = useRulerState();
-  const { track } = useSceneState();
+  const { track, neoViewTarget } = useSceneState();
 
   useEffect(() => {
     rulerController.setReducedMotion(reducedMotion);
@@ -76,7 +76,7 @@ export function RulerHud() {
     };
   }, []);
 
-  if (reducedMotion || !track) return null;
+  if (reducedMotion || !track || neoViewTarget !== null) return null;
 
   const today = track.trackStops.find((stop) => stop.kind === "today");
   const dayMultiple = today ? dayPaceMultiple(today.distance) : null;
