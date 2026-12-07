@@ -13,7 +13,11 @@ import {
   moonOrbitCaption,
   todayCaption,
 } from "@/lib/scene/copy";
-import { nearestCaption, stretchBetweenLabel } from "@/lib/scene/copy.opening";
+import {
+  nearestCaption,
+  stopInSentence,
+  stretchBetweenLabel,
+} from "@/lib/scene/copy.opening";
 import { currentStopLabel } from "@/lib/scene/readout";
 import type { ClosestNeo } from "@/lib/scene/sceneState";
 import { EARTH_RADIUS_KM, LUNAR_DISTANCE_KM } from "@/lib/scene/space";
@@ -130,7 +134,7 @@ export function captionAt(
   const after = stops.find((stop) => stop.trackPosition > u);
   const text =
     before && after
-      ? stretchBetweenLabel(before.name, after.name)
+      ? stretchBetweenLabel(stopInSentence(before.kind), stopInSentence(after.kind))
       : currentStopLabel(track, u);
   return { text, tag: null, note: null };
 }

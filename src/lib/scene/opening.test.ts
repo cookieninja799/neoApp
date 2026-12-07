@@ -60,9 +60,23 @@ describe("captionAt", () => {
     const next = track.trackStops[1];
     const mid = (earth.trackPosition + next.trackPosition) / 2;
     const caption = captionAt(track, mid, closest);
-    expect(caption.text).toBe(`Empty space between ${earth.name} and ${next.name}`);
+    expect(earth.kind).toBe("earth");
+    expect(next.kind).toBe("moon");
+    expect(caption.text).toBe("Empty space between Earth and the Moon's orbit");
     expect(caption.tag).toBeNull();
     expect(caption.note).toBeNull();
+  });
+
+  it("names the stops by their display names in the fallback, never Nearest or Today alone", () => {
+    for (const day of [FAR_DAY, CLOSE_PASS_DAY]) {
+      const dayTrack = createCameraTrack(toTrackInput(mapNeosToSpace(day), 1.6));
+      for (let i = 0; i <= 200; i++) {
+        const caption = captionAt(dayTrack, i / 200, closest);
+        expect(caption.text).not.toMatch(/\bNearest\b/);
+        expect(caption.text).not.toMatch(/\b(and|than|to) Today\b/);
+        expect(caption.text).not.toMatch(/\bToday$/);
+      }
+    }
   });
 
   it("never emits an alarm word, on either fixture day", () => {

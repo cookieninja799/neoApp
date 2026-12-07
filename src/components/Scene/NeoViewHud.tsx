@@ -128,7 +128,7 @@ export function NeoViewHud() {
 
   if (!stop) {
     return (
-      <div className="pointer-events-auto self-center sm:self-end">
+      <div className="pointer-events-auto self-stretch">
         <label htmlFor={pickerId} className="sr-only">
           {NEO_PICKER_LABEL}
         </label>

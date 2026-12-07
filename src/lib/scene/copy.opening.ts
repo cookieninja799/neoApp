@@ -7,9 +7,46 @@
 export const SKIP_LABEL = "Skip";
 export const SKIP_DESCRIPTION = "Skip the opening and go to Today's NEOs";
 
-export const READOUT_REGION_LABEL = "Camera distance from Earth";
+// The readout's visible heading (and the region's name): whose distance the
+// big number is.
+export const READOUT_HEADING = "Distance from Earth to your view";
 export const SLIDER_LABEL = "Camera track";
 export const STOPS_GROUP_LABEL = "Stops along the track";
+
+// The two fold buttons on a phone (ticket 16): the readout's second-level
+// lines, and the legend's lines after its first.
+export const MORE_LABEL = "More";
+export const KEY_LABEL = "Key";
+
+// A stop's kind, as the track module names it (`OnTrackStopKind`); written out
+// here so this file stays import-free.
+export type StopKind = "earth" | "moon" | "nearest" | "today";
+
+// What a visitor reads for each stop (buttons, the readout, the slider's
+// value text, captions). The track module's own names ("Nearest", "Today")
+// are internal.
+const STOP_DISPLAY_NAMES: Record<StopKind, string> = {
+  earth: "Earth",
+  moon: "Moon's orbit",
+  nearest: "Closest NEO",
+  today: "All of today's NEOs",
+};
+
+// The same names inside a sentence: "Between Earth and the Moon's orbit".
+const STOP_IN_SENTENCE: Record<StopKind, string> = {
+  earth: "Earth",
+  moon: "the Moon's orbit",
+  nearest: "the closest NEO",
+  today: "all of today's NEOs",
+};
+
+export function stopDisplayName(kind: StopKind): string {
+  return STOP_DISPLAY_NAMES[kind];
+}
+
+export function stopInSentence(kind: StopKind): string {
+  return STOP_IN_SENTENCE[kind];
+}
 
 // Said under the readout while the visitor has not yet moved the camera.
 export const KEYS_HINT =
@@ -68,9 +105,29 @@ export function sliderValueText(
   return `${stopLabel}, ${kilometerAmount(kilometers)} kilometers, ${lunarPhrase(lunarDistances)}`;
 }
 
-// The Nearest stop's caption (the pull-back's own three are in `copy.ts`).
+// The big number's two parts: "17,520 km" and "0.05 lunar distances".
+export function kilometersAmount(kilometers: number): string {
+  return `${kilometerAmount(kilometers)} km`;
+}
+
+export function lunarDistancesAmount(lunarDistances: number): string {
+  return lunarPhrase(lunarDistances);
+}
+
+// What light crosses at the camera's distance; `duration` is already worded
+// ("0.06 s", "2 min 8 s"). A NEO's own line ("to reach it") is in `copy.ts`.
+export function lightFromEarthLine(duration: string): string {
+  return `Light from Earth takes ${duration} to reach your view`;
+}
+
+// The readout's button that opens the closest NEO's panel.
+export function closestTodayLine(name: string, lunarDistances: number): string {
+  return `Closest today: ${name}, ${lunarPhrase(lunarDistances)}`;
+}
+
+// The Closest NEO stop's caption (the pull-back's own three are in `copy.ts`).
 export function nearestCaption(name: string, lunarDistances: number): string {
-  return `Nearest: ${name} at ${lunarPhrase(lunarDistances)}`;
+  return `Closest NEO: ${name} at ${lunarPhrase(lunarDistances)}`;
 }
 
 // A stretch of the track between two stops where nothing is to be seen.

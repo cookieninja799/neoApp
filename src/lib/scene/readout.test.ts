@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mapNeosToSpace } from "@/lib/scene/space";
 import { EARTH_RADII_PER_LUNAR_DISTANCE } from "@/lib/scene/space";
-import { FAR_DAY } from "@/lib/scene/space.fixtures";
+import { CLOSE_PASS_DAY, FAR_DAY } from "@/lib/scene/space.fixtures";
 import { createCameraTrack } from "@/lib/scene/track";
 import { toTrackInput } from "@/lib/scene/trackAdapter";
 import {
@@ -12,12 +12,20 @@ import {
 } from "@/lib/scene/readout";
 
 const track = createCameraTrack(toTrackInput(mapNeosToSpace(FAR_DAY), 1.6));
+// The close-pass day has all four stops: Earth, Closest NEO, the Moon's orbit, Today.
+const closeTrack = createCameraTrack(
+  toTrackInput(mapNeosToSpace(CLOSE_PASS_DAY), 1.6),
+);
 
 describe("cameraReadout", () => {
   it("reads one lunar distance as 384,400 km, 1 lunar distance, light in 1.28 s", () => {
     const readout = cameraReadout(EARTH_RADII_PER_LUNAR_DISTANCE);
     expect(readout.distanceLine).toBe("384,400 km from Earth, 1 lunar distance");
-    expect(readout.lightLine).toBe("light takes 1.28 s to reach it");
+    expect(readout.lightLine).toBe(
+      "Light from Earth takes 1.28 s to reach your view",
+    );
+    expect(readout.kilometersText).toBe("384,400 km");
+    expect(readout.lunarText).toBe("1 lunar distance");
     expect(readout.kilometers).toBeCloseTo(384_400, 3);
     expect(readout.lunarDistances).toBeCloseTo(1, 9);
   });
@@ -27,7 +35,10 @@ describe("cameraReadout", () => {
     expect(readout.distanceLine).toBe(
       "38.4 million km from Earth, 100 lunar distances",
     );
-    expect(readout.lightLine).toBe("light takes 2 min 8 s to reach it");
+    expect(readout.lightLine).toBe(
+      "Light from Earth takes 2 min 8 s to reach your view",
+    );
+    expect(readout.lightLine).not.toContain("reach it");
   });
 
   it("stays finite and sensible for a zero or broken distance", () => {
@@ -57,37 +68,66 @@ describe("distanceAtTrackPosition", () => {
 });
 
 describe("currentStopLabel and sliderText", () => {
-  it("names a stop when the position is at it", () => {
-    const moon = track.trackStops.find((s) => s.kind === "moon");
-    expect(moon).toBeDefined();
-    expect(currentStopLabel(track, moon!.trackPosition)).toBe("Moon");
-    expect(sliderText(track, moon!.trackPosition)).toMatch(
-      /^Moon, 384,\d{3} kilometers, 1 lunar distance$|^Moon, .* kilometers, .* lunar distances?$/,
-    );
+  const at = (kind: string) => {
+    const stop = closeTrack.trackStops.find((s) => s.kind === kind);
+    expect(stop, kind).toBeDefined();
+    return stop!.trackPosition;
+  };
+
+  it("names each stop by its display name, never Nearest or Today alone", () => {
+    expect(currentStopLabel(closeTrack, at("earth"))).toBe("Earth");
+    expect(currentStopLabel(closeTrack, at("moon"))).toBe("Moon's orbit");
+    expect(currentStopLabel(closeTrack, at("nearest"))).toBe("Closest NEO");
+    expect(currentStopLabel(closeTrack, at("today"))).toBe("All of today's NEOs");
+    for (let u = 0; u <= 1.0001; u += 0.01) {
+      expect(currentStopLabel(closeTrack, u)).not.toMatch(/^(Nearest|Today)$/);
+      expect(currentStopLabel(closeTrack, u)).not.toMatch(/\b(Nearest|Today)\b/);
+    }
   });
 
-  it("says between which two stops when the position is not at one", () => {
-    const earth = track.trackStops[0];
-    const next = track.trackStops[1];
-    const mid = (earth.trackPosition + next.trackPosition) / 2;
-    expect(currentStopLabel(track, mid)).toBe(
-      `Between ${earth.name} and ${next.name}`,
+  it("says between which two stops, in a sentence, when the position is not at one", () => {
+    // On the close-pass day the stops run Earth, Closest NEO, the Moon's orbit, Today.
+    const first = (at("earth") + at("nearest")) / 2;
+    expect(currentStopLabel(closeTrack, first)).toBe("Between Earth and the closest NEO");
+    const second = (at("nearest") + at("moon")) / 2;
+    expect(currentStopLabel(closeTrack, second)).toBe(
+      "Between the closest NEO and the Moon's orbit",
+    );
+    const last = (at("moon") + at("today")) / 2;
+    expect(currentStopLabel(closeTrack, last)).toBe(
+      "Between the Moon's orbit and all of today's NEOs",
+    );
+    // On the far day there is no Closest NEO stop: Earth, then the Moon's orbit.
+    const earth = track.trackStops.find((s) => s.kind === "earth")!;
+    const moon = track.trackStops.find((s) => s.kind === "moon")!;
+    expect(currentStopLabel(track, (earth.trackPosition + moon.trackPosition) / 2)).toBe(
+      "Between Earth and the Moon's orbit",
     );
   });
 
   it("says close to the first stop before it, and farther out than the last after it", () => {
-    const first = track.trackStops[0];
-    const last = track.trackStops[track.trackStops.length - 1];
-    if (first.trackPosition > 0.05) {
-      expect(currentStopLabel(track, 0)).toBe(`Close to ${first.name}`);
-    }
-    if (last.trackPosition < 0.95) {
-      expect(currentStopLabel(track, 1)).toBe(`Farther out than ${last.name}`);
-    }
+    // A track whose stops sit inside its ends, so both ends are off any stop.
+    const inner = {
+      ...closeTrack,
+      trackStops: closeTrack.trackStops.map((stop, i, all) => ({
+        ...stop,
+        trackPosition: 0.1 + (0.8 * i) / (all.length - 1),
+      })),
+    };
+    expect(currentStopLabel(inner, 0)).toBe("Close to Earth");
+    expect(currentStopLabel(inner, 1)).toBe("Farther out than all of today's NEOs");
   });
 
-  it("words the slider's value as stop name, kilometers, lunar distances", () => {
-    const text = sliderText(track, track.trackStops[0].trackPosition);
-    expect(text).toMatch(/^Earth, [\d,.]+ (million )?kilometers, /);
+  it("words the slider's value with the display names, kilometers and lunar distances", () => {
+    expect(sliderText(closeTrack, at("earth"))).toMatch(
+      /^Earth, [\d,.]+ (million )?kilometers, /,
+    );
+    expect(sliderText(closeTrack, at("moon"))).toMatch(
+      /^Moon's orbit, [\d,.]+ (million )?kilometers, [\d.]+ lunar distances?$/,
+    );
+    expect(sliderText(closeTrack, at("nearest"))).toMatch(/^Closest NEO, /);
+    expect(sliderText(closeTrack, at("today"))).toMatch(/^All of today's NEOs, /);
+    const mid = (at("earth") + at("nearest")) / 2;
+    expect(sliderText(closeTrack, mid)).toMatch(/^Between Earth and the closest NEO, /);
   });
 });

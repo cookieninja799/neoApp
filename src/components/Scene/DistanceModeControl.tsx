@@ -148,7 +148,7 @@ export function DistanceModeControl() {
     <fieldset
       data-testid="distance-mode-control"
       aria-describedby={hintId}
-      className="pointer-events-auto flex min-w-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-0 sm:flex-nowrap rounded-lg border border-slate-700/80 bg-slate-950/90 px-2 py-1 text-xs text-slate-100 backdrop-blur-md"
+      className="pointer-events-auto flex min-w-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-0 rounded-lg border border-slate-700/80 bg-slate-950/90 px-2 py-1 text-xs text-slate-100 backdrop-blur-md"
     >
       <legend className="sr-only">{DISTANCE_CONTROL_LABEL}</legend>
       <span aria-hidden="true" className="px-1 text-slate-300">

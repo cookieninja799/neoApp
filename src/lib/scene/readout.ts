@@ -4,15 +4,21 @@
  * Distances come from the camera's place on the track (Earth radii from
  * Earth's center); kilometers, lunar distances and light time are worked from
  * it with the space module's constants and functions, and the words are in
- * `copy.opening.ts` and `copy.ts`.
+ * `copy.opening.ts` and `copy.ts`. A stop is named by its kind's display name
+ * ("Closest NEO", "All of today's NEOs"), never by the track's internal name.
  */
-import { lightTravelTimeLine } from "@/lib/scene/copy";
+import { formatDuration } from "@/lib/scene/copy";
 import {
   beyondLabel,
   betweenLabel,
   closerThanLabel,
   distanceFromEarthLine,
+  kilometersAmount,
+  lightFromEarthLine,
+  lunarDistancesAmount,
   sliderValueText,
+  stopDisplayName,
+  stopInSentence,
 } from "@/lib/scene/copy.opening";
 import {
   EARTH_RADIUS_KM,
@@ -29,6 +35,10 @@ export interface CameraReadout {
   readonly lunarDistances: number;
   readonly lightSeconds: number;
   readonly distanceLine: string;
+  /** The big number's two parts: "17,520 km" and "0.05 lunar distances". */
+  readonly kilometersText: string;
+  readonly lunarText: string;
+  /** "Light from Earth takes 0.06 s to reach your view". */
   readonly lightLine: string;
 }
 
@@ -51,24 +61,28 @@ export function cameraReadout(distanceEarthRadii: number): CameraReadout {
     lunarDistances,
     lightSeconds,
     distanceLine: distanceFromEarthLine(kilometers, lunarDistances),
-    lightLine: lightTravelTimeLine(lightSeconds),
+    kilometersText: kilometersAmount(kilometers),
+    lunarText: lunarDistancesAmount(lunarDistances),
+    lightLine: lightFromEarthLine(formatDuration(lightSeconds)),
   };
 }
 
-/** The stop's name when the camera is at one; otherwise where it is between. */
+/** The stop's display name when the camera is at one; otherwise where it is between. */
 export function currentStopLabel(track: CameraTrack, u: number): string {
   const stops = track.trackStops;
   if (stops.length === 0) return "";
   const at = stops.find(
     (stop) => Math.abs(stop.trackPosition - u) <= AT_STOP_TOLERANCE,
   );
-  if (at) return at.name;
+  if (at) return stopDisplayName(at.kind);
 
   const before = [...stops].reverse().find((stop) => stop.trackPosition < u);
   const after = stops.find((stop) => stop.trackPosition > u);
-  if (before && after) return betweenLabel(before.name, after.name);
-  if (after) return closerThanLabel(after.name);
-  return beyondLabel(stops[stops.length - 1].name);
+  if (before && after) {
+    return betweenLabel(stopInSentence(before.kind), stopInSentence(after.kind));
+  }
+  if (after) return closerThanLabel(stopInSentence(after.kind));
+  return beyondLabel(stopInSentence(stops[stops.length - 1].kind));
 }
 
 /** The slider's spoken value: stop name, kilometers, lunar distances. */

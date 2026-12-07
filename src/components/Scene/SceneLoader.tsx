@@ -7,13 +7,13 @@ import NeoPanel from "@/components/NeoPanel";
 import { formatSceneOverlay } from "@/lib/neo/overlay";
 import type { Neo, NeoDay, NeoDayResult } from "@/lib/neo/types";
 import { registerNeos } from "@/lib/scene/neoViewControl";
+import type { ClosestNeo } from "@/lib/scene/sceneState";
 import {
   reportSceneError,
   useSceneAvailability,
   type SceneAvailability,
 } from "./sceneAvailability";
 import SceneHud from "./SceneHud";
-import SceneLegend from "./SceneLegend";
 
 const WEBGL_UNAVAILABLE_SENTENCE =
   "The 3D Scene is not shown because WebGL is not available in this browser.";
@@ -151,6 +151,16 @@ function SceneView({
     [day.neos]
   );
 
+  // The readout's "Closest today" opens that NEO's panel: the Scene state names
+  // it (NASA's name), so it is found among the day's NEOs by that name.
+  const handleSelectClosest = useCallback(
+    (closest: ClosestNeo) => {
+      const neo = day.neos.find((item) => item.name === closest.name);
+      if (neo) handleSelectNeoFromScene(neo);
+    },
+    [day.neos, handleSelectNeoFromScene]
+  );
+
   const handleClosePanel = useCallback(() => {
     setSelectedNeo(null);
   }, []);
@@ -265,7 +275,7 @@ function SceneView({
       {/* Top overlay: Title, date, stored-day notice (left), accessible list trigger (right), and empty-day sentence below */}
       <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-col gap-2 sm:inset-x-4 sm:top-4">
         <header className="flex items-start justify-between gap-2">
-          <div className="pointer-events-auto max-w-[min(24rem,calc(100vw-10.5rem))] rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-2 backdrop-blur-md sm:max-w-md sm:px-4 sm:py-2.5">
+          <div data-title-card="" className="pointer-events-auto max-w-[min(24rem,calc(100vw-10.5rem))] rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-2 backdrop-blur-md sm:max-w-md sm:px-4 sm:py-2.5">
             <h1 className="text-base font-semibold leading-tight tracking-tight text-slate-50 sm:text-lg">
               {overlay.title}
             </h1>
@@ -364,8 +374,11 @@ function SceneView({
         />
       )}
 
-      <SceneHud escapeEnabled={!listOpen && !selectedNeo} />
-      <SceneLegend />
+      <SceneHud
+        escapeEnabled={!listOpen && !selectedNeo}
+        sidePanelOpen={listOpen || selectedNeo !== null}
+        onSelectClosest={handleSelectClosest}
+      />
     </main>
   );
 }

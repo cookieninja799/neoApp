@@ -67,3 +67,51 @@ describe("SceneLegend", () => {
     }
   });
 });
+
+describe("SceneLegend's phone fold (ticket 16)", () => {
+  const keyButton = (html: string) =>
+    html.match(/<button[^>]*data-testid="legend-key"[^>]*>/)?.[0] ?? null;
+  const renderPhone = (initialKeyOpen = false) =>
+    renderToStaticMarkup(
+      <SceneLegend phone initialKeyOpen={initialKeyOpen} />,
+    ).replaceAll("&#x27;", "'");
+
+  it("on a phone, shows the first line and a Key button, folded", () => {
+    const html = renderPhone();
+    expect(html).toContain(TRUE_LEGEND);
+    const key = keyButton(html);
+    expect(key).not.toBeNull();
+    expect(key).toContain('type="button"');
+    expect(key).toContain('aria-expanded="false"');
+    expect(html).toContain(">Key<");
+    expect(html).not.toContain(TRAILS_LEGEND);
+    expect(html).not.toContain(MOON_ORBIT_LABEL);
+    expect(html).not.toContain(TERMS.potentiallyHazardous.label);
+  });
+
+  it("on a phone, the Key open shows the other lines and sets aria-expanded true", () => {
+    const html = renderPhone(true);
+    expect(keyButton(html)).toContain('aria-expanded="true"');
+    expect(html).toContain(TRUE_LEGEND);
+    expect(html).toContain(TRAILS_LEGEND);
+    expect(html).toContain(MOON_ORBIT_LABEL);
+    expect(html).toContain(TERMS.potentiallyHazardous.label);
+  });
+
+  it("on desktop shows every line and no Key button", () => {
+    const html = renderToStaticMarkup(<SceneLegend phone={false} />).replaceAll(
+      "&#x27;",
+      "'",
+    );
+    expect(keyButton(html)).toBeNull();
+    expect(html).not.toContain(">Key<");
+    for (const line of [
+      TRUE_LEGEND,
+      TRAILS_LEGEND,
+      MOON_ORBIT_LABEL,
+      TERMS.potentiallyHazardous.label,
+    ]) {
+      expect(html).toContain(line);
+    }
+  });
+});
