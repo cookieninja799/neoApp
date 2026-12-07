@@ -57,4 +57,11 @@ Interventions: staffing 1 · guidance 1 · product 2 · reserved 0 · counted ye
 
 Finish line at the start of this session: clean streak 0 of 5; regression count 6 sessions. This session makes it 7. Class: pane housekeeping (stale panes left for the user to notice).
 
+**Update, 22:26 EST by `date`:**
+
+- The retro is on `master`: [wiki/retro-2026-12-06-twelfth-cos-session.md](../wiki/retro-2026-12-06-twelfth-cos-session.md) (`2598108`). Its count matches the line above. It found two own-push wakes of the `master` watch, not three, and names this session's transcript as `ce00731d-0c3b-40de-bb71-91d4e5508cf6.jsonl`.
+- The user, about 22:24: "yes file the ticket for the neo view drag. this is part of what i mean when i said some of this feels like a minor regression from the prototype. maybe we should write another ticket to take a second look at this topic". Filed at `2a7753c` by a subagent: connected-system 20 (a drag at a NEO view orbits the rock; M, blocked by 17; the wheel there zooms within limits, decided without the user, alternatives in the ticket) and 21 (an audit of what the build lost from the prototype; Researcher, M, no blocker, best after 14 to 17). To do 3 is done.
+- The user, about 22:25, when told the retro questioned the landing read: "yeah land 14 and 17 thats what i meant it a good stopping point after those yes". The judgment call above is confirmed; the session stops after 14 and 17.
+- 14 and 17 had not landed at 22:25 (`master` at `2a7753c`).
+
 DONE chief-of-staff 2026-12-06l: 18 landed and pulled into the dev build, 14 and 17 covered for landing and still in review or building, the lane rule written, the clutter screenshot filed under ticket 16.
