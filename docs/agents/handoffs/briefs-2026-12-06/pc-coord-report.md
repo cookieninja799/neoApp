@@ -2,6 +2,14 @@
 
 Written about 20:15 EST. Brief: [coordinate-pc-evening.md](coordinate-pc-evening.md), with its 19:20 update (the user's yes to land 04 and start the next wave).
 
+## Update, 20:20 EST: the user's yes for 05, 08 and 09 (relayed by the chief of staff)
+
+- **05 landed** at `7d87250` and recorded (RUNS.md, status, trust-ladder 6 to 7, pane `cs05` closed, worktree and branch removed). Baseline run first: all six new test files failed on `master`.
+- **08 next**: `cs08` was sent `update-cs08.md` (rebase onto master, `./wf check`, a quick browser look). When its done line shows: run the baseline for 08's new tests (`src/lib/scene/sky.test.ts`, `toneCompensation.test.ts`; copy them from the branch as `/tmp/claude-1000/s/013076575742/scratchpad/baseline05.sh` does for 05), `./wf push`, `./wf land connected-system-08`, then the record as for 05 (ticket status is set by the builder to "not merged": change it to landed; spec row; RUNS.md; trust-ladder; close `wK:p1P`; remove `../neoApp-connected-system-08` and the branch after `git cherry`).
+- **09 after 08**: same, through `cs09` (`wK:p1Q`, worktree `../neoApp-connected-system-09`); write `update-cs09.md` like `update-cs08.md`.
+- **Then** briefs for 06, 07 and 10 (template `docs/agents/roles/briefs/builder.md`; model on `build-cs05.md`), Claude Sonnet builders via `./wf dispatch builder csNN <brief> --cwd <new worktree of master> --model sonnet --lane X`, agy Hydrogen reviews as for the others (`--worktree`, then `--resume ... --model gemini-4-hydrogen-medium` when `unconfirmed`). Their landings wait for the user.
+- Not yet done as of this line: 08 and 09 landings, the 06/07/10 briefs and dispatch.
+
 ## Done
 
 - **Ticket 04 landed** on `master` at `0c95dac` (rebased by the builder, then by `./wf land`; `./wf check` green, 203 tests). The record is written: RUNS.md entry with Models line, ticket status and Comments, spec table row (the builder set it), trust-ladder tally (builder `sonnet`, both `hydrogen-medium` review rows, 5 to 6), panes `cs04`, `cs04-spec`, `cs04-std` closed, three worktrees and branches removed (`connected-system-04` needed `-D` because the land rebased it; `git cherry` showed both commits patch-equivalent on `master`). Baseline run: the new tests fail on `master`. Runtime-check screenshots, `rc.mjs` and a README are in `docs/plans/connected-system/runtime-checks/2026-12-06-ticket-04/`. I looked at `desktop-close.png` and `phone-far.png`: 4 of 4 fixture NEOs in frame, Earth a labeled pip.
