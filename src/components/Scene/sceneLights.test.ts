@@ -4,6 +4,7 @@ import {
   NEO_VIEW_LIGHT_RIG,
   OVERVIEW_LIGHT_RIG,
   blendLightRig,
+  neoViewKeyPosition,
   stepLightBlend,
 } from "./sceneLights";
 
@@ -23,7 +24,7 @@ describe("blendLightRig", () => {
     expect(rig.hemisphere.intensity).toBe(0);
     expect(rig.key.intensity).toBeCloseTo(3.6, 4);
     expect(rig.key.position).toEqual(SUN_DIRECTION);
-    expect(rig.fill.intensity).toBeCloseTo(0.65, 4);
+    expect(rig.fill.intensity).toBeCloseTo(0.25, 4);
     // Fill comes from behind the sun (opposite side).
     const dot =
       rig.fill.position[0] * SUN_DIRECTION[0] +
@@ -73,5 +74,23 @@ describe("stepLightBlend", () => {
   it("cuts immediately under reduced motion", () => {
     expect(stepLightBlend(0, 1, 0.016, 1.4, true)).toBe(1);
     expect(stepLightBlend(1, 0, 0.016, 1.4, true)).toBe(0);
+  });
+});
+
+describe("neoViewKeyPosition", () => {
+  it("keeps SUN_DIRECTION when it already lights the camera-facing side", () => {
+    // Camera looking toward -Z means toCamera is +Z, well aligned with SUN_DIRECTION [16, 12, 26].
+    const pos = neoViewKeyPosition([0, 0, -1], [1, 0, 0], [0, 1, 0]);
+    expect(pos).toEqual(SUN_DIRECTION);
+  });
+
+  it("rotates the key forward to a 3/4 grazing angle when the rock is backlit", () => {
+    // Camera looking toward +Z puts SUN_DIRECTION behind the rock.
+    const pos = neoViewKeyPosition([0, 0, 1], [-1, 0, 0], [0, 1, 0]);
+    const len = Math.hypot(pos[0], pos[1], pos[2]);
+    // toCamera is [0, 0, -1]; dot(L, toCamera) should be ~0.58 (3/4 front-side angle, not flat).
+    const dotToCam = -pos[2] / len;
+    expect(dotToCam).toBeGreaterThan(0.45);
+    expect(dotToCam).toBeLessThan(0.75);
   });
 });

@@ -83,11 +83,11 @@ export const OVERVIEW_LIGHT_RIG: LightRig = {
   },
 };
 
-/** NEO-view rig: hard sunlight from SUN_DIRECTION, dim bounce, angled cool-neutral rear fill. */
+/** NEO-view rig: hard sunlight from SUN_DIRECTION, dim cool bounce, faint rear fill. */
 export const NEO_VIEW_LIGHT_RIG: LightRig = {
   ambient: {
     intensity: NEO_VIEW_AMBIENT_LIGHT_INTENSITY,
-    color: hexToRgb("#9eb8d8"),
+    color: hexToRgb("#8fa8c8"),
   },
   hemisphere: {
     intensity: NEO_VIEW_HEMISPHERE_LIGHT_INTENSITY,
@@ -101,10 +101,50 @@ export const NEO_VIEW_LIGHT_RIG: LightRig = {
   },
   fill: {
     intensity: NEO_VIEW_FILL_LIGHT_INTENSITY,
-    color: hexToRgb("#c8dcf2"),
-    position: [-24, 14, -4],
+    color: hexToRgb("#6e95c4"),
+    position: [-SUN_DIRECTION[0], -SUN_DIRECTION[1], -SUN_DIRECTION[2]],
   },
 };
+
+/**
+ * Pure helper for the NEO-view key light position relative to the camera.
+ * Keeps SUN_DIRECTION unchanged when it already illuminates the visible face
+ * (dot(sunDir, toCamera) >= 0.45). When the camera stands on the eclipsed night
+ * side of a NEO (where SUN_DIRECTION would turn the rock into a dark silhouette),
+ * rotates the key direction forward to a 3/4 side-lit angle while preserving a
+ * strong day side and a dark shadow side.
+ */
+export function neoViewKeyPosition(
+  cameraForward: Vec3Tuple,
+  cameraRight: Vec3Tuple,
+  cameraUp: Vec3Tuple,
+  sunPos: Vec3Tuple = SUN_DIRECTION,
+): Vec3Tuple {
+  const sunLen = Math.hypot(sunPos[0], sunPos[1], sunPos[2]) || 1;
+  const sx = sunPos[0] / sunLen;
+  const sy = sunPos[1] / sunLen;
+  const sz = sunPos[2] / sunLen;
+
+  // Direction from rock toward camera is -cameraForward.
+  const toCamX = -cameraForward[0];
+  const toCamY = -cameraForward[1];
+  const toCamZ = -cameraForward[2];
+  const dotCam = sx * toCamX + sy * toCamY + sz * toCamZ;
+
+  if (dotCam >= 0.45) {
+    return sunPos;
+  }
+
+  // Keep the sun on the same horizontal side (right vs left) as SUN_DIRECTION,
+  // lifted to a 3/4 grazing angle so craters and ridges read clearly with a dark shadow side.
+  const dotRight = sx * cameraRight[0] + sy * cameraRight[1] + sz * cameraRight[2];
+  const sideSign = dotRight < -0.05 ? -1 : 1;
+  const lx = 0.58 * toCamX + 0.68 * sideSign * cameraRight[0] + 0.45 * cameraUp[0];
+  const ly = 0.58 * toCamY + 0.68 * sideSign * cameraRight[1] + 0.45 * cameraUp[1];
+  const lz = 0.58 * toCamZ + 0.68 * sideSign * cameraRight[2] + 0.45 * cameraUp[2];
+  const lLen = Math.hypot(lx, ly, lz) || 1;
+  return [(lx / lLen) * sunLen, (ly / lLen) * sunLen, (lz / lLen) * sunLen];
+}
 
 /**
  * Blend between the overview rig (t = 0) and the NEO-view rig (t = 1).

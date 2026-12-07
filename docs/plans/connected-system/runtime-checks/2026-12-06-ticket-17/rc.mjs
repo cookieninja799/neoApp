@@ -92,6 +92,78 @@ async function ensureTrueDistances(page) {
   }
 }
 
+async function measureRockLuminance(page, neoId, pngPath) {
+  const box = await page.evaluate((id) => {
+    const s = window.__scene?.get();
+    const body = s?.scene.getObjectByName('neo-body-' + id);
+    if (!body || !s) return null;
+    const pos = body.geometry.attributes.position;
+    const v = s.camera.position.clone();
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    body.updateMatrixWorld(true);
+    s.camera.updateMatrixWorld(true);
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(body.matrixWorld).project(s.camera);
+      minX = Math.min(minX, v.x);
+      maxX = Math.max(maxX, v.x);
+      minY = Math.min(minY, v.y);
+      maxY = Math.max(maxY, v.y);
+    }
+    const w = s.size.width;
+    const h = s.size.height;
+    return {
+      x0: Math.max(0, Math.floor(((minX + 1) / 2) * w)),
+      x1: Math.min(w, Math.ceil(((maxX + 1) / 2) * w)),
+      y0: Math.max(0, Math.floor(((1 - maxY) / 2) * h)),
+      y1: Math.min(h, Math.ceil(((1 - minY) / 2) * h)),
+    };
+  }, neoId);
+  if (!box) return null;
+  const b64 = fs.readFileSync(pngPath).toString('base64');
+  return page.evaluate(
+    async ({ dataUrl, rect }) => {
+      const img = new Image();
+      img.src = dataUrl;
+      await img.decode();
+      const scaleX = img.width / window.innerWidth;
+      const scaleY = img.height / window.innerHeight;
+      const c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const x0 = Math.max(0, Math.floor(rect.x0 * scaleX));
+      const y0 = Math.max(0, Math.floor(rect.y0 * scaleY));
+      const w = Math.max(1, Math.min(img.width - x0, Math.ceil((rect.x1 - rect.x0) * scaleX)));
+      const h = Math.max(1, Math.min(img.height - y0, Math.ceil((rect.y1 - rect.y0) * scaleY)));
+      const data = ctx.getImageData(x0, y0, w, h).data;
+      const lums = [];
+      let sumR = 0, sumB = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        // Background space is ~#050814 (lum ~8); count pixels belonging to the rock.
+        if (lum > 18) {
+          lums.push(lum);
+          sumR += r;
+          sumB += b;
+        }
+      }
+      if (lums.length === 0) return { pixels: 0, medianLum: 0, p90Lum: 0, warmth: 0 };
+      lums.sort((a, b) => a - b);
+      const median = lums[Math.floor(lums.length / 2)];
+      const p90 = lums[Math.floor(lums.length * 0.9)];
+      return {
+        pixels: lums.length,
+        medianLum: Number(median.toFixed(1)),
+        p90Lum: Number(p90.toFixed(1)),
+        warmth: Number(((sumR - sumB) / lums.length).toFixed(1)),
+      };
+    },
+    { dataUrl: 'data:image/png;base64,' + b64, rect: box },
+  );
+}
+
 const scenarios = {
   async neo(browser) {
     // Capture Earth opening frame on desktop once for lit-side reference.
@@ -111,16 +183,34 @@ const scenarios = {
         // Nearest NEO
         await page.selectOption('[data-testid="neo-picker"]', FIRST[fixture]);
         await page.waitForTimeout(3800);
-        await page.screenshot({ path: `${OUT}/${vw}-${fixture}-nearest.png` });
-        log(vw, fixture, 'nearest lights:', JSON.stringify(await readLights(page)));
+        const nearPath = `${OUT}/${vw}-${fixture}-nearest.png`;
+        await page.screenshot({ path: nearPath });
+        log(
+          vw,
+          fixture,
+          'nearest:',
+          JSON.stringify({
+            lights: await readLights(page),
+            lum: await measureRockLuminance(page, FIRST[fixture], nearPath),
+          }),
+        );
 
         // Potentially hazardous NEO
         await page.keyboard.press('Escape');
         await page.waitForTimeout(2500);
         await page.selectOption('[data-testid="neo-picker"]', HAZ[fixture]);
         await page.waitForTimeout(3800);
-        await page.screenshot({ path: `${OUT}/${vw}-${fixture}-hazardous.png` });
-        log(vw, fixture, 'hazardous errors:', JSON.stringify(errors));
+        const hazPath = `${OUT}/${vw}-${fixture}-hazardous.png`;
+        await page.screenshot({ path: hazPath });
+        log(
+          vw,
+          fixture,
+          'hazardous:',
+          JSON.stringify({
+            lum: await measureRockLuminance(page, HAZ[fixture], hazPath),
+            errors,
+          }),
+        );
         await ctx.close();
       }
     }
@@ -159,33 +249,37 @@ const scenarios = {
         });
         log(vw, fixture, 'ruler-mid:', JSON.stringify(midInfo));
 
-        // Real Today stop frame: click the real Today stop button (via DOM click on phone where
-        // the legend footer overlaps the stop row), nudge slider back slightly so Play doesn't
-        // reset to Earth, run at 20x right at Today's distance, then pause with pulse engaged
+        // Real Today stop frame: click Today (NO ArrowLeft; slider at 1000/1000; readout says Today).
         await page.evaluate(() => {
           const btn = document.querySelector('[data-testid="stop-today"]');
           if (btn instanceof HTMLElement) btn.click();
         });
         await page.waitForTimeout(2200);
-        const slider = page.locator('[data-testid="track-slider"]');
-        await slider.focus();
-        const stepsBack = fixture === 'close' ? 40 : 15;
-        for (let k = 0; k < stepsBack; k++) {
-          await page.keyboard.press('ArrowLeft');
-        }
-        await page.waitForTimeout(300);
-        await page.locator('[data-testid="ruler-play"]').click();
-        await page.waitForTimeout(fixture === 'close' ? 100 : 350);
-        await page.locator('[data-testid="ruler-play"]').click(); // pause with pulse still engaged
-        await page.waitForTimeout(200);
         await page.screenshot({ path: `${OUT}/${vw}-${fixture}-ruler-today.png` });
         const todayInfo = await page.evaluate(() => {
           const s = window.__scene?.get();
           const p = s?.scene.getObjectByName('ruler-pulse');
           const r = document.querySelector('[data-testid="track-readout-distance"]')?.textContent?.trim();
-          return { pulse: p ? { visible: p.visible, scale: Number(p.scale.x.toFixed(1)) } : null, readout: r };
+          const sliderVal = document.querySelector('[data-testid="track-slider"]')?.value;
+          return {
+            sliderVal,
+            pulse: p ? { visible: p.visible, scale: Number(p.scale.x.toFixed(1)) } : null,
+            readout: r,
+          };
         });
-        log(vw, fixture, 'ruler-today:', JSON.stringify(todayInfo), 'errors:', JSON.stringify(errors));
+        // Verify what happens when Play is clicked at Today (rulerController resets trackPosition to 0).
+        await page.locator('[data-testid="ruler-play"]').click();
+        await page.waitForTimeout(150);
+        const afterPlayAtToday = await page.evaluate(() => ({
+          sliderVal: document.querySelector('[data-testid="track-slider"]')?.value,
+          readout: document.querySelector('[data-testid="track-readout-distance"]')?.textContent?.trim(),
+        }));
+        log(
+          vw,
+          fixture,
+          'ruler-today:',
+          JSON.stringify({ atToday: todayInfo, afterPlayAtToday, errors }),
+        );
         await ctx.close();
       }
     }
