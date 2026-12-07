@@ -4,6 +4,16 @@ You are a Coordinator in a Herdr pane on the user's main PC, on Claude Sonnet at
 
 Label your pane first: `herdr pane rename "$HERDR_PANE_ID" "pc-coord2 (sonnet, supervised)"`.
 
+## Update, after 21:05 EST: a fresh start in the same pane, and how to keep your context small
+
+The first session on this brief landed 10 and 07 and then stopped at its done line about eight minutes in, its context full from reading. The pane was cleared and you are a fresh session in it, still named `pc-coord2`. This section overrides "Read first" and the reading in "The job" where they differ.
+
+- **Your state to start from** is the hand-over at the top of `docs/agents/handoffs/briefs-2026-12-06/pc-coord2-report.md`, not `pc-coord-report.md`. Read that hand-over, `docs/agents/roles/coordinator.md` and this brief. Open another document only for the section you need at the step you are on (the landing recipe is in `pc-coord-report.md` under "Per-ticket landing recipe"; search for it, do not read the file through).
+- **Delegate every heavy read to a subagent of your own** (`Agent` with `model: "haiku"` or `"sonnet"`, one narrow question each, an answer of a few lines): reading a pane, reading a findings file for blocking findings, looking at screenshots, checking a baseline's output, reading RUNS.md to write the next entry. Keep in your own context only the verdicts. Landing commands, dispatches, commits and prompts to builders stay yours.
+- **Covered for landing now:** 06, 12, chores 01 and 13 (the user: "yes land 13 when reviews pass"), each on the conditions below. 10 and 07 are landed. 14, 15, 16 and 17 stop at ready to land.
+- **Rungs:** the user said "leave the rung alone": tally only, no promotion proposal.
+- Stop and hand over at about 150k tokens as before; with the reads delegated that should be several landings away.
+
 ## Read first
 
 - `AGENTS.md`, `docs/agents/roles/README.md`, `docs/agents/roles/coordinator.md`, `docs/agents/workflow.md`, `docs/agents/herdr.md`, `docs/agents/merge-danger.md`, and this machine's section of `docs/agents/environments.md`. Run `./wf preflight` and `./wf pull`.
