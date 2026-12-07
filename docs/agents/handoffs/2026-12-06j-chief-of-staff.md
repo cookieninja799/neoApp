@@ -50,6 +50,12 @@ Interventions: staffing 3 · guidance 0 · product 2 · reserved 1 · counted ye
 - Product (named for the retro): "yes to 16 phone only"; "yes write the follow-up ticket".
 - Times are in the retro, from the transcript. The user was asked "any staffing or token calls I missed?" in the message that announced this handoff; an answer, if any, is added below.
 
+**Update, about 21:25 EST:**
+
+- Workflow-tooling 17 (memory, load and quota calls) is on `master` at `de078b6`, `needs-info`. Its question was put to the user at about 21:22 and not answered: may a chief of staff move builds to the next builder row on a quota pause by itself, writing the pause down with an end, and ask only when no row has usage left or the pause would run past a day? Recommended: yes.
+- The user asked at about 21:24: "can you send a research agent to study this portfolio site so we can bring in inspiration on how to manage visual clutter? https://tora-apps.pages.dev/". A Sonnet researcher subagent of this session was started on it, to write `docs/research/2026-12-06-tora-apps-visual-clutter.md` (or where the researcher card says) with candidate changes mapped to tickets 14, 16 and 18. If no such file is on `master`, it did not finish: start it again. When it is there, relay its ranked candidates to the user; none is decided.
+- Product, added to the count: the research request (product 3).
+
 Finish line at the start of this session, counted by a subagent from the nine handoffs: clean streak 0 of 5 (the fifth session was the last with no staffing call); regression count 4 sessions (sixth to ninth). This session makes it 5.
 
 DONE chief-of-staff 2026-12-06j: 10 and 07 landed, the yeses for 12, chores 01 and 13 relayed, tickets 16 answered and 18 filed, the main PC coordinator replaced and restarted with a smaller brief.
