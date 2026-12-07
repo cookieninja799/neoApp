@@ -1,5 +1,9 @@
+"use client";
+
 import { MOON_ORBIT_LABEL } from "@/lib/neo/overlay";
-import { TRUE_LEGEND } from "@/lib/scene/copy";
+import { legendLineFor } from "@/lib/scene/copy.mode";
+import { effectiveLayout } from "@/lib/scene/compressedFit";
+import { useSceneState } from "@/lib/scene/useSceneState";
 import { TRAILS_LEGEND } from "@/lib/scene/copy.trails";
 import { TERMS } from "@/lib/terms";
 
@@ -17,8 +21,18 @@ function TagBadge({ tag }: { tag: "NASA" | "drawn" }) {
   );
 }
 
-/** Always-visible bottom legend. Ticket 10 changes the wording by mode. */
-export default function SceneLegend() {
+/**
+ * Always-visible bottom legend. The distance line says which layout is on
+ * screen: compressed whenever the picture is not fully true (`layout` is for
+ * tests; the Scene reads it from the shared state).
+ */
+export default function SceneLegend({ layout }: { layout?: number } = {}) {
+  const { track, trackPosition, distanceMode, neoViewTarget } = useSceneState();
+  const shown =
+    layout ??
+    (track
+      ? effectiveLayout(track, trackPosition, distanceMode, neoViewTarget)
+      : 0);
   return (
     <footer className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex justify-center sm:inset-x-4 sm:bottom-4">
       <aside
@@ -27,7 +41,7 @@ export default function SceneLegend() {
         className="pointer-events-auto max-w-4xl rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-2 text-xs text-slate-100 backdrop-blur-md sm:px-4 sm:py-2.5"
       >
         <p className="leading-snug text-slate-100">
-          <span>{TRUE_LEGEND}</span>
+          <span>{legendLineFor(shown)}</span>
           <TagBadge tag="drawn" />
         </p>
         <p className="mt-1 leading-snug text-slate-200">

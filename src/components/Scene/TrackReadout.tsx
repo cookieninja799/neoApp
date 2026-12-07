@@ -9,6 +9,11 @@ import {
   SLIDER_LABEL,
   STOPS_GROUP_LABEL,
 } from "@/lib/scene/copy.opening";
+import { effectiveLayout } from "@/lib/scene/compressedFit";
+import {
+  COMPRESSED_READOUT_LINE,
+  isCompressedShown,
+} from "@/lib/scene/copy.mode";
 import { captionAt } from "@/lib/scene/opening";
 import {
   cameraReadout,
@@ -37,9 +42,22 @@ function NasaTag() {
  * while the opening pull-back runs.
  */
 export function TrackReadout() {
-  const { track, trackPosition, closestNeo, pullbackActive } = useSceneState();
+  const {
+    track,
+    trackPosition,
+    closestNeo,
+    pullbackActive,
+    distanceMode,
+    neoViewTarget,
+  } = useSceneState();
   const hintId = useId();
   if (!track) return null;
+
+  // In the compressed view a camera distance would be read off a picture that
+  // is not to scale: the line says "compressed" and names the rings instead.
+  const compressed = isCompressedShown(
+    effectiveLayout(track, trackPosition, distanceMode, neoViewTarget),
+  );
 
   const readout = cameraReadout(distanceAtTrackPosition(track, trackPosition));
   const stopLabel = currentStopLabel(track, trackPosition);
@@ -85,12 +103,20 @@ export function TrackReadout() {
         <span aria-hidden="true" className="px-1.5 text-slate-400">
           ·
         </span>
-        <span>{readout.distanceLine}</span>
-        <span className="sr-only">; </span>
-        <span aria-hidden="true" className="px-1.5 text-slate-400">
-          ·
-        </span>
-        <span>{readout.lightLine}</span>
+        {compressed ? (
+          <span data-testid="track-readout-compressed">
+            {COMPRESSED_READOUT_LINE}
+          </span>
+        ) : (
+          <>
+            <span>{readout.distanceLine}</span>
+            <span className="sr-only">; </span>
+            <span aria-hidden="true" className="px-1.5 text-slate-400">
+              ·
+            </span>
+            <span>{readout.lightLine}</span>
+          </>
+        )}
       </p>
 
       <div className="relative mt-2 px-2">
@@ -108,7 +134,11 @@ export function TrackReadout() {
           data-testid="track-slider"
           aria-label={SLIDER_LABEL}
           aria-describedby={hintId}
-          aria-valuetext={sliderText(track, trackPosition)}
+          aria-valuetext={
+            compressed
+              ? `${stopLabel}, ${COMPRESSED_READOUT_LINE}`
+              : sliderText(track, trackPosition)
+          }
           min={0}
           max={SLIDER_STEPS}
           step={1}

@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import SceneLegend from "@/components/Scene/SceneLegend";
 import { MOON_ORBIT_LABEL } from "@/lib/neo/overlay";
-import { TRUE_LEGEND } from "@/lib/scene/copy";
+import { COMPRESSED_LEGEND, TRUE_LEGEND } from "@/lib/scene/copy";
 import { TRAILS_LEGEND } from "@/lib/scene/copy.trails";
 import { TERMS } from "@/lib/terms";
 
@@ -23,6 +23,26 @@ describe("SceneLegend", () => {
     expect(html).toContain(TRUE_LEGEND);
     const afterLine = html.slice(html.indexOf(TRUE_LEGEND) + TRUE_LEGEND.length);
     expect(afterLine.slice(0, 400)).toContain(">drawn<");
+  });
+
+  it("says distances are compressed, tagged drawn, and not true proportion, when the picture is compressed", () => {
+    const html = renderToStaticMarkup(<SceneLegend layout={1} />).replaceAll(
+      "&#x27;",
+      "'",
+    );
+    expect(html).toContain(COMPRESSED_LEGEND);
+    expect(html).not.toContain(TRUE_LEGEND);
+    const afterLine = html.slice(
+      html.indexOf(COMPRESSED_LEGEND) + COMPRESSED_LEGEND.length,
+    );
+    expect(afterLine.slice(0, 400)).toContain(">drawn<");
+    // The trails line from ticket 09 stays in both modes.
+    expect(html).toContain(TRAILS_LEGEND);
+  });
+
+  it("labels a half-way picture compressed too", () => {
+    const html = renderToStaticMarkup(<SceneLegend layout={0.4} />);
+    expect(html).toContain(COMPRESSED_LEGEND);
   });
 
   it("keeps the Moon's orbit and Potentially hazardous entries", () => {

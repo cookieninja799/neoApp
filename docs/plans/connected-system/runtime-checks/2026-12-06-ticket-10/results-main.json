@@ -1,0 +1,633 @@
+{
+  "desktop-far": {
+    "default": "true",
+    "true": {
+      "dist": 22443.182053848614,
+      "earthPx": 0.08605601679751455,
+      "earthShare": 0.00010757002099689319,
+      "W": 1280,
+      "H": 800,
+      "neos": [
+        {
+          "name": "neo-fx-far-1",
+          "dist": 6310.531470726731
+        },
+        {
+          "name": "neo-fx-far-2",
+          "dist": 6332.8557526291015
+        },
+        {
+          "name": "neo-fx-far-3",
+          "dist": 6475.851828598336
+        },
+        {
+          "name": "neo-fx-far-4",
+          "dist": 7468.377334798305
+        }
+      ],
+      "ringRadius": 60.33589553833008,
+      "onScreen": [
+        {
+          "name": "neo-fx-far-1",
+          "x": 907.478508642576,
+          "y": 491.5565866307418,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-far-2",
+          "x": 365.9458334721113,
+          "y": 378.2855591440281,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-far-3",
+          "x": 826.8536783702792,
+          "y": 308.7285594766696,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-far-4",
+          "x": 849.9932193727465,
+          "y": 291.857585565618,
+          "behind": false
+        }
+      ],
+      "shotEarthPx": 8,
+      "shotShare": 0.01,
+      "ui": {
+        "legend": "Distances in true proportion; markers drawn larger than true sizeDRAWN\n\nTrails are drawn behind each rock; a trail's length is stretched so it can be seenDRAWN\n\nMoon's orbit, to scale of nothing else\nDRAWN\nPotentially hazardous\nNASA",
+        "readout": "Today\n:\n·143 million km from Earth, 372 lunar distances\n;\n·light takes 7 min 57 s to reach it",
+        "compressedReadout": false,
+        "sliderText": "Today, 143 million kilometers, 372 lunar distances",
+        "trueChecked": true,
+        "compressedChecked": false
+      }
+    },
+    "compressed": {
+      "dist": 15.121935542793393,
+      "earthPx": 127.99999999999999,
+      "earthShare": 0.15999999999999998,
+      "W": 1280,
+      "H": 800,
+      "neos": [
+        {
+          "name": "neo-fx-far-1",
+          "dist": 8.127459582500704
+        },
+        {
+          "name": "neo-fx-far-2",
+          "dist": 8.128092876043413
+        },
+        {
+          "name": "neo-fx-far-3",
+          "dist": 8.132083692803464
+        },
+        {
+          "name": "neo-fx-far-4",
+          "dist": 8.157032395505666
+        }
+      ],
+      "ringRadius": 5.9999896120057725,
+      "onScreen": [
+        {
+          "name": "neo-fx-far-1",
+          "x": 1187.999796793993,
+          "y": 587.5776529614303,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-far-2",
+          "x": 27.2702320361833,
+          "y": 351.4508957272511,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-far-3",
+          "x": 953.242340917965,
+          "y": 246.99214948379452,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-far-4",
+          "x": 952.2436187575643,
+          "y": 239.20062311995753,
+          "behind": false
+        }
+      ],
+      "shotEarthPx": 134,
+      "shotShare": 0.1675,
+      "ui": {
+        "legend": "Distances compressedDRAWN\n\nTrails are drawn behind each rock; a trail's length is stretched so it can be seenDRAWN\n\nMoon's orbit, to scale of nothing else\nDRAWN\nPotentially hazardous\nNASA",
+        "readout": "Today\n:\n·Distances compressed · rings: Earth at the center, the Moon's orbit",
+        "compressedReadout": true,
+        "sliderText": "Today, Distances compressed · rings: Earth at the center, the Moon's orbit",
+        "trueChecked": false,
+        "compressedChecked": true
+      }
+    },
+    "errors": []
+  },
+  "phone-far": {
+    "default": "compressed",
+    "compressed": {
+      "dist": 33.72196433210146,
+      "earthPx": 60.45000000000002,
+      "earthShare": 0.15500000000000005,
+      "W": 390,
+      "H": 844,
+      "neos": [
+        {
+          "name": "neo-fx-far-1",
+          "dist": 6.4558841962498255
+        },
+        {
+          "name": "neo-fx-far-2",
+          "dist": 6.456019902009757
+        },
+        {
+          "name": "neo-fx-far-3",
+          "dist": 6.456875077029509
+        },
+        {
+          "name": "neo-fx-far-4",
+          "dist": 6.462221227608096
+        }
+      ],
+      "ringRadius": 5.9999896120057725,
+      "onScreen": [
+        {
+          "name": "neo-fx-far-1",
+          "x": 382.7283940866868,
+          "y": 486.2585120706475,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-far-2",
+          "x": 8.634396572909694,
+          "y": 407.2334853197963,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-far-3",
+          "x": 331.76534847449926,
+          "y": 355.1949444195244,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-far-4",
+          "x": 330.9532822400138,
+          "y": 351.98670987744197,
+          "behind": false
+        }
+      ],
+      "shotEarthPx": 63,
+      "shotShare": 0.16153846153846155,
+      "ui": {
+        "legend": "Distances compressedDRAWN\n\nTrails are drawn behind each rock; a trail's length is stretched so it can be seenDRAWN\n\nMoon's orbit, to scale of nothing else\nDRAWN\nPotentially hazardous\nNASA",
+        "readout": "Today\n:\n·Distances compressed · rings: Earth at the center, the Moon's orbit",
+        "compressedReadout": true,
+        "sliderText": "Today, Distances compressed · rings: Earth at the center, the Moon's orbit",
+        "trueChecked": false,
+        "compressedChecked": true
+      }
+    },
+    "true": {
+      "dist": 45686.774148652956,
+      "earthPx": 0.044599258430923105,
+      "earthShare": 0.00011435707289980283,
+      "W": 390,
+      "H": 844,
+      "neos": [
+        {
+          "name": "neo-fx-far-1",
+          "dist": 6310.531470726731
+        },
+        {
+          "name": "neo-fx-far-2",
+          "dist": 6332.8557526291015
+        },
+        {
+          "name": "neo-fx-far-3",
+          "dist": 6475.851828598336
+        },
+        {
+          "name": "neo-fx-far-4",
+          "dist": 7468.377334798305
+        }
+      ],
+      "ringRadius": 60.33589553833008,
+      "onScreen": [
+        {
+          "name": "neo-fx-far-1",
+          "x": 328.624551118411,
+          "y": 467.7390309694563,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-far-2",
+          "x": 63.880702642329275,
+          "y": 411.6108777924381,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-far-3",
+          "x": 298.6612830997984,
+          "y": 371.36511436362343,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-far-4",
+          "x": 312.5117708608256,
+          "y": 361.48372874462996,
+          "behind": false
+        }
+      ],
+      "shotEarthPx": 6,
+      "shotShare": 0.015384615384615385,
+      "ui": {
+        "legend": "Distances in true proportion; markers drawn larger than true sizeDRAWN\n\nTrails are drawn behind each rock; a trail's length is stretched so it can be seenDRAWN\n\nMoon's orbit, to scale of nothing else\nDRAWN\nPotentially hazardous\nNASA",
+        "readout": "Today\n:\n·291 million km from Earth, 757 lunar distances\n;\n·light takes 16 min 11 s to reach it",
+        "compressedReadout": false,
+        "sliderText": "Today, 291 million kilometers, 757 lunar distances",
+        "trueChecked": true,
+        "compressedChecked": false
+      }
+    },
+    "errors": []
+  },
+  "desktop-close": {
+    "default": "true",
+    "true": {
+      "dist": 1486.7837595110686,
+      "earthPx": 1.2990263543042224,
+      "earthShare": 0.001623782942880278,
+      "W": 1280,
+      "H": 800,
+      "neos": [
+        {
+          "name": "neo-fx-close-1",
+          "dist": 18.100769110029827
+        },
+        {
+          "name": "neo-fx-close-2",
+          "dist": 108.60461466017897
+        },
+        {
+          "name": "neo-fx-close-3",
+          "dist": 265.4779469471041
+        },
+        {
+          "name": "neo-fx-close-4",
+          "dist": 494.7543556741485
+        }
+      ],
+      "ringRadius": 60.33589553833008,
+      "onScreen": [
+        {
+          "name": "neo-fx-close-1",
+          "x": 650.7498427327107,
+          "y": 395.255134820451,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-2",
+          "x": 701.5088865804024,
+          "y": 366.128278183192,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-3",
+          "x": 466.8099095512547,
+          "y": 425.7417082723852,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-4",
+          "x": 507.2185787135327,
+          "y": 662.9918839632559,
+          "behind": false
+        }
+      ],
+      "shotEarthPx": 2,
+      "shotShare": 0.0025,
+      "ui": {
+        "legend": "Distances in true proportion; markers drawn larger than true sizeDRAWN\n\nTrails are drawn behind each rock; a trail's length is stretched so it can be seenDRAWN\n\nMoon's orbit, to scale of nothing else\nDRAWN\nPotentially hazardous\nNASA",
+        "readout": "Today\n:\n·9.5 million km from Earth, 24.6 lunar distances\n;\n·light takes 32 s to reach it",
+        "compressedReadout": false,
+        "sliderText": "Today, 9.5 million kilometers, 24.6 lunar distances",
+        "trueChecked": true,
+        "compressedChecked": false
+      }
+    },
+    "compressed": {
+      "dist": 15.121935542793393,
+      "earthPx": 127.99999999999999,
+      "earthShare": 0.15999999999999998,
+      "W": 1280,
+      "H": 800,
+      "neos": [
+        {
+          "name": "neo-fx-close-1",
+          "dist": 2.919999999999999
+        },
+        {
+          "name": "neo-fx-close-2",
+          "dist": 6.245744822561023
+        },
+        {
+          "name": "neo-fx-close-3",
+          "dist": 6.4958953408522015
+        },
+        {
+          "name": "neo-fx-close-4",
+          "dist": 6.618361731100833
+        }
+      ],
+      "ringRadius": 5.9999896120057725,
+      "onScreen": [
+        {
+          "name": "neo-fx-close-1",
+          "x": 809.8067982827072,
+          "y": 325.0491021630841,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-2",
+          "x": 1012.3489290455245,
+          "y": 194.95484238801396,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-3",
+          "x": 208.06069320073993,
+          "y": 464.2002992099217,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-4",
+          "x": 446.2731154659596,
+          "y": 783.7027638680045,
+          "behind": false
+        }
+      ],
+      "shotEarthPx": 134,
+      "shotShare": 0.1675,
+      "ui": {
+        "legend": "Distances compressedDRAWN\n\nTrails are drawn behind each rock; a trail's length is stretched so it can be seenDRAWN\n\nMoon's orbit, to scale of nothing else\nDRAWN\nPotentially hazardous\nNASA",
+        "readout": "Today\n:\n·Distances compressed · rings: Earth at the center, the Moon's orbit",
+        "compressedReadout": true,
+        "sliderText": "Today, Distances compressed · rings: Earth at the center, the Moon's orbit",
+        "trueChecked": false,
+        "compressedChecked": true
+      }
+    },
+    "errors": []
+  },
+  "phone-close": {
+    "default": "compressed",
+    "compressed": {
+      "dist": 33.72196433210146,
+      "earthPx": 60.45000000000002,
+      "earthShare": 0.15500000000000005,
+      "W": 390,
+      "H": 844,
+      "neos": [
+        {
+          "name": "neo-fx-close-1",
+          "dist": 2.919999999999999
+        },
+        {
+          "name": "neo-fx-close-2",
+          "dist": 6.081914940853679
+        },
+        {
+          "name": "neo-fx-close-3",
+          "dist": 6.165298446950715
+        },
+        {
+          "name": "neo-fx-close-4",
+          "dist": 6.206120577033631
+        }
+      ],
+      "ringRadius": 5.9999896120057725,
+      "onScreen": [
+        {
+          "name": "neo-fx-close-1",
+          "x": 275.52766056683544,
+          "y": 386.45595511351576,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-2",
+          "x": 358.62692935480084,
+          "y": 331.89390084960223,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-3",
+          "x": 7.803566496116548,
+          "y": 449.8235086568883,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-4",
+          "x": 127.02309025422915,
+          "y": 556.6376276653283,
+          "behind": false
+        }
+      ],
+      "shotEarthPx": 63,
+      "shotShare": 0.16153846153846155,
+      "ui": {
+        "legend": "Distances compressedDRAWN\n\nTrails are drawn behind each rock; a trail's length is stretched so it can be seenDRAWN\n\nMoon's orbit, to scale of nothing else\nDRAWN\nPotentially hazardous\nNASA",
+        "readout": "Today\n:\n·Distances compressed · rings: Earth at the center, the Moon's orbit",
+        "compressedReadout": true,
+        "sliderText": "Today, Distances compressed · rings: Earth at the center, the Moon's orbit",
+        "trueChecked": false,
+        "compressedChecked": true
+      }
+    },
+    "true": {
+      "dist": 3026.5919362811183,
+      "earthPx": 0.673231278203275,
+      "earthShare": 0.001726234046675064,
+      "W": 390,
+      "H": 844,
+      "neos": [
+        {
+          "name": "neo-fx-close-1",
+          "dist": 18.100769110029827
+        },
+        {
+          "name": "neo-fx-close-2",
+          "dist": 108.60461466017897
+        },
+        {
+          "name": "neo-fx-close-3",
+          "dist": 265.4779469471041
+        },
+        {
+          "name": "neo-fx-close-4",
+          "dist": 494.7543556741485
+        }
+      ],
+      "ringRadius": 60.33589553833008,
+      "onScreen": [
+        {
+          "name": "neo-fx-close-1",
+          "x": 200.57197738258208,
+          "y": 419.5405890001163,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-2",
+          "x": 226.6492957353683,
+          "y": 404.5713616284539,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-3",
+          "x": 106.37788330108543,
+          "y": 435.1721432134703,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-4",
+          "x": 135.6269898653461,
+          "y": 539.5964200458027,
+          "behind": false
+        }
+      ],
+      "shotEarthPx": 1,
+      "shotShare": 0.002564102564102564,
+      "ui": {
+        "legend": "Distances in true proportion; markers drawn larger than true sizeDRAWN\n\nTrails are drawn behind each rock; a trail's length is stretched so it can be seenDRAWN\n\nMoon's orbit, to scale of nothing else\nDRAWN\nPotentially hazardous\nNASA",
+        "readout": "Today\n:\n·19.3 million km from Earth, 50.2 lunar distances\n;\n·light takes 1 min 4 s to reach it",
+        "compressedReadout": false,
+        "sliderText": "Today, 19.3 million kilometers, 50.2 lunar distances",
+        "trueChecked": true,
+        "compressedChecked": false
+      }
+    },
+    "errors": []
+  },
+  "earthStop": {
+    "todayCompressedRing": 41.221731298025304,
+    "earthStop": {
+      "dist": 15.121935542793393,
+      "earthPx": 127.99999999999999,
+      "earthShare": 0.15999999999999998,
+      "W": 1280,
+      "H": 800,
+      "neos": [
+        {
+          "name": "neo-fx-close-1",
+          "dist": 2.919999999999999
+        },
+        {
+          "name": "neo-fx-close-2",
+          "dist": 6.245744822561023
+        },
+        {
+          "name": "neo-fx-close-3",
+          "dist": 6.4958953408522015
+        },
+        {
+          "name": "neo-fx-close-4",
+          "dist": 6.618361731100833
+        }
+      ],
+      "ringRadius": 5.9999896120057725,
+      "onScreen": [
+        {
+          "name": "neo-fx-close-1",
+          "x": 809.8067982827072,
+          "y": 325.0491021630841,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-2",
+          "x": 1012.3489290455245,
+          "y": 194.95484238801396,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-3",
+          "x": 208.06069320073993,
+          "y": 464.2002992099217,
+          "behind": false
+        },
+        {
+          "name": "neo-fx-close-4",
+          "x": 446.2731154659596,
+          "y": 783.7027638680045,
+          "behind": false
+        }
+      ],
+      "shotEarthPx": 200,
+      "ui": {
+        "legend": "Distances in true proportion; markers drawn larger than true sizeDRAWN\n\nTrails are drawn behind each rock; a trail's length is stretched so it can be seenDRAWN\n\nMoon's orbit, to scale of nothing else\nDRAWN\nPotentially hazardous\nNASA",
+        "readout": "Earth\n:\n·38,452 km from Earth, 0.1 lunar distances\n;\n·light takes 0.13 s to reach it",
+        "compressedReadout": false,
+        "sliderText": "Earth, 38,452 kilometers, 0.1 lunar distances",
+        "trueChecked": false,
+        "compressedChecked": true
+      }
+    },
+    "errors": []
+  },
+  "keyboard": {
+    "groupCount": 1,
+    "radios": [
+      {
+        "name": "True",
+        "checked": true
+      },
+      {
+        "name": "Compressed",
+        "checked": false
+      }
+    ],
+    "afterRight": {
+      "legend": "Distances compressedDRAWN\n\nTrails are drawn behind each rock; a trail's length is stretched so it can be seenDRAWN\n\nMoon's orbit, to scale of nothing else\nDRAWN\nPotentially hazardous\nNASA",
+      "readout": "Today\n:\n·Distances compressed · rings: Earth at the center, the Moon's orbit",
+      "compressedReadout": true,
+      "sliderText": "Today, Distances compressed · rings: Earth at the center, the Moon's orbit",
+      "trueChecked": false,
+      "compressedChecked": true
+    },
+    "afterLeft": {
+      "legend": "Distances in true proportion; markers drawn larger than true sizeDRAWN\n\nTrails are drawn behind each rock; a trail's length is stretched so it can be seenDRAWN\n\nMoon's orbit, to scale of nothing else\nDRAWN\nPotentially hazardous\nNASA",
+      "readout": "Today\n:\n·143 million km from Earth, 372 lunar distances\n;\n·light takes 7 min 57 s to reach it",
+      "compressedReadout": false,
+      "sliderText": "Today, 143 million kilometers, 372 lunar distances",
+      "trueChecked": true,
+      "compressedChecked": false
+    },
+    "afterReload": {
+      "legend": "Distances compressedDRAWN\n\nTrails are drawn behind each rock; a trail's length is stretched so it can be seenDRAWN\n\nMoon's orbit, to scale of nothing else\nDRAWN\nPotentially hazardous\nNASA",
+      "readout": "Today\n:\n·Distances compressed · rings: Earth at the center, the Moon's orbit",
+      "compressedReadout": true,
+      "sliderText": "Today, Distances compressed · rings: Earth at the center, the Moon's orbit",
+      "trueChecked": false,
+      "compressedChecked": true
+    },
+    "errors": []
+  },
+  "reduced-desktop": {
+    "opened": "true",
+    "before": 22443.182053848614,
+    "at150ms": 15.121935542793391,
+    "later": 15.121935542793391,
+    "shotEarthPx": 133,
+    "errors": []
+  },
+  "reduced-phone": {
+    "opened": "compressed",
+    "before": 33.72196433210146,
+    "at150ms": 45686.774148652956,
+    "later": 45686.774148652956,
+    "shotEarthPx": 6,
+    "errors": []
+  }
+}
