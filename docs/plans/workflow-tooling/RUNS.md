@@ -34,3 +34,7 @@ Reviews: 02 both pass, two nits fixed (unspaced em dashes, scope wording, circul
 **Merge danger.** None is a one-way door: `git revert` undoes each. Blast radius: 02 and 04, agent docs and `./wf push`/`preflight` tree check; 03, every `Agent` call in this repo's Claude Code sessions from the next session on (the hook fails open on its own errors).
 
 Left open: `./wf push` on omarchy was refused for another reason while this was written (a plan-check finding from the connected-system run report: a review on the builder's model). The leftover `.claude/worktrees/agent-a8da6e5eb5b109645` on omarchy was already gone (an empty `.claude/worktrees/` is left), so the fix was not exercised against it here.
+
+## 2026-12-06: tickets 05 to 15 left for a tooling session
+
+No ticket was built in this entry. The user accepted leaving workflow-tooling 05 to 15 for a session they name as a tooling session; they are not built in the eighth chief-of-staff session. Models: none ran.

@@ -33,4 +33,4 @@ Files you own: new `RockyNeo.tsx` and `NeoTrail.tsx` with their pure helpers and
 
 ## Comments
 
-- Decided without the user (2026-12-06, at cutting): trails are a short fixed-screen-length line along the invented direction of motion, and on phones and at reduced motion a static line instead of none. The user chose "Trails are drawn, length exaggerated" and had not said what happens on phones; the static line is held addition 12's own phone rule. Dropping trails on phones is a one-line change.
+- Decided without the user (2026-12-06, at cutting): trails are a short fixed-screen-length line along the invented direction of motion, and on phones and at reduced motion a static line instead of none. The user chose "Trails are drawn, length exaggerated" and had not said what happens on phones; the static line is held addition 12's own phone rule. Dropping trails on phones is a one-line change. (confirmed by the user 2026-12-06)
