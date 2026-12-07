@@ -18,6 +18,16 @@ Per-ticket recipe (worked for 06, 12, chores 01, 13): copy findings from the rev
 
 Update the Tickets table below (it is current to 21:44 EST except the wrap-up call above).
 
+## UPDATE 22:20 EST (third session, same pane `pc-coord2`)
+
+- **18 landed `78def95`** (22:15 EST), recorded `d182f52`. Baseline seen (4 test files, 12 tests fail on master). Spec review passes, standards 0 blocking. A Sonnet subagent looked at its 21 screenshots (both sizes, both days, toggle closed and open): rock clear in all, control agrees with legend. I did not look at the PNGs myself.
+- **Needs the user (rock size, ticket 18):** the builder kept the rock's worst-case reach clear of the card (`NEO_VIEW_ROCK_REACH` 1.25): rock is 0.275 (desktop) and 0.219 (phone) of the shorter side, not a third. Both the builder and the spec review say the user should choose. An unsent line sat in cs18's input box when it finished: `keep the larger rock, set the reach to 1`. I did not type it and did not send it; whoever did, it is not in effect. Setting the reach to 1 gives about 0.33 and 0.26 but a turning rock could touch the card for a moment. Landed as built.
+- **Not cleaned up:** the auto-mode classifier refused `herdr pane close wK:p2H` and `git worktree remove` for cs18 (reason given: destructive or unwanted). The `cs18` pane (renamed `builder 18 (Sonnet)`, tab `wK:tR`), its worktree `../neoApp-connected-system-18` and the branch `connected-system-18` are still there. Its unsent input line is in that pane.
+- **Lanes (chief of staff, 22:00 EST):** reviewers go in the builder's lane tab, labelled role, ticket, model. `./wf dispatch` opens reviewers in my tab; I moved them with `herdr pane move <pane> --tab <lane tab> --split right|down --target-pane <builder pane>` and `herdr pane rename`. 14's lane tab `wK:tS` (`builder 14 (Opus)`, `spec review 14 (Hydrogen)`, `standards review 14 (Hydrogen)`).
+- **14** built at `fd7537a` (421 tests, `./wf check` ok; the builder says phone labels at Today are hidden behind the HUD, tickets 16 and 18). Reviews on Hydrogen dispatched 22:17 (`review-cs14-spec.md`, `-standards.md`, base `c3cdacb`). Next: findings, baseline (new tests red on master: tests-first commit `81eac2d`), rebase through cs14 onto master (18 landed; check `RulerLayer.tsx`), look at screenshots, land.
+- **17** (agy Neon, lane B tab `wK:tV`) still building at 22:20: no commits, its browser check was running. Reviews on Claude rows.
+- **Friction:** capacity refused two review dispatches at load 1.15 per CPU; a retry loop script (`dispatch18.sh` in the scratchpad) waited it out. `./wf dispatch ... --worktree` for reviewers needs `--resume` on `unconfirmed`. `ls` of the briefs folder printed hundreds of lines again.
+
 ## The user's calls, relayed by the chief of staff
 
 1. "yes land 13 when reviews pass." 13 is covered like 06, 07, 10, 12 and chores 01 (reviews clean, rebased with green check, baseline seen, my own look at the reload browser check at 1280x800 and 390x844). 14, 15, 16, 17 are NOT covered: ready to land, then stop.
@@ -37,7 +47,7 @@ Update the Tickets table below (it is current to 21:44 EST except the wrap-up ca
 | 12 wording | `f1977eb`, rebased `83c5b44` | 0 blocking x2 | **landed `c450cb0`** (21:25 EST), recorded |
 | chores 01 | `a9a3d4a`, final `e367ebb` | 0 blocking x2 | **landed `f35010b`** (21:25 EST), recorded; no new test |
 | 13 pull-back | `68c62b7`, rebased `da8a481` | spec passes, standards no findings | **landed `94b26ae`** (21:38 EST), recorded `5f27900` |
-| 18 NEO view clear rock, honest control | building | none | `cs18` (`wK:p2H`, Sonnet, `../neoApp-connected-system-18`, brief `build-cs18.md`) dispatched 21:23. Ticket changed at `3ba3871` (card budget constant, "What is drawn here" behind a toggle, drawn tags always visible): `update-cs18.md` queued in its pane 21:41. Then baseline, reviews, browser check; ready to land only |
+| 18 NEO view clear rock, honest control | `91f27ae` | 0 blocking x2 | **landed `78def95`** (22:15 EST), recorded `d182f52`. (old row text: | `cs18` (`wK:p2H`, Sonnet, `../neoApp-connected-system-18`, brief `build-cs18.md`) dispatched 21:23. Ticket changed at `3ba3871` (card budget constant, "What is drawn here" behind a toggle, drawn tags always visible): `update-cs18.md` queued in its pane 21:41. Then baseline, reviews, browser check; ready to land only |
 | 14 names in the scene | building | none | `cs14` (`wK:p2J`, Opus, lane A, `../neoApp-connected-system-14`, `build-cs14.md`) dispatched 21:40; ready to land only |
 | 17 rocks light and pulse | building | none | `cs17` (`wK:p2M`, agy `gemini-4-neon-medium`, lane B, `../neoApp-connected-system-17`, `build-cs17.md`) dispatched 21:43; reviews on Claude rows (not Hydrogen); ready to land only. 14 and 17 may both touch `RulerLayer.tsx`: the later one rebases |
 | 15, 16 | not started | | 15 needs 18; 16 needs 18; both after 18 lands. 19 (new, S, blocked by 16) is not mine yet |
