@@ -29,11 +29,11 @@ import type { CameraTrack } from "@/lib/scene/track";
 import { useSceneTier } from "@/lib/scene/useSceneTier";
 import { SCENE_COLORS } from "./constants";
 import { sceneLabelShared } from "./SceneLabels";
+import { PULSE_FRAGMENT, PULSE_VERTEX } from "./pulseProfile";
 
 const RING_SEGMENTS = 128;
 /** A ring label shows once its ring is at least this many CSS pixels in radius. */
 const RING_LABEL_MIN_RADIUS_PX = 40;
-const PULSE_COLOR = "#9fc2f2";
 
 const LABEL_BASE =
   "pointer-events-none absolute left-0 top-0 z-[5] hidden whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px]";
@@ -49,8 +49,6 @@ function ringPoints(radius: number): [number, number, number][] {
   }
   return points;
 }
-
-const UNIT_RING = ringPoints(1);
 
 interface Label {
   readonly el: HTMLDivElement;
@@ -210,22 +208,24 @@ export function RulerLayer() {
   const gl = useThree((state) => state.gl);
   const track = useSyncExternalStore(subscribeTrack, getTrack, getNoTrack);
   const ringsRef = useRef<THREE.Group>(null);
-  const pulseRef = useRef<THREE.LineLoop>(null);
+  const pulseRef = useRef<THREE.Mesh>(null);
   const labelsRef = useRef<Label[]>([]);
   const projected = useMemo(() => new THREE.Vector3(), []);
 
   const pulseGeometry = useMemo(() => {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setFromPoints(UNIT_RING.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+    const geometry = new THREE.PlaneGeometry(2.04, 2.04);
+    geometry.rotateX(-Math.PI / 2);
     return geometry;
   }, []);
   const pulseMaterial = useMemo(
     () =>
-      new THREE.LineBasicMaterial({
-        color: PULSE_COLOR,
+      new THREE.ShaderMaterial({
+        vertexShader: PULSE_VERTEX,
+        fragmentShader: PULSE_FRAGMENT,
         transparent: true,
-        opacity: 0.4,
+        blending: THREE.AdditiveBlending,
         depthWrite: false,
+        side: THREE.DoubleSide,
       }),
     [],
   );
@@ -361,7 +361,7 @@ export function RulerLayer() {
         ))}
       </group>
       {!reducedMotion && (
-        <lineLoop
+        <mesh
           ref={pulseRef}
           name="ruler-pulse"
           geometry={pulseGeometry}

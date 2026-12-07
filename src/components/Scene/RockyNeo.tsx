@@ -1,10 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, type Ref } from "react";
-import type * as THREE from "three";
+import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
 import type { NeoInventedValues } from "@/lib/scene/space";
+import { useSceneState } from "@/lib/scene/useSceneState";
 import { SCENE_COLORS } from "./constants";
 import { buildRockGeometry } from "./rockGeometry";
+
+/** Drawn, not data: matte rocky surface tuning (prototype C's HeroAsteroid). */
+const ROCK_ROUGHNESS = 0.94;
+const ROCK_METALNESS = 0.07;
+
+/** Shared empty placeholder geometry while a rock has never been shown yet. */
+const EMPTY_GEOMETRY = new THREE.BufferGeometry();
 
 export interface RockyNeoProps {
   id: string;
@@ -12,7 +21,7 @@ export interface RockyNeoProps {
   radius: number;
   invented: Pick<NeoInventedValues, "shapeSeed" | "shapeScale" | "glow">;
   isPotentiallyHazardous: boolean;
-  /** Phone tier: a low-subdivision rock. */
+  /** Phone tier: a lower-segment cratered rock. */
   phone: boolean;
   /** 0 to 1 emphasis from selection or hover. */
   emphasis: number;
@@ -20,9 +29,12 @@ export interface RockyNeoProps {
 }
 
 /**
- * A NEO's true mesh: a faceted rock sculpted from a stable hash of its id,
- * at its true radius. The shape is invented (drawn); only the size is true.
- * Hidden by its parent until it is bigger than the marker.
+ * A NEO's true mesh: a smooth-shaded, cratered rock sculpted from a stable hash
+ * of its id, at its true radius. The shape, craters and colors are invented
+ * (drawn); only the size is true. Built lazily on first need (when targeted by
+ * a NEO view or when the mesh becomes visible) so a 20-NEO day pays 0 ms on
+ * mount and ~8 ms per desktop rock when opened. At a NEO view there is no
+ * emissive floor so the shadow side goes dark under sunlight.
  */
 export function RockyNeo({
   id,
@@ -33,49 +45,83 @@ export function RockyNeo({
   emphasis,
   ref,
 }: RockyNeoProps) {
-  const geometry = useMemo(
+  const { neoViewTarget } = useSceneState();
+  const inNeoView = neoViewTarget !== null;
+  const isTarget = neoViewTarget === id;
+  const [activated, setActivated] = useState(false);
+  const meshRef = useRef<THREE.Mesh | null>(null);
+
+  const shouldBuild = activated || isTarget;
+
+  const setRefs = useCallback(
+    (node: THREE.Mesh | null) => {
+      meshRef.current = node;
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref) {
+        (ref as { current: THREE.Mesh | null }).current = node;
+      }
+    },
+    [ref],
+  );
+
+  // If the camera ever approaches a NEO outside a NEO view and NeoObject makes
+  // the mesh visible, trigger the lazy build on that frame.
+  useFrame(() => {
+    if (!shouldBuild && meshRef.current?.visible) {
+      setActivated(true);
+    }
+  });
+
+  const builtGeometry = useMemo(
     () =>
-      buildRockGeometry({
-        shapeSeed: invented.shapeSeed,
-        shapeScale: invented.shapeScale,
-        isPotentiallyHazardous,
-        phone,
-      }),
-    [invented.shapeSeed, invented.shapeScale, isPotentiallyHazardous, phone],
+      shouldBuild
+        ? buildRockGeometry({
+            shapeSeed: invented.shapeSeed,
+            shapeScale: invented.shapeScale,
+            isPotentiallyHazardous,
+            phone,
+          })
+        : null,
+    [
+      shouldBuild,
+      invented.shapeSeed,
+      invented.shapeScale,
+      isPotentiallyHazardous,
+      phone,
+    ],
   );
 
   useEffect(() => {
+    if (!builtGeometry) return;
     return () => {
-      geometry.dispose();
+      builtGeometry.dispose();
     };
-  }, [geometry]);
+  }, [builtGeometry]);
 
-  const emissiveIntensity = (0.22 + emphasis * 0.43) * invented.glow + 0.12;
+  // No emissive floor in a NEO view so the shadow side reads dark under hard sunlight.
+  const emissiveIntensity = inNeoView
+    ? 0
+    : (0.08 + emphasis * 0.2) * invented.glow;
 
   return (
     <mesh
-      ref={ref}
+      ref={setRefs}
       name={`neo-body-${id}`}
-      geometry={geometry}
+      geometry={builtGeometry ?? EMPTY_GEOMETRY}
       scale={radius}
       visible={false}
     >
       <meshStandardMaterial
         vertexColors
-        color={
-          isPotentiallyHazardous
-            ? SCENE_COLORS.neoHazardous
-            : SCENE_COLORS.neoStandard
-        }
         emissive={
           isPotentiallyHazardous
             ? SCENE_COLORS.neoHazardousEmissive
             : SCENE_COLORS.neoStandardEmissive
         }
         emissiveIntensity={emissiveIntensity}
-        roughness={isPotentiallyHazardous ? 0.7 : 0.9}
-        metalness={0.08}
-        flatShading
+        roughness={ROCK_ROUGHNESS}
+        metalness={ROCK_METALNESS}
       />
     </mesh>
   );

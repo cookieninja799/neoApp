@@ -15,14 +15,10 @@ import type { Neo } from "@/lib/neo/types";
 import type { ClosestNeo } from "@/lib/scene/sceneState";
 import { mapNeosToSpace, TRUE_LAYOUT } from "@/lib/scene/space";
 import {
-  AMBIENT_LIGHT_INTENSITY,
   CAMERA_FAR,
   CAMERA_FOV,
   CAMERA_NEAR,
-  FILL_LIGHT_INTENSITY,
-  HEMISPHERE_LIGHT_INTENSITY,
   INITIAL_CAMERA_POSITION,
-  KEY_LIGHT_INTENSITY,
   SCENE_COLORS,
 } from "./constants";
 import { DistanceModeLayer } from "./DistanceModeLayer";
@@ -34,6 +30,7 @@ import { NeoObject } from "./NeoObject";
 import { NeoViewLayer } from "./NeoViewLayer";
 import { RulerLayer } from "./RulerLayer";
 import { SceneLabels } from "./SceneLabels";
+import { SceneLights } from "./SceneLights";
 import { Starfield } from "./Starfield";
 import { TrackLayer } from "./TrackLayer";
 
@@ -142,20 +139,7 @@ export default function SceneCanvas({
     >
       <color attach="background" args={[SCENE_COLORS.background]} />
 
-      <ambientLight intensity={AMBIENT_LIGHT_INTENSITY} color="#d4e4f7" />
-      <hemisphereLight
-        args={["#c8def7", "#233554", HEMISPHERE_LIGHT_INTENSITY]}
-      />
-      <directionalLight
-        position={[16, 12, 26]}
-        intensity={KEY_LIGHT_INTENSITY}
-        color="#fff8ee"
-      />
-      <directionalLight
-        position={[-18, -10, -16]}
-        intensity={FILL_LIGHT_INTENSITY}
-        color="#9fc2f2"
-      />
+      <SceneLights />
 
       <Starfield />
 
