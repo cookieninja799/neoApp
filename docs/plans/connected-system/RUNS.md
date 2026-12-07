@@ -211,3 +211,15 @@ Models: coordinator Claude Sonnet (pane `pc-coord2`, `supervised`), builder Clau
 **For the user.** Open: your choice on the rock reach (about 0.27 of the shorter side on desktop now; 1/3 is possible). An unsent line, "keep the larger rock, set the reach to 1", was in the builder's input box; it was not sent and its author is unknown. The phone legend covering the stop buttons is ticket 16's known defect.
 
 **Merge danger.** Not a one-way door: UI only; `git revert 78def95` undoes it. Blast radius: the NEO view HUD, the camera framing at a NEO and the Distances control on `/`.
+
+## 2026-12-06: ticket 14, names in the Scene: NEO labels, Earth and the Moon, landed
+
+Landed on `master` at `1763ce8` (5 commits rebased), at about 10:27 PM EST. Status `done`.
+
+Models: builder Claude Opus (the Assignment's claude opus builder row, pane `cs14`, `trusted`), spec review agy gemini-4-hydrogen-medium, standards review agy gemini-4-hydrogen-medium, Google reading an Anthropic build.
+
+**Summary.** The Scene now names what it shows: NEO labels with a pure layout, Earth's and the Moon's labels, ticket 06's light time stacked under each name, labels kept off the page's panels, and ring captions that give way through a tested pure rule.
+
+**Evidence.** Baseline: 3 test files (`copy.labels.test.ts`, `labelLayout.test.ts`, `copy.test.ts`) fail on `master`. `./wf check` green on the landing branch: 441 tests. Reviews: spec passes and standards passes, both with no blocking findings. One fix round, done by the same builder: the Moon-stop ring caption overlap (`b7e7104` before the rebase). Browser check at 1280x800 and 390x844 done. Not seen: the phone Today stop shows no labels with motion on; panels cover the scene (both owned by tickets 16 and 18); the close-pass NEO is uncounted at Today; ticket 06's ring captions overlap on the real-day opening frame.
+
+**Merge danger.** Not a one-way door: UI and pure logic; `git revert` of the 5 commits (tip `1763ce8`) undoes it. Blast radius: the labels in the Scene on `/`.

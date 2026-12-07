@@ -38,7 +38,7 @@ The audience is the vision's: a kid or a layman who opens the page and wants to 
 
 **Size:** M.
 
-**Status:** done (2026-12-06, on branch connected-system-14, not merged)
+**Status:** done (2026-12-06, landed on master at 1763ce8)
 
 Builder: the Assignment's `claude` `opus` builder row, at the user's word (wiki/opus-builders-for-larger-tickets.md).
 
