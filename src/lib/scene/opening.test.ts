@@ -3,71 +3,30 @@ import { mapNeosToSpace } from "@/lib/scene/space";
 import { CLOSE_PASS_DAY, FAR_DAY } from "@/lib/scene/space.fixtures";
 import { createCameraTrack } from "@/lib/scene/track";
 import { toTrackInput } from "@/lib/scene/trackAdapter";
-import {
-  PULLBACK_SEEN_KEY,
-  captionAt,
-  hasSeenPullback,
-  markPullbackSeen,
-  planOpening,
-} from "@/lib/scene/opening";
+import { captionAt, planOpening } from "@/lib/scene/opening";
 
 const track = createCameraTrack(toTrackInput(mapNeosToSpace(FAR_DAY), 1.6));
 const closest = { name: "(2024 XY)", lunarDistances: 104.59 };
 
-describe("planOpening: once per session", () => {
-  it("first visit: opens on Earth and plays the pull-back", () => {
-    const plan = planOpening(track, { reducedMotion: false, seenThisSession: false });
+describe("planOpening: every page load", () => {
+  it("opens on Earth and plays the pull-back", () => {
+    const plan = planOpening(track, { reducedMotion: false });
     expect(plan.startStop.kind).toBe("earth");
     expect(plan.playPullback).toBe(true);
   });
 
-  it("a reload in the same session: opens on Today, no pull-back", () => {
-    const plan = planOpening(track, { reducedMotion: false, seenThisSession: true });
-    expect(plan.startStop.kind).toBe("today");
-    expect(plan.playPullback).toBe(false);
-  });
-
-  it("reduced motion: opens on Today, still, first visit or not", () => {
-    for (const seenThisSession of [false, true]) {
-      const plan = planOpening(track, { reducedMotion: true, seenThisSession });
-      expect(plan.startStop.kind).toBe("today");
-      expect(plan.playPullback).toBe(false);
+  it("plays the pull-back on every call: nothing is remembered between loads", () => {
+    for (let load = 0; load < 3; load++) {
+      const plan = planOpening(track, { reducedMotion: false });
+      expect(plan.startStop.kind).toBe("earth");
+      expect(plan.playPullback).toBe(true);
     }
   });
-});
 
-describe("the session flag", () => {
-  function fakeStorage(initial: Record<string, string> = {}) {
-    const data = { ...initial };
-    return {
-      getItem: (key: string) => (key in data ? data[key] : null),
-      setItem: (key: string, value: string) => {
-        data[key] = value;
-      },
-    };
-  }
-
-  it("is unseen at first, seen once marked", () => {
-    const storage = fakeStorage();
-    expect(hasSeenPullback(storage)).toBe(false);
-    markPullbackSeen(storage);
-    expect(hasSeenPullback(storage)).toBe(true);
-    expect(storage.getItem(PULLBACK_SEEN_KEY)).not.toBeNull();
-  });
-
-  it("does not throw when storage is missing or refuses (private mode)", () => {
-    const refusing = {
-      getItem: () => {
-        throw new Error("denied");
-      },
-      setItem: () => {
-        throw new Error("denied");
-      },
-    };
-    expect(hasSeenPullback(refusing)).toBe(false);
-    expect(() => markPullbackSeen(refusing)).not.toThrow();
-    expect(hasSeenPullback(null)).toBe(false);
-    expect(() => markPullbackSeen(null)).not.toThrow();
+  it("reduced motion: opens on Today, still", () => {
+    const plan = planOpening(track, { reducedMotion: true });
+    expect(plan.startStop.kind).toBe("today");
+    expect(plan.playPullback).toBe(false);
   });
 });
 

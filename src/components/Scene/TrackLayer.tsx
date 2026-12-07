@@ -10,11 +10,6 @@ import {
 import { useFrame, useThree } from "@react-three/fiber";
 import type { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import {
-  browserSessionStorage,
-  hasSeenPullback,
-  markPullbackSeen,
-} from "@/lib/scene/opening";
 import { distanceAtTrackPosition } from "@/lib/scene/readout";
 import { sceneStore, type ClosestNeo } from "@/lib/scene/sceneState";
 import type { NeoSpaceValue } from "@/lib/scene/space";
@@ -66,12 +61,7 @@ export function TrackLayer({ space, closest, controlsRef }: TrackLayerProps) {
   useEffect(() => {
     if (!track) return;
     sceneController.setTrack(track);
-    const storage = browserSessionStorage();
-    const plan = sceneController.open({
-      reducedMotion,
-      seenThisSession: hasSeenPullback(storage),
-    });
-    if (plan?.playPullback) markPullbackSeen(storage);
+    sceneController.open({ reducedMotion });
     // `reducedMotion` is read once, for the first frame; a later change is the
     // controller's `setReducedMotion` above.
     // eslint-disable-next-line react-hooks/exhaustive-deps

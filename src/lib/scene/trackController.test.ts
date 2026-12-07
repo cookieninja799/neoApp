@@ -43,7 +43,7 @@ const todayU = () => getTodayStop(track).trackPosition;
 
 describe("the opening", () => {
   it("first visit: starts on Earth, then eases out to Today in at most 6 seconds", () => {
-    controller.open({ reducedMotion: false, seenThisSession: false });
+    controller.open({ reducedMotion: false });
     expect(store.getState().trackPosition).toBeCloseTo(earthU(), 9);
     expect(store.getState().pullbackActive).toBe(true);
 
@@ -58,7 +58,7 @@ describe("the opening", () => {
   });
 
   it("is still running at 2 seconds and over by 6, however the clock ticks", () => {
-    controller.open({ reducedMotion: false, seenThisSession: false });
+    controller.open({ reducedMotion: false });
     advance(2000);
     expect(store.getState().pullbackActive).toBe(true);
     advance(4000);
@@ -66,17 +66,9 @@ describe("the opening", () => {
     expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
   });
 
-  it("a reload in the session opens on Today, still", () => {
-    controller.open({ reducedMotion: false, seenThisSession: true });
-    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
-    expect(store.getState().pullbackActive).toBe(false);
-    advance(3000);
-    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
-  });
-
   it("reduced motion opens on Today, still; nothing starts on its own", () => {
     controller.setReducedMotion(true);
-    controller.open({ reducedMotion: true, seenThisSession: false });
+    controller.open({ reducedMotion: true });
     expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
     expect(store.getState().pullbackActive).toBe(false);
     advance(10_000);
@@ -84,14 +76,14 @@ describe("the opening", () => {
   });
 
   it("opens only once", () => {
-    expect(controller.open({ reducedMotion: false, seenThisSession: false })).not.toBeNull();
-    expect(controller.open({ reducedMotion: false, seenThisSession: false })).toBeNull();
+    expect(controller.open({ reducedMotion: false })).not.toBeNull();
+    expect(controller.open({ reducedMotion: false })).toBeNull();
   });
 });
 
 describe("any input stops an automatic move", () => {
   beforeEach(() => {
-    controller.open({ reducedMotion: false, seenThisSession: false });
+    controller.open({ reducedMotion: false });
     advance(2000);
   });
 
@@ -127,7 +119,7 @@ describe("any input stops an automatic move", () => {
 
 describe("Space plays and pauses", () => {
   it("pauses a move in progress, and resumes it toward the same stop", () => {
-    controller.open({ reducedMotion: false, seenThisSession: false });
+    controller.open({ reducedMotion: false });
     advance(2000);
     controller.togglePlay();
     const paused = store.getState().trackPosition;
@@ -288,7 +280,7 @@ describe("the visitor moving", () => {
   });
 
   it("the slider sets the position and stops a move", () => {
-    controller.open({ reducedMotion: false, seenThisSession: false });
+    controller.open({ reducedMotion: false });
     advance(1000);
     controller.setPosition(0.3);
     expect(store.getState().trackPosition).toBe(0.3);
@@ -332,7 +324,7 @@ describe("a resize never resets the camera", () => {
   });
 
   it("keeps a move going toward Today across a rebuild", () => {
-    controller.open({ reducedMotion: false, seenThisSession: false });
+    controller.open({ reducedMotion: false });
     advance(2000);
     const next = buildTrack(0.46);
     controller.setTrack(next);
