@@ -26,7 +26,7 @@ What to build:
 
 **Removes:** The hand-closing of a landed ticket's panes, tab, worktree and branch.
 
-**Status:** needs-info
+**Status:** ready-for-agent
 
 - [ ] Tests first, seen failing (new `.agents/workflow/tests/cleanup.test.ts`, fake runner and a fixture repo; and a case in `tests/land.test.ts`): `cleanup` refuses an unlanded branch; closes only panes under the worktree; skips the caller's pane; closes the tab once empty; names a stale process and stops only one under the worktree; leaves a dirty worktree and says so; `--dry-run` changes nothing; `land` calls it and keeps its own exit code when cleanup fails; `land --keep-panes` skips it.
 - [ ] Run for real on the main PC: build a throwaway ticket (a branch with one docs commit in a worktree, two idle shell panes and one `sleep 600` started from that worktree), land it with `./wf land <branch>` (or `cleanup` after a manual merge when landing is not wanted), and show after: `./wf panes` has no pane or tab for it, `git worktree list` and `git branch --list <branch>` do not name it, the `sleep` is gone, and the shared checkout's own pane is still open. Paste the output in Comments.

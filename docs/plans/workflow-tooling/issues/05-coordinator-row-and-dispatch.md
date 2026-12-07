@@ -21,7 +21,7 @@ What to change:
 
 **Removes:** Nothing.
 
-**Status:** needs-info
+**Status:** ready-for-agent
 
 - [ ] Tests first, seen failing: the four cases in (4).
 - [ ] `./wf dispatch --help` lists `coordinator` in its roles.
