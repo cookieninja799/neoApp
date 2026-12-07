@@ -164,12 +164,15 @@ describe("compressed overview: Earth's share and the frame", () => {
   });
 
   it("reports that it does not fit instead of weakening the share", () => {
-    // A NEO on the Moon's orbit straight up, in a square frame, cannot hold 15% in frame.
+    // A NEO on the Moon's orbit straight up, in a square frame, cannot hold 15% in frame from a
+    // camera about 23 degrees up. The case names that angle (ticket 15 raised the overview's own
+    // elevation to about 55 degrees, from where straight up is in frame).
     const fit = fitCompressedOverview({
       neos: [
         { missDistanceLunar: 1, direction: { x: 0, y: 1, z: 0 } },
       ],
       aspect: 1,
+      elevationRad: Math.atan2(0.62, 1.48),
     });
     expect(fit.fits).toBe(false);
   });

@@ -31,7 +31,7 @@ Tickets 01 to 03 were cut first (wave 1, 2026-12-06: the parts the spec marked f
 | 12 | [Wording fixes nobody owns](issues/12-wording-fixes.md) | - | done |
 | 13 | [The opening pull-back plays on every page load](issues/13-pullback-every-load.md) | - | done |
 | 14 | [Names in the Scene: NEO labels, Earth and the Moon](issues/14-names-in-the-scene.md) | 06, 07, 12 | done |
-| 15 | [The opening and the camera path, as in the prototype](issues/15-opening-and-camera-path.md) | 07, 10, 13, 18 | ready-for-agent |
+| 15 | [The opening and the camera path, as in the prototype](issues/15-opening-and-camera-path.md) | 07, 10, 13, 18 | done |
 | 16 | [A compact readout, stops at the side, plain words](issues/16-readout-declutter.md) | 06, 07, 10, 12, 13, 18 | ready-for-agent |
 | 17 | [Rocks, sunlight and the light pulse at the prototype's quality](issues/17-rocks-light-and-pulse.md) | 06, 07 | ready-for-agent |
 | 18 | [The rock clear of the card at a NEO view, and a Distances control that tells the truth](issues/18-neo-view-clear-rock-and-honest-control.md) | 06 | done (2026-12-06, built on connected-system-18; not landed) |
@@ -159,6 +159,7 @@ One scalar, **track position**, is how far the camera has traveled; it maps to t
 ### Slice 4: The opening pull-back [decided 2026-12-06: large Earth, then pull back (question 2)]
 
 - The first visit of a session opens on the Earth stop with Earth large (spec default: Earth about 40% of the shorter side, so a clear subject on a 1280 by 800 screen and on a phone; this is the answer to "Earth looks small" for the opening frame, and is a spec default for the user to change) and the camera eases outward to the **Today** stop. The pull-back takes at most 6 seconds (the prototype's was 12, which is longer than the vision's "sees in ten seconds" allows once the page has loaded). It is skippable by any input (touch, key, wheel), with a visible Skip. It plays once per session; a reload within the session opens on the Today stop. (Ticket 13 changed this: it plays on every page load, by the user's word on 2026-12-06; only reduced motion opens on Today, still.)
+- Ticket 15 changed the Earth stop's share from about 40% to about 80% of the shorter side (flat disc; the silhouette about 85% of the height at 1280 by 800), at the user's word on 2026-12-06, as in the prototype.
 - Captions along the pull-back are one calm line each, true numbers tagged `NASA`, derived ones noted ("worked from NASA's Miss distance"): "Earth, 12,742 km across", "The Moon's orbit: 384,400 km, 1 lunar distance", "Today's NEOs: closest <name> at <n> lunar distances". Never "danger" or similar.
 - Record only (the user chose the pull-back): had the verdict been that the pull-back does not work as an opening, the fallback was to open on the Today stop, still, with the Earth stop reachable in one tap, and everything else here stands.
 

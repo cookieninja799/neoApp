@@ -12,8 +12,12 @@ export const DEFAULT_EARTH_RADIUS = 1;
 export const DEFAULT_MOON_ORBIT_RADIUS = 60.336;
 export const DEFAULT_CAMERA_FOV_DEG = 45;
 
-/** Target Earth diameter as a share of the shorter viewport side at the Earth stop (40%). */
-export const DEFAULT_EARTH_SHARE = 0.4;
+/**
+ * Target Earth diameter (flat disc) as a share of the shorter viewport side at the Earth stop: 80%
+ * (ticket 15, at the user's word; was 40%). The silhouette is a little smaller than the flat disc
+ * this close: about 85% of the height at 1280 by 800, about 81% of the width at 390 by 844.
+ */
+export const DEFAULT_EARTH_SHARE = 0.8;
 
 /** Maximum duration (seconds) of the opening pull-back from Earth to Today at baseline rate 1x. */
 export const DEFAULT_PULLBACK_DURATION_SEC = 6;
@@ -123,8 +127,37 @@ export const DEFAULT_MIN_FAR_MOON_MULTIPLIER = 3.8;
 /** Framing margin keeping Earth, the Moon's orbit, and NEOs clear of viewport edges. */
 export const DEFAULT_FIT_PADDING = 1.15;
 
-/** Default oblique elevation angle above the orbital plane (matches cameraFit.ts). */
-export const DEFAULT_CAMERA_ELEVATION_RAD = Math.atan2(0.62, 1.48);
+/**
+ * The camera's elevation above the Moon's orbital plane at the Earth stop and nearer (ticket 15):
+ * about 9 degrees, low enough that the opening Earth is seen from beside, as in the prototype.
+ */
+export const TRACK_ELEVATION_AT_EARTH_RAD = 0.16;
+
+/**
+ * The camera's elevation at the Today stop and farther (ticket 15): about 55 degrees, so today's
+ * NEOs read as a map around Earth seen from above. Between the two stops the elevation rises
+ * along a smoothstep of the track position (`elevationAtTrackPosition`).
+ */
+export const TRACK_ELEVATION_AT_TODAY_RAD = 0.96;
+
+/**
+ * The elevation the overview is seen from: Today's. The compressed overview's fit
+ * (`compressedFit.ts`) frames its picture at this angle.
+ */
+export const DEFAULT_CAMERA_ELEVATION_RAD = TRACK_ELEVATION_AT_TODAY_RAD;
+
+/**
+ * The most the visitor's drag moves the camera's elevation off the track's, either way (the
+ * prototype's 0.8 rad). A bound, so dragging past it piles nothing up that travel must undo.
+ */
+export const CAMERA_DRAG_OFFSET_MAX_RAD = 0.8;
+
+/** The camera's total elevation is kept within these, short of either pole (the prototype's). */
+export const CAMERA_ELEVATION_MIN_RAD = -1.2;
+export const CAMERA_ELEVATION_MAX_RAD = 1.35;
+
+/** A change in the camera's elevation smaller than this between frames is rounding, not a drag. */
+const CAMERA_DRAG_EPSILON_RAD = 1e-6;
 
 /**
  * Default framing choice for the Today stop (Open question 2 / Spec question 3):
@@ -224,6 +257,18 @@ export interface NeoViewStop {
 
 export type TrackStop = OnTrackStop | NeoViewStop;
 
+/**
+ * How the camera's elevation changes along the track (ticket 15): `fromRad` at and below
+ * `fromPosition` (the Earth stop), `toRad` at and above `toPosition` (the Today stop, or the last
+ * on-track stop when Today merged), a smoothstep between.
+ */
+export interface TrackElevation {
+  readonly fromPosition: number;
+  readonly toPosition: number;
+  readonly fromRad: number;
+  readonly toRad: number;
+}
+
 export interface CameraTrack {
   readonly minDistance: number;
   readonly maxDistance: number;
@@ -234,7 +279,8 @@ export interface CameraTrack {
   readonly maxSceneRadius: number;
   readonly fovDeg: number;
   readonly aspect: number;
-  readonly elevationRad: number;
+  /** Replaces the single `elevationRad` (ticket 15): read it with `elevationAtTrackPosition`. */
+  readonly elevation: TrackElevation;
   readonly trackStops: readonly OnTrackStop[];
   readonly neoStops: readonly NeoViewStop[];
   readonly stops: readonly TrackStop[];
@@ -584,6 +630,68 @@ function computeAdaptiveNearFar(
   return { near, far };
 }
 
+function elevationAt(elevation: TrackElevation, u: number): number {
+  const { fromPosition, toPosition, fromRad, toRad } = elevation;
+  const position = clamp(u, 0, 1);
+  if (!(toPosition > fromPosition)) {
+    return position >= toPosition ? toRad : fromRad;
+  }
+  const t = clamp((position - fromPosition) / (toPosition - fromPosition), 0, 1);
+  return fromRad + (toRad - fromRad) * t * t * (3 - 2 * t);
+}
+
+/**
+ * The camera's elevation above the Moon's orbital plane at track position `u` (ticket 15): about
+ * 0.16 rad at the Earth stop and nearer, about 0.96 at the Today stop and farther, and between them
+ * a smoothstep of the track position, so it never falls as the camera pulls back, has no jump, and
+ * starts and ends its climb gently. Every on-track pose uses it.
+ */
+export function elevationAtTrackPosition(track: CameraTrack, u: number): number {
+  return elevationAt(track.elevation, u);
+}
+
+export interface CameraElevationInput {
+  /** The visitor's drag offset kept so far, in radians. */
+  readonly offset: number;
+  /** The camera's elevation now, after the controls moved it (the visitor's drag and damping). */
+  readonly cameraElevation: number;
+  /** The elevation the camera was set to on the last frame. */
+  readonly lastSetElevation: number;
+  /** The track's elevation on the last frame. */
+  readonly lastTrackElevation: number;
+  /** The track's elevation at the current track position. */
+  readonly trackElevation: number;
+}
+
+/**
+ * The camera's elevation for this frame: the track's elevation plus the visitor's own drag offset
+ * (ticket 15). When the controls moved the camera since the last frame, the visitor dragged, and the
+ * offset becomes what the visitor now sees above or below the track (bounded by
+ * `CAMERA_DRAG_OFFSET_MAX_RAD`); otherwise the offset is kept, so travel never undoes a drag. The
+ * total is clamped short of either pole; the offset is not, so leaving the clamp gives the drag back.
+ * A camera nobody dragged follows the track exactly.
+ */
+export function composeCameraElevation(input: CameraElevationInput): {
+  readonly offset: number;
+  readonly elevation: number;
+} {
+  const dragged =
+    Math.abs(input.cameraElevation - input.lastSetElevation) > CAMERA_DRAG_EPSILON_RAD;
+  const offset = dragged
+    ? clamp(
+        input.cameraElevation - input.lastTrackElevation,
+        -CAMERA_DRAG_OFFSET_MAX_RAD,
+        CAMERA_DRAG_OFFSET_MAX_RAD
+      )
+    : input.offset;
+  const elevation = clamp(
+    input.trackElevation + offset,
+    CAMERA_ELEVATION_MIN_RAD,
+    CAMERA_ELEVATION_MAX_RAD
+  );
+  return { offset, elevation };
+}
+
 function computeTrackPoseForDistance(
   distance: number,
   elevationRad: number,
@@ -674,7 +782,6 @@ export function createCameraTrack(input: TrackInput): CameraTrack {
   const fovDeg = sanitizeFovDeg(input.fovDeg);
   const aspect = sanitizePositive(input.aspect, DEFAULT_ASPECT_FALLBACK);
   const todayStopMode = input.todayStopMode ?? DEFAULT_TODAY_STOP_MODE;
-  const elevationRad = DEFAULT_CAMERA_ELEVATION_RAD;
 
   const neos = sortNeos(input.neos);
   const nearestNeo = neos[0];
@@ -748,12 +855,30 @@ export function createCameraTrack(input: TrackInput): CameraTrack {
 
   const merged = mergeCloseCandidates(candidates, DEFAULT_STOP_MERGE_FACTOR);
 
-  const trackStops: OnTrackStop[] = merged.map((c) => {
+  const placedStops = merged.map((c) => {
     const trackPosition = clamp(
       (Math.log(c.distance) - logMin) / (logMax - logMin),
       0,
       1
     );
+    return { candidate: c, trackPosition };
+  });
+
+  // The climb runs from the Earth stop to the Today stop (the last on-track stop when Today merged,
+  // as `getTodayStop` reads it).
+  const earthPlaced =
+    placedStops.find((s) => s.candidate.kind === "earth") ?? placedStops[0];
+  const todayPlaced =
+    placedStops.find((s) => s.candidate.kind === "today") ??
+    placedStops[placedStops.length - 1];
+  const elevation: TrackElevation = {
+    fromPosition: earthPlaced.trackPosition,
+    toPosition: todayPlaced.trackPosition,
+    fromRad: TRACK_ELEVATION_AT_EARTH_RAD,
+    toRad: TRACK_ELEVATION_AT_TODAY_RAD,
+  };
+
+  const trackStops: OnTrackStop[] = placedStops.map(({ candidate: c, trackPosition }) => {
     const exactDistance = Math.exp(logMin + (logMax - logMin) * trackPosition);
     return {
       id: c.kind,
@@ -764,7 +889,7 @@ export function createCameraTrack(input: TrackInput): CameraTrack {
       distance: exactDistance,
       pose: computeTrackPoseForDistance(
         exactDistance,
-        elevationRad,
+        elevationAt(elevation, trackPosition),
         earthRadius,
         maxSceneRadius
       ),
@@ -786,7 +911,7 @@ export function createCameraTrack(input: TrackInput): CameraTrack {
     maxSceneRadius,
     fovDeg,
     aspect,
-    elevationRad,
+    elevation,
     trackStops,
     neoStops,
     stops,
@@ -810,7 +935,7 @@ export function getPoseAtTrackPosition(
   );
   return computeTrackPoseForDistance(
     distance,
-    track.elevationRad,
+    elevationAt(track.elevation, clamped),
     track.earthRadius,
     track.maxSceneRadius
   );

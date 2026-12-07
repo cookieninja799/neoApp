@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   advanceTrackPosition,
+  composeCameraElevation,
   computeApparentAngularDiameterRad,
   createCameraTrack,
+  elevationAtTrackPosition,
+  CAMERA_DRAG_OFFSET_MAX_RAD,
+  CAMERA_ELEVATION_MAX_RAD,
+  CAMERA_ELEVATION_MIN_RAD,
+  DEFAULT_CAMERA_ELEVATION_RAD,
+  TRACK_ELEVATION_AT_EARTH_RAD,
+  TRACK_ELEVATION_AT_TODAY_RAD,
   easeTrackMove,
   getFirstVisitLandingStop,
   getPoseAtTrackPosition,
@@ -129,7 +137,8 @@ describe("track module constants", () => {
     expect(DEFAULT_EARTH_RADIUS).toBe(1);
     expect(DEFAULT_MOON_ORBIT_RADIUS).toBeCloseTo(60.336, 3);
     expect(DEFAULT_CAMERA_FOV_DEG).toBe(45);
-    expect(DEFAULT_EARTH_SHARE).toBeCloseTo(0.4, 6);
+    // Ticket 15, at the user's word: the opening Earth is plainly the subject (was 0.4).
+    expect(DEFAULT_EARTH_SHARE).toBeCloseTo(0.8, 6);
     expect(DEFAULT_NEO_STANDOFF_RADII).toBe(4);
     expect(DEFAULT_NEO_NEAR_FRONT_FRACTION).toBeGreaterThan(0);
     expect(DEFAULT_NEO_NEAR_FRONT_FRACTION).toBeLessThan(1);
@@ -265,7 +274,7 @@ describe("track position and pose properties", () => {
 });
 
 describe("framing at Earth and Today stops", () => {
-  it("frames Earth at >= 40% of the shorter viewport side at the Earth stop on desktop and phone", () => {
+  it("frames Earth's flat disc at 80% of the shorter viewport side at the Earth stop on desktop and phone (ticket 15)", () => {
     for (const aspect of [DESKTOP_ASPECT, PHONE_ASPECT]) {
       const track = createCameraTrack({
         neos: CLOSE_PASS_NEOS,
@@ -281,10 +290,21 @@ describe("framing at Earth and Today stops", () => {
         aspect
       );
 
-      // +/-0.005 allows floating-point rounding while verifying the projected Earth disc matches 40% of the shorter side.
-      expect(projectedShare).toBeGreaterThanOrEqual(DEFAULT_EARTH_SHARE - 0.005);
-      expect(projectedShare).toBeLessThanOrEqual(DEFAULT_EARTH_SHARE + 0.005);
+      // +/-0.005 allows floating-point rounding while verifying the projected Earth disc matches 80% of the shorter side.
+      expect(projectedShare).toBeGreaterThanOrEqual(0.8 - 0.005);
+      expect(projectedShare).toBeLessThanOrEqual(0.8 + 0.005);
+
+      // The track's near end stays min(2.75, Earth stop).
+      expect(track.minDistance).toBeCloseTo(Math.min(2.75, earthStop!.distance), 10);
     }
+
+    // 1 / (0.8 * tan(22.5 deg)) = 3.018 Earth radii at 1280 by 800; 6.53 at 390 by 844 (the width is shorter).
+    const desktopEarth = createCameraTrack({ neos: CLOSE_PASS_NEOS, aspect: DESKTOP_ASPECT })
+      .trackStops.find((s) => s.kind === "earth")!;
+    expect(Math.abs(desktopEarth.distance - 3.018)).toBeLessThan(0.005);
+    const phoneEarth = createCameraTrack({ neos: CLOSE_PASS_NEOS, aspect: PHONE_ASPECT })
+      .trackStops.find((s) => s.kind === "earth")!;
+    expect(Math.abs(phoneEarth.distance - 6.53)).toBeLessThan(0.01);
   });
 
   it("fits every NEO and the Moon's orbit inside the Today stop frame for close-pass and far days on desktop and phone", () => {
@@ -345,6 +365,182 @@ describe("framing at Earth and Today stops", () => {
     const nearestRadius = FAR_DAY_NEOS[0].distance + FAR_DAY_NEOS[0].radius;
     expect(nearestToday.distance * Math.sin(halfV)).toBeGreaterThan(nearestRadius);
     expect(nearestToday.distance * Math.sin(halfH)).toBeGreaterThan(nearestRadius);
+  });
+});
+
+describe("elevation that rises along the track (ticket 15)", () => {
+  // The fixture days as the Scene builds them, and the inline ones, at both sizes.
+  const cases = [
+    { label: "close-pass fixture desktop", input: toTrackInput(mapNeosToSpace(CLOSE_PASS_DAY, 0), DESKTOP_ASPECT) },
+    { label: "close-pass fixture phone", input: toTrackInput(mapNeosToSpace(CLOSE_PASS_DAY, 0), PHONE_ASPECT) },
+    { label: "far-day fixture desktop", input: toTrackInput(mapNeosToSpace(FAR_DAY, 0), DESKTOP_ASPECT) },
+    { label: "far-day fixture phone", input: toTrackInput(mapNeosToSpace(FAR_DAY, 0), PHONE_ASPECT) },
+    { label: "inline close-pass desktop", input: { neos: CLOSE_PASS_NEOS, aspect: DESKTOP_ASPECT } },
+    { label: "inline far-day phone", input: { neos: FAR_DAY_NEOS, aspect: PHONE_ASPECT } },
+    { label: "zero NEOs", input: { neos: [], aspect: DESKTOP_ASPECT } },
+  ];
+
+  function poseElevation(pose: CameraPose): number {
+    return Math.asin(pose.position.y / vectorLength(pose.position));
+  }
+
+  it("names the ends: about 9 degrees at the Earth stop, about 55 at Today, and the overview elevation is Today's", () => {
+    expect(TRACK_ELEVATION_AT_EARTH_RAD).toBeCloseTo(0.16, 10);
+    expect(TRACK_ELEVATION_AT_TODAY_RAD).toBeCloseTo(0.96, 10);
+    expect(DEFAULT_CAMERA_ELEVATION_RAD).toBe(TRACK_ELEVATION_AT_TODAY_RAD);
+  });
+
+  it("is about 0.16 rad at the Earth stop and about 0.96 at Today (within 0.001 rad), on every day and size", () => {
+    for (const c of cases) {
+      const track = createCameraTrack(c.input);
+      const earth = track.trackStops.find((s) => s.kind === "earth")!;
+      const today = getTodayStop(track);
+      expect(Math.abs(elevationAtTrackPosition(track, earth.trackPosition) - 0.16), c.label).toBeLessThan(0.001);
+      expect(Math.abs(elevationAtTrackPosition(track, today.trackPosition) - 0.96), c.label).toBeLessThan(0.001);
+      // Flat outside them.
+      expect(elevationAtTrackPosition(track, 0), c.label).toBeCloseTo(0.16, 10);
+      expect(elevationAtTrackPosition(track, 1), c.label).toBeCloseTo(0.96, 10);
+    }
+  });
+
+  it("never falls as the track position rises, and has no jump at a fine step", () => {
+    for (const c of cases) {
+      const track = createCameraTrack(c.input);
+      const steps = 10000;
+      let last = elevationAtTrackPosition(track, 0);
+      for (let i = 1; i <= steps; i++) {
+        const value = elevationAtTrackPosition(track, i / steps);
+        expect(value, c.label).toBeGreaterThanOrEqual(last - 1e-12);
+        // The steepest a smoothstep over the stops' span gets is 1.5 * 0.8 rad / span; at a 1e-4 step that is far below 0.005.
+        expect(value - last, c.label).toBeLessThan(0.005);
+        last = value;
+      }
+    }
+  });
+
+  it("poses the camera at the track's elevation everywhere, so each stop's pose is exactly the pose at its position", () => {
+    for (const c of cases) {
+      const track = createCameraTrack(c.input);
+      for (const stop of track.trackStops) {
+        const atStop = getPoseAtTrackPosition(track, stop.trackPosition);
+        expect(atStop).toEqual(stop.pose);
+        expect(poseElevation(stop.pose), c.label).toBeCloseTo(
+          elevationAtTrackPosition(track, stop.trackPosition),
+          10
+        );
+      }
+      for (let i = 0; i <= 50; i++) {
+        const u = i / 50;
+        expect(poseElevation(getPoseAtTrackPosition(track, u)), c.label).toBeCloseTo(
+          elevationAtTrackPosition(track, u),
+          10
+        );
+      }
+    }
+  });
+});
+
+describe("the camera's elevation: the track's plus the visitor's drag (ticket 15)", () => {
+  it("follows the track exactly when nobody dragged", () => {
+    let state = { offset: 0, lastSetElevation: 0.16, lastTrackElevation: 0.16 };
+    for (const trackElevation of [0.2, 0.4, 0.7, 0.96]) {
+      const next = composeCameraElevation({
+        ...state,
+        cameraElevation: state.lastSetElevation,
+        trackElevation,
+      });
+      expect(next.offset).toBe(0);
+      expect(next.elevation).toBeCloseTo(trackElevation, 12);
+      state = { offset: next.offset, lastSetElevation: next.elevation, lastTrackElevation: trackElevation };
+    }
+  });
+
+  it("keeps a drag through travel: the offset is the visitor's, the track's change is added", () => {
+    // The visitor dragged 0.3 rad up at the Earth stop.
+    const dragged = composeCameraElevation({
+      offset: 0,
+      lastSetElevation: 0.16,
+      lastTrackElevation: 0.16,
+      cameraElevation: 0.46,
+      trackElevation: 0.16,
+    });
+    expect(dragged.offset).toBeCloseTo(0.3, 12);
+    expect(dragged.elevation).toBeCloseTo(0.46, 12);
+
+    // Then scrolled out to a place where the track is at 0.6: the drag stays.
+    const travelled = composeCameraElevation({
+      offset: dragged.offset,
+      lastSetElevation: dragged.elevation,
+      lastTrackElevation: 0.16,
+      cameraElevation: dragged.elevation,
+      trackElevation: 0.6,
+    });
+    expect(travelled.offset).toBeCloseTo(0.3, 12);
+    expect(travelled.elevation).toBeCloseTo(0.9, 12);
+  });
+
+  it("clamps the total short of the pole, and travel that hits the clamp does not undo the drag", () => {
+    const atTop = composeCameraElevation({
+      offset: 0.6,
+      lastSetElevation: 0.76,
+      lastTrackElevation: 0.16,
+      cameraElevation: 0.76,
+      trackElevation: 0.96,
+    });
+    expect(atTop.elevation).toBe(CAMERA_ELEVATION_MAX_RAD);
+    expect(CAMERA_ELEVATION_MAX_RAD).toBeLessThan(Math.PI / 2);
+    expect(atTop.offset).toBeCloseTo(0.6, 12);
+
+    // Back toward Earth, the whole drag is there again.
+    const back = composeCameraElevation({
+      offset: atTop.offset,
+      lastSetElevation: atTop.elevation,
+      lastTrackElevation: 0.96,
+      cameraElevation: atTop.elevation,
+      trackElevation: 0.16,
+    });
+    expect(back.elevation).toBeCloseTo(0.76, 12);
+
+    const atBottom = composeCameraElevation({
+      offset: -CAMERA_DRAG_OFFSET_MAX_RAD,
+      lastSetElevation: 0,
+      lastTrackElevation: 0.16,
+      cameraElevation: -1.5,
+      trackElevation: 0.16,
+    });
+    expect(atBottom.elevation).toBeGreaterThanOrEqual(CAMERA_ELEVATION_MIN_RAD);
+    expect(CAMERA_ELEVATION_MIN_RAD).toBeGreaterThan(-Math.PI / 2);
+  });
+
+  it("bounds the drag's offset, so dragging past the limit piles nothing up to undo", () => {
+    const far = composeCameraElevation({
+      offset: 0,
+      lastSetElevation: 0.16,
+      lastTrackElevation: 0.16,
+      cameraElevation: 1.5,
+      trackElevation: 0.16,
+    });
+    expect(far.offset).toBe(CAMERA_DRAG_OFFSET_MAX_RAD);
+    // Dragging back down from the clamp moves the camera at once.
+    const down = composeCameraElevation({
+      offset: far.offset,
+      lastSetElevation: far.elevation,
+      lastTrackElevation: 0.16,
+      cameraElevation: far.elevation - 0.1,
+      trackElevation: 0.16,
+    });
+    expect(down.elevation).toBeCloseTo(far.elevation - 0.1, 12);
+  });
+
+  it("ignores rounding noise from the controls as a drag", () => {
+    const next = composeCameraElevation({
+      offset: 0.6,
+      lastSetElevation: CAMERA_ELEVATION_MAX_RAD,
+      lastTrackElevation: 0.96,
+      cameraElevation: CAMERA_ELEVATION_MAX_RAD + 1e-12,
+      trackElevation: 0.96,
+    });
+    expect(next.offset).toBe(0.6);
   });
 });
 

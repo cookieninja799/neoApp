@@ -107,7 +107,9 @@ const SPEED_HALF_POINT = 2.7; // ln(1 + 14) ≈ 2.7 -> 14 km/s sits at midpoint 
 
 export const MIN_GLOW = 0.25;
 export const MAX_GLOW = 0.85;
-export const MAX_DIRECTION_Y = 0.65;
+// Ticket 15: a flat spread (was 0.65, the prototype squashed y by 0.28), so the Today view from about 55
+// degrees up reads as NEOs around Earth. Directions are invented, so no number a visitor reads changes.
+export const MAX_DIRECTION_Y = 0.25;
 
 // ---------------------------------------------------------------------------
 // Types

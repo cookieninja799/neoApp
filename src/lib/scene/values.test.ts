@@ -278,6 +278,8 @@ describe("mapNeosToSceneValues", () => {
     expect(altered.invented).toEqual(target0?.invented);
 
     // Direction is a unit vector within MAX_DIRECTION_Y and glow/shapeSeed are within module bounds.
+    // Ticket 15: a flatter spread (was 0.65), so the Today view from about 55 degrees up reads as NEOs around Earth.
+    expect(MAX_DIRECTION_Y).toBeCloseTo(0.25, 10);
     const sampleIds = Array.from({ length: 100 }, (_, i) =>
       makeNeo({ id: `neo-${i}`, missDistanceLunar: i + 1 })
     );

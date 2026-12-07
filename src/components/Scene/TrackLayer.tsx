@@ -13,7 +13,12 @@ import * as THREE from "three";
 import { distanceAtTrackPosition } from "@/lib/scene/readout";
 import { sceneStore, type ClosestNeo } from "@/lib/scene/sceneState";
 import type { NeoSpaceValue } from "@/lib/scene/space";
-import { createCameraTrack, getPoseAtTrackPosition } from "@/lib/scene/track";
+import {
+  composeCameraElevation,
+  createCameraTrack,
+  elevationAtTrackPosition,
+  getPoseAtTrackPosition,
+} from "@/lib/scene/track";
 import { toTrackInput } from "@/lib/scene/trackAdapter";
 import { sceneController } from "@/lib/scene/trackController";
 import { useSceneTier } from "@/lib/scene/useSceneTier";
@@ -28,10 +33,11 @@ export interface TrackLayerProps {
 /**
  * The camera track in the Scene (ticket 05). It builds the track from today's
  * NEOs at the viewport's aspect, publishes it for the HUD, and each frame
- * poses the camera from the track position: the distance from Earth, the near
- * and far planes. The direction the camera looks from stays the visitor's:
- * dragging (`OrbitControls`) rotates around Earth and does not move along the
- * track. Wheel, trackpad scroll and a two-finger pinch over the Scene move the
+ * poses the camera from the track position: the distance from Earth, the
+ * elevation (rising along the track, ticket 15), the near and far planes. The
+ * azimuth stays the visitor's, and a drag's change of elevation is kept on top
+ * of the track's (`composeCameraElevation`): dragging (`OrbitControls`)
+ * rotates around Earth and does not move along the track. Wheel, trackpad scroll and a two-finger pinch over the Scene move the
  * track position; keys, the slider and Skip are in the HUD.
  *
  * A resize rebuilds the track and keeps the camera where it is in space (the
@@ -42,6 +48,11 @@ export function TrackLayer({ space, closest, controlsRef }: TrackLayerProps) {
   const gl = useThree((state) => state.gl);
   const { reducedMotion } = useSceneTier();
   const posedRef = useRef(false);
+  const elevationRef = useRef({
+    offset: 0,
+    lastSetElevation: 0,
+    lastTrackElevation: 0,
+  });
   const tmp = useMemo(() => new THREE.Vector3(), []);
 
   const aspect = size.height > 0 ? size.width / size.height : 0;
@@ -130,23 +141,46 @@ export function TrackLayer({ space, closest, controlsRef }: TrackLayerProps) {
     const camera = state.camera as THREE.PerspectiveCamera;
     const pose = getPoseAtTrackPosition(current, published.trackPosition);
     const distance = distanceAtTrackPosition(current, published.trackPosition);
+    const trackElevation = elevationAtTrackPosition(current, published.trackPosition);
+    const elevationState = elevationRef.current;
 
     if (!posedRef.current) {
       camera.position.set(pose.position.x, pose.position.y, pose.position.z);
       posedRef.current = true;
+      elevationState.offset = 0;
+      elevationState.lastSetElevation = trackElevation;
+      elevationState.lastTrackElevation = trackElevation;
       const controls = controlsRef.current;
       if (controls) {
         controls.minDistance = 0;
         controls.maxDistance = Number.POSITIVE_INFINITY;
       }
     } else {
-      // Keep the direction the visitor orbited to; set only how far out.
+      // The azimuth is the visitor's; the elevation is the track's plus the
+      // visitor's drag offset (ticket 15); the distance is the track's.
       tmp.copy(camera.position);
       if (tmp.lengthSq() < 1e-12) {
         tmp.set(pose.position.x, pose.position.y, pose.position.z);
       }
-      tmp.setLength(distance);
-      camera.position.copy(tmp);
+      const length = tmp.length();
+      const cameraElevation = Math.asin(THREE.MathUtils.clamp(tmp.y / length, -1, 1));
+      const azimuth = Math.atan2(tmp.x, tmp.z);
+      const composed = composeCameraElevation({
+        offset: elevationState.offset,
+        cameraElevation,
+        lastSetElevation: elevationState.lastSetElevation,
+        lastTrackElevation: elevationState.lastTrackElevation,
+        trackElevation,
+      });
+      elevationState.offset = composed.offset;
+      elevationState.lastSetElevation = composed.elevation;
+      elevationState.lastTrackElevation = trackElevation;
+      const level = Math.cos(composed.elevation) * distance;
+      camera.position.set(
+        level * Math.sin(azimuth),
+        Math.sin(composed.elevation) * distance,
+        level * Math.cos(azimuth),
+      );
     }
 
     if (camera.near !== pose.near || camera.far !== pose.far) {
