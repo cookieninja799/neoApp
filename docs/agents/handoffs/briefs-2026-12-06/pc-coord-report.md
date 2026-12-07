@@ -7,6 +7,10 @@ Written about 20:15 EST. Brief: [coordinate-pc-evening.md](coordinate-pc-evening
 
 "yes land 06 07 and 10 when reviews pass." So for 06, 07 and 10 I land without asking again, one at a time, each only after: both reviews on `master` with no blocking finding (a blocking finding goes back to the same builder as a fix round first), the branch rebased through its builder with a green `./wf check`, the baseline showing the new tests failing on `master`, and my look at a browser check at both sizes. This yes covers those three tickets only. The "Waits on the user" lines below for 06, 07 and 10 are superseded by it.
 
+## Connected-system 13 goes first (20:33 EST, relayed by the chief of staff)
+
+The user: "every page load, send 13 out." Ticket 13 (`issues/13-pullback-every-load.md`, size S) goes FIRST when capacity frees, ahead of 12 and chores 01, as a Claude Sonnet builder with `agy` Hydrogen reviews; no `--force`. Its landing is NOT covered by a yes: leave it ready to land, with a browser check at both sizes that shows the pull-back playing again on a reload. Brief `build-cs13.md` and worktree `../neoApp-connected-system-13` (branch `connected-system-13`) are ready. The first `./wf dispatch` was refused (`capacity`, load 19.96 across 12 CPUs, 8 active agents). A retry script in the scratchpad (`dispatch_when_free.sh`) tries 13, then 12, then chores 01 whenever load allows. If you are reading this later: check `herdr agent list` for `cs13`, `cs12`, `ch01` before dispatching by hand, so none is started twice.
+
 ## Small tickets from the chief of staff (master `61999fa`): waiting on capacity
 
 Connected-system 12 (wording fixes) and chores 01 (npm audit fix) are mine to staff: Claude Sonnet builders, `agy` Hydrogen reviews, and their landings are NOT covered by any yes: leave each ready to land with a note under its Comments. Connected-system 13 is not dispatched (the chief is putting a question to the user).
