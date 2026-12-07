@@ -28,7 +28,7 @@ The audience is a kid or a layman in the first ten seconds: the page should open
 
 The readout will cover the lower part of the larger opening Earth until ticket 16 lands: say so in the report; do not move the HUD here.
 
-**Blocked by:** 07, 10, 13. (07 owns the NEO view pose in `track.ts` and is being built now. 10's compressed-overview fit test may read the track's Today pose, being built now; check it against the new elevation. 13 owns the opening effect in `TrackLayer.tsx`.)
+**Blocked by:** 07, 10, 13, 18. (18 edits the NEO view constants and `computeViewLookAt` in `track.ts` and `track.test.ts`, which this ticket also owns: they go one after the other. 07 owns the NEO view pose in `track.ts` and is being built now. 10's compressed-overview fit test may read the track's Today pose, being built now; check it against the new elevation. 13 owns the opening effect in `TrackLayer.tsx`.)
 
 **Stops at:** None.
 
