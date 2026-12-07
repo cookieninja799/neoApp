@@ -84,7 +84,7 @@ export function earthOffScreenSentence(
   degreesOffAxis: number,
   screenAngleRad: number,
 ): string {
-  return `Earth is off the screen, ${wholeDegrees(degreesOffAxis)} degrees toward the ${screenDirectionWords(screenAngleRad)} from where you are looking`;
+  return `Earth is off screen, ${wholeDegrees(degreesOffAxis)} degrees to the ${screenDirectionWords(screenAngleRad)}`;
 }
 
 // The same, when Earth is on the screen.

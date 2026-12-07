@@ -15,6 +15,13 @@ export const COMPRESSED_READOUT_LINE =
 export const COMPRESSED_CONTROL_NOTE =
   "Rocks are drawn closer in than they are; their order by Miss distance is the same";
 
+/**
+ * The note beside the control where the picture cannot be compressed (every NEO view and the Earth
+ * stop), where Compressed is off. Shown and read out in place of `COMPRESSED_CONTROL_NOTE`.
+ */
+export const TRUE_ONLY_CONTROL_NOTE =
+  "Earth and NEO views are always in true proportion";
+
 /** Said to a screen reader when the visitor switches modes. */
 export const MODE_ANNOUNCE_TRUE = "Distances are now in true proportion";
 export const MODE_ANNOUNCE_COMPRESSED = "Distances are now compressed";

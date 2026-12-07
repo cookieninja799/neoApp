@@ -7,6 +7,7 @@ import {
   defaultDistanceMode,
   effectiveLayout,
   fitCompressedOverview,
+  shownDistanceMode,
   type CompressedNeoInput,
 } from "@/lib/scene/compressedFit";
 import {
@@ -248,6 +249,20 @@ describe("where the mode applies on the track", () => {
         }
       }
     }
+  });
+});
+
+describe("the option the picture is drawn in (ticket 18)", () => {
+  it("is True below half and Compressed from half up", () => {
+    expect(shownDistanceMode(0)).toBe(0);
+    expect(shownDistanceMode(0.49)).toBe(0);
+    expect(shownDistanceMode(0.5)).toBe(1);
+    expect(shownDistanceMode(1)).toBe(1);
+  });
+
+  it("is True for a value that is not a number, like the legend's reading of it", () => {
+    expect(shownDistanceMode(Number.NaN)).toBe(0);
+    expect(shownDistanceMode(Number.POSITIVE_INFINITY)).toBe(0);
   });
 });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 import { viewFromNeoSentence, WORKED_FROM_NOTE } from "@/lib/scene/copy";
 import {
   BACK_TO_EARTH_DESCRIPTION,
@@ -33,7 +33,12 @@ import {
   EARTH_RADIUS_KM,
   LUNAR_DISTANCE_KM,
 } from "@/lib/scene/space";
-import { getTodayStop, type NeoViewStop } from "@/lib/scene/track";
+import {
+  getTodayStop,
+  NEO_VIEW_CARD_BUDGET_PX,
+  type CameraTrack,
+  type NeoViewStop,
+} from "@/lib/scene/track";
 import { AT_POSITION_EPSILON } from "@/lib/scene/trackController";
 import { useSceneState } from "@/lib/scene/useSceneState";
 
@@ -62,7 +67,7 @@ function Tag({ kind }: { kind: "NASA" | "drawn" }) {
 }
 
 const BUTTON_CLASS =
-  "inline-flex min-h-11 items-center justify-center rounded border border-slate-500 bg-slate-900 px-3 py-1 text-xs font-medium text-slate-50 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-slate-900 sm:min-h-8";
+  "inline-flex min-h-11 items-center justify-center rounded border border-slate-500 bg-slate-900 px-2 py-1 text-xs sm:px-3 font-medium text-slate-50 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-slate-900 sm:min-h-8";
 
 /** What the HUD knows about a NEO: NASA's numbers when the day is known, else worked from the stop. */
 function describeNeo(stop: NeoViewStop) {
@@ -150,6 +155,45 @@ export function NeoViewHud() {
     );
   }
 
+  return (
+    <>
+      <NeoViewCard track={track} stop={stop} />
+
+      {/* On a phone "Back to Earth" is a pill at the top, clear of the bottom sheet's thumb zone. */}
+      <div className="pointer-events-auto fixed right-3 top-[3.5rem] z-20 sm:hidden">
+        <button
+          type="button"
+          data-testid="neo-view-back-top"
+          title={BACK_TO_EARTH_DESCRIPTION}
+          onClick={() => neoViewControl.backToEarth()}
+          className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-500 bg-slate-950/90 px-4 py-1 text-xs font-medium text-slate-50 backdrop-blur-md hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+        >
+          {BACK_TO_EARTH_LABEL}
+        </button>
+      </div>
+    </>
+  );
+}
+
+/**
+ * The card beside a NEO (ticket 07, sized and folded in ticket 18). Always shown: the caption, the
+ * name, Miss distance and speed with their `NASA` tags, the `drawn` tags, and the step buttons. The
+ * longer prose (the Earth sentence, "What is drawn here", the working note) sits behind one toggle,
+ * closed at first. Its height is capped at the written budget (`NEO_VIEW_CARD_BUDGET_PX`), so open
+ * text scrolls inside the card and never pushes the card's top edge up over the rock. `initialOpen`
+ * is for tests.
+ */
+export function NeoViewCard({
+  track,
+  stop,
+  initialOpen = false,
+}: {
+  track: CameraTrack;
+  stop: NeoViewStop;
+  initialOpen?: boolean;
+}) {
+  const foldId = useId();
+  const [open, setOpen] = useState(initialOpen);
   const info = describeNeo(stop);
   const index = track.neoStops.indexOf(stop);
   const earth = earthDirectionFromPose(stop.pose, track.fovDeg, track.aspect);
@@ -158,11 +202,16 @@ export function NeoViewHud() {
     : earthOffScreenSentence(earth.degreesOffAxis, earth.screenAngleRad);
 
   return (
-    <>
       <section
         aria-label={VIEW_REGION_LABEL}
         data-testid="neo-view-hud"
-        className="pointer-events-auto w-full max-w-2xl rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-[11px] text-slate-100 backdrop-blur-md sm:px-4 sm:py-2 sm:text-xs"
+        style={
+          {
+            "--neo-card-h-phone": `${NEO_VIEW_CARD_BUDGET_PX.phone.cardHeight}px`,
+            "--neo-card-h-desktop": `${NEO_VIEW_CARD_BUDGET_PX.desktop.cardHeight}px`,
+          } as CSSProperties
+        }
+        className="pointer-events-auto h-[var(--neo-card-h-phone)] w-full max-w-2xl overflow-y-auto rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-[11px] text-slate-100 backdrop-blur-md sm:h-[var(--neo-card-h-desktop)] sm:px-4 sm:py-2 sm:text-xs"
       >
         <div aria-label={VIEW_CAPTION_LABEL} role="group" aria-live="polite">
           <p
@@ -171,14 +220,6 @@ export function NeoViewHud() {
           >
             {viewFromNeoSentence(info.lunar, info.kilometers, info.moonRatio)}
             {info.known && <Tag kind="NASA" />}
-            <span className="ml-1.5 text-slate-300">({WORKED_FROM_NOTE})</span>
-          </p>
-          <p
-            data-testid="neo-view-earth-direction"
-            className="mt-0.5 leading-snug text-slate-200"
-          >
-            {earthSentence}
-            {!earth.inFrame && <Tag kind="drawn" />}
           </p>
         </div>
 
@@ -206,16 +247,30 @@ export function NeoViewHud() {
           </span>
         </p>
 
-        <details className="mt-0.5">
-          <summary className="cursor-pointer text-slate-300 hover:text-slate-100">
-            {WHAT_IS_DRAWN_LABEL}
-          </summary>
-          <p data-testid="neo-view-drawn-note" className="mt-0.5 leading-snug text-slate-200">
-            {viewingScaleNote(stop.viewingScale)}
-          </p>
-        </details>
+        {open && (
+          <div id={foldId} data-testid="neo-view-fold" className="mt-1 space-y-0.5 leading-snug text-slate-200">
+            <p data-testid="neo-view-earth-direction">
+              {earthSentence}
+              {!earth.inFrame && <Tag kind="drawn" />}
+            </p>
+            <p data-testid="neo-view-drawn-note">{viewingScaleNote(stop.viewingScale)}</p>
+            <p data-testid="neo-view-worked-note">
+              The distance and the Moon comparison are {WORKED_FROM_NOTE}
+            </p>
+          </div>
+        )}
 
         <div className="mt-1 flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            data-testid="neo-view-toggle"
+            aria-expanded={open}
+            aria-controls={open ? foldId : undefined}
+            onClick={() => setOpen((value) => !value)}
+            className={BUTTON_CLASS.replace("sm:min-h-8", "sm:min-h-11")}
+          >
+            {WHAT_IS_DRAWN_LABEL}
+          </button>
           <button
             type="button"
             data-testid="neo-view-prev"
@@ -246,19 +301,5 @@ export function NeoViewHud() {
         </div>
         <p className="sr-only">{NEO_VIEW_KEYS_HINT}</p>
       </section>
-
-      {/* On a phone "Back to Earth" is a pill at the top, clear of the bottom sheet's thumb zone. */}
-      <div className="pointer-events-auto fixed right-3 top-[3.5rem] z-20 sm:hidden">
-        <button
-          type="button"
-          data-testid="neo-view-back-top"
-          title={BACK_TO_EARTH_DESCRIPTION}
-          onClick={() => neoViewControl.backToEarth()}
-          className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-500 bg-slate-950/90 px-4 py-1 text-xs font-medium text-slate-50 backdrop-blur-md hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-        >
-          {BACK_TO_EARTH_LABEL}
-        </button>
-      </div>
-    </>
   );
 }

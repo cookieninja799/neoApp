@@ -20,17 +20,20 @@ import {
   DEFAULT_MOON_ORBIT_RADIUS,
   DEFAULT_NEO_NEAR_FRONT_FRACTION,
   DEFAULT_NEO_STANDOFF_RADII,
-  DEFAULT_NEO_VIEW_CENTER_Y,
   DEFAULT_NEO_VIEW_SHARE,
   DEFAULT_PULLBACK_DURATION_SEC,
   DEFAULT_STOP_MERGE_FACTOR,
   DEFAULT_TODAY_STOP_MODE,
+  NEO_VIEW_CARD_BUDGET_PX,
   NEO_VIEW_DEPTH_STRATEGY,
+  NEO_VIEW_ROCK_REACH,
+  neoViewPlacement,
   type CameraPose,
   type NeoViewStop,
   type TrackInput,
   type TrackVec3,
 } from "@/lib/scene/track";
+import { buildRockGeometry } from "@/components/Scene/rockGeometry";
 import { mapNeosToSpace } from "@/lib/scene/space";
 import { CLOSE_PASS_DAY, FAR_DAY } from "@/lib/scene/space.fixtures";
 import { toTrackInput } from "@/lib/scene/trackAdapter";
@@ -136,6 +139,19 @@ describe("track module constants", () => {
     expect(DEFAULT_STOP_MERGE_FACTOR).toBe(1.5);
     expect(DEFAULT_MAX_DEPTH_RATIO).toBeLessThanOrEqual(1e5);
     expect(DEFAULT_MAX_DEPTH_RATIO).toBeGreaterThan(0);
+  });
+
+  it("pins the NEO view card's budget in CSS pixels at 1280 by 800 and 390 by 844 (ticket 18)", () => {
+    // Chosen from the running app: the card at its natural closed height (163 and 187), rounded up
+    // a little so it never scrolls closed; its top edge as measured with the control and readout
+    // under it. Change these with the card, not to make a test pass.
+    expect(NEO_VIEW_CARD_BUDGET_PX).toEqual({
+      phone: { width: 390, height: 844, cardHeight: 190, cardTopFromBottom: 557, clearOfTop: 164 },
+      desktop: { width: 1280, height: 800, cardHeight: 166, cardTopFromBottom: 497, clearOfTop: 12 },
+    });
+    for (const size of Object.values(NEO_VIEW_CARD_BUDGET_PX)) {
+      expect(size.cardTopFromBottom).toBeGreaterThan(size.cardHeight);
+    }
   });
 });
 
@@ -496,7 +512,8 @@ describe("NEO views and apparent angular size", () => {
       const toNeoDir = normalize(sub(neoCenter, stop.pose.position));
       expect(Math.acos(Math.min(1, dot(lookDir, toNeoDir)))).toBeCloseTo(
         Math.atan(
-          DEFAULT_NEO_VIEW_CENTER_Y * Math.tan((DEFAULT_CAMERA_FOV_DEG * Math.PI) / 360)
+          neoViewPlacement(DESKTOP_ASPECT).centerY *
+            Math.tan((DEFAULT_CAMERA_FOV_DEG * Math.PI) / 360)
         ),
         3
       );
@@ -591,6 +608,9 @@ interface RockProjection {
   readonly centerY: number;
   /** Projected diameter over the shorter viewport side, from a sampled sphere. */
   readonly shareOfShorterSide: number;
+  /** The silhouette's lowest and highest points in NDC (-1 bottom edge, 1 top edge). */
+  readonly minY: number;
+  readonly maxY: number;
   readonly allInFront: boolean;
 }
 
@@ -647,6 +667,8 @@ function projectSphere(
     centerX: (minX + maxX) / 2,
     centerY: (minY + maxY) / 2,
     shareOfShorterSide: aspect >= 1 ? heightShare : widthShare,
+    minY,
+    maxY,
     allInFront,
   };
 }
@@ -664,7 +686,7 @@ describe("the rock is in frame at a NEO view", () => {
   // so the slack is only the sampling).
   const SHARE_TOLERANCE = 0.01;
 
-  it("puts the rock's projected center inside the viewport and its diameter at about a third of the shorter side, for every NEO of both fixture days at both viewports", () => {
+  it("puts the rock's projected center inside the viewport and its diameter at the share the card's budget leaves (a third at most), for every NEO of both fixture days at both viewports", () => {
     for (const { label: dayLabel, day } of DAYS) {
       for (const { label: viewportLabel, aspect } of VIEWPORTS) {
         const track = createCameraTrack(toTrackInput(mapNeosToSpace(day), aspect));
@@ -683,12 +705,68 @@ describe("the rock is in frame at a NEO view", () => {
           expect(Math.abs(projection.centerY), where).toBeLessThan(1);
           // And where the pose puts it: on the vertical middle line, high in the frame.
           expect(Math.abs(projection.centerX), where).toBeLessThan(0.01);
-          expect(Math.abs(projection.centerY - DEFAULT_NEO_VIEW_CENTER_Y), where).toBeLessThan(0.03);
+          // `neoViewPlacement` (ticket 18): the rock's place and share follow the card's budget.
+          const placement = neoViewPlacement(aspect);
+          expect(placement.share, where).toBeLessThanOrEqual(DEFAULT_NEO_VIEW_SHARE);
+          expect(Math.abs(projection.centerY - placement.centerY), where).toBeLessThan(0.03);
           expect(projection.shareOfShorterSide, where).toBeGreaterThan(
-            DEFAULT_NEO_VIEW_SHARE - SHARE_TOLERANCE
+            placement.share - SHARE_TOLERANCE
           );
           expect(projection.shareOfShorterSide, where).toBeLessThan(
-            DEFAULT_NEO_VIEW_SHARE + SHARE_TOLERANCE
+            placement.share + SHARE_TOLERANCE
+          );
+        }
+      }
+    }
+  });
+
+  it("keeps the whole rock above the card's top edge budget and below the title card, for every NEO of both fixture days at both sizes (ticket 18)", () => {
+    for (const { label: dayLabel, day } of DAYS) {
+      for (const [sizeLabel, size] of Object.entries(NEO_VIEW_CARD_BUDGET_PX)) {
+        const aspect = size.width / size.height;
+        const track = createCameraTrack(toTrackInput(mapNeosToSpace(day), aspect));
+        expect(track.neoStops.length, dayLabel).toBe(day.length);
+        for (const stop of track.neoStops) {
+          const where = `${dayLabel} ${sizeLabel} ${stop.id}`;
+          const projection = projectSphere(
+            stop.pose,
+            stop.neoCenter,
+            // The sphere the scale is solved for, grown to the farthest point a spinning rock reaches.
+            stop.neoRadius * stop.viewingScale * NEO_VIEW_ROCK_REACH,
+            DEFAULT_CAMERA_FOV_DEG,
+            aspect
+          );
+          // NDC to CSS pixel rows from the top of the viewport.
+          const lowestRow = ((1 - projection.minY) / 2) * size.height;
+          const highestRow = ((1 - projection.maxY) / 2) * size.height;
+          const cardTopRow = size.height - size.cardTopFromBottom;
+          expect(lowestRow, `${where} lowest row ${lowestRow.toFixed(1)} vs card top ${cardTopRow}`).toBeLessThanOrEqual(
+            cardTopRow
+          );
+          expect(highestRow, `${where} highest row ${highestRow.toFixed(1)}`).toBeGreaterThanOrEqual(
+            size.clearOfTop
+          );
+        }
+      }
+    }
+  });
+
+  it("holds the reach the rule keeps clear: no drawn rock of either fixture day, at either tier, reaches past NEO_VIEW_ROCK_REACH radii", () => {
+    for (const { label: dayLabel, day } of DAYS) {
+      for (const object of mapNeosToSpace(day)) {
+        for (const phone of [false, true]) {
+          const position = buildRockGeometry({
+            shapeSeed: object.invented.shapeSeed,
+            shapeScale: object.invented.shapeScale,
+            isPotentiallyHazardous: object.isPotentiallyHazardous,
+            phone,
+          }).attributes.position;
+          let reach = 0;
+          for (let i = 0; i < position.count; i++) {
+            reach = Math.max(reach, Math.hypot(position.getX(i), position.getY(i), position.getZ(i)));
+          }
+          expect(reach, `${dayLabel} ${object.id} ${phone ? "phone" : "desktop"}`).toBeLessThanOrEqual(
+            NEO_VIEW_ROCK_REACH
           );
         }
       }

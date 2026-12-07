@@ -287,6 +287,16 @@ export function effectiveLayout(
 }
 
 /**
+ * The option the picture is drawn in, for the Distances control (ticket 18): True (0) below half
+ * the layout, Compressed (1) from half up, the nearer one while the two blend. A value that is not
+ * a number reads as True, as the legend reads it. Pass `effectiveLayout`, so the control, the legend
+ * and the readout all follow the same number.
+ */
+export function shownDistanceMode(layout: number): 0 | 1 {
+  return Number.isFinite(layout) && layout >= 0.5 ? 1 : 0;
+}
+
+/**
  * The camera's distance in the compressed layout, from its distance in the true
  * one: Earth's stop maps to itself, each overview stop to the distance that
  * frames the compressed picture, and in between the logarithm is interpolated.

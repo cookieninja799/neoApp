@@ -29,15 +29,67 @@ export const DEFAULT_NEO_STANDOFF_RADII = 4;
  */
 export const DEFAULT_NEO_NEAR_FRONT_FRACTION = 0.5;
 
-/** The rock's share of the frame's shorter side at a NEO view (spec Slice 5: about a third). */
+/**
+ * The most the rock takes of the frame's shorter side at a NEO view (spec Slice 5: about a third).
+ * Where the clear band above the card is too small for that, `neoViewPlacement` gives less.
+ */
 export const DEFAULT_NEO_VIEW_SHARE = 1 / 3;
 
 /**
- * How high in the frame the rock's center sits at a NEO view, in normalized device coordinates
- * (0 is the middle, 1 the top edge). The caption, pill and readout take the lower part of the
- * screen, so the camera looks a little below the rock and the rock rides in the clear upper part.
+ * The HUD's card at a NEO view and what sits over the frame (ticket 18), in CSS pixels, read off
+ * the running app at each size (screenshots under `docs/plans/connected-system/runtime-checks/`),
+ * for the two reference sizes the frame's aspect picks between (portrait is the phone). The stack
+ * under the card is the Distances control and the readout; `cardTopFromBottom` is how far the
+ * card's top edge sits above the bottom of the viewport. `clearOfTop` is the row under which the
+ * title card ends (it overlaps the rock's column only on the phone). When the card, the control or
+ * the readout grow or shrink, these two numbers move with them (the test pins that the rock clears).
  */
-export const DEFAULT_NEO_VIEW_CENTER_Y = 0.5;
+export const NEO_VIEW_CARD_BUDGET_PX = {
+  phone: { width: 390, height: 844, cardHeight: 190, cardTopFromBottom: 557, clearOfTop: 164 },
+  desktop: { width: 1280, height: 800, cardHeight: 166, cardTopFromBottom: 497, clearOfTop: 12 },
+} as const;
+
+/** The clear space kept between the rock's reach and the card's top edge, and the title card's bottom, in CSS pixels. */
+export const NEO_VIEW_CARD_GAP_PX = 8;
+
+/**
+ * How far the drawn rock's surface can reach past the sphere the viewing scale is solved for, in
+ * that sphere's radii: the mesh is sculpted within 1.3 true radii (`ROCK_RADIUS_MAX`), the rocks of
+ * both fixture days reach 1.24 at most, and a spinning rock turns its far point toward the card at
+ * some moment. The rock is kept clear of the card with this reach, so no turn of it touches the card.
+ */
+export const NEO_VIEW_ROCK_REACH = 1.25;
+
+/** The smallest share the rock is given, however little room there is above the card. */
+const NEO_VIEW_MIN_SHARE = 0.15;
+
+/**
+ * Where the rock goes in the frame at a NEO view, for a viewport of this `aspect`: its share of the
+ * shorter side (a third at most) and the height of its center in normalized device coordinates
+ * (0 is the middle, 1 the top edge). A pure rule over `NEO_VIEW_CARD_BUDGET_PX`: the rock's whole
+ * reach is centered in the band between the top clearance and the card's top edge, and is made
+ * smaller than a third only when the band is too short for a third.
+ */
+export function neoViewPlacement(aspect: number): {
+  readonly share: number;
+  readonly centerY: number;
+} {
+  const budget =
+    Number.isFinite(aspect) && aspect < 1
+      ? NEO_VIEW_CARD_BUDGET_PX.phone
+      : NEO_VIEW_CARD_BUDGET_PX.desktop;
+  const shorter = Math.min(budget.width, budget.height);
+  const top = budget.clearOfTop + NEO_VIEW_CARD_GAP_PX;
+  const bottom = budget.height - budget.cardTopFromBottom - NEO_VIEW_CARD_GAP_PX;
+  const band = Math.max(bottom - top, 0);
+  const diameter = Math.min(
+    DEFAULT_NEO_VIEW_SHARE * shorter,
+    band / NEO_VIEW_ROCK_REACH
+  );
+  const share = Math.max(diameter / shorter, NEO_VIEW_MIN_SHARE);
+  const centerRow = top + band / 2;
+  return { share, centerY: 1 - (2 * centerRow) / budget.height };
+}
 
 /**
  * The drawn rock's front surface is never closer than `near / this`, so the viewing scale cannot
@@ -159,7 +211,7 @@ export interface NeoViewStop {
   readonly neoCenter: TrackVec3;
   /**
    * The viewing scale (drawn): the factor on the NEO's true radius that makes the rock fill
-   * `DEFAULT_NEO_VIEW_SHARE` of the shorter side of the viewport at this pose. Below 1 means the
+   * `neoViewPlacement(aspect).share` of the shorter side of the viewport at this pose. Below 1 means the
    * rock is drawn smaller than its true size from this stand-off; above 1, larger.
    */
   readonly viewingScale: number;
@@ -319,14 +371,15 @@ function computeViewingScale(
 }
 
 /**
- * The point the camera looks at so the rock (at `center`) rides `DEFAULT_NEO_VIEW_CENTER_Y` of the
- * way up the frame: the rock's center moved down, in the camera's own up direction, by that share of
- * the visible half height at the rock's distance. Camera up is +Y, as `three`'s `lookAt` builds it.
+ * The point the camera looks at so the rock (at `center`) rides `centerY` of the way up the frame
+ * (`neoViewPlacement`): the rock's center moved down, in the camera's own up direction, by that share
+ * of the visible half height at the rock's distance. Camera up is +Y, as `three`'s `lookAt` builds it.
  */
 function computeViewLookAt(
   position: TrackVec3,
   center: TrackVec3,
-  fovDeg: number
+  fovDeg: number,
+  centerY: number
 ): TrackVec3 {
   const toCenter = {
     x: center.x - position.x,
@@ -350,7 +403,7 @@ function computeViewLookAt(
     z: r.x * forward.y - r.y * forward.x,
   };
   const tanHalfV = Math.tan((fovDeg * Math.PI) / 360);
-  const drop = DEFAULT_NEO_VIEW_CENTER_Y * tanHalfV * distance;
+  const drop = centerY * tanHalfV * distance;
   return {
     x: center.x - up.x * drop,
     y: center.y - up.y * drop,
@@ -387,7 +440,7 @@ function buildNeoViewStop(
   };
 
   // A near plane clips by depth along the view axis, not by straight-line distance. The camera looks a little
-  // below the rock's center (`DEFAULT_NEO_VIEW_CENTER_Y`, about 10 degrees), so the rock's front is about
+  // below the rock's center (`neoViewPlacement`'s `centerY`, about 10 degrees), so the rock's front is about
   // `standOff * cos(tilt) - radius * viewingScale` deep along the axis; near sits `DEFAULT_NEO_NEAR_FRONT_FRACTION`
   // of the way to `standOff - radius`, well short of that (the test measures the real depth along the look
   // axis). Far reaches past Earth and the Moon's orbit; this gives up the
@@ -398,7 +451,8 @@ function buildNeoViewStop(
     frontDepth > 0
       ? frontDepth * DEFAULT_NEO_NEAR_FRONT_FRACTION
       : MIN_NEO_SAFE_NEAR;
-  const lookAt = computeViewLookAt(position, neoCenter, fovDeg);
+  const placement = neoViewPlacement(aspect);
+  const lookAt = computeViewLookAt(position, neoCenter, fovDeg, placement.centerY);
   // Never let the viewing scale push the drawn rock's front into the near plane.
   const viewingScale =
     neo.radius > 0
@@ -410,7 +464,7 @@ function buildNeoViewStop(
             lookAt,
             fovDeg,
             aspect,
-            DEFAULT_NEO_VIEW_SHARE
+            placement.share
           ),
           (standOff - near / NEO_VIEW_FRONT_MARGIN) / neo.radius
         )

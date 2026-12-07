@@ -60,7 +60,7 @@ describe("view-from-a-NEO copy", () => {
     expect(copy.screenDirectionWords(Math.PI * 1.25)).toBe("lower left");
     expect(copy.screenDirectionWords(-Math.PI / 4)).toBe("lower right");
     expect(copy.earthOffScreenSentence(53.13, Math.PI * 0.75)).toBe(
-      "Earth is off the screen, 53 degrees toward the upper left from where you are looking",
+      "Earth is off screen, 53 degrees to the upper left",
     );
     expect(copy.earthOnScreenSentence(12.4)).toBe(
       "Earth is 12 degrees from the center of the view",

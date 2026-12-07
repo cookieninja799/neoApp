@@ -9,8 +9,13 @@ import {
 import {
   COMPRESSED_CONTROL_NOTE,
   modeAnnouncement,
+  TRUE_ONLY_CONTROL_NOTE,
 } from "@/lib/scene/copy.mode";
-import { defaultDistanceMode } from "@/lib/scene/compressedFit";
+import {
+  defaultDistanceMode,
+  effectiveLayout,
+  shownDistanceMode,
+} from "@/lib/scene/compressedFit";
 import {
   readModeChoice,
   stepDistanceMode,
@@ -29,9 +34,14 @@ type Choice = 0 | 1;
  * until they choose, the phone tier opens compressed and the desktop tier true.
  * The Scene state's `distanceMode` is animated toward the choice here (at once
  * under reduced motion); the Scene reads it from there.
+ *
+ * What is lit is what is drawn (ticket 18): the layout the legend and the readout
+ * read (`effectiveLayout`), not the remembered choice. Where the picture cannot be
+ * compressed (every NEO view, the Earth stop) True is lit, Compressed is off and a
+ * note says why; the remembered choice waits for the overview.
  */
 export function DistanceModeControl() {
-  const { track } = useSceneState();
+  const { track, trackPosition, distanceMode, neoViewTarget } = useSceneState();
   const tier = useSceneTier();
   const nameId = useId();
   const hintId = useId();
@@ -94,9 +104,17 @@ export function DistanceModeControl() {
     setAnnouncement(modeAnnouncement(choice));
   };
 
+  const drawn = shownDistanceMode(
+    effectiveLayout(track, trackPosition, distanceMode, neoViewTarget),
+  );
+  // Compression applies nowhere the layout stays 0 even with the control at its fullest.
+  const canCompress =
+    effectiveLayout(track, trackPosition, 1, neoViewTarget) > 0;
+
   const option = (choice: Choice, label: string) => {
     const id = `${nameId}-${choice}`;
-    const checked = target === choice;
+    const checked = drawn === choice;
+    const disabled = choice === 1 && !canCompress;
     return (
       <span key={choice} className="relative">
         <input
@@ -105,16 +123,19 @@ export function DistanceModeControl() {
           name={nameId}
           value={choice}
           checked={checked}
+          disabled={disabled}
           onChange={() => choose(choice)}
           data-testid={`distance-mode-${choice === 0 ? "true" : "compressed"}`}
           className="peer sr-only"
         />
         <label
           htmlFor={id}
-          className={`flex min-h-9 cursor-pointer items-center rounded px-2.5 py-1 text-xs font-medium peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-sky-300 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-slate-950 ${
+          className={`flex min-h-9 items-center rounded px-2.5 py-1 text-xs font-medium peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-sky-300 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-slate-950 ${
             checked
-              ? "bg-sky-950 text-sky-100 ring-1 ring-sky-400"
-              : "text-slate-100 hover:bg-slate-800"
+              ? "cursor-pointer bg-sky-950 text-sky-100 ring-1 ring-sky-400"
+              : disabled
+                ? "cursor-default text-slate-400"
+                : "cursor-pointer text-slate-100 hover:bg-slate-800"
           }`}
         >
           {label}
@@ -127,7 +148,7 @@ export function DistanceModeControl() {
     <fieldset
       data-testid="distance-mode-control"
       aria-describedby={hintId}
-      className="pointer-events-auto flex min-w-0 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-950/90 px-2 py-1 text-xs text-slate-100 backdrop-blur-md"
+      className="pointer-events-auto flex min-w-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-0 sm:flex-nowrap rounded-lg border border-slate-700/80 bg-slate-950/90 px-2 py-1 text-xs text-slate-100 backdrop-blur-md"
     >
       <legend className="sr-only">{DISTANCE_CONTROL_LABEL}</legend>
       <span aria-hidden="true" className="px-1 text-slate-300">
@@ -135,9 +156,19 @@ export function DistanceModeControl() {
       </span>
       {option(0, DISTANCE_CONTROL_TRUE_LABEL)}
       {option(1, DISTANCE_CONTROL_COMPRESSED_LABEL)}
-      <span id={hintId} className="sr-only">
-        {COMPRESSED_CONTROL_NOTE}
-      </span>
+      {canCompress ? (
+        <span id={hintId} className="sr-only">
+          {COMPRESSED_CONTROL_NOTE}
+        </span>
+      ) : (
+        <span
+          id={hintId}
+          data-testid="distance-mode-note"
+          className="basis-full px-1 pb-0.5 text-center text-[11px] leading-tight text-slate-300 sm:basis-auto sm:pb-0"
+        >
+          {TRUE_ONLY_CONTROL_NOTE}
+        </span>
+      )}
       <span role="status" aria-live="polite" className="sr-only">
         {announcement}
       </span>
