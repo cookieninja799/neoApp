@@ -7,6 +7,10 @@ Written about 20:15 EST. Brief: [coordinate-pc-evening.md](coordinate-pc-evening
 
 "yes land 06 07 and 10 when reviews pass." So for 06, 07 and 10 I land without asking again, one at a time, each only after: both reviews on `master` with no blocking finding (a blocking finding goes back to the same builder as a fix round first), the branch rebased through its builder with a green `./wf check`, the baseline showing the new tests failing on `master`, and my look at a browser check at both sizes. This yes covers those three tickets only. The "Waits on the user" lines below for 06, 07 and 10 are superseded by it.
 
+## Staffing call, 20:26 EST (relayed by the chief of staff; record: `docs/agents/wiki/opus-builders-for-larger-tickets.md`)
+
+The user: "im starting to think sonnet builder are not the play upgrade to opus builders on larger tickets." From now on a larger ticket (a new view, mode or behaviour across several files) gets the Assignment's `userPick` builder row: `./wf dispatch builder <name> <brief> --cwd <worktree> --model opus`, reviews on `agy` Hydrogen as before; small tickets (wording, a chore) stay on Sonnet. `cs06`, `cs07` and `cs10` stay on Sonnet (a running builder is not swapped), and so do their fix rounds. The new tickets the chief is filing (12 wording, a launch zoom-out, an npm audit chore) are not dispatched by me until the chief sends their briefs or says so.
+
 ## Update, 20:20 EST: 04, 05, 08 and 09 are landed; wave 4 is building
 
 On the user's yes at 20:10 EST (relayed by the chief of staff) I landed 05 (`7d87250`), 08 (`12dc948`) and 09 (`1a2d867`), one at a time, each after: the new tests seen failing on `master` (`./wf baseline`), the branch brought up to `master` through its builder, a look at the builder's screenshots at desktop and phone widths, and `./wf check` green in `./wf land` (271 tests after 08, 292 after 09). Each has its RUNS.md entry, ticket status, spec row, trust-ladder tally (builder `sonnet` and both `hydrogen-medium` review rows are now at 9 each), closed pane, removed worktree and branch. Details and what was not re-seen after each rebase are in `docs/plans/connected-system/RUNS.md`.
