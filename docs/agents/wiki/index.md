@@ -21,7 +21,7 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 - [scale-and-wow-factor](scale-and-wow-factor.md): 2026-12-06, the user's complaint that the Scene has no wow factor and draws everything "as close as apartment neighbors", the numbers behind it, why ticket 22 pulls the other way, and the three-variant `prototype-scale` branch.
 
-- [agy-builder-pause-2026-12-06](agy-builder-pause-2026-12-06.md): 2026-12-06 19:09 EST, the user paused Antigravity (Neon) builders to save quota, first for two hours, then "keep neon paused" with no end time; builders on Claude Sonnet and Opus, Hydrogen kept for reviews.
+- [agy-builder-pause-2026-12-06](agy-builder-pause-2026-12-06.md): 2026-12-06 19:09 EST, the user paused Antigravity (Neon) builders to save quota, first for two hours, then "keep neon paused" with no end time; builders on Claude Sonnet and Opus, Hydrogen kept for reviews. Un-paused by the user at 21:30 EST after the 5-hour usage reset.
 
 - [approval-cards-are-the-users](approval-cards-are-the-users.md): 2026-12-06, the user's yes that a chief of staff does not press an approval or trust card for them, even on their yes.
 

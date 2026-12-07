@@ -32,7 +32,7 @@ Take the open connected-system tickets and chores 01 to `master` in the order th
 
 ## Constraints
 
-- No `agy` Neon builder: the user said "keep neon paused" (tenth session; `docs/agents/wiki/agy-builder-pause-2026-12-06.md`). Small tickets and fix rounds stay on Claude Sonnet; a running builder is not swapped.
+- `agy` Neon builders are allowed again from 21:30 EST on 2026-12-06: the user said "gemini 5hr usage reset so we can un pause it again" (eleventh session; `docs/agents/wiki/agy-builder-pause-2026-12-06.md`). A new small ticket or a new builder follows the order in `docs/agents/models.md`, "Picking a local builder"; larger tickets stay on the Opus row (the user's standing pick); a running builder is not swapped, and its fix rounds stay with it.
 - `./wf dispatch` refuses on capacity above 1.0 load per CPU. Never `--force`: that is the user's call. Close reviewer panes at their done lines (after copying the findings file to `docs/agents/handoffs/briefs-2026-12-06/` on `master`) and builder panes when their ticket lands; that is what frees capacity.
 - An approval or trust card is the user's (`docs/agents/wiki/approval-cards-are-the-users.md`): press none; write in your report which pane shows it and what it says.
 - Never edit the Assignment, a rung, or a Claude Code settings or trust file.
