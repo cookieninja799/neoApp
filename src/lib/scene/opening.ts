@@ -47,6 +47,24 @@ export function planOpening(
   return { startStop, playPullback: !skipPullback };
 }
 
+/**
+ * A key-value store the size of `sessionStorage`. The opening no longer uses it
+ * (ticket 13); the distance mode's own choice does (ticket 10), so it stays here.
+ */
+export interface FlagStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+/** `window.sessionStorage`, or null when the browser refuses even to hand it over. */
+export function browserSessionStorage(): FlagStorage | null {
+  try {
+    return typeof window === "undefined" ? null : window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
 export interface Caption {
   readonly text: string;
   /** "NASA" when the number is NASA's; null on an empty stretch. */
