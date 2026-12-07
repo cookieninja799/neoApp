@@ -2,6 +2,11 @@
 
 Brief: [coordinate-pc-night.md](coordinate-pc-night.md). Takes over from `pc-coord` ([pc-coord-report.md](pc-coord-report.md)). Pane `wK:p2E`. Written about 21:08 EST.
 
+## The user's calls, relayed by the chief of staff (after 21:08 EST)
+
+1. **"yes land 13 when reviews pass."** 13 is now covered like 06, 07, 10, 12 and chores 01: land it only after both reviews are on `master` with no blocking finding (a blocking finding goes back to `cs13` first), the branch rebased through its builder with a green `./wf check`, the baseline seen, and the coordinator's own look at the reload browser check at 1280x800 and 390x844 showing the pull-back playing again on a reload. 14, 15, 16 and 17 are still NOT covered: ready to land, then stop.
+2. **"Leave the rung alone."** No promotion proposal for the `hydrogen-medium` review rows tonight; keep the tally only. (This replaces the promotion line under "Waits on the user" below.)
+
 ## HAND-OVER (21:08 EST): my context passed 150k; a fresh coordinator takes over from here
 
 Scratchpad helpers (may be gone): `/tmp/claude-1000/s/927521492265/scratchpad/baseline0{6,7}.sh` (copy the branch's new test files onto `master` with `git show <branch>:<file>`, run vitest on them, inside `./wf baseline -- bash <script>`) and `wait_done.sh <agent>` (it can match an OLD done line still in the pane: check `herdr agent read <agent> --lines 12` first).
@@ -32,7 +37,7 @@ State now:
 ## Waits on the user
 
 Nothing blocks me (21:08 EST). For the chief of staff to put to the user:
-- The two `hydrogen-medium` review rows (`supervised`) are at 11 clean landings: a promotion proposal is the user's call.
+- ~~Promotion proposal for the `hydrogen-medium` rows~~: the user said to leave the rung alone; tally only.
 - 07 landed with the HUD covering the rock's lower edge (about 8 percent on desktop, 15 percent on the phone), and ticket 10's Distances control highlights Compressed at a NEO view on the phone while the picture is in true proportion. The phone legend overlapping the stop buttons is ticket 16's.
 - 13, 14, 15, 16 and 17 landings are not covered by a yes.
 
