@@ -8,4 +8,4 @@ Started 2026-12-06 by a subagent of the chief of staff, from the user's accepted
 
 | # | Ticket | Blocked by | Status |
 |---|---|---|---|
-| 01 | [Run `npm audit fix` and report what is left](issues/01-npm-audit-fix.md) | - | ready-for-agent |
+| 01 | [Run `npm audit fix` and report what is left](issues/01-npm-audit-fix.md) | - | done |
