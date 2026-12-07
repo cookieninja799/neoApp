@@ -41,7 +41,8 @@ The builder of this ticket chooses among these (one or several), and says in Com
 
 ## Open question (user)
 
-- Open question (user): (2026-12-06, from filing) When a provider's quota runs low (the Antigravity Neon builders on 2026-12-06), may a chief of staff move builds to the next builder row for that provider's pause on its own and write the pause down, asking you only when no row has usage left or when the pause would run past a day? Recommended: yes. Today you were asked three times for what a written rule could decide, and `models.md` already lets the chief of staff pick the first row with usage left; what is missing is that it is told when a row has none, and that the pause is written down with an end. (A reserved call is the user's: how much to spend, and on which providers; the rule only decides the order within what you already allowed.)
+- Answered (user, 2026-12-06, about 21:30 EST): "yes thats fine for 17 no calls missed we good". The question (from filing) was: when a provider's quota runs low (the Antigravity Neon builders on 2026-12-06), may a chief of staff move builds to the next builder row for that provider's pause on its own and write the pause down, asking the user only when no row has usage left or when the pause would run past a day? The answer is yes. The rule below is the answer; a builder needs nothing else from the user.
+- Rule to write (folded in from the answer): on a quota pause, a chief of staff moves builds to the next builder row with usage left by itself, and writes the pause down with the date, the paused row, the row used instead and an end (a time or an end condition). It asks the user only when no builder row has usage left, or when the pause would run past a day. A reserved call stays the user's: how much to spend, and on which providers; the rule only decides the order within what the user already allowed. Where the pause is written, and how a chief of staff learns a harness is low, are the builder's to choose among the candidate changes above.
 
 **Blocked by:** None.
 
@@ -51,11 +52,11 @@ The builder of this ticket chooses among these (one or several), and says in Com
 
 **Removes:** Nothing, or the hand-made retry loops and `ps` reads the chief of staff's card describes, if `--wait` and the holders list land.
 
-**Status:** needs-info
+**Status:** ready-for-agent
 
 - [ ] The ticket's Comments say which candidate changes were built and why, and for each of the five dated cases above whether the change removes the user's call, answers it or leaves it to the user.
 - [ ] Tests first, seen failing, for any dispatch or capacity change (`dispatch.test.ts` and the capacity check's test, fake runner): a refusal lists the holders with their state and the closable ones; a queued dispatch retries on capacity only and leaves no worktree or branch behind.
-- [ ] A written fallback rule exists for a low quota (row order, how a pause is written, how it ends), in `models.md` or the card it belongs to.
+- [ ] A written fallback rule exists for a low quota (row order, how a pause is written, how it ends), in `models.md` or the card it belongs to. It says a chief of staff moves to the next row with usage left by itself and asks the user only when no row has usage left or the pause would run past a day.
 - [ ] `./wf check` passes, and `./wf selftest` passes.
 
 ## Comments
