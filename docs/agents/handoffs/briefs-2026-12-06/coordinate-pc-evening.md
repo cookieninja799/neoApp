@@ -4,6 +4,14 @@ You are a Coordinator in a Herdr pane on the user's main PC, on Claude Sonnet at
 
 Label your pane first: `herdr pane rename "$HERDR_PANE_ID" "pc-coord (sonnet, supervised)"`.
 
+## Update, 19:20 EST: the user's yes
+
+After this brief was written the user told the chief of staff: "yes land 04 and start the next wave i gtg very soon". This overrides "stop short of the landing" in Job 1 and "dispatch none of them" in Job 2:
+
+- Land connected-system 04 when it is ready (`./wf land connected-system-04`) and do the record.
+- Then dispatch 05, 08 and 09 on this machine: Claude Sonnet builders, `agy` Hydrogen reviews, no `agy` Neon builder.
+- The yes covers ticket 04's landing only. Take 05, 08 and 09 through reviews and checks to ready-to-land, write that under each ticket's Comments, and wait for the user's yes on each.
+
 ## Read first
 
 - `AGENTS.md`, `docs/agents/roles/README.md`, `docs/agents/roles/coordinator.md`, `docs/agents/workflow.md`, `docs/agents/herdr.md`, `docs/agents/merge-danger.md`, and this machine's section of `docs/agents/environments.md`. Run `./wf preflight`.
