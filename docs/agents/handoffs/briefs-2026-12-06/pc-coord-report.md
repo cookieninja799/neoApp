@@ -7,6 +7,26 @@ Written about 20:15 EST. Brief: [coordinate-pc-evening.md](coordinate-pc-evening
 
 "yes land 06 07 and 10 when reviews pass." So for 06, 07 and 10 I land without asking again, one at a time, each only after: both reviews on `master` with no blocking finding (a blocking finding goes back to the same builder as a fix round first), the branch rebased through its builder with a green `./wf check`, the baseline showing the new tests failing on `master`, and my look at a browser check at both sizes. This yes covers those three tickets only. The "Waits on the user" lines below for 06, 07 and 10 are superseded by it.
 
+## STATE TO RESUME FROM (written about 21:00 EST; my context is past 280k, so a fresh coordinator may take over from here)
+
+Landed on `master`: 04 (`0c95dac`), 05 (`7d87250`), 08 (`12dc948`), 09 (`1a2d867`), each recorded.
+Open work, all in Herdr workspace `wK`, builders Claude Sonnet (the Opus rule of the 20:26 staffing call applies to NEW larger tickets only):
+
+| Ticket | Builder pane, worktree, branch | Built at | Reviews | Landing |
+|---|---|---|---|---|
+| 10 compressed view | `cs10` `wK:p10`, `../neoApp-connected-system-10`, `connected-system-10` | `6ec355e` (base `1a2d867`), 320 tests, Earth 15.5 to 16.0% | spec done, 0 blocking, 4 non-blocking (`review-cs10-spec-findings.md` on master); standards `cs10-std` `wK:p25` running | the user's 20:18 yes covers it |
+| 07 view from a NEO | `cs07` `wK:p1Z`, `../neoApp-connected-system-07` | `f224d6a` (base `aee7a99`) | briefs written; `review_when_free.sh 07` running (`cs07-spec`, `cs07-std`) | the 20:18 yes covers it |
+| 06 light ruler | `cs06` `wK:p1Y`, `../neoApp-connected-system-06` | not done yet | none | the 20:18 yes covers it |
+| 13 pull-back every load | `cs13` `wK:p21`, `../neoApp-connected-system-13` | building | none | NOT covered: leave ready to land, with the reload browser check at both sizes |
+| 12 wording | `cs12` `wK:p22`, `../neoApp-connected-system-12` | `f1977eb` (base `61999fa`), 294 tests | briefs written; `review_when_free.sh 12` running | NOT covered |
+| chores 01 npm audit | `ch01` `wK:p23`, `../neoApp-chores-01`, `chores-01` | building | none | NOT covered |
+
+Review panes open now or soon: `cs10-spec` `wK:p24` (done, close it after copying: findings already on master), `cs10-std` `wK:p25`, then `cs07-spec`, `cs07-std`, `cs12-spec`, `cs12-std`. Review worktrees are `../neoApp-csNN-review-spec` and `-std`; copy `review-csNN-*-findings.md` from them into `docs/agents/handoffs/briefs-2026-12-06/` on `master` before removing them. Scratchpad helpers (session-bound, may be gone): `/tmp/claude-1000/s/013076575742/scratchpad/{review_when_free.sh,baseline0N.sh,watch6.sh}`; the baseline script pattern is in the 05, 08 and 09 sections of RUNS.md (copy the branch's new test files onto `master` inside `./wf baseline -- bash <script>`).
+
+Per-ticket landing recipe that worked for 05, 08 and 09: baseline (new tests fail on `master`), send the builder `update-csNN.md` (rebase on `origin/master`, set its spec-table row to `done`, `./wf check`, quick browser look) via `herdr pane send-keys <pane> ctrl+u` then `./wf dispatch --resume csNN builder <brief> --model sonnet`, look at the builder's screenshots at 1280x800 and 390x844, `./wf push` (master must be pushed first), `./wf land connected-system-NN`, then the record (RUNS.md with Models line, ticket `Status:` line to landed, trust-ladder tally: builder `sonnet` and both `hydrogen-medium` review rows are at 9 each after 09), close the builder pane, `git worktree remove`, `git cherry master <branch>` then `git branch -D`. Land one at a time; the user's yes (20:18 EST) covers 06, 07 and 10 only once both reviews are clean, the branch is rebased with a green check, the baseline is seen and a browser check at both sizes was looked at; a blocking finding goes back to the same builder first.
+
+Notes for the landings: ticket 10 edited `TrackReadout.tsx` (not in its ownership list; the ticket's readout requirement needs it; mention it in 10's RUNS entry). Ticket 10's control is visible at Earth and NEO views (the ticket's own checkbox expects that). `DistanceModeLayer.tsx` blends with `tightenedCompressedDistance` instead of `blendedDistance` so Earth reaches the 15% share. Ticket 12 item 1 (`MOON_ORBIT_LABEL`) and ticket 10 both touch the legend neighborhood: 12 must not edit `SceneLegend.tsx`.
+
 ## Dispatched (about 20:50 EST): 13, 12 and chores 01
 
 The retry script got through: `cs13` is pane `wK:p21` (worktree `../neoApp-connected-system-13`), `cs12` is `wK:p22` (`../neoApp-connected-system-12`), `ch01` is `wK:p23` (`../neoApp-chores-01`), all Claude Sonnet, in lanes G, H, I. Do not dispatch them again. Each stops at ready-to-land (no yes covers them). For each done line: write `review-csNN-spec.md` / `review-csNN-standards.md` (and for chores `review-ch01-*.md`) like the others, run `review_when_free.sh`-style dispatches (spec and standards on `agy gemini-4-hydrogen-medium`, `--worktree`, `--resume` when `unconfirmed`), copy the findings out, write the "ready to land" note under the ticket's Comments on its branch. 13 needs the reload browser check at both sizes with my look at the screenshots. 12 and chores 01 have no browser check.
