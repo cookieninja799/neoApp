@@ -1,0 +1,11 @@
+You are the Builder: read your card at docs/agents/roles/builder.md.
+Ticket: docs/plans/connected-system/issues/16-readout-declutter.md, on branch connected-system-16 (this worktree). Commit prefix: `Connected system 16: `.
+Reviews: the coordinator starts them, in visible panes, after your done line. Do not start a reviewer yourself (no `claude -p`, no subagent reviewer). Do not push, merge or land.
+Read the ticket (all of it; "Files you own" is a hard list: if you need a file outside it, stop and say so in a Comment), docs/VISION.md and docs/agents/standards.md "Rules". Tickets 06, 07, 10, 12, 13, 14 and 18 have landed.
+Read the ticket's `## Comments`, above all the 21:53 EST entry: it carries the user's clutter screenshot (docs/research/2026-12-06-tora-apps-visual-clutter/user-desktop-overlays-2026-12-06-2149.png) and words. Open the picture, and check your layout clears the center of the Scene on desktop at about 1264x779 too, at the same stop; include that shot.
+Parallel work, in other worktrees, not yours to edit: ticket 15 owns track.ts, TrackLayer.tsx (the per-frame pose), MoonOrbitRing.tsx and space.ts (the opening Earth will grow to about 85% of the height). Ticket 17 owns the rocks, the lights (SceneCanvas.tsx) and the pulse in RulerLayer.tsx: in RulerLayer-related files you touch only RulerHud.tsx's outer container classes. Either may land before you: rebase onto `master` when the coordinator tells you.
+Port 3000 or 3001 may be taken: pick a free port for your dev server and stop it when you are done.
+You need a browser: take the ticket's screenshots at 1280x800 and 390x844, open each PNG with the Read tool, and report only what you see in it.
+If `node_modules` in this worktree is a symlink, remove it with `rm node_modules` FIRST, then `npm ci`. Never run `npm ci` or `npm install` while it is a symlink.
+Do not touch `.env.local`, `.claude/settings.json`, docs/VISION.md, the Assignment, anything under `.agents/`, or `package.json`. Never print a key value. One shell command per call.
+Set the ticket's Status and tick its boxes yourself, and its row in the spec table; write `Decided without the user:` lines under `## Comments`. End with the done line from docs/agents/roles/README.md and the report the builder card lists.
