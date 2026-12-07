@@ -50,4 +50,13 @@ Interventions: staffing 2 · guidance 0 · product 4 · reserved 0 · counted ye
 - "recs are fine go ahead" (three recommendations: the Moon label, the audit ticket, the env line) is counted inside product and no other bucket.
 - The user was asked "any staffing or token calls I missed?" at 20:38 EST in the message that announced this handoff; an answer, if any, is added below.
 
+**Update, 20:51 EST, the state to resume from** (replaces To do 2; the times "20:36", "about 20:39" and "20:40" in it were guesses, the retro gives 20:34:53, 20:37:53 and 20:38:36):
+
+- The four gap tickets are on `master` at `7f834e6`: connected-system 14 (blocked by 06, 07, 12), 15 (blocked by 07, 10, 13), 17 (blocked by 06, 07), all `ready-for-agent`, and 16 (`needs-info`). `pc-coord` was told at 20:50 to dispatch 14, 15 and 17 on `--model opus` once every blocker has landed, and not to dispatch 16; the prompt was sent, nobody saw it read. Their landings need the user's yes.
+- Open for the user (ticket 16): on a phone, may the legend fold into a "Key" button with only its first line showing? Recommended: yes, phone only. Asked at 20:51 EST in this session's last message.
+- The wrong "about 3 Earth radii" is still in ticket 12 item 6 and spec Slice 3 (about 6 on desktop per the code).
+- The retro is on `master` (`9acc3fe`). Its candidates were not pursued: a keep, change or drop row per prototype feature in a spec; a review that reads every new on-screen string; a capacity refusal that names who holds the slots. They wait for a session the user names as a tooling session. The retro counts interventions as staffing 2, guidance 1, product 7.
+- By 20:44 on the main PC: 13 and 12 dispatched and building, chores 01 queued or started, ticket 10's spec review in and its standards review running, 06 reported built in a commit message. This session stopped watching `pc-coord` at about 20:45 because its pane had become too narrow to read: use `pc-coord-report.md`.
+- The user did not answer "any staffing or token calls I missed?".
+
 DONE chief-of-staff 2026-12-06i: 09 landed, the yes for 06, 07 and 10 relayed, tickets 12, 13 and chores 01 filed and queued behind the main PC's capacity limit, the prototype gap list written.

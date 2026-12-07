@@ -37,3 +37,7 @@ What the `prototype-scale` branch showed that `master` did not, as read on 2026-
 4. Runner-up: the rock and NEO-view lighting at prototype C's quality (M, after 07).
 
 What the user chose is recorded below as dated lines.
+
+- 2026-12-06, about 20:38 EST, the user, asked whether to write the four as tickets on Opus builders: "yes write all four on opus builders".
+- 2026-12-06, by 20:50 EST, an Opus subagent wrote them as connected-system 14 (names in the Scene), 15 (opening and camera path), 16 (readout declutter, with "Closest today" moved into it) and 17 (rocks, light and pulse), on `master` at `cookieninja799/neoApp@7f834e6`. 16 was `needs-info` on one question: on a phone, may the legend fold into a "Key" button with only its first line showing (the writer recommended yes, phone only). The same commit corrected ticket 13's "about 3 Earth radii" (the code gave about 6 on desktop); the same wrong figure stayed in ticket 12 item 6 and spec Slice 3.
+- The ninth retro ([retro-2026-12-06-ninth-cos-session](retro-2026-12-06-ninth-cos-session.md)) traced where the features were lost: the spec set Earth at 40% as a default, name pills were never a spec line, and the spec writer read the prototype second-hand.
