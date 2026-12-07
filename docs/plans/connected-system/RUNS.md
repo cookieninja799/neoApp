@@ -127,3 +127,17 @@ Models: coordinator claude sonnet (pane `pc-coord2`, `supervised`; the earlier c
 **For the user.** `TrackReadout.tsx` was edited outside the ticket's ownership list so the readout can say "compressed" and name the rings; it is a 20-line conditional. The control shows at Earth and NEO views too, not only at the overview (the spec says the overview); the spec review asked for this call. `DistanceModeLayer.tsx` blends with a tightened compressed curve instead of `space.ts` `blendedDistance` so Earth can reach 15 percent. `MOON_ORBIT_LABEL` ("to scale of nothing else") is still shown in the legend and is ticket 12's.
 
 **Merge danger.** Not a one-way door: `git revert ec54540` undoes it. Blast radius: the Scene readout, legend and distance layout on `/`.
+
+## 2026-12-06: ticket 07, the view from a NEO, landed
+
+Landed on `master` at `32c104a` (builder `f224d6a`, rebased by the builder as `82e50de`, then by `./wf land`) and pushed, on the user's yes at 20:18 EST (relayed by the chief of staff). Status `done`.
+
+Models: coordinator claude sonnet (pane `pc-coord2`, `supervised`; `pc-coord` took 07 through build and reviews), builder claude sonnet (pane `cs07`, lane E), spec review agy gemini-4-hydrogen-medium (`cs07-spec`), standards review agy gemini-4-hydrogen-medium (`cs07-std`), Google reading an Anthropic build.
+
+**Summary.** "View from here" moves the camera beside a NEO: `neoView.ts`, `neoViewControl.ts`, `copy.view.ts`, the NEO pose in `track.ts` (rock in frame at about a third of the shorter side, look axis near the rock, `near` below the rock's front), `NeoViewLayer.tsx` (drawn rock at a viewing scale, Earth and the Moon at true apparent size, an Earth edge marker tagged drawn), `NeoViewHud.tsx` (caption, pill, Previous and Next NEO, Back to Earth), `NeoPanel.tsx` (the one button). Carried items from ticket 02's re-review are fixed in `track.test.ts`.
+
+**Evidence.** Baseline (the five test files copied onto `master`): `copy.view`, `neoView`, `neoViewControl` and `NeoPanel` fail to load, six `track.test.ts` tests fail; 351 tests in 34 files pass on the rebased branch in `./wf check` and `./wf land`, build ok. Reviews: spec passes; standards 0 blocking, 1 important (per-frame allocations and layout reads in `NeoViewLayer` `useFrame`: no written rule, left as a later cleanup), 3 minor (an `aria-label` on a div with no role, a `<summary>` without a focus ring, an uncleared timeout), 1 duplicated camera-basis helper. The coordinator looked at `desktop-far-neo-view.png` (1280x800) and `phone-far-neo-view.png` (390x844): the rock fills about a third of the shorter side, the Earth edge marker says 56 degrees toward the left, the HUD reads, Distances control present. The HUD card covers the bottom of the rock (about 8 percent on desktop, 15 percent on the phone; the builder said more). The close day was read from script output only.
+
+**For the user.** The HUD covers the rock's lower edge. On the phone the Distances control highlights Compressed while the legend and the NEO view are in true proportion (ticket 10's control shows at NEO views). The legend overlaps the stop buttons on the phone (ticket 16).
+
+**Merge danger.** Not a one-way door: `git revert 32c104a` undoes it. Blast radius: the NEO panel button, the camera at a NEO and its HUD on `/`.

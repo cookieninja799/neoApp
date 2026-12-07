@@ -30,7 +30,7 @@ The visitor stands beside a NEO and looks home. "View from here" in a NEO's pane
 
 **Size:** M.
 
-**Status:** done (2026-12-06, built on `connected-system-07`, awaiting reviews and landing)
+**Status:** done (2026-12-06, landed on master at 32c104a)
 
 Files you own: the NEO view layer file (the stub from ticket 04) and `NeoViewHud.tsx` (the stub from ticket 05), `copy.view.ts` and its test, `NeoPanel.tsx` and `NeoPanel.test.tsx` (the one button, and calling the shared Scene state's NEO view target setter: ticket 05's module, use it), and `track.ts` and `track.test.ts` (the NEO view pose only). Do not edit `NeoObject.tsx`, the canvas component, the Scene state module, `space.ts` or `copy.ts`. If the rock needs a different mesh scale, apply it from the NEO view layer, not from `NeoObject.tsx`.
 
