@@ -29,6 +29,20 @@ These answer two of the three "Open question (user)" lines in `docs/research/202
 - How the tour advances (by itself, by a tap, by scroll). Not asked.
 - On a phone, how a hidden label shows: asked twice in the session, not answered.
 
+## The user's answers, 2026-12-07 21:06 EST (seventeenth session)
+
+The three questions above, and a fourth (the Vision says a visitor "sees in ten seconds what is passing Earth today"; should the first beat show the day's NEOs inside that, or does the line change), were put to the user at about 21:01 EST. The user, whole:
+
+> they can skip yeah everytime you you refersh the app it restarts but obvs the neos are different for different days scroll should progress the tour phone i leave to you for judgement call and the first beat should be like what are neos then the description and below names the daily neos then the tour contiunes
+
+This overtakes the first three lines of "Open when this was written".
+
+- Skip: yes. A refresh starts the tour again; the day's NEOs make it differ by day. Reading: nothing is remembered between visits.
+- Advance: scroll.
+- First beat: what NEOs are, the description, and below it the names of the day's NEOs. Reading: this is how the tour meets the Vision's ten seconds; the user did not say the Vision line changes.
+- Phone labels: "i leave to you for judgement call". Decided by the chief of staff at 21:06 EST: during the tour the label of the object a beat is about shows by itself; in free exploration a tap on an object shows its label and a tap elsewhere hides it.
+- Not asked: how scroll advancing the tour sits with the wheel zooming in free exploration; the wheel at a NEO view.
+
 ## What it changed
 
 - The next spec is the tour, not a list of separate gap tickets: the audit's rows and the HUD tickets become parts of it.
