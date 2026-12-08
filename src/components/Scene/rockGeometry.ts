@@ -15,28 +15,29 @@ export const ROCK_RADIUS_MAX = 1.3;
 
 /** Crater rim extends this many crater radii from the center. */
 export const CRATER_RIM_OUTER_RATIO = 1.25;
-/** Raised rim height as a fraction of crater depth (tall enough to catch grazing light). */
-const CRATER_RIM_HEIGHT_RATIO = 0.45;
-/** Bowl wall steepness exponent (> 2 gives a flatter floor and steeper, light-catching walls). */
-const CRATER_BOWL_EXPONENT = 2.6;
+/** Raised rim height as a fraction of crater depth (smooth sin^2 lip avoids aliasing spikes). */
+const CRATER_RIM_HEIGHT_RATIO = 0.34;
+/** Bowl wall exponent (smooth parabola catches light cleanly without ragged pit edges). */
+const CRATER_BOWL_EXPONENT = 2.0;
 
-// Indexed SphereGeometry segments per tier. High enough to resolve crisp crater rims;
-// phones get 4x fewer faces while keeping rims readable.
+// Indexed SphereGeometry segments per tier. Because RockyNeo builds lazily for the
+// one rock in view, 96x72 on phones (44% fewer faces than desktop's 128x96) keeps
+// crater rims smooth without spikes while costing 0 ms on mount.
 const SPHERE_SEGMENTS = {
   desktop: { width: 128, height: 96 },
-  phone: { width: 64, height: 48 },
+  phone: { width: 96, height: 72 },
 } as const;
 
 // Multi-octave rocky ridge amplitudes (prototype C's recipe; hazardous slightly craggier).
-const BROAD_AMP = { standard: 0.14, hazardous: 0.16 } as const;
-const MEDIUM_AMP = 0.04;
-const FINE_AMP = 0.016;
-const MICRO_AMP = 0.008;
+const BROAD_AMP = { standard: 0.14, hazardous: 0.15 } as const;
+const MEDIUM_AMP = 0.038;
+const FINE_AMP = 0.015;
+const MICRO_AMP = 0.007;
 
 // Crater count and size ranges. Potentially hazardous rocks have fewer, larger, deeper craters.
 const CRATER_CONFIG = {
-  standard: { count: 22, minRadius: 0.11, radiusSpan: 0.06, minDepth: 0.06, depthSpan: 0.04 },
-  hazardous: { count: 18, minRadius: 0.165, radiusSpan: 0.08, minDepth: 0.11, depthSpan: 0.05 },
+  standard: { count: 22, minRadius: 0.12, radiusSpan: 0.06, minDepth: 0.055, depthSpan: 0.035 },
+  hazardous: { count: 16, minRadius: 0.19, radiusSpan: 0.08, minDepth: 0.085, depthSpan: 0.045 },
 } as const;
 
 // Height-based vertex color palettes (prototype C): cool stone vs warmer ochre-stone.
@@ -97,8 +98,9 @@ export function craterProfile(
     };
   }
   const rimT = (t - 1) / (CRATER_RIM_OUTER_RATIO - 1);
+  const rimWave = Math.sin(rimT * Math.PI);
   return {
-    displacement: Math.sin(rimT * Math.PI) * depth * CRATER_RIM_HEIGHT_RATIO,
+    displacement: rimWave * rimWave * depth * CRATER_RIM_HEIGHT_RATIO,
     floorFactor: 0,
   };
 }

@@ -216,7 +216,7 @@ describe("buildRockGeometry", () => {
     // pair must displace identically so no crack opens along the seam or poles.
     for (const { phone, width, height } of [
       { phone: false, width: 128, height: 96 },
-      { phone: true, width: 64, height: 48 },
+      { phone: true, width: 96, height: 72 },
     ]) {
       const { geometry } = buildRock("3542519", { phone });
       const pos = geometry.attributes.position;
