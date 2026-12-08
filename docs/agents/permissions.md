@@ -14,6 +14,8 @@ Only the user's quoted words grant anything. Where a line says "reading", that p
 - **A Gemini researcher row.** Asked whether to add one at `trial`, the user, 2026-12-07: "Please yes." Then, on the model: Hydrogen, not Neon ([wiki/provider-balance-2026-12-07.md](wiki/provider-balance-2026-12-07.md)).
 - **Every builder gets a lane tab.** The user, 2026-12-06 21:59 EST: "the reviewer for them show live in the same lane as long as we label the panes right i won't be confused" ([herdr.md](herdr.md)).
 
+- **`./wf land --help` and `./wf land --dry-run` stop asking.** Asked "yes or no on changing `.claude/settings.json` so `./wf land --help` and `--dry-run` stop prompting", the user, 2026-12-07 (fifteenth chief-of-staff session): "yes on the settings change". Covers that one change to `.claude/settings.json`, not other edits to a permission file.
+
 ## Found by the 2026-12-07 sweep
 
 Said by the user on 2026-12-06 and found again by a researcher (`docs/research/2026-12-07-standing-permissions/findings.md` on the branch `research-permissions`). Each quote was checked against the source named, by a second model. The times are as the source gives them. The user has not been asked whether each still stands.
