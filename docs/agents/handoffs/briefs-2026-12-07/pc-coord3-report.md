@@ -6,6 +6,8 @@ Nothing lands without the user's yes. **15 is ready to land. 16 and 17 are not y
 
 The user at 19:31 EST, relayed by the chief of staff: "yes start the hud prototype, land 15, pause 17".
 
+Staffing (chief of staff, fifteenth session; `docs/agents/permissions.md`): builds are split evenly between Opus and Neon, which replaces the brief's "Opus for larger tickets". **The next two builder starts on this machine go to the agy Neon row.** Running builders are not swapped.
+
 | Ticket | State |
 |---|---|
 | 15 | **Landed** at `afc4807`, recorded (`66fef1d`). Pane closed. **For the chief:** the worktree `../neoApp-connected-system-15` and branch stay until you say your dev server on 3015 is stopped. |
