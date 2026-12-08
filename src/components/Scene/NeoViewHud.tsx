@@ -260,7 +260,12 @@ export function NeoViewCard({
           </div>
         )}
 
-        <div className="mt-1 flex flex-wrap gap-1.5">
+        {/* Stays at the card's bottom edge while the open text scrolls under it, so the toggle
+            that closes it and the step buttons are never scrolled out of sight. */}
+        <div
+          data-testid="neo-view-buttons"
+          className="sticky -bottom-1.5 -mb-1.5 flex flex-wrap gap-1.5 bg-slate-950 pb-1.5 pt-1 sm:-bottom-2 sm:-mb-2 sm:pb-2"
+        >
           <button
             type="button"
             data-testid="neo-view-toggle"

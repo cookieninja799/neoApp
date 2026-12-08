@@ -10,8 +10,10 @@ import {
   SLIDER_LABEL,
   STOPS_GROUP_LABEL,
   closestTodayLine,
+  neoViewStretchLabel,
   stopDisplayName,
 } from "@/lib/scene/copy.opening";
+import { getKnownNeo } from "@/lib/scene/neoViewControl";
 import { effectiveLayout } from "@/lib/scene/compressedFit";
 import {
   COMPRESSED_READOUT_LINE,
@@ -73,9 +75,15 @@ export function TrackReadout({
   const compressed = isCompressedShown(
     effectiveLayout(track, trackPosition, distanceMode, neoViewTarget),
   );
+  // At a NEO view the camera is beside that NEO, off the track: name it, not a stop.
+  const viewStop = track.neoStops.find((stop) => stop.neoId === neoViewTarget);
+  const neoViewName = viewStop
+    ? (getKnownNeo(viewStop.neoId)?.name ?? viewStop.name)
+    : null;
 
   return (
     <ReadoutPanel
+      neoViewName={neoViewName}
       track={track}
       trackPosition={trackPosition}
       closestNeo={closestNeo}
@@ -94,6 +102,8 @@ export interface ReadoutPanelProps extends TrackReadoutProps {
   readonly closestNeo: ClosestNeo | null;
   readonly pullbackActive: boolean;
   readonly compressed: boolean;
+  /** The NEO a NEO view is beside, or null on the track. */
+  readonly neoViewName?: string | null;
   /** For tests: the phone's More fold starts open. */
   readonly initialMoreOpen?: boolean;
 }
@@ -121,6 +131,7 @@ export function ReadoutPanel({
   phone,
   onSelectClosest,
   foldedControls,
+  neoViewName = null,
   initialMoreOpen = false,
 }: ReadoutPanelProps) {
   const headingId = useId();
@@ -129,14 +140,18 @@ export function ReadoutPanel({
   const [moreOpen, setMoreOpen] = useState(initialMoreOpen);
 
   const readout = cameraReadout(distanceAtTrackPosition(track, trackPosition));
+  const offTrack = neoViewName !== null;
   const stopLabel = currentStopLabel(track, trackPosition);
+  const stretchText = offTrack ? neoViewStretchLabel(neoViewName) : stopLabel;
   const caption = captionAt(track, trackPosition, closestNeo);
   // At the Today stop the caption names the closest NEO, which "Closest today" already does.
   const todayStop = track.trackStops.find((stop) => stop.kind === "today");
+  // At a NEO view the track's caption would describe a place the camera is not at.
   const captionRepeatsClosest =
-    closestNeo !== null &&
+    offTrack ||
+    (closestNeo !== null &&
     todayStop !== undefined &&
-    Math.abs(todayStop.trackPosition - trackPosition) <= CAPTION_WINDOW;
+      Math.abs(todayStop.trackPosition - trackPosition) <= CAPTION_WINDOW);
 
   const skip = pullbackActive && (
     <button
@@ -192,9 +207,9 @@ export function ReadoutPanel({
   const stretch = (
     <p
       data-testid="readout-stretch"
-      className="mt-0.5 truncate font-medium leading-snug text-slate-50"
+      className="mt-0.5 font-medium leading-snug text-slate-50"
     >
-      {stopLabel}
+      {stretchText}
     </p>
   );
   const keysHint = (
@@ -218,7 +233,7 @@ export function ReadoutPanel({
       <section
         aria-labelledby={headingId}
         data-testid="track-readout"
-        className="pointer-events-auto w-full rounded-lg border border-slate-700/80 bg-slate-950/90 px-2.5 py-1.5 text-xs text-slate-100 backdrop-blur-md"
+        className="pointer-events-auto w-full rounded-lg border border-slate-700/80 bg-slate-950/90 px-2.5 py-1 text-xs text-slate-100 backdrop-blur-md"
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -252,7 +267,12 @@ export function ReadoutPanel({
         {keysHint}
         {closestRow}
         <div className="mt-1">
-          <StopsList track={track} trackPosition={trackPosition} layout="row" />
+          <StopsList
+            track={track}
+            trackPosition={trackPosition}
+            layout="row"
+            offTrack={offTrack}
+          />
         </div>
       </section>
     );
@@ -317,29 +337,39 @@ export function ClosestTodayButton({
 
 /** The stops, wired to the Scene state (the desktop column at the right edge). */
 export function TrackStops({ layout }: { layout: "column" | "row" }) {
-  const { track, trackPosition } = useSceneState();
+  const { track, trackPosition, neoViewTarget } = useSceneState();
   if (!track) return null;
-  return <StopsList track={track} trackPosition={trackPosition} layout={layout} />;
+  return (
+    <StopsList
+      track={track}
+      trackPosition={trackPosition}
+      layout={layout}
+      offTrack={neoViewTarget !== null}
+    />
+  );
 }
 
 /**
  * A button per stop, by its display name. As a column (desktop, at the right
  * edge) a thin bar beside the buttons fills down to the camera's place on the
- * track; as a row (phone) the buttons are short and the slider above them
- * shows the place.
+ * track; as a row (phone) the buttons are short. At a NEO view (`offTrack`)
+ * the camera is at no stop, so none is marked current.
  */
 export function StopsList({
   track,
   trackPosition,
   layout,
+  offTrack = false,
 }: {
   track: CameraTrack;
   trackPosition: number;
   layout: "column" | "row";
+  offTrack?: boolean;
 }) {
   const column = layout === "column";
   const buttons = track.trackStops.map((stop) => {
-    const here = Math.abs(stop.trackPosition - trackPosition) <= AT_STOP_TOLERANCE;
+    const here =
+      !offTrack && Math.abs(stop.trackPosition - trackPosition) <= AT_STOP_TOLERANCE;
     return (
       <button
         key={stop.id}

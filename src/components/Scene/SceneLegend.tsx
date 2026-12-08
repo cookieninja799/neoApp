@@ -59,7 +59,7 @@ export default function SceneLegend({
       aria-label="Scene legend"
       data-testid="scene-legend"
       className={`pointer-events-auto rounded-lg border border-slate-700/80 bg-slate-950/90 text-xs text-slate-100 backdrop-blur-md ${
-        phone ? "w-full px-2.5 py-1" : "px-4 py-2.5"
+        phone ? "w-full px-2.5 py-0.5" : "px-4 py-2.5"
       }`}
     >
       <div className="flex items-center justify-between gap-2">

@@ -125,6 +125,11 @@ export function closestTodayLine(name: string, lunarDistances: number): string {
   return `Closest today: ${name}, ${lunarPhrase(lunarDistances)}`;
 }
 
+// The readout's stretch line at a NEO view: the camera is beside that NEO, off the track.
+export function neoViewStretchLabel(name: string): string {
+  return `Beside ${name}`;
+}
+
 // The Closest NEO stop's caption (the pull-back's own three are in `copy.ts`).
 export function nearestCaption(name: string, lunarDistances: number): string {
   return `Closest NEO: ${name} at ${lunarPhrase(lunarDistances)}`;

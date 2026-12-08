@@ -1,6 +1,8 @@
 # Ticket 16 runtime checks (2026-12-07)
 
-Headless Chromium on software GL, dev server on a free port (3116), fixture days (`?fixture=far`, `?fixture=close`) and the live NASA day. Script: `rc.mjs` (`node rc.mjs layout|stretch|panel|closest|folds|keys`); the NEO views are ticket 18's `rc.mjs views`, rerun into `shots/neo-view/`. Every screenshot in `shots/` was looked at. Boxes are CSS pixels `[left, top, right, bottom]` of each visible HUD part. "Rule disc" is a centered disc of 85% of the shorter side (desktop) or 81% of the width (phone), Earth's size at the opening once ticket 15 lands. "Earth's disc" is the drawn Earth's silhouette projected from the camera. "HUD height" is the union of the parts' rows below the title card.
+Headless Chromium on software GL, dev server on a free port (3116), fixture days (`?fixture=far`, `?fixture=close`) and the live NASA day. Script: `rc.mjs` (`node rc.mjs layout|longStretch|stretch|panel|closest|folds|keys`); the NEO views are ticket 18's `rc.mjs views`, rerun into `shots/neo-view/`. Every screenshot in `shots/` was looked at. Boxes are CSS pixels `[left, top, right, bottom]` of each visible HUD part. "Rule disc" is a centered disc of 85% of the shorter side (desktop) or 81% of the width (phone), Earth's size at the opening once ticket 15 lands. "Earth's disc" is the drawn Earth's silhouette projected from the camera. "HUD height" is the union of the parts' rows below the title card.
+
+Fix round 1 (same day) retook `layout`, `stretch` (it now also writes `desktop-far-earth-moon-stretch.png`), `longStretch` (new), `folds` and the NEO views; the sections below give the retaken numbers. `panel`, `closest` and `keys` were not retaken: their sections are from the first build. The overlap check now counts the title card as a part.
 
 ## Layout (both fixture days)
 
@@ -11,13 +13,16 @@ Headless Chromium on software GL, dev server on a free port (3116), fixture days
 | 1264x779 (the user's window) | Today (far, close) | none | none | none | 535, 552 |
 | 1264x779 | Earth stop (opening) | none | none | none | 582 to 590 |
 | 1264x779 | Between Earth and the Moon's orbit (the user's stop) | none | none | none | 577 |
-| 390x844 | Today (far, close; compressed default) | none | none | none | **214, 215** |
-| 390x844 | Today, true proportion, folded | none | none | none | **208** |
-| 390x844 | Earth stop (opening) | none | none | none (Earth 40% of width) | 208, 209 |
+| 390x844 | Today (far, close; compressed default) | none | none | none | **206, 207** |
+| 390x844 | Today, true proportion, folded | none | none | none | **200** |
+| 390x844 | Earth stop (opening) | none | none | none (Earth 40% of width) | 200, 201 |
+| 1280x800, 390x844 | Between the Moon's orbit and Today (far) | none | none | none | 587, **223** |
 
 Desktop at 1280x800: readout `[16,102,272,309]`, ruler `[16,317,272,438]`, distance control `[16,446,272,492]`, stops `[1072,288,1264,468]`, picker under the stops, legend `[16,632,336,784]`. Nothing between x 272 and x 1072 except the Scene. Compare `shots/window-far-earth-moon-stretch.png` with the user's `docs/research/2026-12-06-tora-apps-visual-clutter/user-desktop-overlays-2026-12-06-2149.png`: same window size and stretch, centre now clear.
 
-Phone at Today: readout (with the stops row) `[12,617,378,772]`, legend `[12,778,378,832]`, picker `[223,56,378,100]` (6 px below the title card's bottom, counted).
+Phone at Today: title card `[12,12,234,94]`, picker `[250,56,378,100]` (16 px right of the title card; before the fix it started at x 223, inside the card), readout (with the stops row) `[12,625,378,776]`, legend `[12,782,378,832]`. In `phone-*-today.png` and `phone-*-opening.png` the picker's closed text is cut to "View from a N" at its new 8 rem width.
+
+The phone HUD at Today went from 214–215 px to 206–207 px by trimming the readout's and the legend's vertical padding (2 px each, top and bottom). The longest stretch label, "Between the Moon's orbit and all of today's NEOs", now wraps to two lines instead of being cut off (`desktop-far-moon-today-stretch.png`, `phone-far-moon-today-stretch.png`; the line's scroll width equals its width at both sizes); on a phone that costs one line, 223 px while it shows.
 
 ## Panel open
 
@@ -50,12 +55,18 @@ Shots: `phone-far-today-folded.png`, `phone-far-today-more-open.png`, `phone-far
 
 | Day | Size | NEO | Rock top row | Rock lowest row | Card top row |
 | --- | --- | --- | --- | --- | --- |
-| far | desktop | fx-far-1 / fx-far-2 / open | 41 / 49 / 41 | 265 / 264 / 259 | 498 |
-| far | phone | fx-far-1 / fx-far-2 / open | 180 / 183 / 181 | 265 / 266 / 264 | 428 |
-| close | desktop | fx-close-1 / fx-close-2 / open | 43 / 35 / 45 | 272 / 276 / 265 | 498 |
-| close | phone | fx-close-1 / fx-close-2 / open | 180 / 183 / 182 | 273 / 265 / 274 | 427 |
+| far | desktop | fx-far-1 / fx-far-2 / open | 44 / 32 / 34 | 258 / 269 / 267 | 458 |
+| far | phone | fx-far-1 / fx-far-2 / open | 180 / 183 / 181 | 265 / 265 / 264 | 436 |
+| close | desktop | fx-close-1 / fx-close-2 / open | 43 / 34 / 43 | 254 / 278 / 262 | 458 |
+| close | phone | fx-close-1 / fx-close-2 / open | 181 / 183 / 180 | 274 / 265 / 275 | 435 |
 
-The card now sits lower than ticket 18's budget assumed (desktop 302, phone 287), so the rock keeps more clear space above the card. In every state the lit option, the legend and the readout agree: True lit, Compressed disabled, the note shown. No console errors.
+Fix round 1:
+
+- Desktop: the card moved up from a top row of 498 to 458, so its bottom (624) is 8 px above the legend's top (632) and the legend no longer sits on the card's text (`desktop-*-neo-view*.png`). It stays inside ticket 18's budget (card top no higher than row 303): the rock's lowest row is 278 at most.
+- "What is drawn here" open, both sizes: the toggle, Previous NEO, Next NEO (and Back to Earth on desktop) stay at the card's bottom edge while the open text scrolls under them (`*-neo-view-open.png`); the text no longer shows below the buttons. Closed, the card's content (164 desktop, 188 phone) fits its height (166, 190) and does not scroll.
+- At a NEO view the readout's stretch line names the NEO ("Beside (fixture close 2)") and no stop is lit, in the phone's row (`phone-close-neo-view-next.png`) or the desktop column (`desktop-close-neo-view-next.png`). The track caption is not shown there.
+
+In every state the lit option, the legend and the readout agree: True lit, Compressed disabled, the note shown. No console errors.
 
 ## Not seen
 

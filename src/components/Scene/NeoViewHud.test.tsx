@@ -76,6 +76,15 @@ describe("the NEO view card, open", () => {
     expect(html).toContain(WORKED_FROM_NOTE);
   });
 
+  it("keeps the toggle and the step buttons in view while the open text scrolls (fix round 1)", () => {
+    const row = html.match(/<div[^>]*data-testid="neo-view-buttons"[^>]*>/);
+    expect(row).not.toBeNull();
+    expect(row![0]).toContain("sticky");
+    // Down over the card's bottom padding, so no text shows below the buttons.
+    expect(row![0]).toContain("-bottom-1.5");
+    expect(row![0]).toContain("sm:-bottom-2");
+  });
+
   it("keeps the same drawn tags in the same place", () => {
     expect(count(html, "drawn")).toBeGreaterThanOrEqual(2);
     expect(html).toContain('data-testid="neo-view-scale"');

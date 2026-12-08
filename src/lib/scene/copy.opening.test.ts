@@ -121,6 +121,11 @@ describe("plain words for the readout (ticket 16)", () => {
     expect(copy.lunarDistancesAmount(1)).toBe("1 lunar distance");
   });
 
+  it("names where the view is at a NEO view", () => {
+    expect(copy.neoViewStretchLabel("(2024 XY)")).toBe("Beside (2024 XY)");
+    expectCalmAmericanText(copy.neoViewStretchLabel("(2024 XY)"));
+  });
+
   it("labels the two fold buttons in plain words", () => {
     expect(copy.MORE_LABEL).toBe("More");
     expect(copy.KEY_LABEL).toBe("Key");

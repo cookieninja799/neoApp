@@ -17,6 +17,7 @@ const VIEWS = {
 
 // Every HUD part this ticket places, by selector (the title card and the list button are outside the budget).
 const PARTS = {
+  title: '[data-title-card]', // overlaps only: its rows are outside the height budget
   readout: '[data-testid="track-readout"]',
   stops: '[data-testid="track-stops"]',
   legend: '[data-testid="scene-legend"]',
@@ -126,6 +127,33 @@ const scenarios = {
         log(vw, fixture, 'errors', JSON.stringify(errors));
         await ctx.close();
       }
+    }
+  },
+
+  // Fix round 1, item 5: the longest stretch label, on the track between the Moon's orbit and
+  // Today on the far day, wraps instead of being cut off. Reached from the Moon's orbit stop with
+  // the wheel (the phone has no slider).
+  async longStretch(browser) {
+    for (const vw of ['desktop', 'phone']) {
+      const { ctx, page } = await open(browser, vw, '?fixture=far');
+      await toToday(page);
+      await page.locator('[data-testid="stop-moon"]').click();
+      await page.waitForTimeout(3500);
+      const label = () =>
+        page.evaluate(() => document.querySelector('[data-testid="readout-stretch"]')?.innerText);
+      await page.mouse.move(VIEWS[vw].viewport.width / 2, VIEWS[vw].viewport.height / 2);
+      for (let i = 0; i < 12 && !(await label())?.startsWith('Between'); i++) {
+        await page.mouse.wheel(0, 120);
+        await page.waitForTimeout(400);
+      }
+      await page.waitForTimeout(800);
+      const cut = await page.evaluate(() => {
+        const p = document.querySelector('[data-testid="readout-stretch"]');
+        return { text: p?.innerText, scrollWidth: p?.scrollWidth, clientWidth: p?.clientWidth, height: p?.getBoundingClientRect().height };
+      });
+      await page.screenshot({ path: `${OUT}/${vw}-far-moon-today-stretch.png` });
+      log(vw, 'LONG STRETCH', JSON.stringify(cut), JSON.stringify(await measure(page, FRAC[vw])));
+      await ctx.close();
     }
   },
 

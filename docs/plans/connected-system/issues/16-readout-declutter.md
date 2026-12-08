@@ -57,7 +57,7 @@ The audience is a kid or a layman who reads the panels without help: the picture
 
 **Size:** M.
 
-**Status:** done (2026-12-07, on branch connected-system-16, not merged)
+**Status:** ready-for-agent
 
 Builder: the Assignment's `claude` `opus` builder row, at the user's word (wiki/opus-builders-for-larger-tickets.md).
 
@@ -111,3 +111,13 @@ Files you own: `SceneHud.tsx` (layout and the closest-today wiring), `TrackReado
 - Decided without the user: the desktop stops move to a bottom row while a side panel is open (closest pattern: the phone row), rather than hiding.
 - Runtime check: `docs/plans/connected-system/runtime-checks/2026-12-07-ticket-16/` (README, `rc.mjs`, shots).
 - Not seen: Earth at ticket 15's 85% (15 has not landed; the boxes were measured against the 85% and 81% rule discs, and against today's drawn Earth, 41% of the height on desktop and 40% of the width on the phone at the Earth stop); the very first frame of the pull-back (headless loads too slowly; the Earth stop it starts from was measured instead); a real phone or screen reader; the empty-day notice with the new layout; the stored-day notice (the title card's real height is read, so the left column follows it, not seen). On a phone the NEO panel is a modal bottom sheet over the HUD, as before; that overlap is the sheet's design, not two HUD parts fighting.
+
+**2026-12-07, builder, fix round 1** (the coordinator's look at the shots):
+
+- Phone picker over the title card: the picker's box is 8 rem wide (it starts at x 250; the card ends at 234). Its closed text now reads "View from a N…", cut by the select. The runtime check counts the title card in its overlap test.
+- Desktop NEO view: the card sits higher (`bottom-[11rem]`, top row 458), 8 px above the legend, still inside ticket 18's budget.
+- "What is drawn here" open: the card's button row is sticky at the card's bottom edge (`NeoViewHud.tsx`, ticket 18's card, changed here because the HUD placement made the card short), so the toggle, Previous and Next stay visible while the text scrolls.
+- At a NEO view no stop is lit (phone row and desktop column), the stretch line reads "Beside <name>" and the track caption is not shown: the camera is off the track there.
+- The stretch line wraps instead of being cut off. On a phone the longest label ("Between the Moon's orbit and all of today's NEOs") takes two lines: 223 px while it shows.
+- Phone HUD at Today: 206 to 207 px (was 214 to 215), by trimming 2 px of vertical padding top and bottom in the readout and the legend.
+- Status put back as it is on master, in `spec.md` and on this ticket's Status line; the coordinator sets it at landing.

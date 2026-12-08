@@ -157,7 +157,8 @@ export default function SceneHud({
       <div data-testid="scene-hud" data-layout="phone">
         {/* Beside the title card, under the list button (where a NEO view's "Back to Earth" pill goes). */}
         {!inNeoView && (
-          <div className="pointer-events-none absolute right-3 top-[3.5rem] z-10 flex max-w-[10rem] justify-end">
+          // 8 rem keeps it clear of the title card, which reaches up to 100vw - 10.5rem.
+          <div className="pointer-events-none absolute right-3 top-[3.5rem] z-10 flex w-[8rem] flex-col">
             <NeoViewHud />
           </div>
         )}
@@ -216,9 +217,10 @@ export default function SceneHud({
           {!inNeoView && <NeoViewHud />}
         </div>
       )}
-      {/* A NEO view's card: bottom center, above the legend's row (ticket 18's budget keeps the rock above its top). */}
+      {/* A NEO view's card: bottom center, above the legend's top (the legend is about 152 px
+          tall; 11 rem leaves a gap), and inside ticket 18's budget, which keeps the rock above it. */}
       {inNeoView && (
-        <div className="pointer-events-none absolute inset-x-4 bottom-[8.5rem] z-10 flex justify-center">
+        <div className="pointer-events-none absolute inset-x-4 bottom-[11rem] z-10 flex justify-center">
           <NeoViewHud />
         </div>
       )}

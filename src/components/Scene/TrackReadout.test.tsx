@@ -147,7 +147,48 @@ describe("the readout (ticket 16)", () => {
   });
 });
 
+describe("the readout at a NEO view (fix round 1)", () => {
+  const renderView = (phone: boolean) =>
+    renderToStaticMarkup(
+      <ReadoutPanel
+        track={track}
+        trackPosition={today.trackPosition}
+        closestNeo={closest}
+        pullbackActive={false}
+        compressed={false}
+        phone={phone}
+        neoViewName="(fixture close 2)"
+      />,
+    ).replaceAll("&#x27;", "'");
+
+  it("names the NEO the view is beside, not the stop the track sits at", () => {
+    for (const phone of [false, true]) {
+      const html = renderView(phone);
+      const stretch = html.match(/<p[^>]*data-testid="readout-stretch"[^>]*>([^<]*)</);
+      expect(stretch![1]).toBe("Beside (fixture close 2)");
+    }
+  });
+
+  it("highlights no stop on the phone's row while a NEO view is open", () => {
+    expect(renderView(true)).not.toContain('aria-current="true"');
+  });
+
+  it("never cuts the stretch line off", () => {
+    for (const phone of [false, true]) {
+      const tag = render(phone).match(/<p[^>]*data-testid="readout-stretch"[^>]*>/)![0];
+      expect(tag).not.toContain("truncate");
+    }
+  });
+});
+
 describe("the stops (ticket 16)", () => {
+  it("marks no stop current when told none is (a NEO view)", () => {
+    const html = renderToStaticMarkup(
+      <StopsList track={track} trackPosition={today.trackPosition} layout="column" offTrack />,
+    );
+    expect(html).not.toContain('aria-current="true"');
+  });
+
   // The close-pass day has all four stops.
   const closeTrack = createCameraTrack(toTrackInput(mapNeosToSpace(CLOSE_PASS_DAY), 1.6));
   const closeToday = closeTrack.trackStops.find((s) => s.kind === "today")!;
