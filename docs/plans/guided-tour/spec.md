@@ -29,6 +29,7 @@ Cut 2026-12-07 by a researcher for the chief of staff, after the user's 21:18 an
 | 04 | [Beat 3: light crosses the rings while the camera holds still](issues/04-beat-3-light-crosses-the-rings.md) | 01, 02, 03, connected-system 17 | ready-for-agent |
 | 05 | [Beat 4: beside the closest rock, with Earth and the Moon in its sky](issues/05-beat-4-beside-a-rock.md) | 01, 03, connected-system 17 | ready-for-agent |
 | 06 | [Ticket 01's small leftovers: silent beats, a flight Next cannot land, nits and cut-off labels](issues/06-ticket-01-leftovers.md) | - | needs-triage |
+| 07 | [The tour's text types itself, so each step says what is going on](issues/07-typing-animation-for-the-tours-text.md) | 02, 04, 05 | needs-triage |
 
 ## Problem Statement
 

@@ -43,6 +43,7 @@ Tickets 01 to 03 were cut first (wave 1, 2026-12-06: the parts the spec marked f
 | 24 | [Ticket 17's small leftovers: a weakened test, README sentences and two untested or duplicated bits](issues/24-ticket-17-leftovers.md) | - | needs-triage |
 | 25 | [A type and colour system for the overlay](issues/25-type-and-colour-system-for-the-overlay.md) | guided-tour 03 | needs-triage |
 | 26 | [The developer bundle from the awwwards audit](issues/26-developer-bundle-from-the-awwwards-audit.md) | - | needs-triage |
+| 27 | [The wide view shows tiny low-poly rocks, not the drawn markers and trails](issues/27-low-poly-rocks-in-the-wide-view.md) | guided-tour 03 | needs-triage |
 
 Numbers 01 to 11 below and in the companion files are these tickets' numbers (the spec first called them P01 to P11).
 

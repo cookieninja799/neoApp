@@ -39,6 +39,8 @@ The chief of staff's reading, not the user's words:
 
 No ticket was changed in scope or Status for this; the verdict was appended as comments to 06, 16, 17, 20 and 21.
 
+- 2026-12-08, twenty-second chief-of-staff session: the user said the pill tags that label NEOs "are still distracting" and "the hud is still very not visually pleasant yet", and gave a style reference; see [art-direction-2026-12-08](art-direction-2026-12-08.md).
+
 ## 2026-12-07, 19:31 EST: the user's yes to the prototype
 
 "yes start the hud prototype, land 15, pause 17". The prototype was dispatched at about 19:33 EST: builder `proto-hud` (Opus) on the main PC, branch `prototype-hud` cut from `preview-15-16-17`, brief [prototype-hud.md](../handoffs/briefs-2026-12-07/prototype-hud.md).

@@ -1,0 +1,63 @@
+# Art direction, the HUD and the tour's text: the user's words, 2026-12-08
+
+What the user said on 2026-12-08, to the twenty-second chief-of-staff session, after looking at the tour on a running build. A dated record of their words and the chief of staff's readings; not the state of the code and not a spec. Related: [awwwards-audit-2026-12-08](awwwards-audit-2026-12-08.md), [hud-at-the-right-moment-2026-12-07](hud-at-the-right-moment-2026-12-07.md), [guided-tour-2026-12-07](guided-tour-2026-12-07.md).
+
+## The words (2026-12-08, the user; spelling is theirs)
+
+On the tour's view beside a rock (screenshot A below):
+
+> "neo is so far up on the screen and is really dark"
+
+On the pill labels and the wide view (screenshot B):
+
+> "these pill tags are still distracting the ones that label neos
+> also like the tiny low polys neos from this view rather than the drawn neosand trails"
+
+On the light run:
+
+> "also when you hit run at light speed in compressed distances view im not sure thing actually happen"
+
+On art direction and type:
+
+> "as for art direction im leaning towards like a modern low poly kinda like outer wilds but more low poly. the typography font and like ui stuff im like jetbreains nerdfont and similar style and spacing as like omarchy widgets like [image 10]"
+
+On the HUD:
+
+> "the hud is still very not visually pleasant yet"
+
+On text animation:
+
+> "maybe text animations would help like a modern riced out zsh shell and typing aniations for subtiles for the tour so we know whats going on on each next slide step thing"
+
+And on the open tickets:
+
+> "im not what the other tickets add or improve but these are my gripes rn"
+
+(The same message also paused Gemini: see [gemini-pause-2026-12-08](gemini-pause-2026-12-08.md).)
+
+## The three screenshots
+
+Described by the records subagent from the images the user attached (the files were in the session's image folder and are not kept in the repo).
+
+- **A, the tour's beside-a-rock view (1877 by 1057).** Near-black navy sky with small stars. The rock, a cratered grey-brown lump, sits in the top third of the frame, centred a little right, about 310 px across; its whole lit face is black and only a thin rim on the right shows colour. Top left a bordered title card ("Today's NEOs", "2026-12-08 UTC · 6 NEOs", a `NASA` tag). Top right a "Today's NEOs list" button. Left, an "Earth" back button with a `DRAWN` tag. Bottom centre a caption card in the Inter typeface: "From here Earth is 5.5 million km away (14.2 lunar distances) and looks about 1/4th as wide as the full Moon does from your backyard", a `NASA` tag, then a row "(2016 NV) CLOSEST", "Miss distance: 5.5 million km `NASA`", "Speed: 10.4 km/s `NASA`", "View, shape and spin: `DRAWN`", "Rock drawn at 43% of its true size `DRAWN`". Under it "Skip" and a blue "Next Scroll or press Next". The lower two thirds of the frame are empty sky.
+- **B, a pill label on a NEO (small crop).** A white dot inside a rounded outlined pill reading "(2015 VC105)" and "170 lunar distances", with a short grey line and a smaller dot to its left (the trail).
+- **Image 10, the style reference (an Omarchy Wi-Fi widget, 473 by 694).** A dark near-black panel with a thin border and rounded corners. Everything is in one monospace face (the user names JetBrains Mono Nerd Font) at one or two sizes. A header row: a Wi-Fi glyph, the network name "Cheeks Lan" in regular weight, beneath it "HAULING BYTES" in small caps, dim grey, with letter spacing; at the right a QR glyph, a gauge glyph and a toggle. Below, a two-column block of tight rows, label in dim grey on the left and value in white on the right ("Ping 31 ms", "Packet Loss 0%", "Downloaded 5.26 GB"). Thin hairline dividers between sections. Section labels such as "WI-FI BAND: 5GHZ", "DNS PROVIDER", "KNOWN NETWORKS", "OTHER NETWORKS" in small caps, dim grey, spaced. A row of four thin outlined buttons ("DHCP", "Cloudflare", "Google", "Custom"), the selected one filled a slightly lighter grey. List rows with a glyph on the left, a name, and a lock glyph on the right; the connected row has a lighter grey highlight band and a dim second line "Connected". One accent: none beyond grey and white. No drop shadows, no colour fills, no gradients.
+
+## The chief of staff's readings (not the user's words, not confirmed)
+
+- These words are input to the art-direction spec. The user on 2026-12-08 placed that spec "after tour" ([awwwards-audit-2026-12-08](awwwards-audit-2026-12-08.md)). Whether these words move it earlier was not asked when this page was written; ask once before starting it.
+- The direction as the user states it: a modern low-poly look "kinda like outer wilds but more low poly"; JetBrains Mono Nerd Font for type; Omarchy widget spacing and style for the UI (dark panel, small-caps section labels, tight rows, thin outlined buttons, glyphs); typing animations for the tour's subtitles, in the spirit of a "riced out zsh shell". The user said they are "leaning", not decided.
+- Likely touches: connected-system 25 (type and colour system for the overlay, `needs-triage`, waits for this direction); guided-tour 03 (hidden names, one dim line); guided-tour 02 (captions beside things); the NEO markers and trails of connected-system 09. New tickets were filed for the two gripes no ticket owned: a typing animation for the tour's text, and the wide view's low-poly rocks against the drawn markers and trails ([connected-system 27](../../plans/connected-system/issues/27-low-poly-rocks-in-the-wide-view.md), [guided-tour 07](../../plans/guided-tour/issues/07-typing-animation-for-the-tours-text.md)).
+- A font is a `next/font` change in `src/app/layout.tsx` and may be a new dependency. JetBrains Mono is open source (SIL OFL); a Nerd Font patched build adds glyphs. Whether to ship it is a decision for the spec; the user said a new dependency is theirs ([permissions.md](../permissions.md)).
+
+## Does any of it go against docs/VISION.md? (the chief of staff's reading)
+
+Checked against `docs/VISION.md` on 2026-12-08. None of it goes against a principle.
+
+- Principle 2 ("Shapes, textures, glow and approach directions are invented") covers a low-poly style: the shapes are the art's to choose, and the data still sets count, sizes, speeds and distances.
+- Principle 3 ("An invented one never poses as real") still binds: a typing animation or a quieter tag must not make a drawn number look like NASA's. Numbers one tap away stays true.
+- Principle 4 ("Inform, don't alarm"): a code-terminal look must keep the calm tone; terminal words such as "ERROR" or red alert colours would go against it. Not something the user asked for.
+- Principle 5 ("Spectacle beats information density") agrees with hiding pills and a calmer HUD.
+- Principle 7: a typing animation needs a reduced-motion form (the whole line shown at once); the guided-tour tickets already require one for each beat.
+- One reading worth saying: "a modern riced out zsh shell" is a mood, and a terminal look can slide into a dashboard, which the user rejected on 2026-12-07 ([hud-at-the-right-moment-2026-12-07](hud-at-the-right-moment-2026-12-07.md)). The spec should settle how much of the widget style is used and where.
+- A kids-and-laymen audience ([project-background](project-background.md)) and a monospace, glyph-heavy style may pull apart; not asked.

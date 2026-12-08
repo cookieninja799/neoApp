@@ -36,6 +36,7 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 - [guided-tour-2026-12-07](guided-tour-2026-12-07.md): 2026-12-07, the user's words that the app opens as a guided tour (what a NEO is, how far, nothing to fear) and ends in free exploration; "yes to all three reversals" of tickets 06, 07 and 15; the chief of staff's readings and what was not asked.
 - [awwwards-audit-2026-12-08](awwwards-audit-2026-12-08.md): 2026-12-08, the awwwards audit (predicted 5.6, on a Fable researcher the user asked for), the chief of staff's path toward 8.5, and the user's "after tour" for the art-direction spec.
+- [art-direction-2026-12-08](art-direction-2026-12-08.md): 2026-12-08, the user's first art direction (low poly like Outer Wilds but more so, JetBrains Mono Nerd Font, Omarchy widget style), gripes about the beside-a-rock view, the pill labels, the wide view's rocks, the light run in compressed view and the HUD, typing animations for the tour's text; image 10 described; no conflict with the Vision found.
 
 ## Carried over
 - [carried-over-lessons](carried-over-lessons.md): 2026-12-06, lessons from the repo this workflow was proven in. Leads to check here, not rules.
