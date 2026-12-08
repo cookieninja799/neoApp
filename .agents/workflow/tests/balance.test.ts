@@ -371,11 +371,17 @@ describe('dispatch balance safeguard', () => {
       repoRoot: '/tmp/example-repo',
       roles: {
         builder: BUILDER_ROWS.map((r) => ({ kind: r.harness, model: r.model, rung: r.rung, when: r.when })),
+        'standards-review': STANDARDS_REVIEW_ROWS.map((r) => ({
+          kind: r.harness,
+          model: r.model,
+          rung: r.rung,
+          when: r.when,
+        })),
       },
       runner,
       trustSettleMs: 0,
       readBalanceAgents: () => agents,
-      balanceRoleRows: { builder: BUILDER_ROWS },
+      balanceRoleRows: { builder: BUILDER_ROWS, 'standards-review': STANDARDS_REVIEW_ROWS },
       balanceLoadWeights: LOAD_WEIGHTS,
       balanceThresholds: { maxShare: 0.6, minAgents: 3 },
       decideBalance,
@@ -421,6 +427,20 @@ describe('dispatch balance safeguard', () => {
     const result = await dispatch(args, env);
     expect(result.status).not.toBe('balance');
     expect(result.balanceOk).toBe('one-way door needs Opus');
+  });
+
+  it('logs a stderr line when a review dispatch omits --builder-provider', async () => {
+    const calls: CommandCall[] = [];
+    const logs: string[] = [];
+    const env = makeDispatchEnv(calls, MAIN_PC_2026_12_07_STDOUT);
+    env.log = (message) => logs.push(message);
+    const args = parseDispatchArgs(['standards-review', 'rev18', '/tmp/brief.md']) as ParsedDispatchArgs;
+
+    const result = await dispatch(args, env);
+    expect(result.status).not.toBe('balance');
+    expect(logs.some((line) => line.includes('balance check did not apply') && line.includes('--builder-provider'))).toBe(
+      true,
+    );
   });
 
   it('documents balance status and --balance-ok in dispatchHelp', () => {

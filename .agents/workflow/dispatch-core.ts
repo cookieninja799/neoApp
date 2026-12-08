@@ -1437,6 +1437,12 @@ export async function dispatch(args: ParsedDispatchArgs, env: DispatchEnv): Prom
         if (!env.readBalanceAgents || !env.decideBalance) return null;
         const roleRows = env.balanceRoleRows?.[args.role];
         if (!roleRows || roleRows.length === 0) return null;
+        if ((args.role === 'standards-review' || args.role === 'spec-review') && args.builderProvider === undefined) {
+          env.log?.(
+            `dispatch: balance check did not apply for ${args.role}: pass --builder-provider <provider> so dispatch knows which lighter review rows may review that builder`,
+          );
+          return null;
+        }
         const selectedRowIndex =
           args.row !== undefined
             ? args.row
