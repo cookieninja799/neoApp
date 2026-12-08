@@ -38,3 +38,15 @@ The chief of staff's reading, not the user's words:
 - The chief of staff proposed to the user a prototype of when information appears. The user had not answered when this page was written.
 
 No ticket was changed in scope or Status for this; the verdict was appended as comments to 06, 16, 17, 20 and 21.
+
+## 2026-12-07, 19:31 EST: the user's yes to the prototype
+
+"yes start the hud prototype, land 15, pause 17". The prototype was dispatched at about 19:33 EST: builder `proto-hud` (Opus) on the main PC, branch `prototype-hud` cut from `preview-15-16-17`, brief [prototype-hud.md](../handoffs/briefs-2026-12-07/prototype-hud.md).
+
+## 2026-12-07, about 19:33 EST: navigate by the objects, not the HUD
+
+The user:
+
+"My other advice is: let's start thinking more of the HUD and the control of the app as clicking objects and navigating through those actual celestial bodies, rather than the HUD. The HUD is fine and its use case is useful but it makes the app feel like you're going through a settings menu rather than actually experiencing the scene."
+
+The chief of staff relayed it to the prototype builder at 19:34 EST as: in all three variants the first way to move is a click on Earth, the Moon, a ring or a NEO, and buttons become the fallback. That reading is the chief of staff's.
