@@ -59,4 +59,5 @@ One page per session retro, `retro-YYYY-MM-DD-<topic>.md`, newest last.
 - [agy-sandbox-and-worktrees](agy-sandbox-and-worktrees.md): 2026-12-06, why Antigravity builders stopped on a `.git` card, the allow rules that fixed it, the `node_modules` symlink trap on Next 16, capacity refusals, and how panes were watched.
 
 ## Research and sources
+- [prototype-audit-2026-12-07](prototype-audit-2026-12-07.md): 2026-12-07, the whole-experience audit of the first prototype against `master` by a trial-row researcher (11 gaps, three moments), and a second reader's check of it (2 rows wrong, 1 not shown, 16 in part); how briefs use it.
 - [grok-and-cursor-agent](grok-and-cursor-agent.md): 2026-12-06, what the Assignment's `grok` harness is, and why the user's Cursor subscription reaches Grok 4.7 only through `cursor-agent`.
