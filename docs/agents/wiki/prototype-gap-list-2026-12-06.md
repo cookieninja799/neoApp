@@ -44,3 +44,11 @@ What the user chose is recorded below as dated lines.
 - The ninth retro ([retro-2026-12-06-ninth-cos-session](retro-2026-12-06-ninth-cos-session.md)) traced where the features were lost: the spec set Earth at 40% as a default, name pills were never a spec line, and the spec writer read the prototype second-hand.
 
 See also: [hud-at-the-right-moment-2026-12-07](hud-at-the-right-moment-2026-12-07.md), the user's 2026-12-07 verdict on a preview of tickets 15, 16 and 17.
+
+## 2026-12-07, about 20:31 EST: the first prototype is still the reference
+
+After tickets 15 and 16 landed and the user had looked at the three-variant HUD prototype, the user told the fifteenth chief-of-staff session, as an addition to its handoff:
+
+"I still think we should use the prototype as a reference. I still was genuinely more impressed with our original prototype than any other iteration that came afterwards and the aim of everything we did after that first prototype is to bring all the things that we did in that first prototype together, and somehow we're still failing"
+
+The chief of staff's reading, not confirmed by the user: "our original prototype" is the three-variant `prototype-scale` branch of 2026-12-06 ([scale-and-wow-factor](scale-and-wow-factor.md)), not the HUD prototype of 2026-12-07. A ticket's builder and reviewers get the prototype itself to compare against (run side by side, or its screenshots), not a description of it; the ninth and thirteenth retros found the features were lost where someone read the prototype second-hand. This is the third time the user said the build falls short of it (2026-12-06 "a small regression"; 2026-12-07 "regressed from the prototype"; this).

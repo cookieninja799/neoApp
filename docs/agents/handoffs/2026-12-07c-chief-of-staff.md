@@ -27,8 +27,10 @@ On the main PC, workspace `wK`:
   - **The user's verdict on the HUD prototype** (about 20:27 EST): [wiki/hud-at-the-right-moment-2026-12-07.md](../wiki/hud-at-the-right-moment-2026-12-07.md), last section. Summoned (variant C) for an object's information; the pill-box labels on the NEOs and Earth hidden until hovered; controls like the captioned variant's (A); "a mix of both"; judged by how it looks, not by what is easiest.
   - The user's checklist `~/Documents/Obsidian Vault/neoApp/Dev build checklist.md` was rewritten at 20:15 EST. The user, after: "you don't need to change it until the othe tickets land". So update it when the next ticket lands, not before.
   - The port 3015 server and tunnel are stopped.
+  - **The first prototype is the reference** (the user, about 20:31 EST, said as an addition to this handoff): "I still think we should use the prototype as a reference. I still was genuinely more impressed with our original prototype than any other iteration that came afterwards and the aim of everything we did after that first prototype is to bring all the things that we did in that first prototype together, and somehow we're still failing". Recorded in [wiki/prototype-gap-list-2026-12-06.md](../wiki/prototype-gap-list-2026-12-06.md), last section, with the chief of staff's reading (the `prototype-scale` branch of 2026-12-06; unconfirmed).
 - **To do:**
-  1. Turn the HUD verdict into tickets: delegate a read of connected-system 19 (when controls show; `ready-for-agent`, held this session), 20, and the prototype's variants A and C (`prototype-hud` at `3d1fd5d`, `src/components/Scene/prototype-hud/`), then a spec change or new tickets by `to-spec` and `to-tickets`. Open point to settle in the ticket, by the product-question test: what a phone, with no hover, does for the hidden labels. Do not frame design options as pick-one ([wiki/user-working-style.md](../wiki/user-working-style.md), last line).
+  0. Before any new product ticket: put the first prototype beside `master`. Check the `prototype-scale` branch still exists and runs; serve it next to `master`; delegate a side-by-side audit of the whole experience (the ticket 21 audit in `docs/research/2026-12-07-prototype-against-build/` did this for part of it: read it first and extend it, do not repeat it). The result is a list of what the prototype has that `master` lacks, each with a screenshot pair. Every builder and reviewer brief after that names the prototype's files or screenshots to compare against, and a review that did not look at them is not a pass. Confirm with the user which prototype they mean if the branch reading is in doubt.
+  1. Turn the HUD verdict into tickets, with the first prototype as the reference for each: delegate a read of connected-system 19 (when controls show; `ready-for-agent`, held this session), 20, and the prototype's variants A and C (`prototype-hud` at `3d1fd5d`, `src/components/Scene/prototype-hud/`), then a spec change or new tickets by `to-spec` and `to-tickets`. Open point to settle in the ticket, by the product-question test: what a phone, with no hover, does for the hidden labels. Do not frame design options as pick-one ([wiki/user-working-style.md](../wiki/user-working-style.md), last line).
   2. Then start 19 (or what replaces it) on the agy Neon row on the main PC, in its own lane, after `./wf pull` and `./wf balance`. Three Opus builders ran there on 2026-12-07; the next two builds go to Neon. A new coordinator may be started without asking (permissions.md).
   3. 17: decide with what is known (five fix rounds, ragged rims) whether to review it as it stands or give it one more round; it must be rebased onto 15 and 16 first.
   4. Still unanswered by the user: the three ticket 21 audit questions (on the checklist and in `docs/research/2026-12-07-prototype-against-build/findings.md`, "Open question (user)"); whether each line of `permissions.md` reads as they meant; the balance check's weights (`loadWeights` in the Assignment, guesses).
@@ -56,13 +58,15 @@ On the main PC, workspace `wK`:
 3. [../permissions.md](../permissions.md): the readings under each quote.
 4. Whether a phone shows the hidden labels on a tap, or some other way.
 
-Interventions: staffing 3 · guidance 0 · product 1 · reserved 2 · counted yes
+Interventions: staffing 3 · guidance 1 · product 1 · reserved 2 · counted yes
+
+- Guidance: the first prototype is the reference (about 20:31; written in the wiki and as to-do 0 here).
 
 - Staffing: a `kill` of the old preview server refused by the auto-mode check and handed to the user (about 20:08; "yes retry the main pc kill and you cant thats a new issue"; the retry was allowed); the settings change handed over as `! ./land-rules.sh` (about 20:04; the card requires it, it still counts); "is the obsidian checklist updated?" (about 20:14; a stale checklist nobody kept).
 - Reserved: "yes on the settings change"; "yes to all five grants".
 - Product: the HUD verdict.
 - The user's first message ("check its last output to check that we are still good") is counted in no bucket.
-- The user was asked "Any staffing or token calls I missed?" in the session's last reply; an answer, and the retro's count when it differs, stand over this line.
+- Asked "Any staffing or token calls I missed?", the user answered: "no calls missed we good". The retro's count, when it differs, stands over this line.
 
 Finish line at the start of this session: clean streak 0 of 5; regression count 9 sessions. This session makes it 10. Classes: a step handed to the user (third session running: file one tooling ticket for it, per the card, in a tooling session); a record for the user gone stale.
 
