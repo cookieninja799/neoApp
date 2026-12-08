@@ -38,7 +38,7 @@ The readout will cover the lower part of the larger opening Earth until ticket 1
 
 **Size:** S to M.
 
-**Status:** done (2026-12-07, on branch connected-system-15, not merged)
+**Status:** done (2026-12-07, landed on `master` at `afc4807`)
 
 Builder: the Assignment's `claude` `opus` builder row, at the user's word (wiki/opus-builders-for-larger-tickets.md).
 

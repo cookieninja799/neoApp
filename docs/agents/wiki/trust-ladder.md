@@ -34,12 +34,12 @@ Updated by whoever lands a ticket built or reviewed by a row below `trusted` (Co
 | `standards-review` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `standards-review` / `claude` / `sonnet` / `default` | `trusted` | 0 | 2026-12-06 |
 | `standards-review` / `agy` / `gemini-4-hydrogen-low` / `low` | `supervised` | 0 | 2026-12-06 |
-| `standards-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 17 | 2026-12-06 |
+| `standards-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 18 | 2026-12-07 |
 | `standards-review` / `grok` / `grok-4.7` / `low` | `supervised` | 0 | 2026-12-06 |
 | `spec-review` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `spec-review` / `claude` / `sonnet` / `default` | `trusted` | 0 | 2026-12-06 |
 | `spec-review` / `agy` / `gemini-4-hydrogen-low` / `low` | `supervised` | 0 | 2026-12-06 |
-| `spec-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 17 | 2026-12-06 |
+| `spec-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 18 | 2026-12-07 |
 | `spec-review` / `grok` / `grok-4.7` / `low` | `supervised` | 0 | 2026-12-06 |
 | `researcher` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `researcher` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `trial` | 0 | 2026-12-07 |
@@ -88,3 +88,4 @@ The comparisons start from whichever harness wrote the briefs, the cards and mos
 - 2026-12-06: connected-system 13 (builder `claude` `sonnet`, reviewed by `agy` `gemini-4-hydrogen-medium` spec: passes; standards: no findings) landed as `94b26ae`. Tally +1 each (14 to 15). No escape, no demotion. Caveat: the new tests cannot fail at runtime on master (they fail only the type-check there); accepted as baseline seen.
 - 2026-12-06: connected-system 18 (builder `claude` `sonnet`, reviewed by `agy` `gemini-4-hydrogen-medium` spec: 0 blocking, non-blocking rock reach about 0.27 not a third, for the user; standards: 0 blocking, 1 non-blocking brittle class replace) landed as `78def95`. Tally +1 each (15 to 16). No escape, no demotion. No promotion proposal: the user said leave the rung alone.
 - 2026-12-06: connected-system 14 (builder `claude` `opus`, `trusted`, reviewed by `agy` `gemini-4-hydrogen-medium` spec and standards: both pass, no blocking findings; one fix round, Moon-stop ring caption overlap, `b7e7104` before the rebase, done by the same builder) landed as `1763ce8`. Tally +1 each for the two `hydrogen-medium` review rows (16 to 17); the builder row is `trusted`, so no tally row moved. No escape, no demotion.
+- 2026-12-07: connected-system 15 (builder `claude` `opus`, `trusted`, reviewed by `agy` `gemini-4-hydrogen-medium` spec and standards: both pass; one later fix commit, also passed on `hydrogen-medium`) landed as `afc4807`. Tally +1 each for the two `hydrogen-medium` review rows (17 to 18). No escape, no demotion.

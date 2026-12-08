@@ -223,3 +223,15 @@ Models: builder Claude Opus (the Assignment's claude opus builder row, pane `cs1
 **Evidence.** Baseline: 3 test files (`copy.labels.test.ts`, `labelLayout.test.ts`, `copy.test.ts`) fail on `master`. `./wf check` green on the landing branch: 441 tests. Reviews: spec passes and standards passes, both with no blocking findings. One fix round, done by the same builder: the Moon-stop ring caption overlap (`b7e7104` before the rebase). Browser check at 1280x800 and 390x844 done. Not seen: the phone Today stop shows no labels with motion on; panels cover the scene (both owned by tickets 16 and 18); the close-pass NEO is uncounted at Today; ticket 06's ring captions overlap on the real-day opening frame.
 
 **Merge danger.** Not a one-way door: UI and pure logic; `git revert` of the 5 commits (tip `1763ce8`) undoes it. Blast radius: the labels in the Scene on `/`.
+
+## 2026-12-07: ticket 15, the opening and the camera path, landed
+
+Landed on `master` at `afc4807` (2 commits: the build, and the fix "leaving a NEO view is not a drag") and pushed, with the user's yes relayed by the chief of staff at 19:31 EST.
+
+Models: coordinator claude sonnet (`pc-coord3`), builder claude opus (Herdr pane `cs15`), standards review agy gemini-4-hydrogen-medium, spec review agy gemini-4-hydrogen-medium, review of the fix commit agy gemini-4-hydrogen-medium (spec axis, standards checked in the same brief).
+
+**Summary.** The Earth stop opens with Earth large (about 80% of the shorter side), the camera rises along the pull-back to Today's angle, the ring fades in, and a visitor's drag is kept; leaving a NEO view returns to the track's angle.
+
+**Evidence.** Baseline: the build's 3 test files (12 tests) fail on `master`; for the fix, `track.test.ts` fails 14 of 38 on `master`. `./wf check` green on the landing branch: 459 tests. All three reviews have no blocking finding. Screenshots looked at on both sizes. Not shown, left for the user: the light ruler's ring labels are drawn across Earth on the desktop opening frame (`RulerLayer.tsx`); on the phone, panels hid Earth at Today and "True" looked highlighted while the readout said compressed (cause not checked); a real touch device.
+
+**Merge danger.** Not a one-way door: UI and pure logic; `git revert` of the 2 commits undoes it. Blast radius: the camera on `/`.
