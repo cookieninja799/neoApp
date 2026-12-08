@@ -41,6 +41,8 @@ Tickets 01 to 03 were cut first (wave 1, 2026-12-06: the parts the spec marked f
 | 22 | [The rock may pop into view on the last frame of the move to a NEO view](issues/22-rock-pops-into-view-at-the-end-of-the-move.md) | guided-tour 05 | needs-triage |
 | 23 | [A pale line is drawn across or out of the rock at a NEO view](issues/23-pale-line-across-the-rock-at-a-neo-view.md) | 17 | needs-triage |
 | 24 | [Ticket 17's small leftovers: a weakened test, README sentences and two untested or duplicated bits](issues/24-ticket-17-leftovers.md) | - | needs-triage |
+| 25 | [A type and colour system for the overlay](issues/25-type-and-colour-system-for-the-overlay.md) | guided-tour 03 | needs-triage |
+| 26 | [The developer bundle from the awwwards audit](issues/26-developer-bundle-from-the-awwwards-audit.md) | - | needs-triage |
 
 Numbers 01 to 11 below and in the companion files are these tickets' numbers (the spec first called them P01 to P11).
 
