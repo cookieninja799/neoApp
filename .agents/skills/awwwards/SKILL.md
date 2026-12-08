@@ -3,6 +3,8 @@ name: awwwards
 description: Design and build websites to Awwwards jury standard (Site of the Day / Developer Award / Mobile Excellence). Use when the user wants an award-winning, high-craft, "agency-grade" or "awwwards-level" site; a portfolio, studio, brand, launch or landing page that must look and feel premium; a signature scroll/WebGL/motion experience; or when they ask to review, score, upgrade, or submit an existing site against Awwwards criteria. Covers concept and art direction, type and color systems, motion choreography, GSAP + Lenis scroll spines, Three.js/WebGL, page transitions and preloaders, performance budgets, accessibility, mobile excellence, self-scoring and submission.
 ---
 
+In neoApp, read `NEOAPP.md` in this folder first: it says which pages apply to this repo's stack.
+
 # Awwwards-Standard Websites
 
 Build sites that a working-designer jury would score **7.0+**. Awwwards is not a
