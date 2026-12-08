@@ -275,7 +275,7 @@ function SceneView({
       {/* Top overlay: Title, date, stored-day notice (left), accessible list trigger (right), and empty-day sentence below */}
       <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-col gap-2 sm:inset-x-4 sm:top-4">
         <header className="flex items-start justify-between gap-2">
-          <div data-title-card="" className="pointer-events-auto max-w-[min(24rem,calc(100vw-10.5rem))] rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-2 backdrop-blur-md sm:max-w-md sm:px-4 sm:py-2.5">
+          <div data-title-card="" className="pointer-events-auto max-w-[min(24rem,calc(100vw-12.5rem))] rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-2 backdrop-blur-md sm:max-w-md sm:px-4 sm:py-2.5">
             <h1 className="text-base font-semibold leading-tight tracking-tight text-slate-50 sm:text-lg">
               {overlay.title}
             </h1>

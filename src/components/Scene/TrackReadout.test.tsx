@@ -173,6 +173,13 @@ describe("the readout at a NEO view (fix round 1)", () => {
     expect(renderView(true)).not.toContain('aria-current="true"');
   });
 
+  it("on a phone, puts the stretch line under More, at the panel's full width", () => {
+    const html = render(true);
+    expect(html.indexOf('data-testid="readout-stretch"')).toBeGreaterThan(
+      html.indexOf('data-testid="readout-more"'),
+    );
+  });
+
   it("never cuts the stretch line off", () => {
     for (const phone of [false, true]) {
       const tag = render(phone).match(/<p[^>]*data-testid="readout-stretch"[^>]*>/)![0];

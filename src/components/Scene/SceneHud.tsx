@@ -157,8 +157,9 @@ export default function SceneHud({
       <div data-testid="scene-hud" data-layout="phone">
         {/* Beside the title card, under the list button (where a NEO view's "Back to Earth" pill goes). */}
         {!inNeoView && (
-          // 8 rem keeps it clear of the title card, which reaches up to 100vw - 10.5rem.
-          <div className="pointer-events-none absolute right-3 top-[3.5rem] z-10 flex w-[8rem] flex-col">
+          // 10 rem holds "View from a NEO…" uncut and keeps it clear of the title card, which
+          // reaches up to 100vw - 12.5rem (SceneLoader).
+          <div className="pointer-events-none absolute right-3 top-[3.5rem] z-10 flex w-[10rem] flex-col">
             <NeoViewHud />
           </div>
         )}

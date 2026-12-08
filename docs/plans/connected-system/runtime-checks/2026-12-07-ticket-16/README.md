@@ -1,28 +1,36 @@
 # Ticket 16 runtime checks (2026-12-07)
 
-Headless Chromium on software GL, dev server on a free port (3116), fixture days (`?fixture=far`, `?fixture=close`) and the live NASA day. Script: `rc.mjs` (`node rc.mjs layout|longStretch|stretch|panel|closest|folds|keys`); the NEO views are ticket 18's `rc.mjs views`, rerun into `shots/neo-view/`. Every screenshot in `shots/` was looked at. Boxes are CSS pixels `[left, top, right, bottom]` of each visible HUD part. "Rule disc" is a centered disc of 85% of the shorter side (desktop) or 81% of the width (phone), Earth's size at the opening once ticket 15 lands. "Earth's disc" is the drawn Earth's silhouette projected from the camera. "HUD height" is the union of the parts' rows below the title card.
+Headless Chromium on software GL, dev server on a free port (3116), fixture days (`?fixture=far`, `?fixture=close`) and the live NASA day. Script: `rc.mjs` (`node rc.mjs layout|longStretch|stretch|panel|closest|folds|keys`); the NEO views are ticket 18's `rc.mjs views`, rerun into `shots/neo-view/`. Every screenshot in `shots/` was looked at. Boxes are CSS pixels `[left, top, right, bottom]` of each visible HUD part. "Rule disc" is a centered disc of 85% of the shorter side (desktop) or 81% of the width (phone), Earth's size at the opening with ticket 15. "Earth's disc" is the drawn Earth's silhouette projected from the camera. "HUD height" is the union of the parts' rows below the title card.
 
-Fix round 1 (same day) retook `layout`, `stretch` (it now also writes `desktop-far-earth-moon-stretch.png`), `longStretch` (new), `folds` and the NEO views; the sections below give the retaken numbers. `panel`, `closest` and `keys` were not retaken: their sections are from the first build. The overlap check now counts the title card as a part.
+Which run each section is from:
+
+- **After the rebase onto ticket 15** (the update round, same day): `layout`, `longStretch`, `folds` and the NEO views. Their shots and numbers below show 16's layout with 15's camera path and large Earth.
+- **Fix round 1, before 15:** `stretch` (`window-far-earth-moon-stretch.png`, `desktop-far-earth-moon-stretch.png`).
+- **First build, before 15:** `panel`, `closest`, `keys`.
+
+The overlap check counts the title card as a part.
 
 ## Layout (both fixture days)
 
 | Size | Stop | Overlaps | Hits rule disc | Hits Earth's disc | HUD height |
 | --- | --- | --- | --- | --- | --- |
 | 1280x800 | Today (far, close) | none | none | none | 542, 562 |
-| 1280x800 | Earth stop (opening) | none | none | none (Earth 41% of height) | 590 |
+| 1280x800 | Earth stop (opening) | none | none | none (Earth 85% of height) | 590 |
 | 1264x779 (the user's window) | Today (far, close) | none | none | none | 535, 552 |
-| 1264x779 | Earth stop (opening) | none | none | none | 582 to 590 |
-| 1264x779 | Between Earth and the Moon's orbit (the user's stop) | none | none | none | 577 |
+| 1264x779 | Earth stop (opening) | none | none | none (Earth 85% of height) | 582 to 590 |
+| 1264x779 | Between Earth and the Moon's orbit (the user's stop; before 15) | none | none | none | 577 |
 | 390x844 | Today (far, close; compressed default) | none | none | none | **206, 207** |
-| 390x844 | Today, true proportion, folded | none | none | none | **200** |
-| 390x844 | Earth stop (opening) | none | none | none (Earth 40% of width) | 200, 201 |
-| 1280x800, 390x844 | Between the Moon's orbit and Today (far) | none | none | none | 587, **223** |
+| 390x844 | Today, true proportion, folded | none | none | none | **204** |
+| 390x844 | Earth stop (opening) | none | none | none (Earth 81% of width) | 204, 205 |
+| 1280x800, 390x844 | Between the Moon's orbit and Today (far) | none | none | none | 587, **206** |
 
 Desktop at 1280x800: readout `[16,102,272,309]`, ruler `[16,317,272,438]`, distance control `[16,446,272,492]`, stops `[1072,288,1264,468]`, picker under the stops, legend `[16,632,336,784]`. Nothing between x 272 and x 1072 except the Scene. Compare `shots/window-far-earth-moon-stretch.png` with the user's `docs/research/2026-12-06-tora-apps-visual-clutter/user-desktop-overlays-2026-12-06-2149.png`: same window size and stretch, centre now clear.
 
-Phone at Today: title card `[12,12,234,94]`, picker `[250,56,378,100]` (16 px right of the title card; before the fix it started at x 223, inside the card), readout (with the stops row) `[12,625,378,776]`, legend `[12,782,378,832]`. In `phone-*-today.png` and `phone-*-opening.png` the picker's closed text is cut to "View from a N" at its new 8 rem width.
+With 15's Earth at the opening (`*-opening.png`), every panel sits outside Earth's disc at both sizes. In `desktop-close-opening.png` and `desktop-far-opening.png` the ruler's ring label ("1 lunar distance · 1.28 s of light travel") is drawn across Earth's face; that label is in the canvas (06, 15), not a HUD panel.
 
-The phone HUD at Today went from 214–215 px to 206–207 px by trimming the readout's and the legend's vertical padding (2 px each, top and bottom). The longest stretch label, "Between the Moon's orbit and all of today's NEOs", now wraps to two lines instead of being cut off (`desktop-far-moon-today-stretch.png`, `phone-far-moon-today-stretch.png`; the line's scroll width equals its width at both sizes); on a phone that costs one line, 223 px while it shows.
+Phone at Today: title card `[12,12,202,94]`, picker `[218,56,373,100]` (16 px right of the title card), readout (with the stops row) `[12,625,378,776]`, legend `[12,782,378,832]`. The picker's closed text reads "View from a NEO…" in full in `phone-*-today.png` and `phone-*-opening.png`: the title card on a phone is now at most 100vw − 12.5rem (its date and count were already on two lines, so its bottom stays at 94) and the picker's box is 10 rem.
+
+The longest stretch label, "Between the Moon's orbit and all of today's NEOs", shows whole at both sizes (`desktop-far-moon-today-stretch.png`, two lines in the 16 rem desktop readout; `phone-far-moon-today-stretch.png`, one line). On a phone the stretch line now sits under the More row at the panel's full width (344 px; the label's scroll width equals that width), so the HUD stays at 206 px while it shows.
 
 ## Panel open
 
@@ -55,10 +63,12 @@ Shots: `phone-far-today-folded.png`, `phone-far-today-more-open.png`, `phone-far
 
 | Day | Size | NEO | Rock top row | Rock lowest row | Card top row |
 | --- | --- | --- | --- | --- | --- |
-| far | desktop | fx-far-1 / fx-far-2 / open | 44 / 32 / 34 | 258 / 269 / 267 | 458 |
-| far | phone | fx-far-1 / fx-far-2 / open | 180 / 183 / 181 | 265 / 265 / 264 | 436 |
-| close | desktop | fx-close-1 / fx-close-2 / open | 43 / 34 / 43 | 254 / 278 / 262 | 458 |
-| close | phone | fx-close-1 / fx-close-2 / open | 181 / 183 / 180 | 274 / 265 / 275 | 435 |
+| far | desktop | fx-far-1 / fx-far-2 / open | 43 / 47 / 38 | 260 / 264 / 259 | 458 |
+| far | phone | fx-far-1 / fx-far-2 / open | 180 / 182 / 181 | 265 / 264 / 265 | 432 |
+| close | desktop | fx-close-1 / fx-close-2 / open | 42 / 30 / 43 | 253 / 281 / 267 | 458 |
+| close | phone | fx-close-1 / fx-close-2 / open | 180 / 183 / 183 | 274 / 263 / 274 | 431 |
+
+After the rebase onto 15 (above). Ticket 18's off-screen Earth marker ("← Earth DRAWN", `earth-edge-marker`) on desktop measured `[13,249,128,30]` on the far day and `[13,343,128,30]` on the close day: under the left HUD column (the readout, then the distance control), so only its left edge shows (`desktop-far-neo-view-open.png`, at x 13, y 263). It is drawn by `NeoViewLayer.tsx` at `z-[6]`, under the HUD's `z-10`; not fixed here (see the ticket's Comments). On the phone it shows whole above the card (`phone-*-neo-view*.png`).
 
 Fix round 1:
 
@@ -70,4 +80,4 @@ In every state the lit option, the legend and the readout agree: True lit, Compr
 
 ## Not seen
 
-Earth at ticket 15's 85% (not landed: the rule disc stands in); the pull-back's first frame (the Earth stop it starts from was measured); a real phone; a screen reader; the empty-day and stored-day notices with this layout. The round "N" at the bottom left of every shot is Next.js's dev indicator, not part of the app.
+The pull-back's first frame (the Earth stop it starts from was measured); a real phone; a screen reader; the empty-day and stored-day notices with this layout. The round "N" at the bottom left of every shot is Next.js's dev indicator, not part of the app.

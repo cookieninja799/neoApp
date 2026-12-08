@@ -239,7 +239,6 @@ export function ReadoutPanel({
           <div className="min-w-0">
             {heading}
             {distance}
-            {stretch}
           </div>
           <button
             type="button"
@@ -252,6 +251,9 @@ export function ReadoutPanel({
             {MORE_LABEL}
           </button>
         </div>
+        {/* Under More, at the panel's full width: the longest label ("Between the Moon's orbit
+            and all of today's NEOs") then fits on one line at 390 px. */}
+        {stretch}
         {/* The fold stays in the page while closed (`hidden`: off screen and out of the tab
             order), so the controls folded into it keep running their own effects. */}
         <div
