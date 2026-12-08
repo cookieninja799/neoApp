@@ -700,7 +700,8 @@ export function TourHud({
       const overOverlay = Boolean(target?.closest("[data-tour-overlay]"));
       const scrollBox =
         (target?.closest('[data-testid="tour-beat1-scroll"]') as HTMLElement | null) ??
-        (target?.closest('[data-testid="tour-beat1"]')?.querySelector('[data-testid="tour-beat1-scroll"]') as HTMLElement | null);
+        (target?.closest('[data-testid="tour-beat1"]')?.querySelector('[data-testid="tour-beat1-scroll"]') as HTMLElement | null) ??
+        null;
       const beat1CanScroll = scrollBox
         ? canScrollInDirection(scrollBox, event.deltaY)
         : false;
@@ -757,7 +758,8 @@ export function TourHud({
           const target = event.target instanceof Element ? event.target : null;
           const scrollBox =
             (target?.closest('[data-testid="tour-beat1-scroll"]') as HTMLElement | null) ??
-            (target?.closest('[data-testid="tour-beat1"]')?.querySelector('[data-testid="tour-beat1-scroll"]') as HTMLElement | null);
+            (target?.closest('[data-testid="tour-beat1"]')?.querySelector('[data-testid="tour-beat1-scroll"]') as HTMLElement | null) ??
+            null;
           const beat1Overflows =
             scrollBox !== null && scrollBox.scrollHeight > scrollBox.clientHeight + 1;
           if (!beat1Overflows) {
