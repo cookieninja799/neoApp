@@ -1,5 +1,14 @@
 # pc-coord3 report, 2026-12-07
 
+## HAND-OVER (20:12 EST): context about 159k, this coordinator stops here
+
+Everything below this section is history.
+
+- 15 landed (`afc4807`), 16 landed (`0d24151`). Their panes, worktrees and branches are removed.
+- 17 paused by the user at `35c58a2`: pane `cs17` (`wK:p2M`), worktree `../neoApp-connected-system-17` and branch kept; no reviews started; not rebased on 15 and 16. What is left is in the 19:55 table below.
+- **19 is next and not started.** `spec.md` shows it `ready-for-agent`, blocked only by 16. Start its builder on the agy Neon row in its own lane, after `./wf pull` and `./wf balance`. Its ticket and Comments were not read here: check them, and whether the user's HUD direction (`docs/agents/wiki/hud-at-the-right-moment-2026-12-07.md`) or the HUD prototype changes it, since 19 is about controls showing only where they apply.
+- Not mine, left alone: `cs21`, the HUD prototype, and the preview and prototype worktrees.
+
 Nothing lands without the user's yes. **15 is ready to land. 16 and 17 are not yet.**
 
 ## State (19:55 EST; newer than everything below, including the headline)
