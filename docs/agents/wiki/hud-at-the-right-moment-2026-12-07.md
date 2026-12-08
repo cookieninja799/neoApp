@@ -50,3 +50,22 @@ The user:
 "My other advice is: let's start thinking more of the HUD and the control of the app as clicking objects and navigating through those actual celestial bodies, rather than the HUD. The HUD is fine and its use case is useful but it makes the app feel like you're going through a settings menu rather than actually experiencing the scene."
 
 The chief of staff relayed it to the prototype builder at 19:34 EST as: in all three variants the first way to move is a click on Earth, the Moon, a ring or a NEO, and buttons become the fallback. That reading is the chief of staff's.
+
+## The user's verdict on the three-variant HUD prototype, 2026-12-07 about 20:27 EST
+
+The prototype (`prototype-hud` at `3d1fd5d`, served on port 3030 from the main PC) had three variants: A captions beside things with a dim line of controls on the bottom edge, B one narrated line that fades, C "summoned" (nothing but the names in the Scene and an "i" that opens the build's panels). The builder's own pick was B plus A's numbers beside a NEO. The user, to the fifteenth chief-of-staff session:
+
+"summoned is better of the 3 i thing the pill boxes that label the neos and earth need to be hidden till hovered the app is still too cluttered."
+
+"I know in the prototype build it said pick one, not a mix of both, but [...] if you want me to be honest, the answer is a mix of both. Like the summon is the right way to go about showing information about specific objects. The labels, the pill box labels, they need to go. They need to be hidden. It's distracting from the scene. And the controls, like the controls for summoned is not good. It needs to be more like the captioned one controls."
+
+"when it comes to like aesthetic design, like the answer is not the one that's the easiest, it's the one that looks the best"
+
+The chief of staff's reading, not confirmed by the user:
+
+- Information about a specific object is summoned (variant C's way), not always on screen.
+- The pill-box name labels on the NEOs and Earth are hidden until the pointer is over the object. What a phone, which has no hover, does is not said.
+- The controls follow variant A's (the captioned variant's), not C's.
+- A design choice is made for how it looks, not for what is easiest to build.
+
+Not said by the user: anything about variant B's narrated line, or about the builder's notes on what felt wrong (C brings the whole dashboard back at once; on a phone the NEO's panel covers the rock). On 2026-12-07 this verdict had not been turned into a spec or ticket; connected-system ticket 19 (when controls show) was held for it.
