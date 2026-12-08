@@ -2,7 +2,17 @@
 
 Nothing lands without the user's yes. **15 is ready to land. 16 and 17 are not yet.**
 
-## State (19:16 EST by `date`, newer than the hand-over below)
+## State (19:55 EST; newer than everything below, including the headline)
+
+The user at 19:31 EST, relayed by the chief of staff: "yes start the hud prototype, land 15, pause 17".
+
+| Ticket | State |
+|---|---|
+| 15 | **Landed** at `afc4807`, recorded (`66fef1d`). Pane closed. **For the chief:** the worktree `../neoApp-connected-system-15` and branch stay until you say your dev server on 3015 is stopped. |
+| 16 | Fix round 1 at `f643acb`; now rebasing onto 15 (`update-cs16.md`). Then: review the fix and rebase, check shots. |
+| 17 | **Paused** at `35c58a2`, tree clean, pane `cs17` (`wK:p2M`) idle, no reviews started. Round 5 shots, opened: all four hazardous shots reach 3 craters and luminance 83 to 99; rims are beaded and ragged in places, and its README overstates that. Not done: spec and standards reviews (Claude rows), baseline (pulseProfile, rockGeometry, sceneLights), rebase onto 15. |
+
+## State (19:16 EST by `date`, superseded)
 
 | Ticket | Branch tip | State |
 |---|---|---|
