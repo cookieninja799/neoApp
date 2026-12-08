@@ -53,4 +53,6 @@ Interventions: staffing 0 · guidance 0 · product 0 · reserved 0 · counted ye
 
 Finish line at the start of this session: clean streak 0 of 5, regression count 4 sessions (the twenty-second retro's score). Not scored here: the retro does it.
 
+- Update, after the retro reported (2026-12-08): the finish-line score is clean streak 1 of 5, regression count 0 (no intervention; the spread is 1 calendar day of 3). Corrections to this page: `gt02`'s fix round was sent at 12:25:21 (not 12:27) and `gt03`'s at 12:37:01 (not 12:36); the 176k hook line printed at 12:36:32 (150k was crossed at 12:12:12); the user was not told of the memory stop in chat, only here; and "Any staffing or token calls I missed?" was never asked in a message, so no count is awaiting the user. Wake-ups on panes with no done line: six, not ten. Retro: [retro-2026-12-08-twentythird-cos-session](../wiki/retro-2026-12-08-twentythird-cos-session.md).
+
 NEEDS chief-of-staff 2026-12-08e: `gt02` and `gt03` are on fix round 1 on the main PC with no wait running; their Sonnet re-reviews are the next session's first dispatch.
