@@ -62,6 +62,12 @@ describe('the Claude Code settings', () => {
           { type: 'command', command: 'node', args: ['${CLAUDE_PROJECT_DIR}/.agents/workflow/command-shape-hook.mjs'], timeout: 10 },
         ],
       },
+      {
+        matcher: 'Agent',
+        hooks: [
+          { type: 'command', command: 'node', args: ['${CLAUDE_PROJECT_DIR}/.agents/workflow/subagent-model-hook.mjs'], timeout: 10 },
+        ],
+      },
     ]);
     expect(hooks.SessionStart).toEqual([
       {
