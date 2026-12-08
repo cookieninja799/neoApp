@@ -4,7 +4,8 @@ Headless Chromium on software GL, dev server on a free port (3116), fixture days
 
 Which run each section is from:
 
-- **After the rebase onto ticket 15** (the update round, same day): `layout`, `longStretch`, `folds` and the NEO views. Their shots and numbers below show 16's layout with 15's camera path and large Earth.
+- **Fix round 2** (after the rebase onto 15): the NEO views (`shots/neo-view/`, all twelve).
+- **After the rebase onto ticket 15** (the update round, same day): `layout`, `longStretch` and `folds`. Their shots and numbers below show 16's layout with 15's camera path and large Earth.
 - **Fix round 1, before 15:** `stretch` (`window-far-earth-moon-stretch.png`, `desktop-far-earth-moon-stretch.png`).
 - **First build, before 15:** `panel`, `closest`, `keys`.
 
@@ -63,17 +64,17 @@ Shots: `phone-far-today-folded.png`, `phone-far-today-more-open.png`, `phone-far
 
 | Day | Size | NEO | Rock top row | Rock lowest row | Card top row |
 | --- | --- | --- | --- | --- | --- |
-| far | desktop | fx-far-1 / fx-far-2 / open | 43 / 47 / 38 | 260 / 264 / 259 | 458 |
+| far | desktop | fx-far-1 / fx-far-2 / open | 54 / 32 / 35 | 252 / 271 / 274 | 458 |
 | far | phone | fx-far-1 / fx-far-2 / open | 180 / 182 / 181 | 265 / 264 / 265 | 432 |
-| close | desktop | fx-close-1 / fx-close-2 / open | 42 / 30 / 43 | 253 / 281 / 267 | 458 |
-| close | phone | fx-close-1 / fx-close-2 / open | 180 / 183 / 183 | 274 / 263 / 274 | 431 |
+| close | desktop | fx-close-1 / fx-close-2 / open | 42 / 26 / 40 | 261 / 284 / 267 | 458 |
+| close | phone | fx-close-1 / fx-close-2 / open | 180 / 183 / 181 | 273 / 264 / 275 | 431 |
 
-After the rebase onto 15 (above). Ticket 18's off-screen Earth marker ("← Earth DRAWN", `earth-edge-marker`) on desktop measured `[13,249,128,30]` on the far day and `[13,343,128,30]` on the close day: under the left HUD column (the readout, then the distance control), so only its left edge shows (`desktop-far-neo-view-open.png`, at x 13, y 263). It is drawn by `NeoViewLayer.tsx` at `z-[6]`, under the HUD's `z-10`; not fixed here (see the ticket's Comments). On the phone it shows whole above the card (`phone-*-neo-view*.png`).
+Fix round 2 run, with 15 in. Ticket 18's off-screen Earth marker ("← Earth DRAWN", `earth-edge-marker`) on desktop measured `[13,249,128,30]` on the far day and `[13,343,128,30]` on the close day: under the left HUD column (the readout, then the distance control), so only its left edge shows (`desktop-far-neo-view-open.png`, at x 13, y 263). It is drawn by `NeoViewLayer.tsx` at `z-[6]`, under the HUD's `z-10`; not fixed here (see the ticket's Comments). On the phone it shows whole above the card (`phone-*-neo-view*.png`).
 
 Fix round 1:
 
-- Desktop: the card moved up from a top row of 498 to 458, so its bottom (624) is 8 px above the legend's top (632) and the legend no longer sits on the card's text (`desktop-*-neo-view*.png`). It stays inside ticket 18's budget (card top no higher than row 303): the rock's lowest row is 278 at most.
-- "What is drawn here" open, both sizes: the toggle, Previous NEO, Next NEO (and Back to Earth on desktop) stay at the card's bottom edge while the open text scrolls under them (`*-neo-view-open.png`); the text no longer shows below the buttons. Closed, the card's content (164 desktop, 188 phone) fits its height (166, 190) and does not scroll.
+- Desktop: the card moved up from a top row of 498 to 458, so its bottom (624) is 8 px above the legend's top (632) and the legend no longer sits on the card's text (`desktop-*-neo-view*.png`). It stays inside ticket 18's budget (card top no higher than row 303): the rock's lowest row is 284 at most, above the card's top (458).
+- "What is drawn here" open (fix round 2, retaken after it): the opened text is the card's first block, so it shows at once with no scrolling. In all four `*-neo-view-open.png` the three lines read whole: "Earth is off screen, 55 (far) / 53 (close) degrees to the left", "The rock is drawn at a size chosen to fill a third of the frame; Earth and the Moon are at their true apparent size", "The distance and the Moon comparison are worked from NASA's Miss distance". Under them the caption's first line or two show, and the rest of the caption and the facts are cut off by the buttons (they are reached by scrolling the card). The toggle, Previous NEO and Next NEO (and Back to Earth on desktop) show at the card's bottom edge. Closed, the card's content (164 desktop, 188 phone) fits its height (166, 190) and does not scroll.
 - At a NEO view the readout's stretch line names the NEO ("Beside (fixture close 2)") and no stop is lit, in the phone's row (`phone-close-neo-view-next.png`) or the desktop column (`desktop-close-neo-view-next.png`). The track caption is not shown there.
 
 In every state the lit option, the legend and the readout agree: True lit, Compressed disabled, the note shown. No console errors.

@@ -76,6 +76,13 @@ describe("the NEO view card, open", () => {
     expect(html).toContain(WORKED_FROM_NOTE);
   });
 
+  it("puts the opened text at the card's top, where it shows without scrolling (fix round 2)", () => {
+    const fold = html.indexOf('data-testid="neo-view-fold"');
+    expect(fold).toBeGreaterThan(-1);
+    expect(fold).toBeLessThan(html.indexOf('data-testid="neo-view-caption"'));
+    expect(fold).toBeLessThan(html.indexOf('data-testid="neo-view-buttons"'));
+  });
+
   it("keeps the toggle and the step buttons in view while the open text scrolls (fix round 1)", () => {
     const row = html.match(/<div[^>]*data-testid="neo-view-buttons"[^>]*>/);
     expect(row).not.toBeNull();

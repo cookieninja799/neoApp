@@ -213,6 +213,25 @@ export function NeoViewCard({
         }
         className="pointer-events-auto h-[var(--neo-card-h-phone)] w-full max-w-2xl overflow-y-auto rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-[11px] text-slate-100 backdrop-blur-md sm:h-[var(--neo-card-h-desktop)] sm:px-4 sm:py-2 sm:text-xs"
       >
+        {/* Opened, the text comes first: the card has a fixed height, so text placed after the
+            facts would open below the visible area, behind the buttons. Here it shows at once
+            and the caption and the facts scroll below it. */}
+        {open && (
+          <div
+            id={foldId}
+            data-testid="neo-view-fold"
+            className="mb-1 space-y-0.5 border-b border-slate-800 pb-1 leading-snug text-slate-200"
+          >
+            <p data-testid="neo-view-earth-direction">
+              {earthSentence}
+              {!earth.inFrame && <Tag kind="drawn" />}
+            </p>
+            <p data-testid="neo-view-drawn-note">{viewingScaleNote(stop.viewingScale)}</p>
+            <p data-testid="neo-view-worked-note">
+              The distance and the Moon comparison are {WORKED_FROM_NOTE}
+            </p>
+          </div>
+        )}
         <div aria-label={VIEW_CAPTION_LABEL} role="group" aria-live="polite">
           <p
             data-testid="neo-view-caption"
@@ -247,20 +266,7 @@ export function NeoViewCard({
           </span>
         </p>
 
-        {open && (
-          <div id={foldId} data-testid="neo-view-fold" className="mt-1 space-y-0.5 leading-snug text-slate-200">
-            <p data-testid="neo-view-earth-direction">
-              {earthSentence}
-              {!earth.inFrame && <Tag kind="drawn" />}
-            </p>
-            <p data-testid="neo-view-drawn-note">{viewingScaleNote(stop.viewingScale)}</p>
-            <p data-testid="neo-view-worked-note">
-              The distance and the Moon comparison are {WORKED_FROM_NOTE}
-            </p>
-          </div>
-        )}
-
-        {/* Stays at the card's bottom edge while the open text scrolls under it, so the toggle
+        {/* Stays at the card's bottom edge while the card's text scrolls under it, so the toggle
             that closes it and the step buttons are never scrolled out of sight. */}
         <div
           data-testid="neo-view-buttons"
