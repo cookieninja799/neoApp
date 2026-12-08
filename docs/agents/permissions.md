@@ -14,6 +14,18 @@ Only the user's quoted words grant anything. Where a line says "reading", that p
 - **A Gemini researcher row.** Asked whether to add one at `trial`, the user, 2026-12-07: "Please yes." Then, on the model: Hydrogen, not Neon ([wiki/provider-balance-2026-12-07.md](wiki/provider-balance-2026-12-07.md)).
 - **Every builder gets a lane tab.** The user, 2026-12-06 21:59 EST: "the reviewer for them show live in the same lane as long as we label the panes right i won't be confused" ([herdr.md](herdr.md)).
 
+## Found by the 2026-12-07 sweep
+
+Said by the user on 2026-12-06 and found again by a researcher (`docs/research/2026-12-07-standing-permissions/findings.md` on the branch `research-permissions`). Each quote was checked against the source named, by a second model. The times are as the source gives them. The user has not been asked whether each still stands.
+
+- **Landing a reviewed ticket.** "land each one when its reviews pass" (12:00:33; [retro, second session](wiki/retro-2026-12-06-second-cos-session.md)). Said about that session's tickets. A one-way door still waits for the user.
+- **Where things run.** "no you got them all, main pc builds everything" (21:08:01; [retro, third session](wiki/retro-2026-12-06-third-cos-session.md)). And: "idk the right split yet but for now cos lives on the device it was originally invoked in and manages staff across all devices", "as it sees fit to spread load and increase effeceincy" (21:24:53; [retro, fourth session](wiki/retro-2026-12-06-fourth-cos-session.md)). And: "you can split up the work and spawn agents on the main pc too you don't need to count it was a staffing call but its a tool in your bag i don't think you are using enough" (22:37:53; [retro, sixth session](wiki/retro-2026-12-06-sixth-cos-session.md)). Note: ticket 18's builder ran on the laptop on 2026-12-07, against the first of these.
+- **The user talks to the chief of staff only.** "i shouldn't have to do th i prefer talk only to the cos i will now but this count as intervention" (22:40:25; [retro, sixth session](wiki/retro-2026-12-06-sixth-cos-session.md)), after being told a trust dialog was theirs to clear.
+- **Panes are labeled.** "can we make sure our panes are labled" (11:13:58; [retro, first session](wiki/retro-2026-12-06-first-cos-session.md)).
+- **Cleaning up.** "clean up the workspace as thing wrap up too" (about 22:43; [handoff l](handoffs/2026-12-06l-chief-of-staff.md)). Reading: a session closes the panes and removes the worktrees and branches it started once their work has landed; a pane it did not start stays.
+
+Left out as one-time answers, not standing: "push it when the retro is done", "recs are fine go ahead", "Both: commands plus a short skill", "yes add the rule to 17, stop the prototype dev server. but bring up the actual dev server".
+
 ## Written in the workflow's own files, not quoted from the user
 
 These came with the workflow when it was installed on 2026-12-06. They are rules agents follow, listed here so they are in one place. The user has not restated them in this repo.
@@ -29,6 +41,6 @@ These came with the workflow when it was installed on 2026-12-06. They are rules
 - `sudo`, system services, the user's global files.
 - Anything in another repo's Herdr workspace.
 
-## Being collected
+## Prompts the user was handed
 
-A researcher is reading every handoff, retro and ticket comment for permissions that are not above, and for every prompt the user was handed (`docs/research/2026-12-07-standing-permissions/findings.md`, started 2026-12-07). Until it is folded in, this list is incomplete.
+The same sweep lists 21 times the user was handed an approval prompt, a trust dialog or a question an agent could have answered, with a fix proposed for each (its tables 2 and 3; six rows of table 2 were spot-checked, five held and one had a wrong time). One fix changes a permission file and waits for the user's yes: in `.claude/settings.json`, stop `./wf land --help` and `./wf land --dry-run` from asking. The rest are not yet read by a chief of staff.
