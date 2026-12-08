@@ -45,6 +45,16 @@ This overtakes the first three lines of "Open when this was written".
 
 At about 21:08 EST the user asked "hmm what would be better here then if not scroll to progress?". The chief of staff recommended keeping scroll, as steps and not as a scrub: one scroll or swipe moves to the next beat, which then plays at its own pace; a "Next" cue, the arrow keys and space do the same; Skip is always visible; the tour owns scroll until it ends or is skipped, then scroll zooms. The user, at about 21:10 EST: "ok recs are good then". This overtakes the first half of the "Not asked" line above. Ruled out with it: scroll that scrubs the animation, a Next button alone, a tour that plays with no input.
 
+## The spec's open questions, decided 2026-12-07 21:18 EST
+
+The spec (`docs/plans/guided-tour/spec.md`, first on `master` at `3d288f8`) left three questions for the user, each with an assumption, and named four places the tour goes against the Vision. The chief of staff relayed them at about 21:15 EST with two recommendations on the Vision's ten seconds: "putting sizes in beat 1 and having the tour take its first step by itself after a few seconds of no input". The user, whole: "assumptions are fine, go with your recs".
+
+- The wheel at a NEO view after the tour pulls back and returns around the same rock and never leaves the view. This overtakes the rest of the "Not asked" line above.
+- On a day when every NEO is beyond 100 lunar distances, the light beat uses the compressed view, labeled; true proportion on a close-pass day.
+- Arrival times show on every NEO during the light beat and whenever the light run plays or is paused, and otherwise hide with the name until hover or focus.
+- Beat 1 shows each NEO's size, and the tour takes its first step by itself after a few seconds with no input. The number of seconds was not put to the user.
+- Not put to the user as questions, only reported: the "nothing to fear" lesson held to true numbers with no prediction words, and beat 1 kept to one short description with links out.
+
 ## What it changed
 
 - The next spec is the tour, not a list of separate gap tickets: the audit's rows and the HUD tickets become parts of it.
