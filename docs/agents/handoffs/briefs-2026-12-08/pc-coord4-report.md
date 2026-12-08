@@ -7,7 +7,7 @@ Coordinator (Claude Opus 5.5, `supervised`), pane `wM:pQ` (tab `wM:t8`), started
 | Ticket | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|
 | guided-tour 02 | fix round 3 | (building) | not yet | not yet | builder `gt02` (`wM:p8`, tab `wM:t5`) `working` at 18:44 EST; a done-line wait is set |
-| guided-tour 03 | fix round 4 | (building) | not yet | not yet | builder `gt03` (`wM:p9`, tab `wM:t6`) at 18:44 EST: Comments for round 4 written, two background shells (its runtime run) still running, README waits on their numbers; a done-line wait is set |
+| guided-tour 03 | fix round 4 | `51bf361` | `gt03-spec4` (`wM:pR`, Sonnet) dispatched 19:00 EST, `prompted`, moved from `wM:t8` into the lane tab `wM:t6` | not yet (sent after the spec review) | builder done line 18:59:17 EST: "DONE builder gt03: fix round 4 at 51bf361. One tree plus a measuring copy (no remounts), the pill follows the Scene's own pick, 44 px follows a coarse pointer, LINE_TEXT_LIT unexported; ./wf check green (634 tests); full runtime run 499 passed, 0 failed; four browser mutations and one unit mutation each fail the checks." It added `Decided without the user:` Light speed moves focus into its strip on the full line too. |
 
 ## Waits on the user
 
@@ -41,3 +41,8 @@ Filed by a Sonnet subagent of this session (to-do 4 of the 2026-12-08f handoff a
 
 - Coordinator: Claude Sonnet 5.5 (first, closed about 18:44 EST), then Claude Opus 5.5 (this session).
 - Builders `gt02`, `gt03`: Claude Opus (pane labels, `trusted`).
+- `gt03-spec4`: Sonnet, `trusted` row, same-provider review (dispatch: the Hydrogen rows are paused until 2026-12-13, grok-4.7 out of usage).
+
+## Friction (dispatch)
+
+- 19:00 EST: `./wf dispatch ... --cwd` opened `gt03-spec4` in the coordinator's tab `wM:t8`, not the builder's lane; moved with `herdr pane move wM:pR --tab wM:t6 --split right --target-pane wM:p9`. (`--label` is not accepted with `--tab`.)
