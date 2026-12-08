@@ -57,4 +57,12 @@ Interventions: staffing 1 · guidance 0 · product 0 · reserved 0 · counted ye
 
 Finish line at the start of this session: clean streak 0 of 5; regression count 10 sessions. This session makes it 11. Class: work left idle until the user asked.
 
+**Update, 20:59 EST, after both reviews reported (the "Running" lines above for the two review panes are overtaken):**
+
+- Neither passes. Both findings files are on `master`: [briefs-2026-12-07/review-cs17-spec-findings.md](briefs-2026-12-07/review-cs17-spec-findings.md) (4 blocking, 4 not) and [briefs-2026-12-07/review-cs17-standards-findings.md](briefs-2026-12-07/review-cs17-standards-findings.md) (2 blocking, 7 not). The chief of staff read only their headings and the spec review's "As a visitor, beside the prototype" section.
+- Spec, blocking: B1 the pulse is barely or not visible (an arc at the top edge, nothing on a phone at Today); B2 ragged rims remain after round 5; B3 light colours in the wrong colour space; B4 the sun is not at `SUN_DIRECTION` for most camera angles, which needs the user's yes or removal.
+- Standards, blocking: the rebase round's `rc.mjs` change clicks folded phone controls through the DOM and no longer tests what a visitor can do; the runtime-check README's evidence is false at `f61dcd2`.
+- Beside the prototype, in the reviewer's words: the rock is "not as good yet" (craters look stamped on, the ordinary rock has hardly any dark side), the pulse "clearly not as good", and the still camera is why the prototype's pulse is seen travelling. So B1 runs into the open ticket 06 question (to-do 2): get the user's answer on the still camera before writing 17's sixth fix brief, or split the pulse out of 17 into the light-moment ticket and land the rocks alone once B2 to B4 are fixed. The chief of staff leans to the split; not decided.
+- The two reviewer panes were closed and their worktrees and branches removed after the files were copied. The `cs17` builder pane stays.
+
 DONE chief-of-staff 2026-12-07d: the prototype audit and its check on master, 17 rebased at f61dcd2 and in review, no ticket written yet.
