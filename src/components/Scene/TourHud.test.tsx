@@ -1,7 +1,7 @@
 import React, { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import type { NeoDay } from "@/lib/neo/types";
+import type { Neo, NeoDay } from "@/lib/neo/types";
 import { COMPRESSED_LEGEND } from "@/lib/scene/copy";
 import { LUNAR_DISTANCE_GLOSS } from "@/lib/scene/copy.tour";
 import { NEO_VIEW_MOVE_SEC } from "@/lib/scene/neoView";
@@ -21,6 +21,8 @@ import {
   IDLE_LAYOUT_TWEEN,
   TourHud,
   advanceLayoutTween,
+  earthDiscTopPx,
+  placeLunarGloss,
   applyTourTransition,
   retargetLayoutTween,
 } from "@/components/Scene/TourHud";
@@ -512,9 +514,8 @@ describe("beat 1's rows show each size whole (B3 spec, B1 standards)", () => {
     ...FAR_DAY[0],
     id: "long",
     name: "(2026 AB123 with a long provisional name)",
-    estimatedDiameterMinM: 1234,
-    estimatedDiameterMaxM: 2760,
-  };
+    estimatedDiameterMeters: { min: 1234, max: 2760 },
+  } satisfies Neo;
 
   it("desktop: no row is truncated by class or style, and the size and its NASA tag are in the row", () => {
     const html = renderToStaticMarkup(
@@ -534,7 +535,7 @@ describe("beat 1's rows show each size whole (B3 spec, B1 standards)", () => {
       />,
     );
     expect(listStyling(html)).not.toMatch(CUTS_A_LINE);
-    expect(html).toContain("(estimated)");
+    expect(html).toMatch(/1\.2–2\.8 kilometers \(estimated\)|1,234–2,760 meters \(estimated\)/);
   });
 });
 
@@ -689,5 +690,30 @@ describe("the layout on every path into free exploration and out of a NEO view",
     const next = advanceLayoutTween({ targetMode: 0, delayRemainingSec: 0 }, 1, 0.016, true);
     expect(next.mode).toBe(0);
     expect(next.tween).toEqual(IDLE_LAYOUT_TWEEN);
+  });
+});
+
+describe("phone beat 1: the lunar-distance gloss never pushes the intro over Earth's disc", () => {
+  it("finds the top of Earth's drawn disc at the Earth stop (the sphere's outline, not r / d)", () => {
+    const track = createCameraTrack(
+      toTrackInput(mapNeosToSpace(FAR_DAY), 390 / 844),
+    );
+    const earth = track.trackStops.find((stop) => stop.id === "earth")!;
+    const d = Math.exp(track.logMin + (track.logMax - track.logMin) * earth.trackPosition);
+    const half = (track.fovDeg * Math.PI) / 360;
+    const radius = 422 * (Math.tan(Math.asin(track.earthRadius / d)) / Math.tan(half));
+    expect(earthDiscTopPx(track, 844)).toBeCloseTo(422 - radius, 6);
+    // The far day's phone runtime check measured the disc's top at 264.1 px.
+    expect(earthDiscTopPx(track, 844)).toBeGreaterThan(240);
+    expect(earthDiscTopPx(track, 844)).toBeLessThan(290);
+  });
+
+  it("keeps the gloss in the intro when the intro clears the disc, and moves it to the list when not", () => {
+    // Today's day on a 390 x 844 phone: the intro ends at 219.6 px, the disc starts at 264.1 px.
+    expect(placeLunarGloss({ introBottomPx: 219.6, earthTopPx: 264.1 })).toBe("intro");
+    // The stored day: the title card's notice pushes the intro's bottom to 285.6 px.
+    expect(placeLunarGloss({ introBottomPx: 285.6, earthTopPx: 264.1 })).toBe("list");
+    // A touch is still over it.
+    expect(placeLunarGloss({ introBottomPx: 262, earthTopPx: 264.1 })).toBe("list");
   });
 });

@@ -400,7 +400,7 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
     // During the tour's beat 4 the other markers stay reachable by Tab and Enter; once the tour
     // has ended a NEO view hides every pill, as on `master`.
     if (tourState.phase !== "ended" && tourState.beat?.id === "rock") {
-      keepMarkersFocusable(labels, scene, world, toScreen);
+      keepMarkersFocusable(labels, scene, world, toScreen, viewport);
     } else {
       for (const label of labels) {
         label.button.classList.remove("sr-only");
@@ -444,7 +444,7 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
   if (!vis.showNeoLabels) {
     // The tour hides the pills, not the markers: each marker on screen stays reachable by Tab
     // and Enter at every beat, and shows its pill while focused.
-    keepMarkersFocusable(labels, scene, world, toScreen);
+    keepMarkersFocusable(labels, scene, world, toScreen, viewport);
     sceneLabelShared.stackRects = [];
     layer.layout = undefined;
     return;
@@ -602,6 +602,7 @@ function keepMarkersFocusable(
   scene: THREE.Scene,
   world: THREE.Vector3,
   toScreen: (point: THREE.Vector3) => { x: number; y: number } | null,
+  viewport: { readonly width: number; readonly height: number },
 ): void {
   const focused = typeof document !== "undefined" ? document.activeElement : null;
   for (const label of labels) {
@@ -611,7 +612,9 @@ function keepMarkersFocusable(
       label.object = scene.getObjectByName(`neo-${label.neo.id}`) ?? null;
     }
     const at = label.object ? toScreen(label.object.getWorldPosition(world)) : null;
-    if (!at) {
+    const onScreen =
+      at !== null && at.x >= 0 && at.x <= viewport.width && at.y >= 0 && at.y <= viewport.height;
+    if (!at || !onScreen) {
       label.button.classList.remove("sr-only");
       hideNeoLabel(label);
       continue;

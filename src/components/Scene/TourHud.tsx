@@ -3,6 +3,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -33,6 +34,7 @@ import { neoViewControl, type NeoViewControl } from "@/lib/scene/neoViewControl"
 import { browserSessionStorage } from "@/lib/scene/opening";
 import { sceneStore, type SceneStore } from "@/lib/scene/sceneState";
 import { compareNeosByMissDistanceThenId } from "@/lib/scene/space";
+import type { CameraTrack } from "@/lib/scene/track";
 import {
   tourController as sharedTourController,
   type TourController,
@@ -215,6 +217,36 @@ export function freeExplorationMode(tier: {
   return readModeChoice(browserSessionStorage()) ?? defaultDistanceMode(tier);
 }
 
+/**
+ * The top of Earth's drawn disc, in px from the viewport's top, at the Earth stop (beat 1's
+ * framing). The camera looks at Earth's centre, so the disc is centred; its radius is the
+ * sphere's outline, tan(asin(R / d)) over tan(fov / 2) of half the height.
+ */
+export function earthDiscTopPx(track: CameraTrack, heightPx: number): number {
+  const earth = track.trackStops.find((stop) => stop.id === "earth");
+  const u = earth?.trackPosition ?? 0;
+  const distance = Math.exp(track.logMin + (track.logMax - track.logMin) * u);
+  const halfFov = (track.fovDeg * Math.PI) / 360;
+  const ratio = Math.min(1, track.earthRadius / distance);
+  const radiusPx = (heightPx / 2) * (Math.tan(Math.asin(ratio)) / Math.tan(halfFov));
+  return heightPx / 2 - radiusPx;
+}
+
+/** The gap kept between beat 1's phone intro and Earth's disc. */
+const INTRO_EARTH_GAP_PX = 4;
+
+/**
+ * Where phone beat 1's lunar-distance gloss goes: in the intro above Earth when the intro then
+ * clears Earth's disc, else at the end of the list under Earth (a taller title card, such as the
+ * stored day's notice, leaves too little room above Earth).
+ */
+export function placeLunarGloss(input: {
+  readonly introBottomPx: number;
+  readonly earthTopPx: number;
+}): "intro" | "list" {
+  return input.introBottomPx <= input.earthTopPx - INTRO_EARTH_GAP_PX ? "intro" : "list";
+}
+
 /** True while the picture on screen is drawn compressed (the Scene's effective layout). */
 function readDrawnCompressed(): boolean {
   const s = sceneStore.getState();
@@ -225,6 +257,7 @@ function readDrawnCompressed(): boolean {
   );
 }
 const readTrackReady = (): boolean => sceneStore.getState().track !== null;
+const readTrack = (): CameraTrack | null => sceneStore.getState().track;
 const readNeoViewTarget = (): string | null => sceneStore.getState().neoViewTarget;
 
 export interface TourHudProps {
@@ -377,6 +410,26 @@ export function TourHud({
   const [beat1CanScrollDown, setBeat1CanScrollDown] = useState(false);
   const [phoneListMaxPx, setPhoneListMaxPx] = useState<number | null>(null);
   const showingBeat1 = visibility.showIntroBlock;
+
+  // Phone beat 1: the lunar-distance gloss sits in the intro above Earth unless that pushes the
+  // intro over Earth's disc; then it goes to the end of the list under Earth. The move holds for
+  // the room above Earth it was measured in (title card, viewport); any change measures again,
+  // before paint, from the gloss in the intro.
+  const introRef = useRef<HTMLElement>(null);
+  const roomKey = `${titleBottom}|${viewport.width}x${viewport.height}|${showingBeat1}`;
+  const [glossMoved, setGlossMoved] = useState<string | null>(null);
+  const track = useSyncExternalStore(sceneStore.subscribe, readTrack, () => null);
+  const glossInList = phone && glossMoved === roomKey;
+  useLayoutEffect(() => {
+    const intro = introRef.current;
+    if (!phone || glossInList || !intro || !track) return;
+    const place = placeLunarGloss({
+      introBottomPx: intro.getBoundingClientRect().bottom,
+      earthTopPx: earthDiscTopPx(track, window.innerHeight),
+    });
+    if (place === "list") setGlossMoved(roomKey);
+  }, [phone, glossInList, track, roomKey]);
+
   useEffect(() => {
     const el = beat1ScrollRef.current;
     if (!showingBeat1 || !el) return;
@@ -384,8 +437,9 @@ export function TourHud({
       if (phone) {
         const rows = el.querySelectorAll<HTMLElement>("ol > li");
         const last = rows[Math.min(rows.length, PHONE_BEAT1_VISIBLE_ROWS) - 1];
+        // With the gloss at the list's end, the list scrolls to it past its first rows.
         const cap =
-          rows.length > PHONE_BEAT1_VISIBLE_ROWS && last
+          (rows.length > PHONE_BEAT1_VISIBLE_ROWS || glossInList) && last
             ? last.offsetTop + last.offsetHeight - el.offsetTop
             : null;
         setPhoneListMaxPx(cap);
@@ -400,7 +454,7 @@ export function TourHud({
       observer.disconnect();
       el.removeEventListener("scroll", check);
     };
-  }, [showingBeat1, day.neos.length, phone, viewport.height, viewport.width]);
+  }, [showingBeat1, day.neos.length, phone, viewport.height, viewport.width, glossInList]);
 
   // Drive the tour's clock (timed beats, the first step by itself once Earth is ready) and the
   // layout tween, until the end has settled the layout.
@@ -681,6 +735,7 @@ export function TourHud({
             <section
               aria-labelledby="tour-beat1-heading"
               data-testid="tour-beat1-intro"
+              ref={introRef}
               style={{ top: `${titleBottom + 6}px` }}
               className="pointer-events-auto fixed inset-x-3 z-10 rounded-lg border border-slate-700/80 bg-slate-950/88 px-3 py-2 text-slate-100 backdrop-blur-md"
             >
@@ -693,12 +748,14 @@ export function TourHud({
               <p className="mt-0.5 text-[11px] leading-snug text-slate-200">
                 {BEAT1_DESCRIPTION}
               </p>
-              <p
-                data-testid="tour-beat1-lunar-gloss"
-                className="mt-1 text-[11px] leading-snug text-slate-300"
-              >
-                {LUNAR_DISTANCE_GLOSS}
-              </p>
+              {!glossInList && (
+                <p
+                  data-testid="tour-beat1-lunar-gloss"
+                  className="mt-1 text-[11px] leading-snug text-slate-300"
+                >
+                  {LUNAR_DISTANCE_GLOSS}
+                </p>
+              )}
             </section>
 
             <section
@@ -716,6 +773,14 @@ export function TourHud({
                 className="max-h-[8.25rem] overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
               >
                 {renderNeoListContent(true)}
+                {glossInList && (
+                  <p
+                    data-testid="tour-beat1-lunar-gloss"
+                    className="mt-1 border-t border-slate-800/80 pt-1 text-[11px] leading-snug text-slate-300"
+                  >
+                    {LUNAR_DISTANCE_GLOSS}
+                  </p>
+                )}
               </div>
               {beat1CanScrollDown && (
                 <div
