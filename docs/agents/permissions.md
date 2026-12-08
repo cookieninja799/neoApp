@@ -16,6 +16,15 @@ Only the user's quoted words grant anything. Where a line says "reading", that p
 
 - **`./wf land --help` and `./wf land --dry-run` stop asking.** Asked "yes or no on changing `.claude/settings.json` so `./wf land --help` and `--dry-run` stop prompting", the user, 2026-12-07 (fifteenth chief-of-staff session): "yes on the settings change". Covers that one change to `.claude/settings.json`, not other edits to a permission file.
 
+- **Five grants from the sweep.** Put to the user by the fifteenth chief-of-staff session on 2026-12-07 as the list below, each "a yes or no"; the user: "yes to all five grants". The list, as asked:
+  1. "Delete a branch without asking once its commits are confirmed on `master`."
+  2. "'Land each one when its reviews pass' as a standing rule, not only for the session you said it in. One-way doors would still wait for you."
+  3. "Review already-landed tickets without asking."
+  4. "Close idle or handed-over panes in this repo's workspace, including ones an earlier session started."
+  5. "Start the next coordinator without asking when one fills up."
+
+  Reading: for 1, "confirmed" means `git cherry` or `git log master..<branch>` shows nothing left. For 4, a pane with unsent text, an open card or a working agent is not idle; another repo's workspace stays untouched.
+
 ## Found by the 2026-12-07 sweep
 
 Said by the user on 2026-12-06 and found again by a researcher (`docs/research/2026-12-07-standing-permissions/findings.md` on the branch `research-permissions`). Each quote was checked against the source named, by a second model. The times are as the source gives them. The user has not been asked whether each still stands.

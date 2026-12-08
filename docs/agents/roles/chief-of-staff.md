@@ -51,7 +51,7 @@ The default until the user loosens it ([trust ladder](../wiki/trust-ladder.md), 
 
 - The [guardrails](README.md#guardrails). An approval card: tell the user which pane is waiting, unless the guardrail's exception covers it.
 - A model swap, a new Assignment row or a rung change without the user's yes ([models.md](../models.md), the swap checklist).
-- Another repo's Herdr workspace, and any pane this session did not start, without asking.
+- Another repo's Herdr workspace, and any pane this session did not start, without asking. The user's yes on 2026-12-07 ([permissions.md](../permissions.md), "Five grants from the sweep") covers closing an idle or handed-over pane in this repo's workspace, also one an earlier session started.
 - **Claude Code's trust or settings files** (`~/.claude.json`, `.claude/settings.json`, or any Claude Code settings file), even on the user's yes, because the session's permission check refuses it. Say so and give the user one short `!` command pointing to a script path (`! ~/path/to/script.sh`), never a long one-liner (which wraps on paste and fails), after writing the script and running its dry form (printing what it would change without changing anything).
 
 ## Capabilities needed

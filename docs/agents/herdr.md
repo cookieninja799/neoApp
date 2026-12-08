@@ -30,6 +30,6 @@ A fix round goes to the same builder: `./wf dispatch --resume <name> <role> <bri
 ## Never
 
 - Open, prompt, read or close a pane in another repo's workspace. Dispatch refuses before it makes anything when it cannot name exactly one workspace for this repo; after every dispatch, check where the pane opened (`herdr pane list --workspace <id>`).
-- Close a pane, tab or workspace this session did not start.
+- Close a pane, tab or workspace this session did not start, except an idle or handed-over pane in this repo's workspace (the user's yes, 2026-12-07, [permissions.md](permissions.md)).
 - Start a harness by hand with `herdr agent start` when `./wf dispatch` can: the label, the model flag, the trust answer and the capacity check are what dispatch is for.
 - Stop the Herdr server, or answer a trust prompt for a directory the user did not make for this purpose.
