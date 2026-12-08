@@ -11,8 +11,16 @@ Staffing (chief of staff, fifteenth session; `docs/agents/permissions.md`): buil
 | Ticket | State |
 |---|---|
 | 15 | **Landed** at `afc4807`, recorded (`66fef1d`). Pane closed. **For the chief:** the worktree `../neoApp-connected-system-15` and branch stay until you say your dev server on 3015 is stopped. |
-| 16 | Fix round 1 at `f643acb`; now rebasing onto 15 (`update-cs16.md`). Then: review the fix and rebase, check shots. |
+| 16 | **Ready to land** (20:06 EST) at `d40f046`, rebased on 15; not landed (no yes covers it). Reviews of the build and of the fix commits pass; 6 test files, 40 of 69 tests, fail on `master`; builder reports `./wf check` green, 490 tests; shots looked at. For the user: see "16, to see before a yes" below. Pane `cs16` stays open. |
 | 17 | **Paused** at `35c58a2`, tree clean, pane `cs17` (`wK:p2M`) idle, no reviews started. Round 5 shots, opened: all four hazardous shots reach 3 craters and luminance 83 to 99; rims are beaded and ragged in places, and its README overstates that. Not done: spec and standards reviews (Claude rows), baseline (pulseProfile, rockGeometry, sceneLights), rebase onto 15. |
+
+### 16, to see before a yes
+- On a phone the ruler controls and the Distances control are folded under "More" (the ticket's table says they stay on screen), and the phone has no slider.
+- Desktop NEO view: the left column hides most of the Earth marker (`NeoViewLayer.tsx`, not fixed).
+- "What is drawn here" open: its text shows, the caption under it is clipped by the buttons, and the way to close it is the highlighted toggle (no "Close" word).
+- Far day, desktop opening: two ring labels are drawn into each other across Earth (`RulerLayer.tsx`, no ticket).
+- The phone HUD is within budget (206 px).
+- Edits outside its files: `NeoViewHud.tsx` and the title card's width in `SceneLoader.tsx`; the review judged both justified.
 
 ## State (19:16 EST by `date`, superseded)
 
