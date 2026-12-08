@@ -35,7 +35,8 @@ describe("tourVisibility", () => {
     expect(beat2.showCompressedLabel).toBe(true);
     expect(beat2.showSceneHud).toBe(false);
     expect(beat2.showNeoLabels).toBe(true);
-    expect(beat2.showEarthLabel).toBe(false);
+    expect(beat2.showArrivalLabels).toBe(false);
+    expect(beat2.showEarthLabel).toBe(true);
     expect(beat2.showRulerRingLabels).toBe(false);
 
     const beat3 = tourVisibility({
@@ -49,7 +50,19 @@ describe("tourVisibility", () => {
     expect(beat3.showCompressedLabel).toBe(true);
     expect(beat3.showSceneHud).toBe(false);
     expect(beat3.showNeoLabels).toBe(false);
+    expect(beat3.showArrivalLabels).toBe(true);
     expect(beat3.showRulerRingLabels).toBe(true);
+
+    // Compressed label stays visible while distanceMode is still tweening out (Spec other 1).
+    const tweeningOut = tourVisibility({
+      phase: "playing",
+      beatId: "rock",
+      labelException: "earth-and-moon",
+      layout: "true",
+      layoutLabeled: false,
+      distanceMode: 0.4,
+    });
+    expect(tweeningOut.showCompressedLabel).toBe(true);
   });
 
   it("shows tour-mode NEO card in beat 4 with Earth and Moon labels allowed", () => {

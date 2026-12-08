@@ -115,6 +115,24 @@ describe("the opening (guided-tour 01)", () => {
     expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
   });
 
+  it("pausing and resuming during the first 0.8 s leg of a replayed beat 2 keeps the queued 12 s pull-back", () => {
+    controller.open({ reducedMotion: false });
+    controller.setPosition(todayU());
+    controller.pullback({ durationSec: 12, tourOwned: true, fromEarth: true });
+    advance(300); // mid-way returning to Earth
+    controller.pauseTourMove();
+    const heldPos = store.getState().trackPosition;
+    advance(5000);
+    expect(store.getState().trackPosition).toBe(heldPos);
+
+    controller.resumeTourMove();
+    advance(600); // finishes return to Earth and starts the queued 12 s pull-back
+    expect(store.getState().pullbackActive).toBe(true);
+    advance(12_500);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+    expect(store.getState().pullbackActive).toBe(false);
+  });
+
   it("easeToStop('today') lands on Today even on a one-NEO close day where 'today' merged into 'moon'", () => {
     const oneCloseNeo = [CLOSE_PASS_DAY[0]]; // 0.3 LD -> 'today' merges into 'moon'
     const closeTrack = createCameraTrack(toTrackInput(mapNeosToSpace(oneCloseNeo), 1.6));

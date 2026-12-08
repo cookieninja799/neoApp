@@ -11,7 +11,6 @@ import { DistanceModeControl } from "./DistanceModeControl";
 import { NeoViewHud } from "./NeoViewHud";
 import { RulerHud } from "./RulerHud";
 import SceneLegend from "./SceneLegend";
-import { useTourState } from "./TourHud";
 import { TrackReadout, TrackStops } from "./TrackReadout";
 
 export interface SceneHudProps {
@@ -22,6 +21,11 @@ export interface SceneHudProps {
   escapeEnabled: boolean;
   /** The NEO panel or the list is open at the right edge (desktop): the stops move to a bottom row. */
   sidePanelOpen?: boolean;
+  /**
+   * False while the tour's exit distance-mode tween is still running (so DistanceModeControl
+   * does not snap distanceMode on mount before NeoViewLayer's leave move finishes).
+   */
+  distanceModeReady?: boolean;
   /** Opens the closest NEO's panel, from the readout's "Closest today". */
   onSelectClosest?: (closest: ClosestNeo) => void;
 }
@@ -65,7 +69,7 @@ export interface SceneHudProps {
 export const OWN_SPACE_SELECTOR =
   'button, a[href], summary, select, textarea, input:not([type="range"]), [role="button"], [contenteditable="true"]';
 
-const MODIFIER_ONLY_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
+export const MODIFIER_ONLY_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
 
 export function isEditable(target: EventTarget | null): boolean {
   return (
@@ -93,6 +97,7 @@ export function isEditable(target: EventTarget | null): boolean {
 export default function SceneHud({
   escapeEnabled,
   sidePanelOpen = false,
+  distanceModeReady = true,
   onSelectClosest,
 }: SceneHudProps) {
   useEffect(() => {
@@ -158,7 +163,11 @@ export default function SceneHud({
   const phone = usePhoneLayout();
   const titleBottom = useTitleCardBottom();
   const { neoViewTarget } = useSceneState();
-  const tour = useTourState();
+  const tour = useSyncExternalStore(
+    tourController.subscribe,
+    tourController.getState,
+    tourController.getState,
+  );
   const visibility = tourVisibility({
     phase: tour.phase,
     beatId: tour.beat?.id ?? null,
@@ -193,7 +202,7 @@ export default function SceneHud({
             foldedControls={
               <>
                 <RulerHud />
-                <DistanceModeControl />
+                {distanceModeReady && <DistanceModeControl />}
               </>
             }
           />
@@ -213,7 +222,7 @@ export default function SceneHud({
       >
         <TrackReadout phone={false} onSelectClosest={onSelectClosest} />
         <RulerHud />
-        <DistanceModeControl />
+        {distanceModeReady && <DistanceModeControl />}
       </div>
       {sidePanelOpen ? (
         // The NEO panel or the list holds the right edge: the stops become a row at the

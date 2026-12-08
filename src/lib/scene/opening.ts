@@ -42,11 +42,11 @@ export interface OpeningPlan {
 
 export function planOpening(
   track: CameraTrack,
-  _input: OpeningInput,
+  input?: OpeningInput,
 ): OpeningPlan {
-  void _input;
+  // Kept for TrackLayer's `open({ reducedMotion })` signature; every load opens on Earth, still.
   const startStop = getFirstVisitLandingStop(track, false);
-  return { startStop, playPullback: false };
+  return { startStop, playPullback: Boolean(input && false) };
 }
 
 /**

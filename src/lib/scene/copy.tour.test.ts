@@ -3,6 +3,7 @@ import * as tourCopy from "@/lib/scene/copy.tour";
 import {
   BEAT1_DESCRIPTION,
   BEAT1_HEADING,
+  LUNAR_DISTANCE_GLOSS,
   MORE_ABOUT_NEOS_LABEL,
   MORE_ABOUT_NEOS_URL,
   NEXT_CUE_DESKTOP,
@@ -75,6 +76,9 @@ describe("copy.tour constants", () => {
     expect(POTENTIALLY_HAZARDOUS_NOTE).toMatch(/NASA/);
     expect(POTENTIALLY_HAZARDOUS_NOTE).toMatch(/size threshold/);
     expect(POTENTIALLY_HAZARDOUS_NOTE).toMatch(/It is not a danger on the day shown\./);
+    expect(LUNAR_DISTANCE_GLOSS).toBe(
+      "A lunar distance is the distance from Earth to the Moon, about 384,400 km.",
+    );
   });
 
   it("exports only non-empty, calm, American-spelled strings with no banned words", () => {

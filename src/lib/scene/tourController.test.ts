@@ -209,4 +209,24 @@ describe("first step by itself (auto-step)", () => {
     reduced.tick(20);
     expect(reduced.getState().beat?.id).toBe("intro");
   });
+
+  it("consumeTrailingScroll absorbs flick momentum after a scroll step and clears after stillness", () => {
+    expect(controller.consumeTrailingScroll()).toBe(false);
+    controller.stepForward("scroll");
+    clockMs += 100;
+    expect(controller.consumeTrailingScroll()).toBe(true);
+    clockMs += SCROLL_DEBOUNCE_SEC * 1000 + 10;
+    expect(controller.consumeTrailingScroll()).toBe(false);
+  });
+
+  it("noteScrollActivity keeps momentum from an inner list scroll from stepping the tour", () => {
+    controller.noteScrollActivity();
+    clockMs += 80;
+    controller.stepForward("scroll");
+    expect(controller.getState().beat?.id).toBe("intro");
+
+    clockMs += SCROLL_DEBOUNCE_SEC * 1000 + 10;
+    controller.stepForward("scroll");
+    expect(controller.getState().beat?.id).toBe("pullback");
+  });
 });

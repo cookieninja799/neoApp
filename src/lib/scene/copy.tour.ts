@@ -8,7 +8,10 @@
 import { formatNeoLines } from "@/lib/neo/format";
 import type { Neo } from "@/lib/neo/types";
 import { CLOSEST_TAG, neoLabelDistance } from "@/lib/scene/copy.labels";
+import { LUNAR_DISTANCE_KM } from "@/lib/scene/space";
 import { TERMS } from "@/lib/terms";
+
+export { CLOSEST_TAG };
 
 /**
  * Words and impact-claim phrases banned across every tour string in this plan:
@@ -59,6 +62,9 @@ export const POTENTIALLY_HAZARDOUS_NOTE =
   "Potentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown.";
 
 export const BEAT1_SCROLL_MORE_CUE = "Scroll for more";
+
+/** Short one-line gloss of "lunar distance" on first use in beat 1, using `LUNAR_DISTANCE_KM`. */
+export const LUNAR_DISTANCE_GLOSS = `A lunar distance is the distance from Earth to the Moon, about ${LUNAR_DISTANCE_KM.toLocaleString("en-US")} km.`;
 
 export const MORE_ABOUT_NEOS_LABEL = "More about NEOs";
 export const MORE_ABOUT_NEOS_URL = TERMS.neo.url;

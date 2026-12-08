@@ -23,6 +23,7 @@ import {
   viewingScaleLine,
   viewingScaleNote,
 } from "@/lib/scene/copy.view";
+import { CLOSEST_TAG } from "@/lib/scene/copy.tour";
 import { earthDirectionFromPose } from "@/lib/scene/neoView";
 import { getKnownNeo, neoViewControl } from "@/lib/scene/neoViewControl";
 import { sceneStore } from "@/lib/scene/sceneState";
@@ -271,7 +272,7 @@ export function NeoViewCard({
           <span className="font-medium text-slate-50">{info.name}</span>
           {tourMode && isClosest && (
             <span className="rounded bg-sky-500/20 px-1 py-px text-[10px] font-medium uppercase tracking-wider text-sky-200">
-              Closest
+              {CLOSEST_TAG}
             </span>
           )}
           <span>
