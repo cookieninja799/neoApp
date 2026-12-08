@@ -279,6 +279,21 @@ export function tapTarget(
 }
 
 /**
+ * A scene tap that opened a NEO's panel was on that NEO, whatever `tapTarget` guessed from the
+ * nearest marker: the Scene picks by its hit areas (front-most first), which can name a NEO whose
+ * marker centre is not the nearest. The pill follows the panel, so the name shown is the panel's,
+ * and closing that panel keeps it. `newlySelected` is a NEO just selected (null for none or a
+ * panel closing); `lastTapOnScene` whether the last tap read was on the Scene.
+ */
+export function tappedAfterSelection(
+  tapped: RevealTarget | null,
+  lastTapOnScene: boolean,
+  newlySelected: string | null,
+): RevealTarget | null {
+  return lastTapOnScene && newlySelected !== null ? newlySelected : tapped;
+}
+
+/**
  * Every part of the HUD `master` showed in free exploration before guided-tour 03, named so a
  * test can hold each one to a place.
  */

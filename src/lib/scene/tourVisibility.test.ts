@@ -8,6 +8,7 @@ import {
   lingerHover,
   revealTargetAt,
   tapTarget,
+  tappedAfterSelection,
   rulerHoldsLine,
   tourVisibility,
 } from "@/lib/scene/tourVisibility";
@@ -339,6 +340,28 @@ describe("tapTarget: what a finished tap reveals on a phone", () => {
   });
   it("a tap on a NEO's own pill keeps that NEO", () => {
     expect(tapTarget({ onScene: false, at: { x: 0, y: 0 }, pill: "neo-a" }, markers, null)).toBe("neo-a");
+  });
+});
+
+describe("tappedAfterSelection: the pill a scene tap shows is the NEO whose panel it opened", () => {
+  it("when the Scene's pick opens another NEO's panel than the nearest marker, the pill follows the panel, and closing that panel keeps it", () => {
+    // Two markers close together: the nearest centre is neo-a, but neo-b's hit area is in front.
+    const markers = [
+      { id: "neo-a", x: 100, y: 100 },
+      { id: "neo-b", x: 104, y: 92 },
+    ];
+    let tapped = tapTarget({ onScene: true, at: { x: 100, y: 100 } }, markers, null);
+    expect(tapped).toBe("neo-a");
+    // The Scene selects neo-b: its panel opens.
+    tapped = tappedAfterSelection(tapped, true, "neo-b");
+    expect(tapped).toBe("neo-b");
+    // Closing neo-b's panel keeps neo-b's pill: the pill shown is never one whose panel was not the one closed.
+    expect(tapTarget({ onScene: false, at: { x: 0, y: 0 }, panelOf: "neo-b" }, markers, null, tapped)).toBe("neo-b");
+  });
+  it("a selection that no scene tap made (the picker, a key) does not change what is tapped; nor does a closing panel", () => {
+    expect(tappedAfterSelection("neo-a", false, "neo-b")).toBe("neo-a");
+    expect(tappedAfterSelection(null, false, "neo-b")).toBeNull();
+    expect(tappedAfterSelection("neo-a", true, null)).toBe("neo-a");
   });
 });
 

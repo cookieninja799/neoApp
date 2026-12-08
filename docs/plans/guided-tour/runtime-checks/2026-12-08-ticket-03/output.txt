@@ -1,6 +1,6 @@
 --- desktop-far
-INFO [desktop far] the tour ended 1249 ms after the fourth Next (beat 5's own end)
-INFO [desktop far] line just after the end: wrap opacity 0, transition 0.7s
+INFO [desktop far] the tour ended 1358 ms after the fourth Next (beat 5's own end)
+INFO [desktop far] line just after the end: wrap opacity 0.00124197, transition 0.7s
 PASS [desktop far] the line fades in (a transition on its opacity) | 0.7s
 INFO [desktop far] shot desktop-far-1-line-appearing.png
 PASS [desktop far] no NEO pill at rest | visible: none
@@ -101,14 +101,15 @@ PASS [phone far] every button on the line has a 44 px tap area | [{"t":"Earth","
 INFO [phone far] shot phone-far-1-today-at-rest.png
 PASS [phone far] NEO markers on screen to tap | fx-far-1, fx-far-2, fx-far-3, fx-far-4
 INFO [phone far] shot phone-far-2-neo-tapped.png
-PASS [phone far] fx-far-1: a tap shows its pill (only its); its panel closed by its close button, the pill is seen, not covered | visible after the tap: fx-far-1; panel true; closed by a tap on neo-panel-close; seen true 
+PASS [phone far] fx-far-1: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its close button, the pill is seen, not covered | panel for fx-far-1; visible after the tap: fx-far-1; closed by a tap on neo-panel-close; seen true 
 INFO [phone far] shot phone-far-3-pill-seen-after-close.png
 PASS [phone far] fx-far-1: the next tap elsewhere hides it
-PASS [phone far] fx-far-2: a tap shows its pill (only its); its panel closed by its backdrop, the pill is seen, not covered | visible after the tap: fx-far-2; panel true; closed by a tap on neo-panel-backdrop; seen true 
+PASS [phone far] fx-far-2: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its backdrop, the pill is seen, not covered | panel for fx-far-2; visible after the tap: fx-far-2; closed by a tap on neo-panel-backdrop; seen true 
 PASS [phone far] fx-far-2: the next tap elsewhere hides it
-FAIL [phone far] fx-far-3: a tap shows its pill (only its); its panel closed by its close button, the pill is seen, not covered | visible after the tap: fx-far-3; panel true; closed by a tap on neo-panel-close; seen false pill at 185,308 18x6 classes "pointer-events-auto absolute left-0 top-0 z-[6] items-center"; on top: canvas
+INFO [phone far] fx-far-3: the tap at its marker centre opened fx-far-4's panel (the Scene's pick: fx-far-4's hit area is in front there)
+PASS [phone far] fx-far-3: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its close button, the pill is seen, not covered | panel for fx-far-4; visible after the tap: fx-far-4; closed by a tap on neo-panel-close; seen true 
 PASS [phone far] fx-far-3: the next tap elsewhere hides it
-PASS [phone far] fx-far-4: a tap shows its pill (only its); its panel closed by its backdrop, the pill is seen, not covered | visible after the tap: fx-far-4; panel true; closed by a tap on neo-panel-backdrop; seen true 
+PASS [phone far] fx-far-4: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its backdrop, the pill is seen, not covered | panel for fx-far-4; visible after the tap: fx-far-4; closed by a tap on neo-panel-backdrop; seen true 
 PASS [phone far] fx-far-4: the next tap elsewhere hides it
 PASS [phone far] a tap on Earth shows Earth's label (before a tap on empty space)
 PASS [phone far] a tap on empty space hides Earth's label
@@ -144,7 +145,7 @@ PASS [phone far] after choosing a NEO in More, focus is in the view's card (More
 PASS [phone far] at a NEO view: no two HUD parts overlap
 INFO [phone far] shot phone-far-6-neo-view.png
 --- desktop-close
-INFO [desktop close] the tour ended 721 ms after the fourth Next (beat 5's own end)
+INFO [desktop close] the tour ended 1454 ms after the fourth Next (beat 5's own end)
 INFO [desktop close] line just after the end: wrap opacity 0, transition 0.7s
 PASS [desktop close] the line fades in (a transition on its opacity) | 0.7s
 PASS [desktop close] no NEO pill at rest | visible: none
@@ -191,7 +192,7 @@ PASS [desktop close] Esc returns focus to the fold's button | {"id":"dim-line-re
 PASS [desktop close] Key opens the legend: layout line, trails, Moon's orbit, Potentially hazardous | Distances in true proportion; markers drawn larger than true sizedrawnTrails are drawn behind each rock; a trail's length is stretched so it can be seendrawnMoo
 INFO [desktop close] shot desktop-close-7-key.png
 PASS [desktop close] Light speed opens the ruler's controls
-PASS [desktop close] the light run plays, its clock naming the rate | 1x light speed · light time traveled 0.21 s
+PASS [desktop close] the light run plays, its clock naming the rate | 1x light speed · light time traveled 0.23 s
 INFO [desktop close] shot desktop-close-8-light-run.png
 PASS [desktop close] the light run pauses, and its strip stays with the clock | Run at light speed
 PASS [desktop close] Light speed says it is expanded while its strip shows | aria-expanded true
@@ -246,14 +247,14 @@ PASS [phone close] every button on the line has a 44 px tap area | [{"t":"Earth"
 INFO [phone close] shot phone-close-1-today-at-rest.png
 PASS [phone close] NEO markers on screen to tap | fx-close-1, fx-close-2, fx-close-3, fx-close-4
 INFO [phone close] shot phone-close-2-neo-tapped.png
-PASS [phone close] fx-close-1: a tap shows its pill (only its); its panel closed by its close button, the pill is seen, not covered | visible after the tap: fx-close-1; panel true; closed by a tap on neo-panel-close; seen true 
+PASS [phone close] fx-close-1: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its close button, the pill is seen, not covered | panel for fx-close-1; visible after the tap: fx-close-1; closed by a tap on neo-panel-close; seen true 
 INFO [phone close] shot phone-close-3-pill-seen-after-close.png
 PASS [phone close] fx-close-1: the next tap elsewhere hides it
-PASS [phone close] fx-close-2: a tap shows its pill (only its); its panel closed by its backdrop, the pill is seen, not covered | visible after the tap: fx-close-2; panel true; closed by a tap on neo-panel-backdrop; seen true 
+PASS [phone close] fx-close-2: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its backdrop, the pill is seen, not covered | panel for fx-close-2; visible after the tap: fx-close-2; closed by a tap on neo-panel-backdrop; seen true 
 PASS [phone close] fx-close-2: the next tap elsewhere hides it
-PASS [phone close] fx-close-3: a tap shows its pill (only its); its panel closed by its close button, the pill is seen, not covered | visible after the tap: fx-close-3; panel true; closed by a tap on neo-panel-close; seen true 
+PASS [phone close] fx-close-3: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its close button, the pill is seen, not covered | panel for fx-close-3; visible after the tap: fx-close-3; closed by a tap on neo-panel-close; seen true 
 PASS [phone close] fx-close-3: the next tap elsewhere hides it
-PASS [phone close] fx-close-4: a tap shows its pill (only its); its panel closed by its backdrop, the pill is seen, not covered | visible after the tap: fx-close-4; panel true; closed by a tap on neo-panel-backdrop; seen true 
+PASS [phone close] fx-close-4: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its backdrop, the pill is seen, not covered | panel for fx-close-4; visible after the tap: fx-close-4; closed by a tap on neo-panel-backdrop; seen true 
 PASS [phone close] fx-close-4: the next tap elsewhere hides it
 PASS [phone close] a tap on Earth shows Earth's label (before a tap on empty space)
 PASS [phone close] a tap on empty space hides Earth's label
@@ -541,6 +542,29 @@ PASS [resize 390 → 1280 → 390] back at 390 px: every control on the line is 
 PASS [resize 390 → 1280 → 390] back at 390 px: every aria-controls names an element in the page
 PASS [resize 390 → 1280 → 390] back at 390 px: the line is at rest (not lit) while its contrast is read | data-lit false
 PASS [resize 390 → 1280 → 390] back at 390 px: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+--- phone-tap-repeat
+PASS [phone far, tap and close, 20 times] fx-far-3's marker is on screen | {"id":"fx-far-3","x":339.1783269499595,"y":320.8183789456223}
+PASS [phone far, tap and close, 20 times] #1: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #2: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #3: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #4: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #5: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #6: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #7: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #8: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #9: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #10: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #11: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #12: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #13: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #14: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #15: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #16: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #17: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #18: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #19: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #20: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] 20 in a row | 20 / 20
 --- reduced-desktop
 PASS [reduced desktop] the line appears with no fade (no opacity transition, fully there at once) | opacity 1 transition 0s
 PASS [reduced desktop] no NEO pill at rest | visible: none
@@ -571,4 +595,4 @@ PASS [reduced phone] at rest: every word on the line at rest is at least 4.5:1 o
 INFO [reduced phone] the line's layout: compact; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
 INFO [reduced phone] shot reduced-phone-ended.png
 PASS [page] no page errors
-TOTAL 451 passed, 1 failed
+TOTAL 474 passed, 0 failed

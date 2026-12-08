@@ -191,6 +191,20 @@ async function earthPoint(page) {
 }
 
 /** Visible pills (not sr-only, displayed, with size). */
+/** A NEO's pill is seen: shown, its name drawn in it, and on top at its centre. */
+const pillSeen = (page, id) =>
+  page.evaluate((nid) => {
+    const b = document.querySelector(`[data-testid="neo-label-${nid}"]`);
+    if (!b || b.classList.contains("sr-only")) return false;
+    const r = b.getBoundingClientRect();
+    if (r.width < 2) return false;
+    // Its name in it, drawn: not an empty box.
+    const name = b.querySelector(".font-medium");
+    if (!name || !name.textContent.trim() || name.getBoundingClientRect().width < 2) return false;
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return Boolean(hit && (hit === b || b.contains(hit)));
+  }, id);
+
 async function visiblePills(page) {
   return page.evaluate(() =>
     [...document.querySelectorAll('[data-testid^="neo-label-"]')]
@@ -762,25 +776,19 @@ for (const fixture of ["far", "close"]) {
       check(S, "every button on the line has a 44 px tap area", tapAreas.every((b) => b.h >= 44 && b.w >= 44), JSON.stringify(tapAreas));
       info(S, `shot ${await shot(page, `phone-${fixture}-1-today-at-rest`)}`);
 
-      // A tap on a NEO shows its pill and opens its panel over it; closing the panel (its close
-      // button, or its backdrop) leaves the pill seen, not covered; the next tap elsewhere hides
-      // it. Every NEO on screen, alternating the two ways to close.
-      const pillSeen = (id) =>
-        page.evaluate((nid) => {
-          const b = document.querySelector(`[data-testid="neo-label-${nid}"]`);
-          if (!b || b.classList.contains("sr-only")) return false;
-          const r = b.getBoundingClientRect();
-          if (r.width < 2) return false;
-          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-          return Boolean(hit && (hit === b || b.contains(hit)));
-        }, id);
+      // A tap on a NEO opens its panel and shows that NEO's pill (only it: the panel's NEO, which is
+      // the Scene's pick, front-most hit area first, so not always the nearest marker centre);
+      // closing the panel (its close button, or its backdrop) leaves that pill seen, with its name,
+      // not covered; the next tap elsewhere hides it. Every NEO on screen, alternating the two ways.
       const ms = (await markers(page)).filter((p) => p.y < 760 && p.y > 120);
       if (check(S, "NEO markers on screen to tap", ms.length > 0, ms.map((p) => p.id).join(", "))) {
         for (const [i, m] of ms.entries()) {
           const how = i % 2 === 0 ? "its close button" : "its backdrop";
           await page.touchscreen.tap(m.x, m.y);
-          const shown = await until(page, () => visiblePills(page), sameAs(m.id));
           const panel = await until(page, () => page.isVisible('[data-testid="neo-panel"]'), Boolean, 3000);
+          const pid = panel ? await page.getAttribute('[data-testid="neo-panel"]', "data-neo-id") : null;
+          const shown = await until(page, () => visiblePills(page), sameAs(pid));
+          if (pid !== m.id) info(S, `${m.id}: the tap at its marker centre opened ${pid}'s panel (the Scene's pick: ${pid}'s hit area is in front there)`);
           if (i === 0) info(S, `shot ${await shot(page, `phone-${fixture}-2-neo-tapped`)}`);
           let landsOn = "no panel opened";
           if (panel) {
@@ -795,7 +803,7 @@ for (const fixture of ["far", "close"]) {
             }
             await until(page, () => page.isVisible('[data-testid="neo-panel"]'), (v) => !v);
           }
-          const seen = await until(page, () => pillSeen(m.id), Boolean, 5000);
+          const seen = await until(page, () => pillSeen(page, pid), Boolean, 5000);
           const covered = seen
             ? ""
             : await page.evaluate((nid) => {
@@ -804,8 +812,8 @@ for (const fixture of ["far", "close"]) {
                 const r = b.getBoundingClientRect();
                 const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
                 return `pill at ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} classes "${b.className.slice(0, 60)}"; on top: ${hit ? hit.tagName.toLowerCase() + (hit.getAttribute("data-testid") ? `[${hit.getAttribute("data-testid")}]` : "") : "nothing"}`;
-              }, m.id);
-          check(S, `${m.id}: a tap shows its pill (only its); its panel closed by ${how}, the pill is seen, not covered`, sameAs(m.id)(shown) && panel && seen, `visible after the tap: ${shown.join(", ")}; panel ${panel}; closed by a tap on ${landsOn}; seen ${seen} ${covered}`);
+              }, pid);
+          check(S, `${m.id}: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by ${how}, the pill is seen, not covered`, panel && sameAs(pid)(shown) && seen, `panel for ${pid}; visible after the tap: ${shown.join(", ")}; closed by a tap on ${landsOn}; seen ${seen} ${covered}`);
           if (i === 0) info(S, `shot ${await shot(page, `phone-${fixture}-3-pill-seen-after-close`)}`);
           await page.touchscreen.tap(30, 300);
           const after = await until(page, () => visiblePills(page), none);
@@ -1008,6 +1016,38 @@ SECTIONS["resize"] = async () => {
     const again = await until(page, () => lineState(page), (x) => x.layout === "compact", 10_000);
     check(S, "narrowed to 390 px again, it folds again", again.layout === "compact", again.layout);
     await checkLineText(page, S, "back at 390 px");
+  } finally {
+    await ctx.close();
+  }
+};
+
+// Round 3's repeat: the step that failed in round 2 (fx-far-3, far day, phone), alone, 20 times in a
+// row: a tap at its marker centre, the panel closed by its button, the panel's NEO's pill seen.
+SECTIONS["phone-tap-repeat"] = async () => {
+  const S = "phone far, tap and close, 20 times";
+  const { ctx, page } = await openPage({ size: "phone", fixture: "far" });
+  try {
+    await page.click('[data-testid="tour-skip"]');
+    await page.waitForFunction(() => window.__tour.getTour().phase === "ended", null, { timeout: 20_000 });
+    await settle(page, S, "rest at Today");
+    const m = (await markers(page)).find((p) => p.id === "fx-far-3");
+    if (!check(S, "fx-far-3's marker is on screen", Boolean(m), JSON.stringify(m))) return;
+    let green = 0;
+    for (let i = 0; i < 20; i += 1) {
+      await page.touchscreen.tap(m.x, m.y);
+      const panel = await until(page, () => page.isVisible('[data-testid="neo-panel"]'), Boolean, 3000);
+      const pid = panel ? await page.getAttribute('[data-testid="neo-panel"]', "data-neo-id") : null;
+      const shown = await until(page, () => visiblePills(page), sameAs(pid));
+      if (panel) await page.tap('[data-testid="neo-panel-close"]');
+      await until(page, () => page.isVisible('[data-testid="neo-panel"]'), (v) => !v);
+      const seen = await until(page, () => pillSeen(page, pid), Boolean, 5000);
+      const ok = panel && sameAs(pid)(shown) && seen;
+      if (ok) green += 1;
+      check(S, `#${i + 1}: the panel's NEO's pill shows (only it) and is seen after the close button`, ok, `panel for ${pid}; visible: ${shown.join(", ")}; seen ${seen}`);
+      await page.touchscreen.tap(30, 300);
+      await until(page, () => visiblePills(page), none);
+    }
+    check(S, "20 in a row", green === 20, `${green} / 20`);
   } finally {
     await ctx.close();
   }

@@ -19,9 +19,37 @@ revealing Earth; More's one tap showing the numbers; the compressed view's shot 
 markers in frame. The opacity-based "dim at rest" check is replaced by `data-lit` and the
 computed color.
 
-## Fix round 2 (on `0477e7b`'s re-reviews): one full run on the final code
+## Fix round 3 (on `9cf910b`): the empty pill, its cause, and the runs on the final code
 
-`output.txt` is that run, every section in one go: 451 passed, 1 failed. New in round 2:
+- `output.txt`: every section in one run on the final code: **474 passed, 0 failed**.
+- `output-phone-tap-repeat.txt`: the step that failed, alone, 20 times in a row
+  (`--only=phone-tap-repeat`): **23 passed, 0 failed** (20 / 20).
+
+**The cause.** The pill was not drawn empty: it was hidden. Its `sr-only` state (kept for
+screen readers) measures 18 by 6 px. Two hit tests named different NEOs for one tap. The Scene's
+own pick (raycast on each NEO's hit sprite, at least `NEO_MIN_PICK_PX`, front-most first) opened
+`fx-far-4`'s panel. The label layer's `tapTarget` (nearest marker centre on screen) revealed
+`fx-far-3`. Closing the panel is a tap in `fx-far-4`'s panel, which round 2's rule treats as
+"another NEO's panel", so it hid `fx-far-3`'s pill and `fx-far-4`'s never showed. It came and
+went across runs because whether the two picks disagree at a marker's centre depends on where
+the camera settled.
+
+**Made to fail on demand.** A Playwright loop (phone, far day, after Skip): tap `fx-far-3`'s
+marker centre, wait 0, 150, 400 or 900 ms, close by the button, then watch the pill for 3 s. It
+was red 16 of 16 on `9cf910b`. A log of each tap showed `tapTarget` giving `fx-far-3`, the panel
+for `fx-far-4`, and the close resolving to null.
+
+**The fix.** `tappedAfterSelection` (`tourVisibility.ts`, unit-tested): the NEO whose panel a
+scene tap opened is the tapped one, so the pill follows the panel. A selection made outside free
+exploration is dropped. With the fix the loop was green 20 / 20. With the one wiring line
+disabled it was red 4 / 4. The check now asserts that the pill shown is the panel's NEO's, with
+its name drawn, on top at its centre. It also records (INFO) when a tap at a marker's centre
+opens another NEO's panel. That happens for `fx-far-3` on the far day: `fx-far-4`'s hit area is
+in front there. That pick is the Scene's and is unchanged.
+
+## Fix round 2 (on `0477e7b`'s re-reviews): one full run, since replaced
+
+`output.txt` was that run, every section in one go: 451 passed, 1 failed. New in round 2:
 `width-1150-*` and `resize` (390 → 1280 → 390 px); each width section returns to Today after
 the Earth stop and checks the line's layout comes back; on the phone every NEO on screen is
 tapped and its panel closed (by its close button or its backdrop, alternating) with the pill
@@ -33,7 +61,7 @@ The failure: `phone far` "fx-far-3: … its panel closed by its close button, th
 not covered": seen false, the pill drawn 18 by 6 px (its padding and border only: its text had
 no size) with the canvas on top at its center. The same step failed once in a shakedown run and
 passed in a rerun of that section alone (52 passed, 0 failed; not kept, a partial run). Not
-explained; open. Every other NEO on both phone days passed it.
+explained then; found in round 3, above. Every other NEO on both phone days passed it.
 
 ## Round 1's runs (their output files are replaced by the run above)
 
