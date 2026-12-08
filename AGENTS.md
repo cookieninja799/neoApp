@@ -9,6 +9,10 @@ Before planning a feature or a redesign, read `docs/VISION.md` (what the project
 
 At the start of every session, run `./wf preflight`. Read the section of `docs/agents/environments.md` you need: the machine you are on, or a shared section (how a session starts, runtime checks, run windows, quirks) when the task is one of those.
 
+## Standing permissions
+
+What the user has already said yes to is in `docs/agents/permissions.md`. Read it at the start of every session and do not ask for anything it grants. When the user grants something new, add it there, with their words, before your next reply.
+
 ## Workflow
 
 How work moves from the user to `master`, and the words for it, are in `docs/agents/workflow.md`. Read it before your first ticket here.
