@@ -18,7 +18,7 @@ export const REST_HEX = "#7a889e";
 export const REST_STYLE = { "--dim-line-rest": REST_HEX } as CSSProperties;
 
 /** Brightened: hover on the line, focus in it, or a fold open. */
-export const LINE_TEXT_LIT =
+const LINE_TEXT_LIT =
   "group-hover/line:text-slate-200 group-focus-within/line:text-slate-200 group-data-[lit=true]/line:text-slate-200";
 
 /** A word on the line: the rest color, bright when the line is wanted. */

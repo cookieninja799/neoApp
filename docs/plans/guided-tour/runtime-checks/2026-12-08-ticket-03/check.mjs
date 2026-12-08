@@ -1021,6 +1021,185 @@ SECTIONS["resize"] = async () => {
   }
 };
 
+// Round 4: the open control is never mounted again by the line's measuring, and focus stays on it.
+// Each control is tagged in the page (a property on its element); "the same element" means the
+// tag is still there, so a control mounted again fails even when focus lands on its new copy.
+async function tagFocused(page) {
+  return page.evaluate(() => {
+    const el = document.activeElement;
+    if (el) el.__round4 = true;
+    return el?.getAttribute("data-testid") ?? el?.tagName ?? null;
+  });
+}
+async function focusedTagged(page) {
+  return page.evaluate(() => {
+    const el = document.activeElement;
+    return { id: el?.getAttribute("data-testid") ?? el?.tagName ?? null, same: Boolean(el && el.__round4) };
+  });
+}
+async function rulerRunning(page) {
+  return page.evaluate(() => document.querySelector('[data-testid="ruler-play"]')?.getAttribute("aria-pressed") === "true");
+}
+
+for (const size of ["w390", "w800"]) {
+  SECTIONS[`light-run-keys-${size}`] = async () => {
+    const S = `light run by keys, ${size.slice(1)} px far`;
+    const { ctx, page } = await openPage({ size, fixture: "far" });
+    try {
+      await page.click('[data-testid="tour-skip"]');
+      await page.waitForFunction(() => window.__tour.getTour().phase === "ended", null, { timeout: 20_000 });
+      await settle(page, S, "rest at Today");
+      const l = await until(page, () => lineState(page), (x) => x.layout === "compact");
+      check(S, "the line is folded here", l.layout === "compact", l.layout);
+      // Keyboard only: More, then Light speed, then Enter on Run at light speed.
+      await page.focus('[data-testid="dim-line-more"]');
+      await page.keyboard.press("Enter");
+      await until(page, () => page.isVisible('[data-testid="dim-line-light"]'), Boolean);
+      await page.focus('[data-testid="dim-line-light"]');
+      await page.keyboard.press("Enter");
+      const inStrip = await until(page, () => focusState(page), (f) => f.id === "ruler-play", 3000);
+      check(S, "Light speed moves focus to Run at light speed", inStrip.id === "ruler-play", JSON.stringify(inStrip));
+      await tagFocused(page);
+      await page.keyboard.press("Enter");
+      const running = await until(page, () => rulerRunning(page), Boolean, 3000);
+      check(S, "Enter runs the light run", running, String(running));
+      // Hold through the run: sample focus for 6 s.
+      const lost = [];
+      let earthShown = false;
+      const t0 = Date.now();
+      while (Date.now() - t0 < 6000) {
+        const f = await focusedTagged(page);
+        if (!(f.id === "ruler-play" && f.same)) lost.push(`${Date.now() - t0} ms: ${JSON.stringify(f)}`);
+        if (await earthLabelShown(page)) earthShown = true;
+        await page.waitForTimeout(250);
+      }
+      check(S, "through 6 s of the run, focus stays on the same Run button (never mounted again)", lost.length === 0, lost.slice(0, 3).join("; "));
+      check(S, "and Earth's label does not show (no stop took focus)", !earthShown);
+      const before = (await st(page)).u;
+      await page.keyboard.press("Enter");
+      const paused = await until(page, () => rulerRunning(page), (v) => !v, 3000);
+      await page.waitForTimeout(1500);
+      const after = await st(page);
+      check(S, "the next Enter pauses the run, and the camera does not fly to Earth", !paused && Math.abs(after.u - before) < 0.02, `running ${paused}; u ${before.toFixed(3)} then ${after.u.toFixed(3)}`);
+    } finally {
+      await ctx.close();
+    }
+  };
+}
+
+SECTIONS["slider-keys-w390"] = async () => {
+  const S = "slider by PageDown, 390 px far";
+  const { ctx, page } = await openPage({ size: "w390", fixture: "far" });
+  try {
+    await page.click('[data-testid="tour-skip"]');
+    await page.waitForFunction(() => window.__tour.getTour().phase === "ended", null, { timeout: 20_000 });
+    await settle(page, S, "rest at Today");
+    await page.focus('[data-testid="dim-line-more"]');
+    await page.keyboard.press("Enter");
+    await until(page, () => page.isVisible('[data-testid="track-slider"]'), Boolean);
+    await page.focus('[data-testid="track-slider"]');
+    await tagFocused(page);
+    const start = (await st(page)).u;
+    const lost = [];
+    let presses = 0;
+    let u = start;
+    while (presses < 30 && u > 0.005) {
+      await page.keyboard.press("PageDown");
+      presses += 1;
+      await page.waitForTimeout(350);
+      const f = await focusedTagged(page);
+      if (!(f.id === "track-slider" && f.same)) lost.push(`press ${presses}: ${JSON.stringify(f)}`);
+      u = (await st(page)).u;
+    }
+    check(S, "PageDown takes the slider from Today toward Earth", u < start - 0.1, `u ${start.toFixed(3)} to ${u.toFixed(3)} in ${presses} presses`);
+    check(S, "at every press focus stays on the same slider (never mounted again)", lost.length === 0, lost.slice(0, 3).join("; "));
+    check(S, "Earth's label does not show (no stop took focus)", !(await earthLabelShown(page)));
+  } finally {
+    await ctx.close();
+  }
+};
+
+SECTIONS["phone-pick"] = async () => {
+  const S = "phone far, a drifted tap and a keyboard selection";
+  const { ctx, page } = await openPage({ size: "phone", fixture: "far" });
+  try {
+    await page.click('[data-testid="tour-skip"]');
+    await page.waitForFunction(() => window.__tour.getTour().phase === "ended", null, { timeout: 20_000 });
+    await settle(page, S, "rest at Today");
+    const ms = await markers(page);
+    const m1 = ms.find((p) => p.id === "fx-far-1");
+    const m2 = ms.find((p) => p.id === "fx-far-2");
+    if (!check(S, "fx-far-1 and fx-far-2 are on screen", Boolean(m1 && m2), JSON.stringify(ms))) return;
+    const panelOf = () => page.evaluate(() => document.querySelector('[data-testid="neo-panel"]')?.getAttribute("data-neo-id") ?? null);
+    const closeByButton = async () => {
+      await page.tap('[data-testid="neo-panel-close"]');
+      await until(page, () => page.isVisible('[data-testid="neo-panel"]'), (v) => !v);
+    };
+    // fx-far-1 tapped, its panel closed: its pill is up.
+    await page.touchscreen.tap(m1.x, m1.y);
+    const p1 = await until(page, panelOf, Boolean, 3000);
+    await closeByButton();
+    const up1 = await until(page, () => visiblePills(page), sameAs(p1));
+    check(S, "a tap opens a panel; closed, its NEO's pill is up", sameAs(p1)(up1), `panel ${p1}; visible ${up1.join(", ")}`);
+    // A tap on fx-far-2 that drifts 11 px before it lifts.
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: m2.x, y: m2.y }] });
+    await page.waitForTimeout(60);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: m2.x + 11, y: m2.y }] });
+    await page.waitForTimeout(60);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    const p2 = await until(page, panelOf, (v) => v !== null, 3000);
+    // The reviewers' case: the Scene counts this drifted tap and opens a panel.
+    check(S, "the drifted tap opens a panel (the Scene counts it)", p2 !== null, `panel ${p2}`);
+    if (p2 !== null) {
+      const shown = await until(page, () => visiblePills(page), sameAs(p2));
+      check(S, "a drifted tap that opens a panel shows that panel's NEO's pill (only it)", sameAs(p2)(shown), `panel ${p2}; visible ${shown.join(", ")}`);
+      await closeByButton();
+      const seen = await until(page, () => pillSeen(page, p2), Boolean, 5000);
+      check(S, "closing that panel leaves its NEO's pill seen", seen, `panel ${p2}`);
+    }
+    await page.touchscreen.tap(30, 300);
+    await until(page, () => visiblePills(page), none);
+    // A keyboard selection, after those Scene taps: no tap behind it, so no pill. On the phone
+    // the keyboard selects a NEO by "Closest today" in More (the readout).
+    await page.focus('[data-testid="dim-line-more"]');
+    await page.keyboard.press("Enter");
+    await until(page, () => page.isVisible('[data-testid="closest-today"]'), Boolean);
+    await page.focus('[data-testid="closest-today"]');
+    await page.keyboard.press("Enter");
+    const p3 = await until(page, panelOf, Boolean, 3000);
+    const during = await visiblePills(page);
+    await page.keyboard.press("Escape");
+    await until(page, () => page.isVisible('[data-testid="neo-panel"]'), (v) => !v);
+    await page.waitForTimeout(600);
+    const after = await visiblePills(page);
+    check(S, "a keyboard selection (Closest today, Enter) shows no pill, nor once its panel closes", p3 !== null && none(during) && none(after), `panel ${p3}; visible while open ${during.join(", ") || "none"}, after ${after.join(", ") || "none"}`);
+  } finally {
+    await ctx.close();
+  }
+};
+
+for (const width of [1024, 1280]) {
+  SECTIONS[`coarse-${width}`] = async () => {
+    const S = `coarse pointer at ${width} px`;
+    SIZES[`coarse${width}`] = { viewport: { width, height: 800 }, hasTouch: true };
+    const { ctx, page } = await openPage({ size: `coarse${width}`, fixture: "far" });
+    try {
+      const coarse = await page.evaluate(() => window.matchMedia("(pointer: coarse)").matches);
+      check(S, "the page reads a coarse pointer", coarse, String(coarse));
+      await page.click('[data-testid="tour-skip"]');
+      await page.waitForFunction(() => window.__tour.getTour().phase === "ended", null, { timeout: 20_000 });
+      await settle(page, S, "rest at Today");
+      const l = await lineState(page);
+      info(S, `the line's layout: ${l.layout}`);
+      const small = await smallTapAreas(page, '[data-testid="dim-line-row"]');
+      check(S, "every control on the line has a 44 px tap area", small.length === 0, JSON.stringify(small));
+    } finally {
+      await ctx.close();
+    }
+  };
+}
+
 // Round 3's repeat: the step that failed in round 2 (fx-far-3, far day, phone), alone, 20 times in a
 // row: a tap at its marker centre, the panel closed by its button, the panel's NEO's pill seen.
 SECTIONS["phone-tap-repeat"] = async () => {

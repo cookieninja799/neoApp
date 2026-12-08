@@ -1,6 +1,14 @@
 "use client";
 
-import { type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { flushSync } from "react-dom";
 import { effectiveLayout } from "@/lib/scene/compressedFit";
 import {
@@ -65,8 +73,8 @@ import { TrackReadout } from "./TrackReadout";
  * | Start the tour again                   | in More                           | not a number                         |
  * | Today's NEOs list                      | stays in the title card's row     | every NEO's numbers                  |
  *
- * Every button on the compact line and in More has a 44 px tap area; so does every button on a
- * touch screen (`touch`).
+ * Every button on the compact line and in More has a 44 px tap area; so does every control on
+ * the full line under a coarse pointer, at any width (`touch`).
  */
 
 export type DimLineFold = "light" | "readout" | "key" | "more";
@@ -95,9 +103,9 @@ export const FOLD_BUTTON: Record<DimLineFold, string> = {
   more: "dim-line-more",
 };
 
-function Divider() {
+function Divider(props: { readonly hidden?: boolean; readonly "data-full-only"?: string }) {
   return (
-    <span aria-hidden="true" className="shrink-0 select-none px-0.5 text-[11px] text-slate-600">
+    <span {...props} aria-hidden="true" className="shrink-0 select-none px-0.5 text-[11px] text-slate-600">
       |
     </span>
   );
@@ -125,7 +133,7 @@ export interface DimLineBarProps {
   readonly offTrack: boolean;
   /** The full line does not fit: the compact line (stops and More). */
   readonly compact: boolean;
-  /** A touch screen: 44 px tap areas on the full line too. */
+  /** A coarse pointer (a touch screen, at any width): 44 px tap areas on the full line too. */
   readonly touch: boolean;
   readonly visibility: Pick<
     TourVisibility,
@@ -171,6 +179,10 @@ export function DimLineBar({
   // way (the run goes on; its clock is back when that fold closes), and Light speed says so.
   const rulerShown = fold === "light" || (rulerActive && fold === null);
 
+  // A piece of the full line that the compact line does not show: kept in the page, hidden (so
+  // nothing in it is ever mounted again when the line folds or unfolds).
+  const fullOnly = compact ? { hidden: true, "data-full-only": "" } : {};
+
   const toggle = (which: "light" | "readout" | "key", label: string, expanded: boolean) => (
     <button
       type="button"
@@ -180,10 +192,12 @@ export function DimLineBar({
       aria-controls={which === "light" || expanded ? `dim-line-${which}-fold` : undefined}
       onClick={() => onToggleFold(which)}
       className={compact ? `${item} text-left` : item}
+      {...(which === "light" ? {} : fullOnly)}
     >
       {label}
     </button>
   );
+  const divider = <Divider {...fullOnly} />;
 
   // The light run's strip: always in the page (the ruler keeps its keys and reduced-motion sync),
   // shown while opened or while the light run holds the line.
@@ -226,17 +240,7 @@ export function DimLineBar({
     </div>
   );
 
-  const lightButton =
-    visibility.showLightRun && toggle("light", LIGHT_SPEED_LABEL, rulerShown);
-  const distance = (
-    <>
-      <div hidden={!visibility.showDistanceControl} className="shrink-0">
-        {slots.distance}
-      </div>
-      {visibility.showTrueOnlyNote && slots.trueOnlyNote}
-    </>
-  );
-  const picker = visibility.showNeoPicker && slots.picker;
+  const lightButton = toggle("light", LIGHT_SPEED_LABEL, rulerShown);
   const restart = (
     <button
       type="button"
@@ -248,28 +252,37 @@ export function DimLineBar({
     </button>
   );
 
-  const moreOpen = fold === "more";
-  const row = compact ? (
+  // One tree for both layouts: every control keeps its place in it whether the line is full or
+  // compact, so folding or unfolding changes classes only, and never mounts a control again (the
+  // slider, the ruler, the picker keep their state and focus). On the full line, More's box is
+  // `display: contents` and its controls sit on the line; on the compact line it is the panel
+  // above More, kept in the page while closed (`hidden`: off screen, out of the tab order), so
+  // the distance control in it keeps its own effects. Opened, it shows the numbers at once (the
+  // readout and the legend: one tap), then the controls. Every control in it is 44 px.
+  const moreOpen = compact && fold === "more";
+  const row = (
     <>
       {stops}
       <button
         type="button"
         data-testid="dim-line-more"
         aria-expanded={moreOpen}
-        aria-controls="dim-line-more-fold"
+        aria-controls={compact ? "dim-line-more-fold" : undefined}
         onClick={() => onToggleFold("more")}
         className={item}
+        hidden={!compact}
       >
         {MORE_LABEL}
       </button>
-      {/* Kept in the page while closed (`hidden`: off screen, out of the tab order), so the
-          distance control in it keeps its own effects. Opened, it shows the numbers at once (the
-          readout and the legend: one tap), then the controls. Every control in it is 44 px. */}
       <div
-        id="dim-line-more-fold"
-        data-testid="dim-line-more-fold"
-        hidden={!moreOpen}
-        className={`absolute bottom-full right-0 mb-2 max-h-[70vh] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto whitespace-normal ${moreOpen ? "flex" : "hidden"} flex-col items-stretch gap-1.5 rounded-lg border border-slate-700/80 bg-slate-950/95 p-2 backdrop-blur-md [text-shadow:none] [&_button]:min-h-11 [&_label]:min-h-11 [&_label]:min-w-11 [&_select]:min-h-11 [&_input[type=range]]:h-11`}
+        id={compact ? "dim-line-more-fold" : undefined}
+        data-testid={compact ? "dim-line-more-fold" : undefined}
+        hidden={compact && !moreOpen}
+        className={
+          !compact
+            ? "contents"
+            : `absolute bottom-full right-0 mb-2 max-h-[70vh] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto whitespace-normal ${moreOpen ? "flex" : "hidden"} flex-col items-stretch gap-1.5 rounded-lg border border-slate-700/80 bg-slate-950/95 p-2 backdrop-blur-md [text-shadow:none] [&_button]:min-h-11 [&_label]:min-h-11 [&_label]:min-w-11 [&_select]:min-h-11 [&_input[type=range]]:h-11`
+        }
       >
         {moreOpen && (
           <div data-testid="dim-line-more-numbers" className="flex flex-col gap-1.5">
@@ -277,48 +290,34 @@ export function DimLineBar({
             <div className="[&_aside]:px-3">{slots.legend}</div>
           </div>
         )}
-        <div className="flex flex-col items-stretch">
-          {lightButton}
-          {distance}
-          {picker}
+        <div data-dim-line-pieces="" className={compact ? "flex flex-col items-stretch" : "contents"}>
+          {visibility.showLightRun ? divider : null}
+          {visibility.showLightRun ? lightButton : null}
+          {divider}
+          <div hidden={!visibility.showDistanceControl} className="shrink-0">
+            {slots.distance}
+          </div>
+          {visibility.showTrueOnlyNote ? slots.trueOnlyNote : null}
+          {visibility.showNeoPicker ? divider : null}
+          {visibility.showNeoPicker ? slots.picker : null}
+          {divider}
+          {toggle("readout", READOUT_FOLD_LABEL, !compact && fold === "readout")}
+          {!compact && fold === "readout" ? (
+            <div id="dim-line-readout-fold" data-testid="dim-line-readout-fold" className={`${FOLD_CLASS} flex`}>
+              {slots.readout}
+            </div>
+          ) : null}
+          {toggle("key", KEY_LABEL, !compact && fold === "key")}
+          {!compact && fold === "key" ? (
+            <div id="dim-line-key-fold" data-testid="dim-line-key-fold" className={`${FOLD_CLASS} flex`}>
+              <div className="w-80 max-w-full">{slots.legend}</div>
+            </div>
+          ) : null}
+          {divider}
           {restart}
         </div>
       </div>
       {lightFold}
-    </>
-  ) : (
-    <>
-      {stops}
-      {lightButton && (
-        <>
-          <Divider />
-          {lightButton}
-        </>
-      )}
-      {lightFold}
-      <Divider />
-      {distance}
-      {picker && (
-        <>
-          <Divider />
-          {picker}
-        </>
-      )}
-      <Divider />
-      {toggle("readout", READOUT_FOLD_LABEL, fold === "readout")}
-      {fold === "readout" && (
-        <div id="dim-line-readout-fold" data-testid="dim-line-readout-fold" className={`${FOLD_CLASS} flex`}>
-          {slots.readout}
-        </div>
-      )}
-      {toggle("key", KEY_LABEL, fold === "key")}
-      {fold === "key" && (
-        <div id="dim-line-key-fold" data-testid="dim-line-key-fold" className={`${FOLD_CLASS} flex`}>
-          <div className="w-80 max-w-full">{slots.legend}</div>
-        </div>
-      )}
-      <Divider />
-      {restart}
     </>
   );
 
@@ -337,7 +336,7 @@ export function DimLineBar({
           data-lit={fold !== null || rulerActive ? "true" : "false"}
           className={`group/line pointer-events-auto relative flex items-center whitespace-nowrap ${TEXT_SHADOW} ${
             compact ? "w-full gap-0.5" : "gap-1"
-          }`}
+          } ${touch ? "[&_label]:min-h-11 [&_label]:min-w-11 [&_select]:min-h-11" : ""}`}
         >
           {row}
         </div>
@@ -364,18 +363,16 @@ export function createDimLineActions(input: {
 
 /**
  * The next fold when `which` is pressed, and where focus should go after (a test id), so focus
- * always lands on something visible. Light speed pressed inside More closes More around it and
- * opens the light strip: focus moves into the strip. Closing a fold returns focus to its button.
+ * always lands on something visible. Light speed opens the light strip and moves focus into it
+ * (inside More, it closes More around it). Closing a fold returns focus to its button.
  */
 export function nextFold(
   open: DimLineFold | null,
   which: DimLineFold,
-  compact: boolean,
 ): { readonly fold: DimLineFold | null; readonly focus: string | null } {
   if (open === which) return { fold: null, focus: null };
-  if (compact && which === "light" && open === "more") {
-    return { fold: "light", focus: "dim-line-light-fold" };
-  }
+  // The strip is the line's last piece in the page (one tree for both layouts): focus goes into it.
+  if (which === "light") return { fold: "light", focus: "dim-line-light-fold" };
   return { fold: which, focus: null };
 }
 
@@ -431,37 +428,78 @@ export function fitKey(content: {
 }
 
 /**
- * What the line knows about fitting: the room it has, and the full line's measured width for
- * each content it has shown in full (`fitKey`). Measured whenever the window or the content
- * changes, so it decides both ways: a content's own width, not the widest seen.
+ * The full line's width for what the line holds now, read from a hidden measuring copy: each
+ * piece of the full line (the stops, then every piece in More's box, the full-only ones too)
+ * cloned into one invisible, inert row laid out as the full line is, measured, and removed in
+ * the same task. The line itself is never drawn in the other layout to be measured, so measuring
+ * changes nothing the visitor sees or holds. `large`: the full line's 44 px tap areas (touch).
  */
-export interface LineFit {
-  readonly room: number;
-  readonly needed: Readonly<Record<string, number>>;
-}
-
-export const INITIAL_FIT: LineFit = { room: Number.POSITIVE_INFINITY, needed: {} };
-
-/** A new measurement: the room, or a content's full width. The same object when nothing moved. */
-export function measureFit(
-  fit: LineFit,
-  event: { readonly room: number } | { readonly key: string; readonly fullWidth: number },
-): LineFit {
-  if ("room" in event) {
-    return Math.abs(event.room - fit.room) <= 0.5 ? fit : { ...fit, room: event.room };
-  }
-  const before = fit.needed[event.key];
-  if (before !== undefined && Math.abs(before - event.fullWidth) <= 0.5) return fit;
-  return { ...fit, needed: { ...fit.needed, [event.key]: event.fullWidth } };
+export function fullLineWidth(row: HTMLElement, large: boolean): number {
+  const copy = document.createElement("div");
+  copy.setAttribute("aria-hidden", "true");
+  copy.inert = true;
+  Object.assign(copy.style, {
+    position: "absolute",
+    left: "0",
+    top: "0",
+    visibility: "hidden",
+    pointerEvents: "none",
+    display: "flex",
+    alignItems: "center",
+    gap: "0.25rem",
+    whiteSpace: "nowrap",
+    width: "max-content",
+  });
+  const take = (el: Element) => {
+    if (!(el instanceof HTMLElement)) return;
+    // Hidden for what the line holds (not for the layout): not on the full line either.
+    if (el.hidden && !el.hasAttribute("data-full-only")) return;
+    // A fold above the line takes no room on it.
+    if (window.getComputedStyle(el).position === "absolute") return;
+    const clone = el.cloneNode(true) as HTMLElement;
+    clone.removeAttribute("hidden");
+    for (const node of [clone, ...clone.querySelectorAll<HTMLElement>("*")]) {
+      // No second radio group, id or test id in the page, even for an instant.
+      node.removeAttribute("id");
+      node.removeAttribute("name");
+      node.removeAttribute("data-testid");
+      // Laid out as on the full line: no share of the row, no wrapping.
+      node.style.flex = "none";
+      node.style.whiteSpace = "nowrap";
+      if (!large) node.classList.remove("min-w-11");
+    }
+    copy.append(clone);
+  };
+  const stops = row.querySelector('[data-testid="track-stops"]');
+  if (stops) take(stops);
+  for (const el of row.querySelector("[data-dim-line-pieces]")?.children ?? []) take(el);
+  row.append(copy);
+  const width = copy.getBoundingClientRect().width;
+  copy.remove();
+  return width;
 }
 
 /**
- * Compact when this content's full width is known and more than the room. Never measured, it is
- * drawn in full once to be measured (before the frame is painted; see `DimLine`).
+ * Which fold is shown: the compact line has no Distance from Earth or Key fold (their contents
+ * are in More), and the full line no More.
  */
-export function isCompact(fit: LineFit, key: string): boolean {
-  const need = fit.needed[key];
-  return need !== undefined && need > fit.room + 0.5;
+export function shownFold(fold: DimLineFold | null, compact: boolean): DimLineFold | null {
+  if (compact) return fold === "readout" || fold === "key" ? null : fold;
+  return fold === "more" ? null : fold;
+}
+
+const COARSE_POINTER = "(pointer: coarse)";
+function subscribeCoarsePointer(onChange: () => void): () => void {
+  const query = window.matchMedia(COARSE_POINTER);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+function readCoarsePointer(): boolean {
+  return window.matchMedia(COARSE_POINTER).matches;
+}
+/** A coarse pointer (a finger), at any width. */
+export function useCoarsePointer(): boolean {
+  return useSyncExternalStore(subscribeCoarsePointer, readCoarsePointer, () => false);
 }
 
 /** Room the line has: the wrapper's width less its padding. */
@@ -505,18 +543,21 @@ export function DimLine({
   // settled the layout (ticket 01's rule; see `SceneHud.tour.test.tsx`).
   const distanceControlReady = !tour.layoutSettling;
 
-  // Whether the full line fits, by measuring it: each content's own full width against the room
-  // now (`LineFit`), so the line folds and unfolds as the window or its content changes.
+  const coarsePointer = useCoarsePointer();
+  const touch = phone || coarsePointer;
+  // Whether the full line fits: its width for what it holds now (`fullLineWidth`, a measuring
+  // copy) against the room now, so the line folds and unfolds as the window or its content changes.
   const key = fitKey({
     stops: track?.trackStops.length ?? 0,
     lightRun: visibility.showLightRun,
     distanceControl: visibility.showDistanceControl && distanceControlReady,
     trueOnlyNote: visibility.showTrueOnlyNote,
     picker: visibility.showNeoPicker,
-    touch: phone,
+    touch,
   });
-  const [fit, setFit] = useState(INITIAL_FIT);
-  const compact = isCompact(fit, key);
+  const [fit, setFit] = useState({ room: Number.POSITIVE_INFINITY, need: 0 });
+  const compact = fit.need > fit.room + 0.5;
+  const openFold = shownFold(fold, compact);
 
   // The line fades in when the tour has ended (none under reduced motion).
   useEffect(() => {
@@ -524,30 +565,28 @@ export function DimLine({
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
-  // Measure the room, and the full line whenever it is drawn in full. The observer reports
-  // before the frame is painted, and `flushSync` folds the line in that same frame, so a content
-  // tried in full that does not fit is never seen overflowing. A new content (a new `key`)
-  // observes afresh, which measures it at once.
+  // Measure the room and the full line's width (a measuring copy) whenever the window, the row
+  // or what the line holds changes. The observer reports before the frame is painted, and
+  // `flushSync` folds the line in that same frame. Folding or unfolding changes classes only
+  // (one tree), so nothing is mounted again.
   useLayoutEffect(() => {
     const row = rowRef.current;
     const wrapper = row?.closest<HTMLElement>("[data-dim-line]");
     if (!row || !wrapper || typeof ResizeObserver === "undefined") return;
     const measure = () => {
       const room = availableWidth(wrapper);
-      const full = wrapper.getAttribute("data-layout") === "full";
-      const fullWidth = row.getBoundingClientRect().width;
+      const need = fullLineWidth(row, touch);
       flushSync(() =>
-        setFit((prev) => {
-          const withRoom = measureFit(prev, { room });
-          return full ? measureFit(withRoom, { key, fullWidth }) : withRoom;
-        }),
+        setFit((prev) =>
+          Math.abs(prev.room - room) <= 0.5 && Math.abs(prev.need - need) <= 0.5 ? prev : { room, need },
+        ),
       );
     };
     const observer = new ResizeObserver(measure);
     observer.observe(row);
     observer.observe(wrapper);
     return () => observer.disconnect();
-  }, [key]);
+  }, [key, touch]);
 
   // Where focus is: in the line, or not. A control hidden while focused (folded into More, or
   // More gone) loses focus with no new target; that still counts as in the line.
@@ -601,13 +640,13 @@ export function DimLine({
   // Esc closes an open fold (and is then not also a move along the track), returning focus to
   // its button; a press outside the line closes it too.
   useEffect(() => {
-    if (fold === null) return;
+    if (openFold === null) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.stopPropagation();
       const inLine = document.activeElement?.closest("[data-dim-line]");
       setFold(null);
-      if (inLine) focusSoon(focusAfterEscape(fold, compact));
+      if (inLine) focusSoon(focusAfterEscape(openFold, compact));
     };
     const onPress = (event: Event) => {
       if (event.target instanceof Element && event.target.closest("[data-dim-line]")) return;
@@ -619,7 +658,7 @@ export function DimLine({
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("pointerdown", onPress, true);
     };
-  }, [fold, compact]);
+  }, [openFold, compact]);
 
   // Entering or leaving a NEO view (chosen from the picker, often inside More) closes an open
   // fold, so it never covers the view's card. (React's "adjust state when a prop changes"
@@ -636,15 +675,15 @@ export function DimLine({
       trackPosition={trackPosition}
       offTrack={inNeoView}
       compact={compact}
-      touch={phone}
+      touch={touch}
       visibility={visibility}
-      fold={fold}
+      fold={openFold}
       rulerActive={rulerHoldsLine(ruler) && visibility.showLightRun}
       appeared={appeared}
       reducedMotion={reducedMotion}
       rowRef={rowRef}
       onToggleFold={(which) => {
-        const next = nextFold(fold, which, compact);
+        const next = nextFold(openFold, which);
         setFold(next.fold);
         if (next.focus) focusSoon(next.focus);
       }}

@@ -8,7 +8,7 @@ import {
   lingerHover,
   revealTargetAt,
   tapTarget,
-  tappedAfterSelection,
+  tappedAfterPick,
   rulerHoldsLine,
   tourVisibility,
 } from "@/lib/scene/tourVisibility";
@@ -324,44 +324,61 @@ describe("lingerHover: a pill stays while the pointer crosses to it", () => {
 
 describe("tapTarget: what a finished tap reveals on a phone", () => {
   const markers = [{ id: "neo-a", x: 100, y: 100 }];
-  it("a tap on the Scene names what it is on; a tap anywhere else (the title card, a stop, More) hides the pill", () => {
-    expect(tapTarget({ onScene: true, at: { x: 101, y: 100 } }, markers, null)).toBe("neo-a");
-    expect(tapTarget({ onScene: true, at: { x: 300, y: 300 } }, markers, null)).toBeNull();
-    expect(tapTarget({ onScene: false, at: { x: 101, y: 100 } }, markers, null)).toBeNull();
+  it("a tap on the Scene names Earth or nothing (a NEO comes from the Scene's pick); a tap anywhere else (the title card, a stop, More) hides the pill", () => {
+    // On a marker, the tap alone names no NEO: the Scene's own pick does (`tappedAfterPick`).
+    expect(tapTarget({ onScene: true, at: { x: 101, y: 100 } }, null)).toBeNull();
+    expect(tapTarget({ onScene: true, at: { x: 300, y: 300 } }, null)).toBeNull();
+    expect(tapTarget({ onScene: false, at: { x: 101, y: 100 } }, null)).toBeNull();
   });
   it("a tap in that NEO's own panel or its backdrop (closing it) keeps the NEO's pill; another NEO's panel does not", () => {
     // The tap on the marker opens the panel over the pill; closing it must leave the name seen.
     const close = { onScene: false, at: { x: 0, y: 0 }, panelOf: "neo-a" };
-    expect(tapTarget(close, markers, null, "neo-a")).toBe("neo-a");
-    expect(tapTarget(close, markers, null, "neo-b")).toBeNull();
-    expect(tapTarget(close, markers, null, null)).toBeNull();
+    expect(tapTarget(close, null, "neo-a")).toBe("neo-a");
+    expect(tapTarget(close, null, "neo-b")).toBeNull();
+    expect(tapTarget(close, null, null)).toBeNull();
     // The next tap elsewhere hides it.
-    expect(tapTarget({ onScene: true, at: { x: 300, y: 300 } }, markers, null, "neo-a")).toBeNull();
+    expect(tapTarget({ onScene: true, at: { x: 300, y: 300 } }, null, "neo-a")).toBeNull();
   });
   it("a tap on a NEO's own pill keeps that NEO", () => {
-    expect(tapTarget({ onScene: false, at: { x: 0, y: 0 }, pill: "neo-a" }, markers, null)).toBe("neo-a");
+    expect(tapTarget({ onScene: false, at: { x: 0, y: 0 }, pill: "neo-a" }, null)).toBe("neo-a");
   });
 });
 
-describe("tappedAfterSelection: the pill a scene tap shows is the NEO whose panel it opened", () => {
-  it("when the Scene's pick opens another NEO's panel than the nearest marker, the pill follows the panel, and closing that panel keeps it", () => {
+describe("tappedAfterPick: the NEO a tap names is the Scene's own pick (the panel that opened)", () => {
+  const touch = (id: string) => ({ id, touch: true });
+  it("a scene tap names no NEO by itself; the Scene's pick names it, and closing that NEO's panel keeps it", () => {
     // Two markers close together: the nearest centre is neo-a, but neo-b's hit area is in front.
     const markers = [
       { id: "neo-a", x: 100, y: 100 },
       { id: "neo-b", x: 104, y: 92 },
     ];
-    let tapped = tapTarget({ onScene: true, at: { x: 100, y: 100 } }, markers, null);
-    expect(tapped).toBe("neo-a");
-    // The Scene selects neo-b: its panel opens.
-    tapped = tappedAfterSelection(tapped, true, "neo-b");
+    let tapped = tapTarget({ onScene: true, at: { x: 100, y: 100 } }, null);
+    expect(tapped).toBeNull();
+    tapped = tappedAfterPick(tapped, touch("neo-b"));
     expect(tapped).toBe("neo-b");
-    // Closing neo-b's panel keeps neo-b's pill: the pill shown is never one whose panel was not the one closed.
-    expect(tapTarget({ onScene: false, at: { x: 0, y: 0 }, panelOf: "neo-b" }, markers, null, tapped)).toBe("neo-b");
+    expect(tapTarget({ onScene: false, at: { x: 0, y: 0 }, panelOf: "neo-b" }, null, tapped)).toBe("neo-b");
   });
-  it("a selection that no scene tap made (the picker, a key) does not change what is tapped; nor does a closing panel", () => {
-    expect(tappedAfterSelection("neo-a", false, "neo-b")).toBe("neo-a");
-    expect(tappedAfterSelection(null, false, "neo-b")).toBeNull();
-    expect(tappedAfterSelection("neo-a", true, null)).toBe("neo-a");
+  it("a drifted tap (one the label layer does not count, the Scene does) still names the NEO whose panel opened", () => {
+    // fx-far-1 tapped and its panel closed: its pill is up.
+    let tapped: string | null = "fx-far-1";
+    // A tap on fx-far-2 that drifts 11 px: no tap for the label layer (nothing to read), but the
+    // Scene counts a click and opens fx-far-2's panel.
+    tapped = tappedAfterPick(tapped, touch("fx-far-2"));
+    expect(tapped).toBe("fx-far-2");
+    // Closing fx-far-2's panel keeps fx-far-2's pill.
+    expect(tapTarget({ onScene: false, at: { x: 0, y: 0 }, panelOf: "fx-far-2" }, null, tapped)).toBe("fx-far-2");
+  });
+  it("a selection with no tap behind it (a key, the picker, a mouse) leaves what is tapped alone", () => {
+    // A keyboard selection makes no pick at all.
+    expect(tappedAfterPick("neo-a", null)).toBe("neo-a");
+    expect(tappedAfterPick(null, null)).toBeNull();
+    // A mouse click is the desktop's: hover shows its pill, not a tap.
+    expect(tappedAfterPick(null, { id: "neo-b", touch: false })).toBeNull();
+  });
+  it("a scene tap on Earth still names Earth, and on empty space nothing", () => {
+    const earth = { x: 640, y: 400, r: 60 };
+    expect(tapTarget({ onScene: true, at: { x: 640, y: 400 } }, earth)).toBe(EARTH_TARGET);
+    expect(tapTarget({ onScene: true, at: { x: 10, y: 10 } }, earth, "neo-a")).toBeNull();
   });
 });
 

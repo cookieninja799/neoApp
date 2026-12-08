@@ -1,5 +1,6 @@
 "use client";
 
+import { scenePicks } from "@/lib/scene/scenePicks";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
@@ -149,6 +150,9 @@ export function NeoObject({
 
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
+    // The pick the label layer names a tapped NEO by (the panel this opens is this NEO's).
+    const native = event.nativeEvent as MouseEvent & { pointerType?: string };
+    scenePicks.record(neo.id, native.pointerType);
     onSelect(neo);
   };
 

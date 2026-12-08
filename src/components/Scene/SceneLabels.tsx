@@ -22,6 +22,7 @@ import {
   type LabelLayout,
   type LabelRect,
 } from "@/lib/scene/labelLayout";
+import { scenePicks } from "@/lib/scene/scenePicks";
 import { sceneStore } from "@/lib/scene/sceneState";
 import { tourController } from "@/lib/scene/tourController";
 import { rulerController } from "@/lib/scene/rulerController";
@@ -30,7 +31,7 @@ import {
   lingerHover,
   revealTargetAt,
   tapTarget,
-  tappedAfterSelection,
+  tappedAfterPick,
   labelShows,
   type FinishedTap,
   type RevealInput,
@@ -110,10 +111,8 @@ interface PointerState {
   pendingTap: FinishedTap | null;
   /** What the last tap was on (phone); null after a tap on empty space. */
   tapped: RevealTarget | null;
-  /** Whether the last tap read was on the Scene (a tap there may open a NEO's panel). */
-  lastTapOnScene: boolean;
-  /** A NEO selected since the last frame read it (`tappedAfterSelection`). */
-  newlySelected: string | null;
+  /** The newest Scene pick already read (`scenePicks`): what a tap on a NEO names. */
+  pickSeen: number;
   /** The hovered object, kept a moment after the pointer leaves it (`lingerHover`). */
   linger: HoverLinger | null;
 }
@@ -223,8 +222,7 @@ export function SceneLabels({ neos, space, selectedNeoId, onSelectNeo }: SceneLa
       down: null,
       pendingTap: null,
       tapped: null,
-      lastTapOnScene: false,
-      newlySelected: null,
+      pickSeen: scenePicks.last(),
       linger: null,
     };
     const layer: LayerState = {
@@ -460,13 +458,16 @@ function readReveal(
   const { pointer } = layer;
   const earth = sceneLabelShared.earthDisc;
   if (pointer.pendingTap) {
-    pointer.tapped = tapTarget(pointer.pendingTap, markers, earth, pointer.tapped);
-    pointer.lastTapOnScene = pointer.pendingTap.onScene;
+    pointer.tapped = tapTarget(pointer.pendingTap, earth, pointer.tapped);
     pointer.pendingTap = null;
   }
-  // The panel a scene tap opened names the NEO the tap was on (read after the tap, whichever came first).
-  pointer.tapped = tappedAfterSelection(pointer.tapped, pointer.lastTapOnScene, pointer.newlySelected);
-  pointer.newlySelected = null;
+  // The NEO a tap names is the Scene's own pick, the one that opened its panel (read after the
+  // tap: the pick comes with the click that follows it).
+  const pick = scenePicks.since(pointer.pickSeen);
+  if (pick) {
+    pointer.pickSeen = pick.seq;
+    pointer.tapped = tappedAfterPick(pointer.tapped, pick);
+  }
   pointer.linger = lingerHover(
     pointer.linger,
     pointer.pillHover ?? (pointer.hoverAt ? revealTargetAt(pointer.hoverAt, markers, earth) : null),
@@ -540,7 +541,6 @@ function setOptions(layer: LayerState, short: boolean, selectedId: string | null
   }
   if (selectedId !== layer.selectedId) {
     layer.selectedId = selectedId;
-    layer.pointer.newlySelected = selectedId;
     for (const label of layer.labels) {
       label.selected = label.neo.id === selectedId;
       label.button.style.borderColor = borderColor(label.neo, label.closest, label.selected);
@@ -650,8 +650,8 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
     const revealed = vis.revealed;
     revealedNeo = revealed !== null && revealed !== EARTH_TARGET ? revealed : null;
   } else {
-    // A selection outside free exploration (the tour's) is no scene tap's.
-    layer.pointer.newlySelected = null;
+    // A pick outside free exploration (during the tour) names nothing afterwards.
+    layer.pointer.pickSeen = scenePicks.last();
     if (!vis.showNeoLabels) {
       // The tour hides the pills, not the markers: each marker on screen stays reachable by Tab
       // and Enter at every beat, and shows its pill while focused.

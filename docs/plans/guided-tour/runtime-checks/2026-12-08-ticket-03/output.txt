@@ -1,6 +1,6 @@
 --- desktop-far
-INFO [desktop far] the tour ended 1358 ms after the fourth Next (beat 5's own end)
-INFO [desktop far] line just after the end: wrap opacity 0.00124197, transition 0.7s
+INFO [desktop far] the tour ended 1242 ms after the fourth Next (beat 5's own end)
+INFO [desktop far] line just after the end: wrap opacity 0, transition 0.7s
 PASS [desktop far] the line fades in (a transition on its opacity) | 0.7s
 INFO [desktop far] shot desktop-far-1-line-appearing.png
 PASS [desktop far] no NEO pill at rest | visible: none
@@ -47,7 +47,7 @@ PASS [desktop far] Esc returns focus to the fold's button | {"id":"dim-line-read
 PASS [desktop far] Key opens the legend: layout line, trails, Moon's orbit, Potentially hazardous | Distances in true proportion; markers drawn larger than true sizedrawnTrails are drawn behind each rock; a trail's length is stretched so it can be seendrawnMoo
 INFO [desktop far] shot desktop-far-7-key.png
 PASS [desktop far] Light speed opens the ruler's controls
-PASS [desktop far] the light run plays, its clock naming the rate | 1x light speed · light time traveled 0.32 s
+PASS [desktop far] the light run plays, its clock naming the rate | 1x light speed · light time traveled 0.23 s
 INFO [desktop far] shot desktop-far-8-light-run.png
 PASS [desktop far] the light run pauses, and its strip stays with the clock | Run at light speed
 PASS [desktop far] Light speed says it is expanded while its strip shows | aria-expanded true
@@ -145,7 +145,7 @@ PASS [phone far] after choosing a NEO in More, focus is in the view's card (More
 PASS [phone far] at a NEO view: no two HUD parts overlap
 INFO [phone far] shot phone-far-6-neo-view.png
 --- desktop-close
-INFO [desktop close] the tour ended 1454 ms after the fourth Next (beat 5's own end)
+INFO [desktop close] the tour ended 1011 ms after the fourth Next (beat 5's own end)
 INFO [desktop close] line just after the end: wrap opacity 0, transition 0.7s
 PASS [desktop close] the line fades in (a transition on its opacity) | 0.7s
 PASS [desktop close] no NEO pill at rest | visible: none
@@ -192,7 +192,7 @@ PASS [desktop close] Esc returns focus to the fold's button | {"id":"dim-line-re
 PASS [desktop close] Key opens the legend: layout line, trails, Moon's orbit, Potentially hazardous | Distances in true proportion; markers drawn larger than true sizedrawnTrails are drawn behind each rock; a trail's length is stretched so it can be seendrawnMoo
 INFO [desktop close] shot desktop-close-7-key.png
 PASS [desktop close] Light speed opens the ruler's controls
-PASS [desktop close] the light run plays, its clock naming the rate | 1x light speed · light time traveled 0.23 s
+PASS [desktop close] the light run plays, its clock naming the rate | 1x light speed · light time traveled 0.21 s
 INFO [desktop close] shot desktop-close-8-light-run.png
 PASS [desktop close] the light run pauses, and its strip stays with the clock | Run at light speed
 PASS [desktop close] Light speed says it is expanded while its strip shows | aria-expanded true
@@ -542,6 +542,39 @@ PASS [resize 390 → 1280 → 390] back at 390 px: every control on the line is 
 PASS [resize 390 → 1280 → 390] back at 390 px: every aria-controls names an element in the page
 PASS [resize 390 → 1280 → 390] back at 390 px: the line is at rest (not lit) while its contrast is read | data-lit false
 PASS [resize 390 → 1280 → 390] back at 390 px: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+--- light-run-keys-w390
+PASS [light run by keys, 390 px far] the line is folded here | compact
+PASS [light run by keys, 390 px far] Light speed moves focus to Run at light speed | {"id":"ruler-play","drawn":true,"inLine":true,"inLightFold":true}
+PASS [light run by keys, 390 px far] Enter runs the light run | true
+PASS [light run by keys, 390 px far] through 6 s of the run, focus stays on the same Run button (never mounted again)
+PASS [light run by keys, 390 px far] and Earth's label does not show (no stop took focus)
+PASS [light run by keys, 390 px far] the next Enter pauses the run, and the camera does not fly to Earth | running false; u 0.481 then 0.481
+--- light-run-keys-w800
+PASS [light run by keys, 800 px far] the line is folded here | compact
+PASS [light run by keys, 800 px far] Light speed moves focus to Run at light speed | {"id":"ruler-play","drawn":true,"inLine":true,"inLightFold":true}
+PASS [light run by keys, 800 px far] Enter runs the light run | true
+PASS [light run by keys, 800 px far] through 6 s of the run, focus stays on the same Run button (never mounted again)
+PASS [light run by keys, 800 px far] and Earth's label does not show (no stop took focus)
+PASS [light run by keys, 800 px far] the next Enter pauses the run, and the camera does not fly to Earth | running false; u 0.392 then 0.392
+--- slider-keys-w390
+PASS [slider by PageDown, 390 px far] PageDown takes the slider from Today toward Earth | u 1.000 to 0.000 in 10 presses
+PASS [slider by PageDown, 390 px far] at every press focus stays on the same slider (never mounted again)
+PASS [slider by PageDown, 390 px far] Earth's label does not show (no stop took focus)
+--- phone-pick
+PASS [phone far, a drifted tap and a keyboard selection] fx-far-1 and fx-far-2 are on screen | [{"id":"fx-far-1","x":383.5240018462168,"y":488.9543867424119},{"id":"fx-far-2","x":7.949004960045758,"y":486.9125919132964},{"id":"fx-far-3","x":339.1783269499595,"y":320.8183789456223},{"id":"fx-far-4","x":338.6147939733402,"y":319.34077065160324}]
+PASS [phone far, a drifted tap and a keyboard selection] a tap opens a panel; closed, its NEO's pill is up | panel fx-far-1; visible fx-far-1
+PASS [phone far, a drifted tap and a keyboard selection] the drifted tap opens a panel (the Scene counts it) | panel fx-far-2
+PASS [phone far, a drifted tap and a keyboard selection] a drifted tap that opens a panel shows that panel's NEO's pill (only it) | panel fx-far-2; visible fx-far-2
+PASS [phone far, a drifted tap and a keyboard selection] closing that panel leaves its NEO's pill seen | panel fx-far-2
+PASS [phone far, a drifted tap and a keyboard selection] a keyboard selection (Closest today, Enter) shows no pill, nor once its panel closes | panel fx-far-1; visible while open none, after none
+--- coarse-1024
+PASS [coarse pointer at 1024 px] the page reads a coarse pointer | true
+INFO [coarse pointer at 1024 px] the line's layout: compact
+PASS [coarse pointer at 1024 px] every control on the line has a 44 px tap area | []
+--- coarse-1280
+PASS [coarse pointer at 1280 px] the page reads a coarse pointer | true
+INFO [coarse pointer at 1280 px] the line's layout: full
+PASS [coarse pointer at 1280 px] every control on the line has a 44 px tap area | []
 --- phone-tap-repeat
 PASS [phone far, tap and close, 20 times] fx-far-3's marker is on screen | {"id":"fx-far-3","x":339.1783269499595,"y":320.8183789456223}
 PASS [phone far, tap and close, 20 times] #1: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
@@ -595,4 +628,4 @@ PASS [reduced phone] at rest: every word on the line at rest is at least 4.5:1 o
 INFO [reduced phone] the line's layout: compact; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
 INFO [reduced phone] shot reduced-phone-ended.png
 PASS [page] no page errors
-TOTAL 474 passed, 0 failed
+TOTAL 499 passed, 0 failed

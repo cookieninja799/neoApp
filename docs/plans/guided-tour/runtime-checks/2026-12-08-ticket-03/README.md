@@ -19,11 +19,44 @@ revealing Earth; More's one tap showing the numbers; the compressed view's shot 
 markers in frame. The opacity-based "dim at rest" check is replaced by `data-lit` and the
 computed color.
 
+## Fix round 4 (on `bea8b81`'s re-reviews): one full run on the final code
+
+`output.txt` is that run, every section in one go: **499 passed, 0 failed**. It includes round 3's
+`phone-tap-repeat` (20 / 20), so round 3's separate output file is gone (it was on older code).
+
+New in round 4:
+- `light-run-keys-w390`, `light-run-keys-w800`: keyboard only, on the folded line: More, Light
+  speed (focus moves to Run), Enter runs the light run. For 6 s focus stays on the same Run button
+  (a tag set on that element in the page is still there, so a control mounted again fails even if
+  focus lands on its copy), and Earth's label never shows. The next Enter pauses, and the camera
+  stays where it was (it does not fly to Earth).
+- `slider-keys-w390`: More open, the slider focused, PageDown from Today to Earth (10 presses):
+  focus on the same slider at every press.
+- `phone-pick`: fx-far-1 tapped and closed (its pill up). Then a tap on fx-far-2 that drifts 11 px
+  (CDP touch events), which opens fx-far-2's panel: fx-far-2's pill shows, only it, and stays seen
+  once the panel closes. Then a keyboard selection (More, "Closest today", Enter): no pill while
+  its panel is open, nor after Esc.
+- `coarse-1024`, `coarse-1280`: a touch context at those widths reads `(pointer: coarse)`, and every
+  control on the line has a 44 px tap area (compact at 1024, full at 1280).
+
+Mutations, each run through the mounted component in this browser check (not kept: partial runs on
+mutated code; the code was restored from a copy after each):
+1. The measuring effect's dependencies set to `[]`: `width-1024-far` and `width-1150-close` fail "back
+   at Today the line is full again" (compact).
+2. Both `observer.observe(...)` calls removed: `resize` fails 4 (compact at 390 px, folds again,
+   text off the edge, controls off screen).
+3. The `tappedAfterPick` call in `SceneLabels.tsx` removed: `phone-pick` fails 3 (no pill after a tap,
+   none after the drifted tap, none seen after its close).
+4. `data-neo-id` removed from the panel: `phone-pick` fails 2 (the pill is gone once the panel closes;
+   the check also reads the panel's NEO by that attribute).
+A unit mutation too: wrapping the light strip in one more element on the compact line only fails
+the one-tree test in `DimLine.test.tsx` (the strip's tree path differs).
+
 ## Fix round 3 (on `9cf910b`): the empty pill, its cause, and the runs on the final code
 
-- `output.txt`: every section in one run on the final code: **474 passed, 0 failed**.
-- `output-phone-tap-repeat.txt`: the step that failed, alone, 20 times in a row
-  (`--only=phone-tap-repeat`): **23 passed, 0 failed** (20 / 20).
+- `output.txt` then (replaced by round 4's run): every section in one run: **474 passed, 0 failed**.
+- `output-phone-tap-repeat.txt` (since removed: on round 3's code): the step that failed, alone,
+  20 times in a row (`--only=phone-tap-repeat`): **23 passed, 0 failed** (20 / 20).
 
 **The cause.** The pill was not drawn empty: it was hidden. Its `sr-only` state (kept for
 screen readers) measures 18 by 6 px. Two hit tests named different NEOs for one tap. The Scene's

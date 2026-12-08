@@ -35,12 +35,10 @@ import {
   DimLineBar,
   createDimLineActions,
   DIM_LINE_ACTIONS,
-  INITIAL_FIT,
   fitKey,
   focusAfterEscape,
-  isCompact,
-  measureFit,
   nextFold,
+  shownFold,
   type DimLineBarProps,
   type DimLineFold,
 } from "@/components/Scene/DimLine";
@@ -128,15 +126,15 @@ function byTestId(over: Partial<DimLineBarProps>, testId: string) {
 }
 
 /**
- * The names of the controls on the line itself, in document order: not what the compact line folds under
- * More (cut at that fold).
+ * The names of the controls drawn on the line itself, in document order: not what the compact line
+ * folds under More (cut at that fold), nor a piece kept in the page but `hidden` in this layout.
  */
 function rowOrder(markup: string): string[] {
   const all = markup.match(/<div[^>]*data-testid="dim-line-row"[^>]*>([\s\S]*)$/)?.[1] ?? "";
   const row = all.split('data-testid="dim-line-more-fold"')[0];
   const names: string[] = [];
   const re =
-    /<button[^>]*>([^<]*)<\/button>|data-testid="(slot-distance|slot-picker|slot-true-only-note)"/g;
+    /<button(?![^>]*hidden="")[^>]*>([^<]*)<\/button>|data-testid="(slot-distance|slot-picker|slot-true-only-note)"/g;
   for (const m of row.matchAll(re)) names.push(m[1] ?? m[2]);
   return names;
 }
@@ -296,36 +294,73 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
     expect(byTestId({ rulerActive: true }, "dim-line-light").props["aria-expanded"]).toBe(true);
   });
 
-  it("the measured width decides, both ways, whenever the content or the window changes", () => {
-    // The reviewers' case (far day at 1024 px): the line is 990 px at Today and 1086 px at the
-    // Earth stop, where the true-proportion note takes the distance control's place.
-    const today = fitKey({ stops: 3, lightRun: true, distanceControl: true, trueOnlyNote: false, picker: true, touch: false });
-    const earthStop = fitKey({ stops: 3, lightRun: true, distanceControl: false, trueOnlyNote: true, picker: true, touch: false });
-    expect(today).not.toBe(earthStop);
-    let fit = INITIAL_FIT;
-    // Never measured: tried in full, then measured.
-    expect(isCompact(fit, today)).toBe(false);
-    fit = measureFit(fit, { room: 1000 });
-    fit = measureFit(fit, { key: today, fullWidth: 990 });
-    expect(isCompact(fit, today)).toBe(false);
-    // At the Earth stop: a new content, tried in full, does not fit, folds.
-    expect(isCompact(fit, earthStop)).toBe(false);
-    fit = measureFit(fit, { key: earthStop, fullWidth: 1086 });
-    expect(isCompact(fit, earthStop)).toBe(true);
-    // Back at Today: Today's own width decides, not the Earth stop's.
-    expect(isCompact(fit, today)).toBe(false);
+  it("folding or unfolding never mounts a control again: every control keeps its place in one tree", () => {
+    // React keeps a component (its state, its focus) while its element keeps its type and place.
+    // The place of every control, as the path of (type, index) from the line's root, must be the
+    // same on the full line and the compact line, More open or closed, the light strip held or not.
+    const paths = (over: Partial<DimLineBarProps>) => {
+      const out = new Map<string, string>();
+      const visit = (node: ReactNode, path: string) => {
+        if (Array.isArray(node)) {
+          node.forEach((child, i) => visit(child, `${path}[${i}]`));
+          return;
+        }
+        if (!isValidElement(node)) return;
+        const el = node as ReactElement<Record<string, unknown>>;
+        const type = typeof el.type === "string" ? el.type : ((el.type as { name?: string }).name ?? "?");
+        const here = `${path}/${type}${el.key !== null ? `#${el.key}` : ""}`;
+        const id = el.props["data-testid"];
+        if (typeof id === "string") out.set(id, here);
+        visit((el.props as { children?: ReactNode }).children, here);
+      };
+      visit(DimLineBar(props(over)), "");
+      return out;
+    };
+    const controls = [
+      "track-stops",
+      "stop-today",
+      "stop-earth",
+      "dim-line-more",
+      "dim-line-light",
+      "dim-line-light-fold",
+      "slot-ruler",
+      "slot-distance",
+      "slot-picker",
+      "dim-line-readout",
+      "dim-line-key",
+      "tour-restart",
+    ];
+    const full = paths({});
+    for (const over of [
+      { compact: true },
+      { compact: true, fold: "more" as const },
+      { compact: true, fold: "light" as const },
+      { compact: true, rulerActive: true },
+      { fold: "light" as const },
+      { fold: "readout" as const },
+      { touch: true },
+    ]) {
+      const other = paths(over);
+      for (const id of controls) {
+        expect(other.get(id), `${id} in ${JSON.stringify(over)}`).toBe(full.get(id));
+        expect(full.get(id), id).toBeDefined();
+      }
+    }
+    // The true-proportion note, when shown, sits in the same place on both lines too.
+    const note = { visibility: visibility({ canCompress: false }) };
+    expect(paths({ ...note, compact: true }).get("slot-true-only-note")).toBe(
+      paths(note).get("slot-true-only-note"),
+    );
+  });
 
-    // Mounted at a phone's width: compact once measured; widened (or the phone turned), full.
-    let phone = measureFit(INITIAL_FIT, { room: 366 });
-    phone = measureFit(phone, { key: today, fullWidth: 990 });
-    expect(isCompact(phone, today)).toBe(true);
-    phone = measureFit(phone, { room: 1240 });
-    expect(isCompact(phone, today)).toBe(false);
-    phone = measureFit(phone, { room: 800 });
-    expect(isCompact(phone, today)).toBe(true);
-    // Nothing changes when nothing moved (no re-render loop).
-    expect(measureFit(phone, { room: 800 })).toBe(phone);
-    expect(measureFit(phone, { key: today, fullWidth: 990.2 })).toBe(phone);
+  it("which fold is shown: no Distance from Earth or Key fold on the compact line, no More on the full line", () => {
+    expect(shownFold("readout", true)).toBeNull();
+    expect(shownFold("key", true)).toBeNull();
+    expect(shownFold("more", true)).toBe("more");
+    expect(shownFold("light", true)).toBe("light");
+    expect(shownFold("more", false)).toBeNull();
+    expect(shownFold("key", false)).toBe("key");
+    expect(shownFold(null, false)).toBeNull();
   });
 
   it("one panel above the line at a time: while the light run holds its strip, another fold takes the spot and Light speed says so", () => {
@@ -368,9 +403,13 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
 
   it("focus always lands on something visible when a fold opens or closes", () => {
     // Light speed inside More: More closes around it, the strip opens, focus moves into it.
-    expect(nextFold("more", "light", true)).toEqual({ fold: "light", focus: "dim-line-light-fold" });
-    expect(nextFold(null, "readout", false)).toEqual({ fold: "readout", focus: null });
-    expect(nextFold("key", "key", false)).toEqual({ fold: null, focus: null });
+    expect(nextFold("more", "light")).toEqual({ fold: "light", focus: "dim-line-light-fold" });
+    // On the full line too: the strip is the line's last piece in the page (one tree for both
+    // layouts), so focus goes into it rather than leaving it past every other control.
+    expect(nextFold(null, "light")).toEqual({ fold: "light", focus: "dim-line-light-fold" });
+    expect(nextFold("light", "light")).toEqual({ fold: null, focus: null });
+    expect(nextFold(null, "readout")).toEqual({ fold: "readout", focus: null });
+    expect(nextFold("key", "key")).toEqual({ fold: null, focus: null });
     // Esc returns focus to the fold's button, or to More when that button is folded in it.
     expect(focusAfterEscape("readout", false)).toBe("dim-line-readout");
     expect(focusAfterEscape("light", false)).toBe("dim-line-light");
@@ -483,8 +522,10 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
     for (const line of [legendLineFor(0), TRAILS_LEGEND, MOON_ORBIT_LABEL, TERMS.potentiallyHazardous.label]) {
       expect(more).toContain(line);
     }
-    expect(more).not.toContain('data-testid="dim-line-readout"');
-    expect(more).not.toContain('data-testid="dim-line-key"');
+    // Their toggles are kept in the page (one tree) but not drawn there: `hidden`.
+    expect(more).not.toMatch(/<button(?![^>]*hidden="")[^>]*data-testid="dim-line-readout"/);
+    expect(more).not.toMatch(/<button(?![^>]*hidden="")[^>]*data-testid="dim-line-key"/);
+    expect(more).toMatch(/<button[^>]*data-testid="dim-line-readout"[^>]*hidden=""/);
     // Then the controls.
     expect(more).toContain(LIGHT_SPEED_LABEL);
     expect(more).toContain('data-testid="slot-distance"');

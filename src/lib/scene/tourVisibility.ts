@@ -268,29 +268,34 @@ export interface FinishedTap {
  */
 export function tapTarget(
   tap: FinishedTap,
-  markers: readonly (ScreenPoint & { readonly id: string })[],
   earthDisc: (ScreenPoint & { readonly r: number }) | null,
   current: RevealTarget | null = null,
 ): RevealTarget | null {
   if (tap.pill !== undefined) return tap.pill;
   if (tap.panelOf !== undefined && tap.panelOf === current) return current;
   if (!tap.onScene) return null;
-  return revealTargetAt(tap.at, markers, earthDisc);
+  // Earth, or nothing: a NEO is named by the Scene's own pick (`tappedAfterPick`), never guessed here.
+  return revealTargetAt(tap.at, [], earthDisc);
+}
+
+/** A press the Scene counted as a pick on a NEO (its hit area): which NEO, and whether by touch. */
+export interface ScenePick {
+  readonly id: string;
+  readonly touch: boolean;
 }
 
 /**
- * A scene tap that opened a NEO's panel was on that NEO, whatever `tapTarget` guessed from the
- * nearest marker: the Scene picks by its hit areas (front-most first), which can name a NEO whose
- * marker centre is not the nearest. The pill follows the panel, so the name shown is the panel's,
- * and closing that panel keeps it. `newlySelected` is a NEO just selected (null for none or a
- * panel closing); `lastTapOnScene` whether the last tap read was on the Scene.
+ * The NEO a tap names is the Scene's own pick, the one that opened that NEO's panel: one source
+ * of truth, not a second detector with its own thresholds (a tap that drifts past the label
+ * layer's slop still opens a panel, and still names its NEO). A selection with no pick behind it
+ * (a key, the picker, the list) leaves what is tapped alone; a mouse pick is the desktop's, where
+ * hover shows the pill.
  */
-export function tappedAfterSelection(
+export function tappedAfterPick(
   tapped: RevealTarget | null,
-  lastTapOnScene: boolean,
-  newlySelected: string | null,
+  pick: ScenePick | null,
 ): RevealTarget | null {
-  return lastTapOnScene && newlySelected !== null ? newlySelected : tapped;
+  return pick !== null && pick.touch ? pick.id : tapped;
 }
 
 /**
