@@ -65,4 +65,11 @@ Interventions: staffing 4 · guidance 2 · product 0 · reserved 1 · counted ye
 
 Finish line at the start of this session: clean streak 0 of 5; regression count 8 sessions. This session makes it 9. Classes: provider load nobody watched; an approval prompt handed to the user; a granted permission not carried over. The start-of-session count was not told to the user in this session's first reply.
 
+**Update, after the retro reported (about 20:01 EST):**
+
+- The retro is on `master`: [wiki/retro-2026-12-07-fourteenth-cos-session.md](../wiki/retro-2026-12-07-fourteenth-cos-session.md). No need to run it again. It covers the session to 19:54:52 EST, so not the user's 19:58 message or this handoff.
+- This session's transcript is `01733f49-54a1-4b5f-8801-d3d95d4c8b63.jsonl`, not the `1ac948a7` named above (left as written).
+- Its count, which stands over the line above: staffing 2, guidance 2, reserved 3, product 0, for the eight user messages it saw. The 19:58 message came after it; this handoff counts that one as staffing, which makes 3.
+- Not read by the chief of staff: the retro page itself. Its three top candidates, as its writer reported them: name the harness and model when proposing an Assignment row; a hook that refuses a chief-of-staff edit to `.claude/settings.json` without the user's yes; lead the first reply with the one decision (17 reads came before this session's first reply).
+
 DONE chief-of-staff 2026-12-07b: the provider skew explained and its rule corrected, a Hydrogen researcher row at trial, the balance check built and in review (not landed), a standing-permissions page on master, 15 landed on the main PC.
