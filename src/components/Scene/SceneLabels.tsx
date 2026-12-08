@@ -593,6 +593,24 @@ function hideNeoLabel(label: NeoLabel): void {
 const FOCUSED_MARKER_GAP_PX = 10;
 
 /**
+ * Where a focused marker's pill goes: right of its marker, or left of it when the right would
+ * run off screen, and kept inside the viewport's height.
+ */
+export function focusedPillOrigin(
+  marker: { readonly x: number; readonly y: number },
+  pill: { readonly width: number; readonly height: number },
+  viewport: { readonly width: number; readonly height: number },
+): { x: number; y: number } {
+  const right = marker.x + FOCUSED_MARKER_GAP_PX;
+  const x =
+    right + pill.width <= viewport.width
+      ? right
+      : Math.max(0, marker.x - FOCUSED_MARKER_GAP_PX - pill.width);
+  const y = Math.min(Math.max(0, marker.y - pill.height / 2), Math.max(0, viewport.height - pill.height));
+  return { x, y };
+}
+
+/**
  * While the tour hides the pills: a marker on screen keeps its button in the tab order, read
  * only by a screen reader (`sr-only`) until it has focus, when it shows beside its marker so
  * focus never sits on nothing. A marker off screen or behind the camera is not reachable.
@@ -623,9 +641,8 @@ function keepMarkersFocusable(
     if (focused === label.button) {
       label.button.classList.remove("sr-only");
       if (label.width === 0) measure(label.button, label);
-      const x0 = at.x + FOCUSED_MARKER_GAP_PX;
-      const y0 = at.y - label.height / 2;
-      label.button.style.transform = `translate(${x0}px, ${y0}px)`;
+      const at0 = focusedPillOrigin(at, label, viewport);
+      label.button.style.transform = `translate(${at0.x}px, ${at0.y}px)`;
     } else {
       label.button.classList.add("sr-only");
     }
