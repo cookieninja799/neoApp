@@ -38,3 +38,17 @@ Left open: `./wf push` on omarchy was refused for another reason while this was 
 ## 2026-12-06: tickets 05 to 15 left for a tooling session
 
 No ticket was built in this entry. The user accepted leaving workflow-tooling 05 to 15 for a session they name as a tooling session; they are not built in the eighth chief-of-staff session. Models: none ran.
+
+## 2026-12-07: workflow-tooling 18, landed
+
+Ticket 18 (`./wf balance`, and a dispatch safeguard that refuses a start which would pile more load on the heaviest provider) landed on `master` at about 20:06 EST as `e4d4944`, `5729160` and `36b9a5d`. Landed by the fifteenth chief-of-staff session; the builder ran on omarchy. The pane was closed and the worktree and branch removed after landing.
+
+Models: builder agy `gemini-4-neon-medium` (rung `standard`), two fix rounds. Reviews: two headless reviews before the first commit (model not recorded); spec review of `9a369d9` by claude `haiku` in a pane, 3 findings (`docs/agents/handoffs/briefs-2026-12-07/review-wt18-fix-findings.md`); spec review of fix round 2 by claude `haiku` in a pane, no findings.
+
+**Summary.** `.agents/workflow/balance-core.ts` is a pure module: each running agent pane in this repo's workspace counts as its model's weight (`loadWeights` in `assignment.json`), grouped by provider. `./wf balance [--json]` prints the load and share per provider and the heaviest one, and reads only. `./wf dispatch` computes the balance before it makes a worktree or a pane and refuses with status `balance` when the row's provider is the heaviest and over `balance.maxShare` (0.6), with at least `balance.minAgents` (3) agents running and a lighter provider the role may use. `--balance-ok "<reason>"` starts anyway and records the reason; `--force` does not bypass it. When `herdr pane list` fails, dispatch warns and starts. `models.md` carries the rule; `context-size.test.ts` was updated for the Agent hook from ticket 03.
+
+**Evidence.** `./wf check` and `./wf selftest` passed. Not done: `./wf baseline` was not used to see the new test fail on `master`; the builder reported the red run itself.
+
+**Merge danger.** Not a one-way door: `git revert` undoes it. Blast radius: dispatch can now refuse a start with status `balance`, and the command is new; no product code.
+
+Left open: the baseline check above. Known gaps stay as the ticket lists them: headless reviewers and subagents are not counted, panes on the other machine are not counted, and the count is by model weight, not tokens.

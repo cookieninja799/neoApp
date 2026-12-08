@@ -26,7 +26,7 @@ Updated by whoever lands a ticket built or reviewed by a row below `trusted` (Co
 | `chief-of-staff` / `claude` / `opus` / `default` | `trusted` | 0 | 2026-12-06 |
 | `chief-of-staff` / `claude` / `claude-fable-5-2` / `default` | `trusted` | 0 | 2026-12-06 |
 | `chief-of-staff` / `agy` / `gemini-4-neon-medium` / `medium` | `supervised` | 0 | 2026-12-06 |
-| `builder` / `agy` / `gemini-4-neon-medium` / `medium` | `standard` | 5 | 2026-12-06 |
+| `builder` / `agy` / `gemini-4-neon-medium` / `medium` | `standard` | 6 | 2026-12-06 |
 | `builder` / `claude` / `sonnet` / `default` | `standard` | 16 | 2026-12-06 |
 | `builder` / `grok` / `grok-4.7` / `medium` | `supervised` | 0 | 2026-12-06 |
 | `builder` / `agy` / `gemini-4-neon-low` / `low` | `supervised` | 0 | 2026-12-06 |
@@ -89,3 +89,4 @@ The comparisons start from whichever harness wrote the briefs, the cards and mos
 - 2026-12-06: connected-system 18 (builder `claude` `sonnet`, reviewed by `agy` `gemini-4-hydrogen-medium` spec: 0 blocking, non-blocking rock reach about 0.27 not a third, for the user; standards: 0 blocking, 1 non-blocking brittle class replace) landed as `78def95`. Tally +1 each (15 to 16). No escape, no demotion. No promotion proposal: the user said leave the rung alone.
 - 2026-12-06: connected-system 14 (builder `claude` `opus`, `trusted`, reviewed by `agy` `gemini-4-hydrogen-medium` spec and standards: both pass, no blocking findings; one fix round, Moon-stop ring caption overlap, `b7e7104` before the rebase, done by the same builder) landed as `1763ce8`. Tally +1 each for the two `hydrogen-medium` review rows (16 to 17); the builder row is `trusted`, so no tally row moved. No escape, no demotion.
 - 2026-12-07: connected-system 15 (builder `claude` `opus`, `trusted`, reviewed by `agy` `gemini-4-hydrogen-medium` spec and standards: both pass; one later fix commit, also passed on `hydrogen-medium`) landed as `afc4807`. Tally +1 each for the two `hydrogen-medium` review rows (17 to 18). No escape, no demotion.
+- 2026-12-07: workflow-tooling 18 (builder `agy` `gemini-4-neon-medium`, `standard`, two fix rounds; reviewed by `claude` `haiku` spec in a pane, the findings fixed, and two headless reviews; no escape, the last review clean) landed as `e4d4944`, `5729160` and `36b9a5d`. Tally +1 for the builder `neon-medium` row (5 to 6). The `haiku` reviews are not rows in this table, so none moved. The row is past the 5 clean landings that earn a promotion proposal; the proposal is the user's call. Caveat: `./wf baseline` was not used to see the new test red on `master`; the builder reported the red run.

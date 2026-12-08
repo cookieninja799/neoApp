@@ -28,7 +28,7 @@ Share what ticket 07's `panes-core.ts` reads if it has landed; if not, read `her
 
 **Removes:** Nothing.
 
-**Status:** done (2026-12-07, on branch workflow-tooling-18, not merged)
+**Status:** done (2026-12-07, merged to master as e4d4944, 5729160 and 36b9a5d)
 
 - [x] Tests first, seen failing (new `.agents/workflow/tests/balance.test.ts`, on captured `herdr pane list` output kept as a fixture): the 2026-12-07 main PC panes (three Opus builders, one Neon builder, a Haiku researcher, a Sonnet coordinator) give Anthropic the largest share; a fourth builder on the Opus row is refused and the refusal names the Neon row; the same start on the Neon row passes; a Claude review of a Neon build passes when the only lighter review row is on the builder's own provider; with fewer than `minAgents` running nothing is refused; `--balance-ok` passes and carries its reason; a pane in another repo's workspace is not counted.
 - [x] `./wf balance` run for real in Herdr on either machine; paste the output in Comments.
