@@ -210,32 +210,25 @@ describe("buildRockGeometry", () => {
     expect(meanRadius(hazCraters)).toBeGreaterThan(meanRadius(stdCraters));
   });
 
-  it("leaves no crack: coincident UV-seam and pole vertices land at the same displaced position", () => {
-    // SphereGeometry duplicates vertices along the UV seam (ix = 0 and widthSegments)
-    // and along the north/south poles (iy = 0 and heightSegments). Every coincident
-    // pair must displace identically so no crack opens along the seam or poles.
-    for (const { phone, width, height } of [
-      { phone: false, width: 128, height: 96 },
-      { phone: true, width: 96, height: 72 },
-    ]) {
+  it("leaves no crack: welded geodesic mesh is a closed watertight manifold", () => {
+    // Every directed triangle edge (a -> b) on a closed mesh must have an
+    // opposite twin edge (b -> a) with no open boundary edges or cracks.
+    for (const phone of [false, true]) {
       const { geometry } = buildRock("3542519", { phone });
-      const pos = geometry.attributes.position;
-      const stride = width + 1;
-
-      for (let iy = 1; iy < height; iy++) {
-        const first = iy * stride;
-        const last = first + width;
-        expect(pos.getX(first)).toBeCloseTo(pos.getX(last), 5);
-        expect(pos.getY(first)).toBeCloseTo(pos.getY(last), 5);
-        expect(pos.getZ(first)).toBeCloseTo(pos.getZ(last), 5);
+      const index = geometry.index;
+      expect(index).not.toBeNull();
+      const edges = new Set<string>();
+      for (let i = 0; i < index!.count; i += 3) {
+        const a = index!.getX(i);
+        const b = index!.getX(i + 1);
+        const c = index!.getX(i + 2);
+        edges.add(`${a},${b}`);
+        edges.add(`${b},${c}`);
+        edges.add(`${c},${a}`);
       }
-      for (const row of [0, height]) {
-        const start = row * stride;
-        for (let ix = 1; ix <= width; ix++) {
-          expect(pos.getX(start + ix)).toBeCloseTo(pos.getX(start), 5);
-          expect(pos.getY(start + ix)).toBeCloseTo(pos.getY(start), 5);
-          expect(pos.getZ(start + ix)).toBeCloseTo(pos.getZ(start), 5);
-        }
+      for (const edge of edges) {
+        const [a, b] = edge.split(",");
+        expect(edges.has(`${b},${a}`)).toBe(true);
       }
       geometry.dispose();
     }

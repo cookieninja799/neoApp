@@ -1,9 +1,12 @@
 /**
- * Pure light-rig definitions and blending for the Scene (ticket 17).
+ * Pure light-rig definitions, blending, and application for the Scene (ticket 17).
  * Away from a NEO view, the overview rig keeps Earth and markers evenly legible.
- * At a NEO view, the rig blends to hard sunlight from SUN_DIRECTION (matching
- * Earth's shader) with a dark shadow side and a faint cool back fill.
+ * At a NEO view, the rig blends to hard sunlight strictly from SUN_DIRECTION
+ * (matching Earth's shader) with a dark shadow side and a faint cool fill from
+ * behind. (Earlier camera-relative key light substitution was withdrawn: the
+ * sun always comes from SUN_DIRECTION.)
  */
+import * as THREE from "three";
 import {
   AMBIENT_LIGHT_INTENSITY,
   FILL_LIGHT_INTENSITY,
@@ -17,6 +20,7 @@ import {
 import { SUN_DIRECTION } from "./earthShaders";
 
 export type Vec3Tuple = readonly [number, number, number];
+/** sRGB channel fractions in [0, 1] (passed to Three.js with THREE.SRGBColorSpace). */
 export type RgbTuple = readonly [number, number, number];
 
 export interface LightRig {
@@ -26,8 +30,6 @@ export interface LightRig {
   };
   readonly hemisphere: {
     readonly intensity: number;
-    readonly skyColor: RgbTuple;
-    readonly groundColor: RgbTuple;
   };
   readonly key: {
     readonly intensity: number;
@@ -39,6 +41,13 @@ export interface LightRig {
     readonly color: RgbTuple;
     readonly position: Vec3Tuple;
   };
+}
+
+export interface SceneLightTargets {
+  readonly ambient: THREE.AmbientLight | null;
+  readonly hemisphere: THREE.HemisphereLight | null;
+  readonly key: THREE.DirectionalLight | null;
+  readonly fill: THREE.DirectionalLight | null;
 }
 
 function hexToRgb(hex: string): RgbTuple {
@@ -68,8 +77,6 @@ export const OVERVIEW_LIGHT_RIG: LightRig = {
   },
   hemisphere: {
     intensity: HEMISPHERE_LIGHT_INTENSITY,
-    skyColor: hexToRgb("#c8def7"),
-    groundColor: hexToRgb("#233554"),
   },
   key: {
     intensity: KEY_LIGHT_INTENSITY,
@@ -83,16 +90,14 @@ export const OVERVIEW_LIGHT_RIG: LightRig = {
   },
 };
 
-/** NEO-view rig: hard sunlight from SUN_DIRECTION, dim cool bounce, faint rear fill. */
+/** NEO-view rig: hard sunlight from SUN_DIRECTION, dim cool ambient, faint cool rear fill (prototype C). */
 export const NEO_VIEW_LIGHT_RIG: LightRig = {
   ambient: {
     intensity: NEO_VIEW_AMBIENT_LIGHT_INTENSITY,
-    color: hexToRgb("#8fa8c8"),
+    color: hexToRgb("#6b84a6"),
   },
   hemisphere: {
     intensity: NEO_VIEW_HEMISPHERE_LIGHT_INTENSITY,
-    skyColor: hexToRgb("#c8def7"),
-    groundColor: hexToRgb("#233554"),
   },
   key: {
     intensity: NEO_VIEW_KEY_LIGHT_INTENSITY,
@@ -101,50 +106,10 @@ export const NEO_VIEW_LIGHT_RIG: LightRig = {
   },
   fill: {
     intensity: NEO_VIEW_FILL_LIGHT_INTENSITY,
-    color: hexToRgb("#6e95c4"),
+    color: hexToRgb("#466899"),
     position: [-SUN_DIRECTION[0], -SUN_DIRECTION[1], -SUN_DIRECTION[2]],
   },
 };
-
-/**
- * Pure helper for the NEO-view key light position relative to the camera.
- * Keeps SUN_DIRECTION unchanged when it already illuminates the visible face
- * (dot(sunDir, toCamera) >= 0.45). When the camera stands on the eclipsed night
- * side of a NEO (where SUN_DIRECTION would turn the rock into a dark silhouette),
- * rotates the key direction forward to a 3/4 side-lit angle while preserving a
- * strong day side and a dark shadow side.
- */
-export function neoViewKeyPosition(
-  cameraForward: Vec3Tuple,
-  cameraRight: Vec3Tuple,
-  cameraUp: Vec3Tuple,
-  sunPos: Vec3Tuple = SUN_DIRECTION,
-): Vec3Tuple {
-  const sunLen = Math.hypot(sunPos[0], sunPos[1], sunPos[2]) || 1;
-  const sx = sunPos[0] / sunLen;
-  const sy = sunPos[1] / sunLen;
-  const sz = sunPos[2] / sunLen;
-
-  // Direction from rock toward camera is -cameraForward.
-  const toCamX = -cameraForward[0];
-  const toCamY = -cameraForward[1];
-  const toCamZ = -cameraForward[2];
-  const dotCam = sx * toCamX + sy * toCamY + sz * toCamZ;
-
-  if (dotCam >= 0.45) {
-    return sunPos;
-  }
-
-  // Keep the sun on the same horizontal side (right vs left) as SUN_DIRECTION,
-  // lifted to a 3/4 grazing angle so craters and ridges read clearly with a dark shadow side.
-  const dotRight = sx * cameraRight[0] + sy * cameraRight[1] + sz * cameraRight[2];
-  const sideSign = dotRight < -0.05 ? -1 : 1;
-  const lx = 0.58 * toCamX + 0.68 * sideSign * cameraRight[0] + 0.45 * cameraUp[0];
-  const ly = 0.58 * toCamY + 0.68 * sideSign * cameraRight[1] + 0.45 * cameraUp[1];
-  const lz = 0.58 * toCamZ + 0.68 * sideSign * cameraRight[2] + 0.45 * cameraUp[2];
-  const lLen = Math.hypot(lx, ly, lz) || 1;
-  return [(lx / lLen) * sunLen, (ly / lLen) * sunLen, (lz / lLen) * sunLen];
-}
 
 /**
  * Blend between the overview rig (t = 0) and the NEO-view rig (t = 1).
@@ -172,16 +137,6 @@ export function blendLightRig(t: number): LightRig {
       intensity: lerp(
         OVERVIEW_LIGHT_RIG.hemisphere.intensity,
         NEO_VIEW_LIGHT_RIG.hemisphere.intensity,
-        e,
-      ),
-      skyColor: lerp3(
-        OVERVIEW_LIGHT_RIG.hemisphere.skyColor,
-        NEO_VIEW_LIGHT_RIG.hemisphere.skyColor,
-        e,
-      ),
-      groundColor: lerp3(
-        OVERVIEW_LIGHT_RIG.hemisphere.groundColor,
-        NEO_VIEW_LIGHT_RIG.hemisphere.groundColor,
         e,
       ),
     },
@@ -216,6 +171,56 @@ export function blendLightRig(t: number): LightRig {
       ),
     },
   };
+}
+
+/**
+ * Apply a LightRig to the four Three.js lights, converting sRGB fractions via
+ * `THREE.SRGBColorSpace` so colors match JSX hex props identically.
+ */
+export function applyLightRig(
+  lights: SceneLightTargets,
+  rig: LightRig,
+): void {
+  if (lights.ambient) {
+    lights.ambient.intensity = rig.ambient.intensity;
+    lights.ambient.color.setRGB(
+      rig.ambient.color[0],
+      rig.ambient.color[1],
+      rig.ambient.color[2],
+      THREE.SRGBColorSpace,
+    );
+  }
+  if (lights.hemisphere) {
+    lights.hemisphere.intensity = rig.hemisphere.intensity;
+  }
+  if (lights.key) {
+    lights.key.intensity = rig.key.intensity;
+    lights.key.color.setRGB(
+      rig.key.color[0],
+      rig.key.color[1],
+      rig.key.color[2],
+      THREE.SRGBColorSpace,
+    );
+    lights.key.position.set(
+      rig.key.position[0],
+      rig.key.position[1],
+      rig.key.position[2],
+    );
+  }
+  if (lights.fill) {
+    lights.fill.intensity = rig.fill.intensity;
+    lights.fill.color.setRGB(
+      rig.fill.color[0],
+      rig.fill.color[1],
+      rig.fill.color[2],
+      THREE.SRGBColorSpace,
+    );
+    lights.fill.position.set(
+      rig.fill.position[0],
+      rig.fill.position[1],
+      rig.fill.position[2],
+    );
+  }
 }
 
 /**

@@ -4,6 +4,10 @@
  * same tier). Only its size is true: the mesh is built at radius 1 and the
  * caller scales it to the NEO's true radius, so every vertex stays within
  * [ROCK_RADIUS_MIN, ROCK_RADIUS_MAX] of that radius.
+ *
+ * Uses a welded geodesic icosahedron (no poles, no UV seam, nearly equilateral
+ * triangles everywhere) so crater rims never pinch into pole flanges or bead
+ * along a meridian grid.
  */
 import * as THREE from "three";
 import { createSeededPrng, type SceneDirection } from "@/lib/scene/space";
@@ -12,32 +16,31 @@ import { createSeededPrng, type SceneDirection } from "@/lib/scene/space";
 export const ROCK_RADIUS_MIN = 0.6;
 /** Every vertex sits at most this far from the center, in true radii. */
 export const ROCK_RADIUS_MAX = 1.3;
+/**
+ * Float32-safe upper clamp inside ROCK_RADIUS_MAX so every rock also respects
+ * ticket 18's NEO_VIEW_ROCK_REACH (1.25) card-clearance bound.
+ */
+const ROCK_VIEW_REACH_CLAMP = 1.249;
 
 /** Crater rim extends this many crater radii from the center. */
 export const CRATER_RIM_OUTER_RATIO = 1.25;
-/** Raised rim height as a fraction of crater depth (smooth sin^2 lip avoids aliasing spikes). */
-const CRATER_RIM_HEIGHT_RATIO = 0.34;
-/** Bowl wall exponent (smooth parabola catches light cleanly without ragged pit edges). */
-const CRATER_BOWL_EXPONENT = 2.0;
+/** Raised rim height as a fraction of crater depth (smooth sin^2 lip, zero slope at edges). */
+const CRATER_RIM_HEIGHT_RATIO = 0.28;
 
-// Indexed SphereGeometry segments per tier. Because RockyNeo builds lazily for the
-// one rock in view, 96x72 on phones (44% fewer faces than desktop's 128x96) keeps
-// crater rims smooth without spikes while costing 0 ms on mount.
-const SPHERE_SEGMENTS = {
-  desktop: { width: 128, height: 96 },
-  phone: { width: 96, height: 72 },
-} as const;
+// Geodesic IcosahedronGeometry subdivision detail per tier (faces = 20 * (detail + 1)^2).
+// Phones get ~43% fewer faces while keeping equilateral triangles everywhere (no pole tears).
+const GEODESIC_DETAIL = { desktop: 32, phone: 24 } as const;
 
-// Multi-octave rocky ridge amplitudes (prototype C's recipe; hazardous slightly craggier).
-const BROAD_AMP = { standard: 0.14, hazardous: 0.15 } as const;
-const MEDIUM_AMP = 0.038;
-const FINE_AMP = 0.015;
-const MICRO_AMP = 0.007;
+// Multi-octave rocky ridge amplitudes (prototype C's recipe).
+const BROAD_AMP = { standard: 0.15, hazardous: 0.16 } as const;
+const MEDIUM_AMP = 0.042;
+const FINE_AMP = 0.018;
+const MICRO_AMP = 0.008;
 
-// Crater count and size ranges. Potentially hazardous rocks have fewer, larger, deeper craters.
+// Varied-size organic craters. Potentially hazardous rocks have fewer, larger, deeper craters.
 const CRATER_CONFIG = {
-  standard: { count: 22, minRadius: 0.12, radiusSpan: 0.06, minDepth: 0.055, depthSpan: 0.035 },
-  hazardous: { count: 16, minRadius: 0.19, radiusSpan: 0.08, minDepth: 0.085, depthSpan: 0.045 },
+  standard: { count: 12, minRadius: 0.18, radiusSpan: 0.2, minDepth: 0.05, depthSpan: 0.06 },
+  hazardous: { count: 9, minRadius: 0.22, radiusSpan: 0.2, minDepth: 0.075, depthSpan: 0.06 },
 } as const;
 
 // Height-based vertex color palettes (prototype C): cool stone vs warmer ochre-stone.
@@ -68,8 +71,8 @@ export interface CraterSample {
 
 /**
  * Pure crater profile at angular distance `angle` (radians) from a crater center
- * of angular `radius` and `depth`. Full depth at the center, a raised rim from
- * 1 to 1.25 crater radii, and nothing beyond.
+ * of angular `radius` and `depth`. Full depth at the center, a smooth sin^2
+ * raised rim from 1 to 1.25 crater radii, and nothing beyond.
  */
 export function craterProfile(
   angle: number,
@@ -93,7 +96,7 @@ export function craterProfile(
   const t = safeAngle / radius;
   if (t < 1) {
     return {
-      displacement: -(1 - Math.pow(t, CRATER_BOWL_EXPONENT)) * depth,
+      displacement: -(1 - t * t) * depth,
       floorFactor: 1 - t,
     };
   }
@@ -106,10 +109,10 @@ export function craterProfile(
 }
 
 /**
- * Deterministic seeded craters evenly distributed across the unit sphere via a
- * seeded rotated & jittered Fibonacci lattice, so every hemisphere holds several
- * well-spaced craters without clumping. Potentially hazardous rocks get fewer,
- * larger, deeper craters as their calm shape trait.
+ * Deterministic seeded craters distributed across the unit sphere via a seeded
+ * rotated & jittered Fibonacci lattice with varied sizes, so craters read as
+ * organic impact hollows without clumping or bald hemispheres. Potentially
+ * hazardous rocks get fewer, larger, deeper craters as their calm shape trait.
  */
 export function generateCraters(
   shapeSeed: number,
@@ -118,10 +121,8 @@ export function generateCraters(
   const cfg = isPotentiallyHazardous
     ? CRATER_CONFIG.hazardous
     : CRATER_CONFIG.standard;
-  // Separate deterministic stream from the ridge phases so crater specs are pure and reusable.
   const next = createSeededPrng((shapeSeed ^ 0x9e3779b9) >>> 0);
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-  // Random seeded orientation so every NEO has its own unique crater layout.
   const rotY = next() * Math.PI * 2;
   const rotX = (next() - 0.5) * Math.PI;
   const cosY = Math.cos(rotY);
@@ -132,107 +133,87 @@ export function generateCraters(
   const craters: CraterSpec[] = [];
   for (let c = 0; c < cfg.count; c++) {
     const baseY = 1 - ((c + 0.5) / cfg.count) * 2;
-    const u = THREE.MathUtils.clamp(baseY + (next() - 0.5) * (0.6 / cfg.count), -0.98, 0.98);
-    const theta = c * goldenAngle + (next() - 0.5) * 0.35;
+    const u = THREE.MathUtils.clamp(
+      baseY + (next() - 0.5) * (0.7 / cfg.count),
+      -0.96,
+      0.96,
+    );
+    const theta = c * goldenAngle + (next() - 0.5) * 0.5;
     const r = Math.sqrt(Math.max(0, 1 - u * u));
     const lx = r * Math.cos(theta);
     const ly = u;
     const lz = r * Math.sin(theta);
 
-    // Apply seeded X then Y rotation.
     const y1 = ly * cosX - lz * sinX;
     const z1 = ly * sinX + lz * cosX;
     const x2 = lx * cosY + z1 * sinY;
     const z2 = -lx * sinY + z1 * cosY;
 
+    const sizeMix = Math.pow(next(), 1.2);
     craters.push({
       dir: { x: x2, y: y1, z: z2 },
-      radius: cfg.minRadius + next() * cfg.radiusSpan,
+      radius: cfg.minRadius + sizeMix * cfg.radiusSpan,
       depth: cfg.minDepth + next() * cfg.depthSpan,
     });
   }
   return craters;
 }
 
-function baseGeometry(phone: boolean): THREE.BufferGeometry {
-  const seg = phone ? SPHERE_SEGMENTS.phone : SPHERE_SEGMENTS.desktop;
-  return new THREE.SphereGeometry(1, seg.width, seg.height);
+/**
+ * Build a welded, indexed geodesic unit sphere from IcosahedronGeometry.
+ * Every shared corner becomes one vertex index, giving a closed watertight
+ * manifold with smooth normals and no poles or UV seam.
+ */
+function buildGeodesicSphere(phone: boolean): THREE.BufferGeometry {
+  const detail = phone ? GEODESIC_DETAIL.phone : GEODESIC_DETAIL.desktop;
+  const raw = new THREE.IcosahedronGeometry(1, detail);
+  const rawPos = raw.attributes.position;
+
+  const indexMap = new Map<string, number>();
+  const uniquePositions: number[] = [];
+  const indices = new Uint32Array(rawPos.count);
+
+  for (let i = 0; i < rawPos.count; i++) {
+    const x = rawPos.getX(i);
+    const y = rawPos.getY(i);
+    const z = rawPos.getZ(i);
+    const key = `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}`;
+    let idx = indexMap.get(key);
+    if (idx === undefined) {
+      idx = uniquePositions.length / 3;
+      indexMap.set(key, idx);
+      uniquePositions.push(x, y, z);
+    }
+    indices[i] = idx;
+  }
+  raw.dispose();
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute(
+    "position",
+    new THREE.BufferAttribute(new Float32Array(uniquePositions), 3),
+  );
+  geo.setIndex(new THREE.BufferAttribute(indices, 1));
+  return geo;
 }
 
-/** Triangles in the rock for a silhouette and tier. */
+/** Triangles in the rock for a tier. */
 export function rockFaceCount(options: {
-  hazardous: boolean;
+  hazardous?: boolean;
   phone: boolean;
 }): number {
-  const geometry = baseGeometry(options.phone);
-  const count = geometry.index
-    ? geometry.index.count / 3
-    : geometry.attributes.position.count / 3;
-  geometry.dispose();
-  return count;
-}
-
-/**
- * SphereGeometry duplicates vertices along the UV seam (ix = 0 and widthSegments)
- * and at the north/south poles (iy = 0 and heightSegments). Averaging normals
- * across those exact coincident indices eliminates seam creases in O(W + H) time
- * with zero allocations.
- */
-function smoothSeamNormals(
-  geometry: THREE.BufferGeometry,
-  widthSegments: number,
-  heightSegments: number,
-): void {
-  const norm = geometry.attributes.normal;
-  const stride = widthSegments + 1;
-
-  // Average the two poles across their ring of coincident vertices.
-  for (const row of [0, heightSegments]) {
-    const start = row * stride;
-    let nx = 0;
-    let ny = 0;
-    let nz = 0;
-    for (let ix = 0; ix <= widthSegments; ix++) {
-      const idx = start + ix;
-      nx += norm.getX(idx);
-      ny += norm.getY(idx);
-      nz += norm.getZ(idx);
-    }
-    const len = Math.hypot(nx, ny, nz);
-    if (len > 1e-8) {
-      nx /= len;
-      ny /= len;
-      nz /= len;
-      for (let ix = 0; ix <= widthSegments; ix++) {
-        norm.setXYZ(start + ix, nx, ny, nz);
-      }
-    }
-  }
-
-  // Average the UV seam (ix = 0 and ix = widthSegments) on every interior row.
-  for (let iy = 1; iy < heightSegments; iy++) {
-    const first = iy * stride;
-    const last = first + widthSegments;
-    const nx = norm.getX(first) + norm.getX(last);
-    const ny = norm.getY(first) + norm.getY(last);
-    const nz = norm.getZ(first) + norm.getZ(last);
-    const len = Math.hypot(nx, ny, nz);
-    if (len > 1e-8) {
-      norm.setXYZ(first, nx / len, ny / len, nz / len);
-      norm.setXYZ(last, nx / len, ny / len, nz / len);
-    }
-  }
-
-  norm.needsUpdate = true;
+  const detail = options.phone ? GEODESIC_DETAIL.phone : GEODESIC_DETAIL.desktop;
+  return 20 * (detail + 1) * (detail + 1);
 }
 
 /**
  * A cratered, smooth-shaded rock at radius 1. Four ridge octaves and seeded
- * impact craters displace each vertex direction, then triaxial stretch and a
- * final clamp keep every vertex inside [ROCK_RADIUS_MIN, ROCK_RADIUS_MAX].
+ * impact craters displace each vertex direction on a pole-free geodesic mesh,
+ * then triaxial stretch and a final clamp keep every vertex inside
+ * [ROCK_RADIUS_MIN, ROCK_RADIUS_MAX].
  */
 export function buildRockGeometry(input: RockInput): THREE.BufferGeometry {
-  const geometry = baseGeometry(input.phone);
+  const geometry = buildGeodesicSphere(input.phone);
   const position = geometry.attributes.position;
   const next = createSeededPrng(input.shapeSeed);
 
@@ -307,8 +288,6 @@ export function buildRockGeometry(input: RockInput): THREE.BufferGeometry {
       }
     }
 
-    // Apply triaxial stretch, then clamp to [0.6, 1.25] so both the [0.6, 1.3]
-    // rock bound and ticket 18's NEO_VIEW_ROCK_REACH (1.25) clearance always hold.
     v.set(
       v.x * disp * input.shapeScale.x,
       v.y * disp * input.shapeScale.y,
@@ -317,7 +296,7 @@ export function buildRockGeometry(input: RockInput): THREE.BufferGeometry {
     const final = THREE.MathUtils.clamp(
       v.length(),
       ROCK_RADIUS_MIN,
-      Math.min(ROCK_RADIUS_MAX, 1.249),
+      ROCK_VIEW_REACH_CLAMP,
     );
     v.setLength(final);
     position.setXYZ(i, v.x, v.y, v.z);
@@ -328,19 +307,17 @@ export function buildRockGeometry(input: RockInput): THREE.BufferGeometry {
       col.lerp(baseLight, (heightNorm - 0.62) * 1.45);
     }
     if (rimTint > 0) {
-      col.lerp(baseLight, rimTint * 0.3);
+      col.lerp(baseLight, rimTint * 0.25);
     }
     if (craterTint > 0) {
-      col.lerp(baseDark, craterTint * 0.35);
+      col.lerp(baseDark, craterTint * 0.4);
     }
     colors[i * 3] = col.r;
     colors[i * 3 + 1] = col.g;
     colors[i * 3 + 2] = col.b;
   }
 
-  const seg = input.phone ? SPHERE_SEGMENTS.phone : SPHERE_SEGMENTS.desktop;
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
-  smoothSeamNormals(geometry, seg.width, seg.height);
   return geometry;
 }

@@ -29,11 +29,11 @@ import type { CameraTrack } from "@/lib/scene/track";
 import { useSceneTier } from "@/lib/scene/useSceneTier";
 import { SCENE_COLORS } from "./constants";
 import { sceneLabelShared } from "./SceneLabels";
-import { PULSE_FRAGMENT, PULSE_VERTEX } from "./pulseProfile";
 
 const RING_SEGMENTS = 128;
 /** A ring label shows once its ring is at least this many CSS pixels in radius. */
 const RING_LABEL_MIN_RADIUS_PX = 40;
+const PULSE_COLOR = "#9fc2f2";
 
 const LABEL_BASE =
   "pointer-events-none absolute left-0 top-0 z-[5] hidden whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px]";
@@ -49,6 +49,8 @@ function ringPoints(radius: number): [number, number, number][] {
   }
   return points;
 }
+
+const UNIT_RING = ringPoints(1);
 
 interface Label {
   readonly el: HTMLDivElement;
@@ -187,11 +189,11 @@ const getNoTrack = () => null;
  * The light ruler in the Scene (ticket 06). Each frame it advances the ruler
  * (the track position moves, so the camera, the readout and the slider follow).
  * It draws the rings at 10 and 100 lunar distances (the Moon's own ring is
- * `MoonOrbitRing`), their labels with the Moon's, the soft additive light
- * wavefront at the camera's travel distance while the ruler runs, and by each
- * NEO a label with its light travel time that lights quietly when the camera
- * or the pulse reaches it. Under reduced motion no pulse is drawn and nothing
- * moves on its own; the ring labels and light times are simply shown.
+ * `MoonOrbitRing`), their labels with the Moon's, the thin pulse at the
+ * camera's travel distance while the ruler runs, and by each NEO a label with
+ * its light travel time that lights quietly when the camera or the pulse
+ * reaches it. Under reduced motion no pulse is drawn and nothing moves on its
+ * own; the ring labels and light times are simply shown.
  *
  * Labels are plain DOM elements over the canvas (real text, not canvas text;
  * drei's `Html` raises a React warning in development, as ticket 04 found),
@@ -208,24 +210,22 @@ export function RulerLayer() {
   const gl = useThree((state) => state.gl);
   const track = useSyncExternalStore(subscribeTrack, getTrack, getNoTrack);
   const ringsRef = useRef<THREE.Group>(null);
-  const pulseRef = useRef<THREE.Mesh>(null);
+  const pulseRef = useRef<THREE.LineLoop>(null);
   const labelsRef = useRef<Label[]>([]);
   const projected = useMemo(() => new THREE.Vector3(), []);
 
   const pulseGeometry = useMemo(() => {
-    const geometry = new THREE.PlaneGeometry(2.04, 2.04);
-    geometry.rotateX(-Math.PI / 2);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setFromPoints(UNIT_RING.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
     return geometry;
   }, []);
   const pulseMaterial = useMemo(
     () =>
-      new THREE.ShaderMaterial({
-        vertexShader: PULSE_VERTEX,
-        fragmentShader: PULSE_FRAGMENT,
+      new THREE.LineBasicMaterial({
+        color: PULSE_COLOR,
         transparent: true,
-        blending: THREE.AdditiveBlending,
+        opacity: 0.4,
         depthWrite: false,
-        side: THREE.DoubleSide,
       }),
     [],
   );
@@ -361,7 +361,7 @@ export function RulerLayer() {
         ))}
       </group>
       {!reducedMotion && (
-        <mesh
+        <lineLoop
           ref={pulseRef}
           name="ruler-pulse"
           geometry={pulseGeometry}

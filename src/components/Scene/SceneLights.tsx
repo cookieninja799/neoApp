@@ -2,15 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import * as THREE from "three";
+import type * as THREE from "three";
 import { NEO_VIEW_MOVE_SEC } from "@/lib/scene/neoView";
 import { sceneStore } from "@/lib/scene/sceneState";
 import { easeTrackMove } from "@/lib/scene/track";
 import { useSceneTier } from "@/lib/scene/useSceneTier";
 import {
   OVERVIEW_LIGHT_RIG,
+  applyLightRig,
   blendLightRig,
-  neoViewKeyPosition,
   stepLightBlend,
 } from "./sceneLights";
 
@@ -18,9 +18,8 @@ import {
  * The Scene's four lights (ambient, hemisphere, sun key, cool fill). Away from
  * a NEO view they hold the overview rig; while `neoViewTarget` is set they
  * blend over the move duration (a cut under reduced motion) to hard sunlight
- * with a dark shadow side. When the camera stands on the eclipsed night side
- * of a NEO, the NEO-view key rotates forward to a 3/4 grazing angle so craters
- * and ridges read clearly while keeping a strong day/night split.
+ * from SUN_DIRECTION (matching Earth's day side) with a dark shadow side and a
+ * faint cool fill from behind.
  */
 export function SceneLights() {
   const { reducedMotion } = useSceneTier();
@@ -33,15 +32,10 @@ export function SceneLights() {
   const hemiRef = useRef<THREE.HemisphereLight>(null);
   const keyRef = useRef<THREE.DirectionalLight>(null);
   const fillRef = useRef<THREE.DirectionalLight>(null);
-  const scratch = useRef({
-    forward: new THREE.Vector3(),
-    right: new THREE.Vector3(),
-    up: new THREE.Vector3(),
-  });
 
   const blendRef = useRef(sceneStore.getState().neoViewTarget !== null ? 1 : 0);
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const target = sceneStore.getState().neoViewTarget !== null ? 1 : 0;
     blendRef.current = stepLightBlend(
       blendRef.current,
@@ -50,71 +44,16 @@ export function SceneLights() {
       NEO_VIEW_MOVE_SEC,
       reducedRef.current,
     );
-    const eased = easeTrackMove(blendRef.current);
-    const rig = blendLightRig(eased);
-
-    if (ambientRef.current) {
-      ambientRef.current.intensity = rig.ambient.intensity;
-      ambientRef.current.color.setRGB(
-        rig.ambient.color[0],
-        rig.ambient.color[1],
-        rig.ambient.color[2],
-      );
-    }
-    if (hemiRef.current) {
-      hemiRef.current.intensity = rig.hemisphere.intensity;
-    }
-    if (keyRef.current) {
-      keyRef.current.intensity = rig.key.intensity;
-      keyRef.current.color.setRGB(
-        rig.key.color[0],
-        rig.key.color[1],
-        rig.key.color[2],
-      );
-      if (eased > 0) {
-        const { forward, right, up } = scratch.current;
-        state.camera.getWorldDirection(forward);
-        right.set(1, 0, 0).applyQuaternion(state.camera.quaternion);
-        up.set(0, 1, 0).applyQuaternion(state.camera.quaternion);
-        const targetKey = neoViewKeyPosition(
-          [forward.x, forward.y, forward.z],
-          [right.x, right.y, right.z],
-          [up.x, up.y, up.z],
-        );
-        const kx = rig.key.position[0] + (targetKey[0] - rig.key.position[0]) * eased;
-        const ky = rig.key.position[1] + (targetKey[1] - rig.key.position[1]) * eased;
-        const kz = rig.key.position[2] + (targetKey[2] - rig.key.position[2]) * eased;
-        keyRef.current.position.set(kx, ky, kz);
-        if (fillRef.current) {
-          fillRef.current.position.set(
-            rig.fill.position[0] + (-targetKey[0] - rig.fill.position[0]) * eased,
-            rig.fill.position[1] + (-targetKey[1] - rig.fill.position[1]) * eased,
-            rig.fill.position[2] + (-targetKey[2] - rig.fill.position[2]) * eased,
-          );
-        }
-      } else {
-        keyRef.current.position.set(
-          rig.key.position[0],
-          rig.key.position[1],
-          rig.key.position[2],
-        );
-        if (fillRef.current) {
-          fillRef.current.position.set(
-            rig.fill.position[0],
-            rig.fill.position[1],
-            rig.fill.position[2],
-          );
-        }
-      }
-    }
-    if (fillRef.current) {
-      fillRef.current.intensity = rig.fill.intensity;
-      fillRef.current.color.setRGB(
-        rig.fill.color[0],
-        rig.fill.color[1],
-        rig.fill.color[2],
-      );
-    }
+    const rig = blendLightRig(easeTrackMove(blendRef.current));
+    applyLightRig(
+      {
+        ambient: ambientRef.current,
+        hemisphere: hemiRef.current,
+        key: keyRef.current,
+        fill: fillRef.current,
+      },
+      rig,
+    );
   });
 
   return (
