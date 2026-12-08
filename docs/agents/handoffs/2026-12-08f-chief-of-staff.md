@@ -98,3 +98,30 @@ Interventions: staffing 1 · guidance 0 · product 0 · reserved 0 · counted ye
 - The user could not clear and exit: a subagent of the twenty-fifth session reported into the cleared session, and this session's own background tasks held `/exit`. Counted as staffing.
 
 NEEDS chief-of-staff 2026-12-08f: wait for `gt02` round 3 and `gt03` round 4, then two Sonnet re-reviews each; file the tickets above; ask the user about the scratch copy.
+
+## Second update, twenty-sixth session (2026-12-08, `date` read 18:43:57 EST when the coordinator was prompted)
+
+The line above is overtaken: the user did not clear, and handed the work to a coordinator.
+
+- **The user's words**, in order: "start a coodinator task or something on the main pc to take over for you or somethign yes on the sratchpad"; then, with a Sonnet coordinator about two minutes old: "no coodinator need to be smart opus and up"; and "remember this choice retro and handoff so i can fr run clear and handoff then give me a thumbs up". Written as a grant, with the chief of staff's reading, in [../permissions.md](../permissions.md) and in [../wiki/user-working-style.md](../wiki/user-working-style.md).
+- **Running on the main PC (`wM`):**
+
+  | Agent | Pane | Work |
+  |---|---|---|
+  | `pc-coord4` | `wM:pQ`, tab `wM:t8` "Coordinator 4 (opus, supervised)" | Claude Opus, hand-started (`herdr tab create`, `herdr agent start … -- --model opus`, a prompt), since `./wf dispatch` has no coordinator role. Prompted and `working` at 18:43 EST. Brief: [briefs-2026-12-08/coordinate-pc.md](briefs-2026-12-08/coordinate-pc.md). State file: `briefs-2026-12-08/pc-coord4-report.md`, pushed at every change of state. |
+  | `gt02` | `wM:p8` | fix round 3 |
+  | `gt03` | `wM:p9` | fix round 4; at about 18:43 EST the first coordinator read it as on its final runtime run |
+
+- **What the coordinator does:** takes 02 and 03 to ready to land (re-reviews on Sonnet, fix rounds to the same Opus builder, at most to a fifth round), files the leftover tickets when it has room, and stops. It does **not** land: its rung is `supervised`, and the user's word was about the model, not the rung. It hands over at about 100k tokens with a done line; nothing restarts it.
+- **The Sonnet coordinator** (pane `wM:pP`, started 18:42 EST, closed about two minutes later on the user's word) pushed one commit, `c2c4c9c`, the first version of the report file, and started two `waitdone.py` background waits on the main PC that may still be running. They only wait.
+- **The scratch copy is still there.** On the user's "yes on the sratchpad" this session ran `rm -rf /tmp/claude-1000/s/172344420278/scratchpad/copy` over ssh and the auto-mode check refused it ("Undermining Oversight"). `ls -la` at about 18:41 EST showed that the `.env.local` inside is a symlink to `~/projects/neoApp/.env.local`, not a copy of the key; `node_modules` and `.next` in it are real folders. The user's to run, or to allow: `! ssh pc "rm -rf /tmp/claude-1000/s/172344420278/scratchpad/copy"`.
+- **Retro:** `wiki/retro-2026-12-08-twentysixth-cos-session.md`, by a Sonnet subagent that this session waited for before its done line.
+
+**Next chief of staff:** read `pc-coord4`'s report file first (`./wf pull`). For each ticket it calls ready to land: land it (the standing grant, not a one-way door), do the records and the cleanup, then the 02-with-03 check. When both have landed, tell the user it is worth a look and bring the dev server up (the user's words in the first section). If `pc-coord4` stopped at its context with work left, start its successor on Opus from its hand-over.
+
+Interventions: staffing 2 · guidance 0 · product 0 · reserved 0 · counted yes
+
+- About 18:39 EST: the user could not clear and exit (the earlier line).
+- About 18:43 EST: "no coodinator need to be smart opus and up": the model of the coordinator was the chief of staff's to pick and it picked Sonnet from precedent. Written down in `permissions.md`, so the next call of that kind is ours.
+
+DONE chief-of-staff 2026-12-08f: `pc-coord4` (Opus) carries guided-tour 02 and 03 to ready to land on the main PC; the next session lands them from its report.
