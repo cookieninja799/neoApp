@@ -61,3 +61,12 @@ Checked against `docs/VISION.md` on 2026-12-08. None of it goes against a princi
 - Principle 7: a typing animation needs a reduced-motion form (the whole line shown at once); the guided-tour tickets already require one for each beat.
 - One reading worth saying: "a modern riced out zsh shell" is a mood, and a terminal look can slide into a dashboard, which the user rejected on 2026-12-07 ([hud-at-the-right-moment-2026-12-07](hud-at-the-right-moment-2026-12-07.md)). The spec should settle how much of the widget style is used and where.
 - A kids-and-laymen audience ([project-background](project-background.md)) and a monospace, glyph-heavy style may pull apart; not asked.
+
+## Later the same day (2026-12-08, 11:11 EST by omarchy's clock)
+
+The chief of staff asked: "2. Art direction before guided-tour 02 and 03, with one throwaway prototype (still open from before): yes or no? I recommend yes." The user, in one answer that also covered the Gemini tooling ticket:
+
+> "yes to both as for the note on the termnial line animations its meant for in the moment situations working like close captions the rest of the ui and stuff doesn't need to adopt it if it makes it feel like a dashboard but i doubt it if we use it right and in the right time"
+
+- Superseded 2026-12-08: the "after tour" order for the art-direction spec ([awwwards-audit-2026-12-08](awwwards-audit-2026-12-08.md), and "whether these words move it earlier was not asked" above, both left as written). The user's yes puts the art-direction work before guided-tour 02 and 03, with one throwaway prototype. Reading (the chief of staff's): guided-tour 01 has landed; 04 and 05 stay blocked by 02 and 03 as before, so they wait for the art direction too; connected-system 25 and guided-tour 07 are reshaped by it.
+- The clarification on the typing animation, the chief of staff's reading and not the user's words: typed lines are for in-the-moment narration, working like closed captions (the tour's steps, and the like). The rest of the UI need not adopt the terminal animation, and should not where it would make the app feel like a dashboard; the user doubts it would "if we use it right and in the right time". This narrows [guided-tour 07](../../plans/guided-tour/issues/07-typing-animation-for-the-tours-text.md) to captions and narration, and answers the dashboard worry in the Vision section above in part.
