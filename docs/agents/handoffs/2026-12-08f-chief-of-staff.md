@@ -80,3 +80,21 @@ A short session after a `/clear`: the user asked whether it was safe to close th
 - `gt03` was still working on fix round 4 at about 18:30 EST. No wait is set on it.
 
 NEEDS chief-of-staff 2026-12-08f: check whether fix round 3 reached `gt02` and send it if not; then the to-dos above from 2 on.
+
+## Update, twenty-sixth session (2026-12-08; `date` read 18:38:30 EST at its start, and it ran a few minutes)
+
+A short session: the user started it with `/chief-of-staff`, then asked to clear and exit. A subagent's report had kept waking the session after `/clear`, and `/exit` said background tasks were still running.
+
+- **Fix round 3 reached `gt02`.** The twenty-fifth session's subagent reported: dispatch status `prompted`, pane `wM:p8`, brief `~/projects/neoApp/.git/briefs/fix-gt02-3.md` on the main PC, 10 items, 2 blocking (three.js in the first page load; "Closest today" 118 to 226 px from its marker at compressed and touch sizes while `data-placement` says `beside`). `herdr agent list` at about 18:38 EST showed `gt02` and `gt03` both `working`.
+- **Closed** the two finished reviewer panes `wM:pM` and `wM:pN` (their reports are in the transcripts).
+- **No wait is set** on `gt02` or `gt03`: both waits and a ticket-filing subagent were stopped at the user's word so the session could end. The subagent had written nothing (`git status` clean).
+- **Not done:** to-do 4's tickets, plus four new ones from re-review 3 of 02: the canvas publishing its camera pose to the Scene store (the standards reviewer's ask; the builder was told not to do it in round 3); a first-load bundle-size budget check in `./wf check` (workflow tooling); the caption switching between beside and bottom edge on a drag at the end of the beat, and over its own marker on a vertical drag on the far day (a note in round 3, not an item); "+1 nearby" at 1024×768.
+- **Not done, and the user's to say:** the scratch copy at `/tmp/claude-1000/s/172344420278/scratchpad/copy` on the main PC (a copy of `.env.local`) is still there. The reviewer was refused its removal, so this session did not delete it in its place. Ask the user for a yes, then delete it.
+- The subagent's notes: `guided-tour-02` is 9 commits behind `origin/master` and needs `./wf pull` before landing. The compressed-distance caption defect was in 02 from the start and missed by the earlier reviews.
+- Lesson: a subagent of the session reports into whatever the session is by then, also after `/clear`, and its tasks block `/exit`. Work that may outlast the session goes in a Herdr pane (the role card says so already); the round-3 sender should have been one.
+
+Interventions: staffing 1 · guidance 0 · product 0 · reserved 0 · counted yes
+
+- The user could not clear and exit: a subagent of the twenty-fifth session reported into the cleared session, and this session's own background tasks held `/exit`. Counted as staffing.
+
+NEEDS chief-of-staff 2026-12-08f: wait for `gt02` round 3 and `gt03` round 4, then two Sonnet re-reviews each; file the tickets above; ask the user about the scratch copy.
