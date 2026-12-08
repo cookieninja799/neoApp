@@ -30,6 +30,8 @@ Built blockers-first. The build order and which tickets can run at once are unde
 | 18 | [Dispatch sees which provider carries the load, and refuses to pile more on the heaviest](issues/18-provider-balance.md) | - | done |
 | 19 | [Pause a row until a date, and review a build from the same provider while the others are paused](issues/19-pause-a-row-and-same-provider-review.md) | - | done (2026-12-08, landed on `master` as `721a0b7`) |
 | 20 | [`./wf selftest` is red on the main PC on `master` itself](issues/20-selftest-red-on-the-main-pc.md) | - | needs-triage |
+| 21 | [`./wf check` fails when the first-load bundle grows past a budget](issues/21-first-load-bundle-size-budget-in-check.md) | - | needs-triage |
+| 22 | [`allowedDevOrigins` in `next.config.mjs`, so the dev server can be opened from another machine by address](issues/22-allowed-dev-origins-for-the-dev-server.md) | - | needs-info |
 
 ## Problem Statement
 

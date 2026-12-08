@@ -37,4 +37,5 @@ Files you own (if it is built): the files named per item above, only after the t
 ## Comments
 
 - 2026-12-08 (filed by an agent for the chief of staff, after guided-tour 01 landed): from the two fourth reviews' Left rows, checked against `master` at `b8743ff` only by grepping the guided-tour and connected-system tickets: no ticket names items 1 (beat 5), 2, 3 or 5; tickets 02 (captions in the live region), 03 and 05 (the compressed label, the caption words) touch items 1, 4 and 5 in part. Nothing was run.
+- 2026-12-08 (added by an agent for the twenty-seventh chief-of-staff session, from handoff e to-do 4, 02's standards review): item 6, duplicated code left because 03 owned the files: `readDrawnCompressed` and its threshold are copied between `TourCaptions.tsx` and `TourHud.tsx` (the only definition grep finds now is in `TourHud.tsx:251`, so check whether it was already folded), and `NasaTag` copies the badge in `TrackReadout.tsx`. Fold each into one, after 03 lands. Not run.
 - Status is `needs-triage`: filed by an agent, not yet read by the user.

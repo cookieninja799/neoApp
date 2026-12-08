@@ -19,7 +19,13 @@ None yet.
 
 ## To file
 
-Being filed by a Sonnet subagent of this session (to-do 4 of the 2026-12-08f handoff and the twenty-sixth session's "Not done" list).
+Filed by a Sonnet subagent of this session (to-do 4 of the 2026-12-08f handoff and the twenty-sixth session's "Not done" list), all `needs-triage` unless said; `./wf check:plans`: "Plans OK".
+
+- guided-tour 08 (wrong NEO on a far-day tap, no phone way to a covered NEO, hover vs click), 09 (closest NEO below the frame, far day, compressed, 1280), 10 (focus left on nothing after Esc, self-end, "Back to Earth"), 11 (caption on the bottom edge at 800×600 at first, caption switching on a drag, caption over its marker), 12 (phone distance line counting km in the first second), 13 (canvas publishes its camera pose to the Scene store), 14 ("+1 nearby" at 1024×768; thin: triage reads the re-review 3 reports of 02).
+- On guided-tour 06, item 6 in its Comments: the copied `readDrawnCompressed` and `NasaTag` (06 already covered it).
+- workflow-tooling 21: a first-load bundle-size budget in `./wf check`.
+- workflow-tooling 22: `allowedDevOrigins`, `needs-info`, with an `Open question (user):` line (the subagent wrote a recommended answer beside it: keep the ssh forward, add no config).
+- 09 and 12 name no source review; their Comments say so.
 
 ## Friction
 

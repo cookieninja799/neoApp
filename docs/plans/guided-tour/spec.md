@@ -30,6 +30,13 @@ Cut 2026-12-07 by a researcher for the chief of staff, after the user's 21:18 an
 | 05 | [Beat 4: beside the closest rock, with Earth and the Moon in its sky](issues/05-beat-4-beside-a-rock.md) | 01, 03, connected-system 17 | ready-for-agent |
 | 06 | [Ticket 01's small leftovers: silent beats, a flight Next cannot land, nits and cut-off labels](issues/06-ticket-01-leftovers.md) | - | needs-triage |
 | 07 | [The tour's text types itself, so each step says what is going on](issues/07-typing-animation-for-the-tours-text.md) | 02, 04, 05 | needs-triage |
+| 08 | [On the far day a tap can open the wrong NEO, and a phone cannot reach a covered one](issues/08-tap-on-the-far-day-opens-the-wrong-neo.md) | 03 | needs-triage |
+| 09 | [Far day, compressed, 1280 px: the closest NEO is below the frame at "All of today's NEOs"](issues/09-closest-neo-below-the-frame-on-the-far-day.md) | 02, 03 | needs-triage |
+| 10 | [Focus is left on nothing when the tour ends, and after "Back to Earth"](issues/10-focus-is-left-on-nothing-when-the-tour-ends.md) | 02, 03 | needs-triage |
+| 11 | [Captions that start on the bottom edge, switch place on a drag, or sit over a marker](issues/11-caption-places-that-jump-or-start-wrong.md) | 02 | needs-triage |
+| 12 | [On a phone the distance line counts kilometers in the first second under "Distances compressed"](issues/12-phone-distance-line-counts-km-under-compressed.md) | 02 | needs-triage |
+| 13 | [The canvas publishes its camera pose to the Scene store](issues/13-canvas-publishes-its-camera-pose-to-the-scene-store.md) | 02 | needs-triage |
+| 14 | ["+1 nearby" at 1024 by 768](issues/14-plus-one-nearby-at-1024-by-768.md) | 02 | needs-triage |
 
 ## Problem Statement
 
