@@ -15,25 +15,28 @@ export const ROCK_RADIUS_MAX = 1.3;
 
 /** Crater rim extends this many crater radii from the center. */
 export const CRATER_RIM_OUTER_RATIO = 1.25;
-/** Raised rim height as a fraction of crater depth. */
-const CRATER_RIM_HEIGHT_RATIO = 0.3;
+/** Raised rim height as a fraction of crater depth (tall enough to catch grazing light). */
+const CRATER_RIM_HEIGHT_RATIO = 0.45;
+/** Bowl wall steepness exponent (> 2 gives a flatter floor and steeper, light-catching walls). */
+const CRATER_BOWL_EXPONENT = 2.6;
 
-// Indexed SphereGeometry segments per tier. Phones get 4x fewer faces while keeping craters sharp.
+// Indexed SphereGeometry segments per tier. High enough to resolve crisp crater rims;
+// phones get 4x fewer faces while keeping rims readable.
 const SPHERE_SEGMENTS = {
-  desktop: { width: 96, height: 72 },
-  phone: { width: 48, height: 36 },
+  desktop: { width: 128, height: 96 },
+  phone: { width: 64, height: 48 },
 } as const;
 
 // Multi-octave rocky ridge amplitudes (prototype C's recipe; hazardous slightly craggier).
-const BROAD_AMP = { standard: 0.15, hazardous: 0.19 } as const;
-const MEDIUM_AMP = 0.042;
-const FINE_AMP = 0.018;
+const BROAD_AMP = { standard: 0.14, hazardous: 0.16 } as const;
+const MEDIUM_AMP = 0.04;
+const FINE_AMP = 0.016;
 const MICRO_AMP = 0.008;
 
 // Crater count and size ranges. Potentially hazardous rocks have fewer, larger, deeper craters.
 const CRATER_CONFIG = {
-  standard: { count: 14, minRadius: 0.12, radiusSpan: 0.14, minDepth: 0.055, depthSpan: 0.075 },
-  hazardous: { count: 11, minRadius: 0.17, radiusSpan: 0.11, minDepth: 0.105, depthSpan: 0.065 },
+  standard: { count: 22, minRadius: 0.11, radiusSpan: 0.06, minDepth: 0.06, depthSpan: 0.04 },
+  hazardous: { count: 18, minRadius: 0.165, radiusSpan: 0.08, minDepth: 0.11, depthSpan: 0.05 },
 } as const;
 
 // Height-based vertex color palettes (prototype C): cool stone vs warmer ochre-stone.
@@ -89,7 +92,7 @@ export function craterProfile(
   const t = safeAngle / radius;
   if (t < 1) {
     return {
-      displacement: -(1 - t * t) * depth,
+      displacement: -(1 - Math.pow(t, CRATER_BOWL_EXPONENT)) * depth,
       floorFactor: 1 - t,
     };
   }
@@ -101,8 +104,10 @@ export function craterProfile(
 }
 
 /**
- * Deterministic seeded craters on the unit sphere for a NEO. Potentially
- * hazardous rocks get fewer, larger, deeper craters as their calm shape trait.
+ * Deterministic seeded craters evenly distributed across the unit sphere via a
+ * seeded rotated & jittered Fibonacci lattice, so every hemisphere holds several
+ * well-spaced craters without clumping. Potentially hazardous rocks get fewer,
+ * larger, deeper craters as their calm shape trait.
  */
 export function generateCraters(
   shapeSeed: number,
@@ -113,13 +118,33 @@ export function generateCraters(
     : CRATER_CONFIG.standard;
   // Separate deterministic stream from the ridge phases so crater specs are pure and reusable.
   const next = createSeededPrng((shapeSeed ^ 0x9e3779b9) >>> 0);
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  // Random seeded orientation so every NEO has its own unique crater layout.
+  const rotY = next() * Math.PI * 2;
+  const rotX = (next() - 0.5) * Math.PI;
+  const cosY = Math.cos(rotY);
+  const sinY = Math.sin(rotY);
+  const cosX = Math.cos(rotX);
+  const sinX = Math.sin(rotX);
+
   const craters: CraterSpec[] = [];
   for (let c = 0; c < cfg.count; c++) {
-    const u = next() * 2 - 1;
-    const theta = next() * Math.PI * 2;
+    const baseY = 1 - ((c + 0.5) / cfg.count) * 2;
+    const u = THREE.MathUtils.clamp(baseY + (next() - 0.5) * (0.6 / cfg.count), -0.98, 0.98);
+    const theta = c * goldenAngle + (next() - 0.5) * 0.35;
     const r = Math.sqrt(Math.max(0, 1 - u * u));
+    const lx = r * Math.cos(theta);
+    const ly = u;
+    const lz = r * Math.sin(theta);
+
+    // Apply seeded X then Y rotation.
+    const y1 = ly * cosX - lz * sinX;
+    const z1 = ly * sinX + lz * cosX;
+    const x2 = lx * cosY + z1 * sinY;
+    const z2 = -lx * sinY + z1 * cosY;
+
     craters.push({
-      dir: { x: r * Math.cos(theta), y: u, z: r * Math.sin(theta) },
+      dir: { x: x2, y: y1, z: z2 },
       radius: cfg.minRadius + next() * cfg.radiusSpan,
       depth: cfg.minDepth + next() * cfg.depthSpan,
     });
@@ -301,10 +326,10 @@ export function buildRockGeometry(input: RockInput): THREE.BufferGeometry {
       col.lerp(baseLight, (heightNorm - 0.62) * 1.45);
     }
     if (rimTint > 0) {
-      col.lerp(baseLight, rimTint * 0.45);
+      col.lerp(baseLight, rimTint * 0.3);
     }
     if (craterTint > 0) {
-      col.lerp(baseDark, craterTint * 0.65);
+      col.lerp(baseDark, craterTint * 0.35);
     }
     colors[i * 3] = col.r;
     colors[i * 3 + 1] = col.g;

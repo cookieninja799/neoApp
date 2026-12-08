@@ -149,15 +149,25 @@ async function measureRockLuminance(page, neoId, pngPath) {
           sumB += b;
         }
       }
-      if (lums.length === 0) return { pixels: 0, medianLum: 0, p90Lum: 0, warmth: 0 };
+      if (lums.length === 0) return { pixels: 0, medianLum: 0, p90Lum: 0, warmth: 0, cropB64: null };
       lums.sort((a, b) => a - b);
       const median = lums[Math.floor(lums.length / 2)];
       const p90 = lums[Math.floor(lums.length * 0.9)];
+      const pad = 24;
+      const cx0 = Math.max(0, x0 - pad);
+      const cy0 = Math.max(0, y0 - pad);
+      const cw = Math.min(img.width - cx0, w + pad * 2);
+      const ch = Math.min(img.height - cy0, h + pad * 2);
+      const crop = document.createElement('canvas');
+      crop.width = cw;
+      crop.height = ch;
+      crop.getContext('2d').drawImage(img, cx0, cy0, cw, ch, 0, 0, cw, ch);
       return {
         pixels: lums.length,
         medianLum: Number(median.toFixed(1)),
         p90Lum: Number(p90.toFixed(1)),
         warmth: Number(((sumR - sumB) / lums.length).toFixed(1)),
+        cropB64: crop.toDataURL('image/png').replace(/^data:image\/png;base64,/, ''),
       };
     },
     { dataUrl: 'data:image/png;base64,' + b64, rect: box },
@@ -185,13 +195,17 @@ const scenarios = {
         await page.waitForTimeout(3800);
         const nearPath = `${OUT}/${vw}-${fixture}-nearest.png`;
         await page.screenshot({ path: nearPath });
+        const nearLum = await measureRockLuminance(page, FIRST[fixture], nearPath);
+        if (nearLum?.cropB64) {
+          delete nearLum.cropB64;
+        }
         log(
           vw,
           fixture,
           'nearest:',
           JSON.stringify({
             lights: await readLights(page),
-            lum: await measureRockLuminance(page, FIRST[fixture], nearPath),
+            lum: nearLum,
           }),
         );
 
@@ -202,12 +216,17 @@ const scenarios = {
         await page.waitForTimeout(3800);
         const hazPath = `${OUT}/${vw}-${fixture}-hazardous.png`;
         await page.screenshot({ path: hazPath });
+        const hazLum = await measureRockLuminance(page, HAZ[fixture], hazPath);
+        if (hazLum?.cropB64) {
+          fs.writeFileSync(`/tmp/cs17-crop-${vw}-${fixture}-hazardous.png`, Buffer.from(hazLum.cropB64, 'base64'));
+          delete hazLum.cropB64;
+        }
         log(
           vw,
           fixture,
           'hazardous:',
           JSON.stringify({
-            lum: await measureRockLuminance(page, HAZ[fixture], hazPath),
+            lum: hazLum,
             errors,
           }),
         );
