@@ -11,7 +11,11 @@ Coordinator (Claude Opus 5.5, `supervised`), pane `wM:pQ` (tab `wM:t8`), started
 
 ## Waits on the user
 
-- The scratch copy at `/tmp/claude-1000/s/172344420278/scratchpad/copy` (holds a copy of `.env.local`): not touched, as the brief says. Carried from the twenty-sixth session; not re-checked.
+- Nothing open. The scratch copy at `/tmp/claude-1000/s/172344420278/scratchpad/copy` is gone (checked with `ls` at 18:51 EST; `31ee9ad` says it was deleted).
+
+## Where the briefs are
+
+The chief of staff (omarchy), about 18:50 EST: writes into `.git/briefs/` stopped this session on an approval prompt the user could not answer, so every brief from here on is in this session's scratchpad on the main PC, `/tmp/claude-1000/s/943371707695/scratchpad/briefs/`, and nothing more is written under `.git/` tonight. The earlier briefs (`fix-gt02-3.md`, `fix-gt03-4.md` and before) stay in `~/projects/neoApp/.git/briefs/`. Three drafts written there before the message (`rereview4-gt02-spec.md`, `rereview4-gt02-standards.md`, `rereview4-gt03-spec.md`) were copied to the scratchpad; the scratchpad copies are the ones used.
 
 ## Decided without the user
 
@@ -31,7 +35,7 @@ Filed by a Sonnet subagent of this session (to-do 4 of the 2026-12-08f handoff a
 
 - 18:42 EST (the Sonnet pc-coord4): four commands joined with `&&` were refused by the hook: "One command per call. Split this into separate calls".
 - 18:44 EST: the same refusal for two commands joined with `&&` (this session's first call).
-- About 18:55 EST: a Write of `.git/briefs/rereview4-gt03-standards.md` failed: "The server-side auto mode classifier gave no verdict (it skipped this action) ... This is a hard failure, not a transient one". The three sibling briefs (`rereview4-gt02-spec.md`, `rereview4-gt02-standards.md`, `rereview4-gt03-spec.md`) were written in the same minute without trouble. To be written with the commit filled in, once `gt03` reports.
+- About 18:55 EST: a Write of `.git/briefs/rereview4-gt03-standards.md` failed: "The server-side auto mode classifier gave no verdict (it skipped this action) ... This is a hard failure, not a transient one". The three sibling briefs (`rereview4-gt02-spec.md`, `rereview4-gt02-standards.md`, `rereview4-gt03-spec.md`) were written in the same minute without trouble. Written to the scratchpad instead (see "Where the briefs are").
 
 ## Models that ran
 
