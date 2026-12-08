@@ -55,4 +55,13 @@ Interventions: staffing 1 · guidance 0 · product 3 · reserved 0 · counted ye
 
 Finish line at the start of this session: clean streak 0 of 5; regression count 7 sessions. This session makes it 8. Class: an approval card handed to the user. The start-of-session count was not told to the user in this session's first reply.
 
+**Update, 19:35 EST by `date`:**
+
+- The retro is on `master`: [wiki/retro-2026-12-07-thirteenth-cos-session.md](../wiki/retro-2026-12-07-thirteenth-cos-session.md) (`f947aff`). It names this session's transcript as `911c3d8b-15d0-48bd-9c75-21b6be978d07.jsonl`.
+- Its count differs from the line above: staffing 3 (it also counts the start of `pc-coord3` and the pause of 17), product 3. The higher count stands: staffing 3.
+- It found times written ahead of the clock in five places. This handoff's "Written at 19:36" was written at 19:32; the checklist's "as of 19:30" was written at 19:18 (since reworded).
+- The user's "navigate by clicking objects" message (19:31 by the transcript, "about 19:33" above) was relayed to `proto-hud` and is in the wiki page.
+- The user had not answered "Any staffing or token calls I missed?" when this was written.
+- 15 had not landed (`master` at `f947aff`, docs only since `1763ce8`).
+
 DONE chief-of-staff 2026-12-07: 15 ready and approved to land (waiting on an approval card), 16 in a fix round, 17 paused, the audit and the HUD prototype running on the main PC.
