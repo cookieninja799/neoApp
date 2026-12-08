@@ -1,0 +1,15 @@
+INFO [view-from-here desktop far beat 1] panel opened from Today's NEOs list at intro
+PASS [view-from-here desktop far beat 1] 3 s later nothing has moved: track position, camera distance and view target unchanged | u 1 -> 1; dist 22443.18 -> 22443.18; view null -> null
+FAIL [view-from-here desktop far beat 1] the tour ends and the visitor keeps the view they asked for (camera at the rock, nothing eased to Today) | held=held phase=ended view=null (asked fx-far-1) target |0| u=1 todayU=1 dist=22443.18
+INFO [view-from-here desktop far beat 1] shot gt01-desktop-far-view-from-here-beat1.png
+INFO [view-from-here desktop far beat 2] panel opened from Today's NEOs list at pullback
+PASS [view-from-here desktop far beat 2] 3 s later nothing has moved: track position, camera distance and view target unchanged | u 1 -> 1; dist 22443.18 -> 22443.18; view null -> null
+FAIL [view-from-here desktop far beat 2] the tour ends and the visitor keeps the view they asked for (camera at the rock, nothing eased to Today) | held=held phase=ended view=null (asked fx-far-1) target |0| u=1 todayU=1 dist=22443.18
+INFO [view-from-here desktop far beat 2] shot gt01-desktop-far-view-from-here-beat2.png
+INFO [view-from-here desktop far beat 3] panel opened from a marker by Tab and Enter at light
+PASS [view-from-here desktop far beat 3] 3 s later nothing has moved: track position, camera distance and view target unchanged | u 1 -> 1; dist 22443.18 -> 22443.18; view null -> null
+FAIL [view-from-here desktop far beat 3] the tour ends and the visitor keeps the view they asked for (camera at the rock, nothing eased to Today) | held=held phase=ended view=null (asked fx-far-1) target |0| u=1 todayU=1 dist=22443.18
+INFO [view-from-here desktop far beat 3] shot gt01-desktop-far-view-from-here-beat3.png
+INFO [view] took 88 s
+INFO [all] took 88 s; page errors: none
+TOTAL 3 passed, 3 failed (label break-view-keep)

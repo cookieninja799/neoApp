@@ -1,0 +1,8 @@
+INFO [hold desktop far] pill seen 7921 ms into beat 2: neo-label-fx-far-3
+FAIL [hold desktop far] clicked while playing: the panel opens and the beat holds (camera still) | before=playing pill=neo-label-fx-far-3 panel=false phase=playing dist 11805.245 -> 19385.494 (1.5 s)
+INFO [hold desktop far] shot gt01-desktop-far-beat2-held.png
+FAIL [hold desktop far] closing the panel resumes the pull-back where it was | phase=ended dist 22443.18 -> 22443.18
+FAIL [hold desktop far] then beat 2 finishes at Today | beat=ended u=1 todayU=1
+INFO [hold] took 53 s
+INFO [all] took 53 s; page errors: none
+TOTAL 0 passed, 3 failed (label break-hold-none)

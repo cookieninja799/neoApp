@@ -1,0 +1,15 @@
+PASS [keyboard desktop far] Tab: the title card row first (its card and the Today's NEOs list button, as on master), then Skip, then Next; Tab never steps | title-card:Today's NEOs list > tour-skip > tour-next > tour-beat1-scroll > More about NEOs > Earthdrawn(fixture far 1
+PASS [keyboard desktop far] the polite live region holds beat 1's heading and description, once | "What are NEOs? A NEO, or near-Earth object, is an asteroid or comet whose orbit brings it ..."
+PASS [keyboard desktop far] the names are a real list, not buttons | {"li":4,"buttons":0}
+PASS [keyboard desktop far] Skip and Next have 44 px tap areas | [["tour-skip",64,44],["tour-next",185,44]]
+NOT-APPLICABLE [marker desktop far beat 1] no NEO is on screen at this beat (0 projected inside the viewport), so no marker is in the tab order; a panel opens from Today's NEOs list (section view)
+PASS [marker desktop far beat 2] the focused marker shows its whole pill inside the viewport (focus never sits on nothing) | neo-label-fx-far-1 {"w":259.15625,"h":22.5,"x":634.740234375,"y":482.16748046875}
+PASS [marker desktop far beat 2] Enter on it opens its panel and holds the tour; Esc closes it and the tour goes on | panel=true phase held -> waiting beat=pullback
+FAIL [marker desktop far beat 3] the focused marker shows its whole pill inside the viewport (focus never sits on nothing) | neo-label-fx-far-1 {"w":18,"h":6,"x":-1,"y":-1}
+INFO [marker desktop far beat 3] shot gt01-desktop-far-beat3-marker-focused.png
+PASS [marker desktop far beat 3] Enter on it opens its panel and holds the tour; Esc closes it and the tour goes on | panel=true phase held -> waiting beat=light
+FAIL [marker desktop far beat 4] the focused marker shows its whole pill inside the viewport (focus never sits on nothing) | neo-label-fx-far-1 {"w":18,"h":6,"x":-1,"y":-1}
+PASS [marker desktop far beat 4] Enter on it opens its panel and holds the tour; Esc closes it and the tour goes on | panel=true phase held -> waiting beat=rock
+INFO [keyboard] took 86 s
+INFO [all] took 86 s; page errors: none
+TOTAL 8 passed, 2 failed (label break-marker-hidden)

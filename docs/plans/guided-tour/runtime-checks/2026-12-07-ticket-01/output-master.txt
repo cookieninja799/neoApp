@@ -1,0 +1,8 @@
+INFO [master phone leave a NEO view] after ]: orbit target |6310.66| (non-zero: in a NEO view); shot master-phone-in-neo-view.png
+INFO [master phone leave a NEO view] shot master-phone-leave-neo-view-t300.png
+INFO [master phone leave a NEO view] shot master-phone-leave-neo-view-t1000.png
+INFO [master phone leave a NEO view] shot master-phone-leave-neo-view-t2000.png
+INFO [master phone leave a NEO view] shot master-phone-leave-neo-view-t4000.png
+INFO [master-leave] took 19 s
+INFO [all] took 19 s; page errors: none
+TOTAL 0 passed, 0 failed (label master)

@@ -1,0 +1,14 @@
+FAIL [skip-layout desktop far beat 3] Skip from beat 3: distanceMode moves 1 -> 0 with no one-frame jump | largest frame change 1 over 583 ms at sample 2 of 8
+PASS [skip-layout desktop far beat 3] the Distances control mounts only once the layout has reached its value | first frame with the control: 2 (mode 0)
+PASS [skip-layout desktop far beat 3] beat 3 on the far desktop day was drawn compressed before Skip | mode=1
+INFO [skip-layout desktop far beat 3] shot gt01-desktop-far-skip-from-beat3.png
+PASS [skip-layout phone far beat 1] Skip from beat 1: distanceMode moves 0 -> 1 with no one-frame jump | largest frame change 0.074 over 67 ms at sample 4 of 224
+PASS [skip-layout phone far beat 1] the Distances control mounts only once the layout has reached its value | first frame with the control: 42 (mode 1)
+INFO [skip-layout phone far beat 1] shot gt01-phone-far-skip-from-beat1.png
+PASS [skip-layout phone far beat 4] Skip from beat 4: distanceMode moves 0 -> 1 with no one-frame jump | largest frame change 0.056 over 50 ms at sample 58 of 210
+PASS [skip-layout phone far beat 4] the Distances control mounts only once the layout has reached its value | first frame with the control: 84 (mode 1)
+PASS [skip-layout phone far beat 4] leaving beat 4's view: compression waits for the leave move (about 1.4 s) | first compressed frame at 1533 ms after Skip
+INFO [skip-layout phone far beat 4] shots during the leave: gt01-phone-far-skip-from-beat4-t300.png, gt01-phone-far-skip-from-beat4-t1000.png, gt01-phone-far-skip-from-beat4-t2000.png; end gt01-phone-far-skip-from-beat4-end.png
+INFO [skip-layout] took 55 s
+INFO [all] took 55 s; page errors: none
+TOTAL 7 passed, 1 failed (label break-end-mode-skip)

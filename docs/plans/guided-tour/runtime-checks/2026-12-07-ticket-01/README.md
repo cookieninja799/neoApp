@@ -1,81 +1,259 @@
-# Runtime check — guided-tour 01 (fix round 2)
+# Runtime check: guided tour 01 (takeover, 2026-12-08)
 
-- **Commit checked:** `d2d8631` (branch `guided-tour-01`, rebased onto `origin/master` `373e84a`, including connected-system 17's new rocks and lighting from `668ea4f`)
-- **Date:** 2026-12-08
-- **Browser:** Headless Chromium (Playwright) with SwiftShader WebGL against `npx next dev --webpack -p 3041`
-- **Script:** [`check.mjs`](./check.mjs)
-- **Raw output:** [`output.txt`](./output.txt) (**43/44 passed**; line 28 is documented honestly below)
-- **Settle rule:** Every end/settled screenshot waited until camera distance (`< 0.2%` delta) and `orbit.target` (`< 0.1` ER delta) remained stable for at least 1.0 s (5 × 200 ms polls), and every Today landing additionally required `orbit.target.length() < 5` and `[data-testid="readout-stretch"] === "All of today's NEOs"`.
+Redone from nothing by builder `gt01-opus`. The earlier builder's README, `output.txt`, shots and
+script were not trusted and are gone; nothing here comes from them.
 
-## Side-by-side comparison with prototype A and `master`
+- **Code under check:** `96e356c` on `guided-tour-01` (the evidence commit adds only this folder
+  and the ticket).
+- **Server:** `npx next dev --webpack -p 3041` in this worktree. `npm run build` (Turbopack)
+  fails here only because `node_modules` is a symlink outside the worktree;
+  `npx next build --webpack` passes.
+- **Browser:** Playwright Chromium, headless, SwiftShader WebGL. Frames here are slow: often
+  0.3 to 0.9 s on desktop and 17 to 100 ms on the phone size.
+- **Script:** `check.mjs`. `node check.mjs` runs every section; `--only=<sections>`, `--label=`,
+  `--break=` and `--quiet` are explained at its top.
+- **Result:** `output.txt`: **249 passed, 0 failed**, one NOT-APPLICABLE (below), no page errors.
+  The run took 1,423 s.
 
-1. **Beat 1 opening (`shots/gt01-desktop-far-beat1.png` beside `docs/research/2026-12-07-prototype-against-build/shots/full-proto-a-1280_06-replay.png`):**
-   - `full-proto-a-1280_06-replay.png` (2026-12-08 snapshot day, 6 NEOs, camera at `24,106 km` / `0.063 LD`): Earth fills the center with the HUD readout (`DISTANCE FROM EARTH`, `Skip to overview (Space)`, `Closest today: (2016 NV) (14.2 LD · 18.3 s light)`) on the left, `SCROLL TO FLY` on the right, and a bottom legend bar.
-   - `shots/gt01-desktop-far-beat1.png` (`FAR_DAY` fixture, 2026-12-06, 4 NEOs): Earth's live projected radius is `320.0 px` (`earthLeft = 320.0 px`, diameter `640 px` = 80% of the 800 px viewport height; `output.txt` line 3), matching prototype A's dominant Earth framing while removing the right-edge stops and bottom legend during the tour. Beat 1's card sits cleanly to the left (`beat1Right = 280.0 px < earthLeft = 320.0 px`, 40 px clear of Earth's disc), showing `"What are NEOs?"`, the description, the lunar-distance gloss (`"A lunar distance is the distance from Earth to the Moon, about 384,400 km."`), the 4 NEOs with distances and estimated diameters, the Potentially hazardous note, and `"More about NEOs"`.
+## How the script reads the page
 
-2. **Desktop Skip landing (`shots/gt01-desktop-far-skip.png` beside `full-proto-a-1280_07-esc-skip.png` and `full-master-open-1280_02-t15.png`):**
-   - **Different days note:** `full-proto-a-1280_07-esc-skip.png` and `full-master-open-1280_02-t15.png` were captured on the 2026-12-08 6-NEO snapshot day (closest `(2016 NV)` at `14.2 lunar distances`, farthest `(2015 VC105)` at `170 lunar distances`), where `full-proto-a-1280_07-esc-skip.png` reads `291.1M km` / `757.26 LD` and `full-master-open-1280_02-t15.png` reads `197 million km` / `511 lunar distances` / `10 min 56 s`. Our `shots/gt01-desktop-far-skip.png` uses the 4-NEO `FAR_DAY` fixture (2026-12-06; closest `(fixture far 1)` at `105 lunar distances`, farthest `(fixture far 4)` at `124 lunar distances`), where Today settles at `143 million km` / `372 lunar distances` / `7 min 57 s` (`dist = 22443.2 ER`, `targetLen = 0`; `output.txt` line 19).
-   - **Layout & label parity with `full-master-open-1280_02-t15.png`:** Both show the identical `master` HUD (top-left readout at `"All of today's NEOs"`, light-speed controls, True/Compressed distance control, bottom-left legend, right-edge stops column with `"All of today's NEOs"` active and `"View from a NEO..."` picker), plus `"Start the tour again"` at bottom-right in `gt01-desktop-far-skip.png`. The Earth label `"Earth (smaller than a pixel from here)"` is centered directly below Earth's marker (`width = 226 px`, `height = 20 px`, `visibility = visible`, `centerX = 640 px`, `overlappingPills = 0`; `output.txt` line 19), and the `"100 lunar distances · 2 min 8 s of light travel"` ring label appears cleanly at the top of the 100 LD ring, matching `full-master-open-1280_02-t15.png`.
+It reads state from outside the code it checks:
 
-3. **Phone Skip & beat 5 landing (`shots/gt01-phone-far-skip.png` and `shots/gt01-phone-far-beat5-end.png` beside `docs/research/2026-12-07-prototype-against-build/shots/full-master-390_02-t15.png`):**
-   - `full-master-390_02-t15.png` (2026-12-08 6-NEO snapshot day) shows Earth centered inside the compressed Moon's orbit ring, NEO pills around the ring, `"View from a NEO..."` top-right, readout at `"All of today's NEOs"` with stops row at bottom, and `"Distances compressed DRAWN"` + `Key` button on the bottom bar.
-   - `shots/gt01-phone-far-skip.png` (Skip from beat 4) and `shots/gt01-phone-far-beat5-end.png` (beat 5 natural end) match `full-master-390_02-t15.png` in framing and controls: Earth is centered at `(195, 422)` (`dist = 32.67 ER`, `targetLen = 0`, `earthInView = true`; `output.txt` lines 34–35), Moon's orbit ring and all 4 NEO pills are visible, `[data-testid="readout-stretch"]` reads `"All of today's NEOs"`, the `"All of today's NEOs"` stop button is highlighted, and `"Start the tour again"` sits cleanly top-right below `"View from a NEO..."`.
+- `window.__tour` (a dev-only hook in `TourHud.tsx`) gives the tour state, the Scene store and a
+  subscription.
+- `window.__scene` (dev-only, `SceneCanvas.tsx`) gives the camera and the orbit target.
+- DOM geometry comes from `getBoundingClientRect`.
 
-## Beat × Input matrix (`output.txt` citations)
+Rules it keeps:
 
-| Beat | Wheel fwd | Wheel back | Swipe up | Swipe down | Next | ArrowDown / ArrowRight | ArrowUp / ArrowLeft | Space | PageDown | PageUp | Esc | Skip |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Beat 1 (`intro`)** | 6-event burst -> `pullback` (L7) | stays `intro` (L6) | `pullback` (L11, L32) | stays `intro` (L6) | `pullback` (L11) | `pullback` (L11) | stays `intro` (L6) | tested on B2/B4; same handler | `pullback` (L11) | stays `intro` (L6) | skips to `ended` (L21) | settles at Today (L27, L36, L39) |
-| **Beat 2 (`pullback`)** | tested via B1->B2/B3->B4 | `intro` (L11) | tested on B1/B4 | `intro` (L11, L33) | `light` (L12, phone B3) | tested on B1/B4 | `intro` (L11) | `light` (L11) | tested on B1/B4 | `intro` (L11) | closes NEO panel when `held` without skipping (L8, L25) | tested from B1/B3/B4 |
-| **Beat 3 (`light`)** | 8-event trackpad flick -> `rock` (L14) | `pullback` (L14) | tested on B1/B4 | tested on B2/B4 | `rock` (desktop-close, phone) | tested on B1/B4 | tested on B2/B4 | tested on B2/B4 | tested on B1/B4 | tested on B2/B4 | closes NEO panel when `held` (L13) | settles at Today from compressed B3 (L19) |
-| **Beat 4 (`rock`)** | stays/steps `rock` (L15) | `light` (L15) | `rock` (L15) | `light` (L15) | `handover` -> Today (L26, L34, L38) | `rock` (L15) | `light` (L15) | `handover` -> Today (L17) | `rock` (L15) | `light` (L15) | not separately pressed on B4 | settles at Today from B4 on phone (L35) |
-| **Beat 5 (`handover`)** | ends by itself at Today (L17, L26, L34, L38) | — | — | — | — | — | — | — | — | — | — | — |
+- **Shots wait for a still camera.** A shot is taken only after the camera, its target and the
+  layout have been still for 1 s. A settle that times out prints a FAIL line.
+- **Earth's disc is measured, not guessed.** It is the sphere's projected outline:
+  tan(asin(1/d)) over tan(fov/2) of half the height.
+- **Inputs are real ones:**
+  - Wheel: `page.mouse.wheel`, over open canvas.
+  - Swipe and pinch: CDP `Input.dispatchTouchEvent` (touchStart, touchMove, touchEnd).
+  - Flick: 45 CDP `mouseWheel` events with decaying deltas, each stamped 16 ms after the last,
+    as a trackpad's OS stamps them.
+- **Scrolls are read after they settle.** A list scroll is read once it has started and then
+  held still for 0.6 s.
+- **A press is credited only with what came after it.** An init script records each input
+  event's own `timeStamp` before the app's listeners run, and the tour's subscription logs every
+  state change with its time. Each matrix row is the first beat change after the input was made.
 
-## Screenshots captured and inspected (all 27 PNGs)
+## Runtime check items, each with its shot and its line in `output.txt`
 
-- **Desktop `FAR_DAY` (1280×800):**
-  - `shots/gt01-desktop-far-beat1.png` (`output.txt` L1–L5): Earth centered (`earthRadius = 320 px`), beat 1 card left of Earth (`right = 280 px < 320 px`), lunar-distance gloss, 4 NEOs with distances & sizes, Potentially hazardous note, `"More about NEOs"`, Skip & Next (`64×44`, `185×44`).
-  - `shots/gt01-desktop-far-beat2-end.png` (`output.txt` L9): Settled beat 2 at `dist = 22443.2 ER`, 100 LD ring, `"Earth (smaller than a pixel from here)"` centered, 4 non-overlapping NEO pills, Skip & bright Next.
-  - `shots/gt01-desktop-far-beat3-end.png` (`output.txt` L12): Settled beat 3 compressed view (`dist = 16.1 ER`), `"Distances compressed DRAWN"` badge top-left under title card, Earth + Moon's orbit, no NEO pills.
-  - `shots/gt01-desktop-far-beat4-end.png` (`output.txt` L14): Settled beat 4 (`dist = 6310.5 ER`, `targetLen = 6310.5 ER`) after 8-event trackpad flick from beat 3; connected-system 17's cratered shaded rock centered above `"← Earth DRAWN"`, bottom card showing caption, `(fixture far 1) CLOSEST`, Miss distance, Speed, `DRAWN` lines, and none of the 4 hidden controls.
-  - `shots/gt01-desktop-far-beat5-end.png` (`output.txt` L17): Beat 5 natural end at Today (`143 million km`, `372 lunar distances`, `"All of today's NEOs"`), `"Earth (smaller than a pixel from here)"` centered (`centerX = 653`, `overlappingPills = 0`), `"100 lunar distances · 2 min 8 s of light travel"` visible, `"Start the tour again"` bottom-right.
-  - `shots/gt01-desktop-far-skip.png` (`output.txt` L19): Skip from compressed beat 3 settled at Today (`143 million km`, `"All of today's NEOs"`), `"Earth (smaller than a pixel from here)"` centered (`centerX = 640`, `overlappingPills = 0`).
-  - `shots/gt01-desktop-far-autostep.png` (`output.txt` L22): Auto-step fired at ~5.8 s with no input (`beat = pullback`, `phase = playing`, beat 1 card gone, pull-back underway).
-- **Desktop `CLOSE_PASS_DAY` (1280×800):**
-  - `shots/gt01-desktop-close-beat1.png` (`output.txt` L24): Beat 1 listing `(fixture close 1)`..`(fixture close 4)` (`0.3` to `8.2 lunar distances`) clear of Earth.
-  - `shots/gt01-desktop-close-beat2-end.png` (`output.txt` L25): Settled beat 2 (`dist = 1486.8 ER`) after mid-pullback label click froze the moving camera at `1279.1 ER` for 1.5 s and Esc resumed `playing` to `1486.8 ER`.
-  - `shots/gt01-desktop-close-beat3-end.png`: Settled beat 3 compressed view with `"Distances compressed DRAWN"` badge, Earth + Moon's orbit, no NEO pills.
-  - `shots/gt01-desktop-close-beat4-end.png`: Settled beat 4 on `(fixture close 1) CLOSEST` (`115,320 km`, `0.3 lunar distances`, `12.2 times as wide as the full Moon`), cratered rock centered, 4 controls hidden.
-  - `shots/gt01-desktop-close-beat5-end.png` (`output.txt` L26) & `shots/gt01-desktop-close-skip.png` (`output.txt` L27): Both settled at Today (`9.5 million km`, `24.6 lunar distances`, `"All of today's NEOs"`, `"10 lunar distances · 13 s of light travel"`, `"Moon · 1 lunar distance"`, `"Earth (smaller than a pixel from here)"` centered, all 4 close NEOs clear).
-- **Busy day (12 NEOs, dev-only `?fixture=busy`):**
-  - `shots/gt01-desktop-busy-beat1.png` (`output.txt` L28): Focused `tour-beat1-scroll` scrolled to `(fixture busy 2)`..`(fixture busy 12)` with `"Scroll for more ↓"` visible; wheel event passed through without `preventDefault()` (`wheelPassed = true`) and `ArrowDown` did not step the tour (`beat = intro`), though headless Chromium did not advance `scrollTop` beyond `20` on `ArrowDown` (hence line 28 `FAIL`).
-  - `shots/gt01-phone-busy-beat1.png` (`output.txt` L29): Intro + lunar gloss above Earth; Earth clear; 3 whole unsliced rows (`(fixture busy 1)`..`(fixture busy 3)`) below Earth with `"Scroll for more ↓"`, 10 items total + `"and 2 more"` inside the scroll box, touch-scrolled to `90` without stepping.
-- **Phone `FAR_DAY` & `CLOSE_PASS_DAY` (390×844, touch):**
-  - `shots/gt01-phone-far-beat1.png` (`output.txt` L30–L31) & `shots/gt01-phone-close-beat1.png` (`output.txt` L37): Intro + lunar gloss above Earth (`introBottom = 219.6 < earthTop = 266.0`), Earth clear, 3 whole unsliced rows below Earth (`listTop = 604.5 > earthBottom = 578.0`, `wholeRowsVisible = 3`, `slicedRows = 0`), `"Scroll for more ↓"`, Skip (`60×44`) & Next (`184×44`, `"Swipe up or tap Next"`).
-  - `shots/gt01-phone-far-beat2-end.png` (`output.txt` L32) & `shots/gt01-phone-close-beat2-end.png`: Settled beat 2 compressed views with `"Distances compressed DRAWN"` badge and NEO pills.
-  - `shots/gt01-phone-far-beat3-end.png` & `shots/gt01-phone-close-beat3-end.png`: Settled beat 3 compressed views with `"Distances compressed DRAWN"` badge, Earth + Moon's orbit, no NEO pills.
-  - `shots/gt01-phone-far-beat4-end.png` & `shots/gt01-phone-close-beat4-end.png`: Settled beat 4 on closest NEO, cratered rock centered, `"← Earth DRAWN"`, caption + `DRAWN` lines, 4 controls hidden.
-  - `shots/gt01-phone-far-beat5-end.png` (`output.txt` L34), `shots/gt01-phone-far-skip.png` (`output.txt` L35, Skip from beat 4), `shots/gt01-phone-far-skip-beat1.png` (`output.txt` L36, Skip from beat 1), `shots/gt01-phone-close-beat5-end.png` (`output.txt` L38), `shots/gt01-phone-close-skip.png` (`output.txt` L39): All 5 settled cleanly at Today (`dist = 32.67 ER`, `targetLen = 0`, `earthInView = true`, `readout-stretch === "All of today's NEOs"`, Earth + Moon's orbit + NEO pills visible).
-- **Reduced motion, No WebGL, Zero-NEO day, Stored day:**
-  - `shots/gt01-reduced-motion-desktop.png` (`output.txt` L40) & `shots/gt01-reduced-motion-phone.png` (`output.txt` L41): No auto-step at 5.5 s; Next cuts immediately to waiting beat 2 (`dist: 3.0 -> 22443.2` desktop, `6.5 -> 32.7` phone), no arrival-time ("light") lines, and `"Earth (smaller than a pixel from here)"` visible on desktop.
-  - `shots/gt01-no-webgl.png` (`output.txt` L42): No tour HUD; `"What are NEOs?"`, description, and `"More about NEOs"` head the accessible NEO list.
-  - `shots/gt01-empty-day-beat1.png` (`output.txt` L43): `"No NEOs have a Close approach on 2026-12-08."` in beat 1; beat 3 steps directly to `handover` (no beat 4).
-  - `shots/gt01-stored-day-beat1.png` (`output.txt` L44): Title card shows `"Showing 2026-12-08: NASA's feed is not available right now."` during beat 1.
+### Beat 1, both fixture days and both sizes
 
-## Rewritten checks verified failing when broken
+- **Box against Earth's disc.**
+  - Desktop: `[beat1 desktop far|close|busy|stored] card beside Earth's drawn disc`. The card ends
+    at x 280 and the disc starts at x 300.8 (r 339.2), a 20.8 px gap.
+  - Phone: `[beat1 phone …] intro above Earth's disc and list under it`. The intro ends at 219.6,
+    the disc spans 264.1 to 579.9, and the list starts at 604.5. On the stored day the intro ends
+    at 251.4, because the gloss moved to the list (`gloss in list`).
+  - Shots: `gt01-desktop-far-beat1.png`, `gt01-desktop-close-beat1.png`,
+    `gt01-phone-far-beat1.png`, `gt01-phone-close-beat1.png`.
+  - Read: `gt01-desktop-far-beat1.png`, `gt01-phone-far-beat1.png` and
+    `gt01-phone-close-beat1.png`. Each card sits beside Earth (desktop) or above and below it
+    (phone), and every size line is whole. `gt01-desktop-close-beat1.png` was not read; its
+    numbers above are the check's.
+- **Ten names or fewer, and "and N more", on the phone.** `[beat1 phone busy] ten names and
+  'and 2 more'` (12-NEO dev fixture `?fixture=busy`). Shot `gt01-phone-busy-beat1.png`.
+- **Every row whole.**
+  - Desktop: `every row's size line is whole, says (estimated) and shows its NASA tag`.
+  - Phone: `first frame: at least three whole rows … none sliced` and `size lines whole`.
 
-Each of the 5 rewritten checks was run against broken behavior / wrong input and observed failing:
-1. **Phone Skip readout/camera check:** checking `[data-testid="readout-stretch"] === "All of today's NEOs"` 100 ms after clicking Skip (before settling) failed (`stretch: ""`).
-2. **Pinch check:** sending a wheel event with `ctrlKey: false` instead of `ctrlKey: true` stepped the tour off `pullback` to `light` and failed.
-3. **Reload mid-tour check:** checking `beforeReload === "light"` while still on beat 1 failed (`beforeReload: "intro"`).
-4. **Drag-at-beat-4 check:** omitting the drag left `neo-view-hud` visible (`cardOpen: true`) and failed `cardAfterDrag === false`.
-5. **Mid-pullback label hold check:** omitting the label click during beat 2 allowed the camera to keep pulling back (`d1 = 3.1 ER -> d2 = 4.9 ER`) and failed the freeze assertion.
+### Each later beat in its first form, and the end
+
+From `[beats …]`: `beat 2/3/4 reached and finished`, `beat 3 compressed picture is labeled`,
+`beat 4 is the closest NEO's view`, and `beat 5 ends the tour at all of Today's NEOs … no
+one-frame jump`.
+
+- **Shots:** `gt01-{desktop,phone}-{far,close}-beat{2,3,4}.png` and `…-beat5-end.png`.
+- **Read:**
+  - `gt01-desktop-far-beat3.png` and `gt01-phone-far-beat3.png`: the compressed ring with
+    "Distances compressed DRAWN".
+  - `gt01-phone-far-beat4.png`: the rock, with the Earth arrow and the beat 4 card.
+  - `gt01-desktop-far-beat5-end.png`: free exploration at "All of today's NEOs", 372 lunar
+    distances, True selected.
+
+### Every input at every beat
+
+`[matrix desktop]` has 60 rows (5 beats × 12 inputs) and `[matrix phone]` has 70 (5 × 14, adding
+swipe up and swipe down). All 130 pass. Each row names the beat, its phase at the press, the
+input and the beat it landed on:
+
+- **Forward inputs** (wheel forward, swipe up, Next, ArrowDown, ArrowRight, Space, PageDown):
+  each steps one beat.
+- **Back inputs** (wheel back, swipe down, ArrowUp, ArrowLeft, PageUp): each steps back one beat.
+  At beat 1 they stay at beat 1.
+- **Esc and Skip** end the tour.
+
+Each row returns to its beat by uncounted keys. No cell needed the NOT-PRESSED rule for beat 5
+ending by itself.
+
+### Other runtime checks
+
+- **One trackpad flick is one step.** `[flick desktop far] one flick is one step`: the tour went
+  only to beat 4.
+  - The 45 events were made at most 16.1 ms apart but handled up to 2,081 ms apart.
+  - `beat 4's flight runs its course`: 1,100 ms of movement in 5 frames.
+  - Shot `gt01-desktop-far-flick-beat4.png`.
+- **A reload mid-tour starts at beat 1.** `[reload desktop far]`: before `light`, after
+  `intro/waiting` at the Earth stop.
+- **A scroll after the end zooms along the Track.** `[after-end desktop far]`: u 1 → 0.6.
+- **The first step by itself.**
+  - `[autostep desktop far]`: stepped at 4,867 ms after the Scene was ready.
+  - A click at 2 s: still beat 1 at 11 s.
+  - Shot `gt01-desktop-far-autostep.png`.
+- **A NEO clicked during beat 2.** `[hold desktop far]`:
+  - The pill was seen 8 s into the pull-back.
+  - The panel opened and the camera held, distance unchanged over 1.5 s.
+  - Esc resumed the pull-back, which finished at Today.
+  - Shot `gt01-desktop-far-beat2-held.png`, read: the panel is open over the pull-back.
+- **Reduced motion, at each size.** `[reduced desktop far]` and `[reduced phone far]`: no step by
+  itself in 8 s, and a step cuts, with 1 camera distance over 1.5 s.
+  - Shots `gt01-{desktop,phone}-reduced-beat{1,2}.png`.
+  - Read `gt01-phone-reduced-beat1.png`: the same layout as the moving one.
+- **No WebGL** (forced by stubbing `getContext("webgl*")`). `[no-webgl desktop]`: no tour, and the
+  heading, description and link head the list. Shot `gt01-desktop-no-webgl.png`, read.
+- **Zero-NEO day and stored day.** Both are dev fixtures (`?fixture=empty`, `?fixture=stored`),
+  not a forced state.
+  - `[empty desktop]`: the empty-day wording, and beats pullback > light > handover > ended.
+    Shot `gt01-desktop-empty-beat1.png`, read.
+  - `[beat1 … stored]`: the stored-day notice in the title card. Shot
+    `gt01-phone-stored-beat1.png`, read.
+
+## The takeover brief's own runtime checks
+
+- **"View from here" at beats 1, 2 and 3, on the far day.** `[view-from-here desktop far beat N]`:
+  - The tour ended with view `fx-far-1` and the orbit target at |6310.53| (the rock).
+  - The camera was 6,310.53 from Earth.
+  - 3 s later the track position, the distance and the view were unchanged.
+  - Beats 1 and 2 opened the panel from Today's NEOs list. Their NEOs are off screen; the beat 2
+    panel opened while the pull-back was playing.
+  - Beat 3 opened it by Tab and Enter on a marker.
+  - Shots `gt01-desktop-far-view-from-here-beat{1,2,3}.png`. Read beat 1's: the rock, with the
+    NEO view card.
+- **Skip's layout, sampled every frame.** `[skip-layout …]` checks two things:
+  - The largest one-frame change of `distanceMode` stays within the 0.9 s tween's rate.
+  - The Distances control first appears on a frame whose layout is already at its end value.
+
+  | From | Layout change | Largest one-frame change | Frames sampled |
+  |---|---|---|---|
+  | Beat 3, desktop, far day | 1 → 0 | 0.352 over 317 ms | 10 |
+  | Beat 1, phone | 0 → 1 | 0.093 over 83 ms | 170 |
+  | Beat 4, phone | 0 → 1 | 0.074 over 67 ms; first compressed frame 1,517 ms after Skip | 161 |
+
+  Shots: `gt01-desktop-far-skip-from-beat3.png`, `gt01-phone-far-skip-from-beat1.png`, and
+  `gt01-phone-far-skip-from-beat4-{t300,t1000,t2000,end}.png`.
+- **The phone's other compressing paths.**
+  - Step back from beat 4 to beat 3: first compressed frame at 1,467 ms.
+  - Skip 0.3 s into beat 5: first compressed frame at 1,433 ms after beat 5 began.
+  - Neither shows a jump. Shots `gt01-phone-far-back-4to3-*.png` and
+    `gt01-phone-far-skip-in-beat5-*.png`.
+- **The compressed label on a step back from beat 2 to beat 1 (phone).**
+  `[compressed-label phone far step back 2->1]`: the label shows on the first intro frame, no frame
+  shows both, and the block shows once the picture is true. Shot `gt01-phone-far-back-2to1-t400.png`.
+- **The phone blank screen, and its cause.**
+  - With the wait broken (`output-break-leave-delay.txt`), `shots-break-leave-delay/gt01-phone-far-skip-from-beat4-t1000.png`
+    shows only stars, under a "Distances compressed" readout.
+  - With the wait in place, `shots/gt01-phone-far-skip-from-beat4-t1000.png` shows Earth's ring
+    mid-move, in true proportion.
+  - The cause: compressing the layout while `NeoViewLayer`'s leave move still has the camera out
+    at the rock's true distance draws Earth, the Moon's orbit and the NEOs at compressed size, far
+    from the camera, until the move ends.
+  - `master` (`829c9f5`, run with `./wf baseline` on port 3042) does the same when a phone leaves
+    a NEO view by Esc in free exploration: `shots-master/master-phone-leave-neo-view-t1000.png`
+    shows only stars. The tour's paths now wait the move out; free exploration's leave on
+    `master` is `NeoViewLayer.tsx`'s, outside this ticket.
+- **Beat 1's list.**
+  - `[list desktop busy]`: a real wheel over the list scrolls it (scrollTop 100), and so does a
+    wheel over the heading (100). ArrowDown with the list focused scrolls it (80).
+  - `[list phone busy]`: a real finger swipe scrolls it (0 → 75).
+  - The tour does not step on any of these. Shots `gt01-desktop-busy-beat1-scrolled.png` and
+    `gt01-phone-busy-beat1-touch-scrolled.png`.
+- **Keyboard.**
+  - `[keyboard desktop far]`: Tab order is "Today's NEOs list" (the title card row, as on
+    `master`; the title card has no focusable element of its own), then Skip, then Next. Tab does
+    not step.
+  - The live region holds beat 1's heading and description once. The names are a real list.
+    Skip and Next are 44 px tall.
+  - `[marker desktop far beat 2|3|4]`: the focused marker shows its whole pill inside the
+    viewport, and Enter opens its panel and holds the tour.
+  - Shot `gt01-desktop-far-beat3-marker-focused.png`, read: the pill flips to the marker's left
+    at the right edge.
+  - NOT-APPLICABLE at beat 1: no NEO projects on screen at the Earth close-up, so no marker is in
+    the tab order. A panel opens from Today's NEOs list (above).
+- **Phone form.** `[taps phone far]`: Skip and Next are 44 px tall on the bottom edge. A real
+  two-finger pinch changes neither the camera nor the beat. Swipes in both directions are in
+  `[matrix phone]`.
+
+## Each check, broken once and seen failing
+
+Each break is a one-line change to the code (restored after the run, the dev server reloading
+both ways), or the script's `--break=`. Its output is `output-break-<name>.txt`.
+
+| Break | What it did | Checks that failed |
+|---|---|---|
+| `beat1-truncate` | `truncate` on the size line | every size-line check, both sizes (8) |
+| `beat1-gloss` | gloss always in the intro | phone stored: intro over Earth (285.6 vs 264.1) |
+| `card-and-taps` | card at `left-[360px]`, buttons `min-h-6` | card beside Earth (4); 44 px tap areas (desktop, phone) |
+| `view-keep` | `keepsNeoView` ignored | View from here at beats 1, 2, 3 (view null, target 0, at Today) |
+| `skip-mount` | Distances control mounted at once | Skip's no-jump check (3), and the wait on the phone |
+| `leave-delay` | no wait for the leave move | phone Skip from 4; step back 4→3; Skip during 5 |
+| `end-mode-skip`, `end-mode-beats` | end layout forced compressed | desktop Skip from 3 (jump 1); beats close day (0.685 in 283 ms) |
+| `flick-spread` (script) | flick events made 600 ms apart | one flick is one step (went rock > handover > ended) |
+| `flick-cut` | `NEO_VIEW_MOVE_SEC` 0.1 | beat 4's flight runs its course (0 ms) |
+| `matrix-wrong-key` (script) | ArrowDown sends a dead key | the five ArrowDown rows (plus one PageUp row, a late handling the 1.2 s window now covers) |
+| `list-no-touch-scroll` (script) | list `overflow-y: hidden` | finger swipe scrolls the list |
+| `list-keys-wheel` | heading wheel a no-op, plus a dead key | wheel over the heading; ArrowDown on the list |
+| `list-wrong-place` (script) | no wheel over the list | wheel over the list |
+| `reload-none`, `after-end-none`, `nowebgl-none` (script) | no reload; no scroll; WebGL left on | each section's check |
+| `autostep-early` | first step at 2 s | stepped at 1,554 ms; a click at 2 s did not stop it |
+| `hold-none` | `panelOpened` a no-op | panel holds; resumes; finishes at Today |
+| `reduced-eases` | beat 2 eases under reduced motion | the cut check, both sizes |
+| `marker-hidden` | focused marker stays hidden | focused pill shown, beats 3 and 4 |
+| `label-early` | beat 1's block does not wait | 36 frames with both label and block |
+| `pinch-steps-2` | pinch guard off (down and move) | pinch does nothing (distance 6.53 → 2.75) |
+| `pills-ld-and-focus` | phone pills say LD; no focus after Skip | LD pills (2); focus after Skip (4) |
+
+**Breaks that did not fail, kept as a record:**
+
+- `end-mode`: the beats section's end check read only the final layout, which the Distances
+  control sets when it mounts. The check now also samples the layout every frame, and
+  `end-mode-beats` fails it.
+- `pinch-steps`: the guard on pointer-move alone. The guard on pointer-down already absorbs the
+  pinch.
+
+**Not broken on their own:**
+
+- Tab order, the live region and the names list (keyboard).
+- Beat 1 opening at the Earth stop.
+- The beats' "reached and finished" lines and beat 4 being the closest NEO.
+- The view-from-here "3 s later" line.
+- The stored-day notice.
+- The zero-NEO day.
+- The drag-at-beat-4 line.
 
 ## What was not seen
 
-- **Headless `ArrowDown` scrollTop advance on `desktop-busy` (`output.txt` line 28):** `TourHud` passed both `wheel` (`wheelPassed = true`) and `ArrowDown` without stepping the tour (`beat = intro`), and `page.mouse.wheel(0, 80)` scrolled `0 -> 80` in the prior run, but in `task-623` headless Chromium did not advance `scrollTop` past `20` on synthetic `ArrowDown` presses.
-- **Physical hardware input & real screen reader speech:** real trackpad inertia on macOS/Windows, physical two-finger touch pinch on a phone, and live NVDA/VoiceOver audio announcements were not run (verified via Playwright events, DOM attributes, `aria-label="Next"`, `aria-describedby`, and `tour-live-region` text).
-- **`master`'s own phone leave of a NEO view:** not separately captured on `origin/master`; our phone Skip-from-beat-4 shot (`gt01-phone-far-skip.png`) was compared against `master`'s settled phone overview (`full-master-390_02-t15.png`).
-- **Two-finger touch pinch on phone:** `ctrl+wheel` pinch was checked on desktop (`output.txt` line 10); multi-touch two-finger pinch was verified via unit tests and `TourHud`'s `touches.size >= 2` guard, not simulated in Playwright.
-- **Dev-only `?fixture=busy`:** the 12-NEO busy-day fixture is a dev-only fixture added for testing beat 1's 10-name phone cap and overflow scroll; real live NASA days vary in NEO count.
-- **Next/Skip during beat 4's 1.1 s flight (spec non-blocking 2):** `NeoViewLayer.tsx` is outside this ticket's owned files and was not edited.
+- **No real device, GPU or trackpad.** The flick is CDP wheel events with OS-like timestamps.
+- **Sparse frames on desktop.** Desktop frames were 0.3 to 0.9 s apart, so the no-jump test there
+  can only see a snap larger than the tween's rate over one long frame. The far-day desktop end
+  under `end-mode-beats` did not fail for that reason; the close day and the Skip sampler did.
+- **Screen readers.** No screen reader was run. The live region's text and the list are read from
+  the DOM.
+- **Beat 1 markers.** At beat 1 no marker is on screen on the far day; the close day was not
+  tried.
+- **Double tap.** A double tap on the rock during beats 1 to 3 is covered by unit tests only. The
+  runtime check presses "View from here".
+- **Drag at beat 4.** `[drag desktop far beat 4]`: the tour stays at beat 4, but the drag leaves
+  the NEO view (view null, target 0) while the tour still says beat 4. Shot
+  `gt01-desktop-far-beat4-after-drag.png`. The tag "connected-system 20" in that INFO line is
+  mine and was not verified; the fix would be in `NeoViewLayer.tsx`, outside this ticket.
+- **Next during beat 4's flight** needs `NeoViewLayer.tsx` (not edited).
+- **On far phone shots**, the Moon's-orbit ring touches the right edge (`gt01-phone-far-beat3.png`);
+  reported, not fixed.
+- **Shots not read one by one.** Of the 58 shots in `shots/`, those named above were read. The
+  others are cited only for what the check lines measured.

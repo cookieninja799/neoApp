@@ -1,0 +1,59 @@
+PASS [beats desktop far] beat 2 reached and finished | beat=pullback phase=waiting dist=22443.18 mode=0 view=null; pills=["(fixture far 1)105 lunar distancesClosest","(fixture far 2)105 lunar distances","(fixture far 3)107 lunar distances","(fixture far 4)124 lunar distances"]
+INFO [beats desktop far] shot gt01-desktop-far-beat2.png
+PASS [beats desktop far] beat 3 compressed picture is labeled when drawn compressed | mode=1 label=true
+PASS [beats desktop far] beat 3 reached and finished | beat=light phase=waiting dist=16.07 mode=1 view=null; compressed label=true
+INFO [beats desktop far] shot gt01-desktop-far-beat3.png
+PASS [beats desktop far] beat 4 is the closest NEO's view | view=fx-far-1
+PASS [beats desktop far] beat 4 reached and finished | beat=rock phase=waiting dist=6310.53 mode=0 view=fx-far-1
+INFO [beats desktop far] shot gt01-desktop-far-beat4.png
+PASS [beats desktop far] beat 5 ends the tour at all of Today's NEOs, layout settled to free exploration's | u=1 todayU=1 mode=0 control=true view=null
+INFO [beats desktop far] shot gt01-desktop-far-beat5-end.png
+PASS [beats desktop far] Skip from beat 1 lands at all of Today's NEOs, layout settled | u=1 todayU=1 mode=0 control=true
+PASS [beats desktop far] focus moves to Start the tour again after Skip | focused=tour-restart
+INFO [beats desktop far] shot gt01-desktop-far-skip.png
+PASS [beats desktop close] beat 2 reached and finished | beat=pullback phase=waiting dist=1486.78 mode=0 view=null; pills=["(fixture close 1)0.3 lunar distancesClosest","(fixture close 2)1.8 lunar distances","(fixture close 3)4.4 lunar distances","(fixture close 4)8.2 lunar distances"]
+INFO [beats desktop close] shot gt01-desktop-close-beat2.png
+PASS [beats desktop close] beat 3 compressed picture is labeled when drawn compressed | mode=1 label=true
+PASS [beats desktop close] beat 3 reached and finished | beat=light phase=waiting dist=16.07 mode=1 view=null; compressed label=true
+INFO [beats desktop close] shot gt01-desktop-close-beat3.png
+PASS [beats desktop close] beat 4 is the closest NEO's view | view=fx-close-1
+PASS [beats desktop close] beat 4 reached and finished | beat=rock phase=waiting dist=18.1 mode=0 view=fx-close-1
+INFO [beats desktop close] shot gt01-desktop-close-beat4.png
+PASS [beats desktop close] beat 5 ends the tour at all of Today's NEOs, layout settled to free exploration's | u=1 todayU=1 mode=0 control=true view=null
+INFO [beats desktop close] shot gt01-desktop-close-beat5-end.png
+PASS [beats desktop close] Skip from beat 1 lands at all of Today's NEOs, layout settled | u=1 todayU=1 mode=0 control=true
+PASS [beats desktop close] focus moves to Start the tour again after Skip | focused=tour-restart
+INFO [beats desktop close] shot gt01-desktop-close-skip.png
+PASS [beats phone far] beat 2 phone pills spell out lunar distances (no unexplained LD) | ["(fixture far 1)105 lunar distancesClosest","(fixture far 2)105 lunar distances","(fixture far 3)107 lunar distances","(fixture far 4)124 lunar distances"]
+PASS [beats phone far] beat 2 reached and finished | beat=pullback phase=waiting dist=32.67 mode=1 view=null; pills=["(fixture far 1)105 lunar distancesClosest","(fixture far 2)105 lunar distances","(fixture far 3)107 lunar distances","(fixture far 4)124 lunar distances"]
+INFO [beats phone far] shot gt01-phone-far-beat2.png
+PASS [beats phone far] beat 3 compressed picture is labeled when drawn compressed | mode=1 label=true
+PASS [beats phone far] beat 3 reached and finished | beat=light phase=waiting dist=32.67 mode=1 view=null; compressed label=true
+INFO [beats phone far] shot gt01-phone-far-beat3.png
+PASS [beats phone far] beat 4 is the closest NEO's view | view=fx-far-1
+PASS [beats phone far] beat 4 reached and finished | beat=rock phase=waiting dist=6310.53 mode=0 view=fx-far-1
+INFO [beats phone far] shot gt01-phone-far-beat4.png
+PASS [beats phone far] beat 5 ends the tour at all of Today's NEOs, layout settled to free exploration's | u=1 todayU=1 mode=1 control=true view=null
+INFO [beats phone far] shot gt01-phone-far-beat5-end.png
+INFO [beats phone far] after the tour, phone pills (master's words): ["(fixture far 1)105 LDClosest","(fixture far 2)105 LD","(fixture far 3)107 LD","(fixture far 4)124 LD"]
+PASS [beats phone far] Skip from beat 1 lands at all of Today's NEOs, layout settled | u=1 todayU=1 mode=1 control=true
+PASS [beats phone far] focus moves to Start the tour again after Skip | focused=tour-restart
+INFO [beats phone far] shot gt01-phone-far-skip.png
+PASS [beats phone close] beat 2 phone pills spell out lunar distances (no unexplained LD) | ["(fixture close 1)0.3 lunar distancesClosest","(fixture close 2)1.8 lunar distances","(fixture close 3)4.4 lunar distances","(fixture close 4)8.2 lunar distances"]
+PASS [beats phone close] beat 2 reached and finished | beat=pullback phase=waiting dist=32.67 mode=1 view=null; pills=["(fixture close 1)0.3 lunar distancesClosest","(fixture close 2)1.8 lunar distances","(fixture close 3)4.4 lunar distances","(fixture close 4)8.2 lunar distances"]
+INFO [beats phone close] shot gt01-phone-close-beat2.png
+PASS [beats phone close] beat 3 compressed picture is labeled when drawn compressed | mode=1 label=true
+PASS [beats phone close] beat 3 reached and finished | beat=light phase=waiting dist=32.67 mode=1 view=null; compressed label=true
+INFO [beats phone close] shot gt01-phone-close-beat3.png
+PASS [beats phone close] beat 4 is the closest NEO's view | view=fx-close-1
+PASS [beats phone close] beat 4 reached and finished | beat=rock phase=waiting dist=18.1 mode=0 view=fx-close-1
+INFO [beats phone close] shot gt01-phone-close-beat4.png
+PASS [beats phone close] beat 5 ends the tour at all of Today's NEOs, layout settled to free exploration's | u=1 todayU=1 mode=1 control=true view=null
+INFO [beats phone close] shot gt01-phone-close-beat5-end.png
+INFO [beats phone close] after the tour, phone pills (master's words): ["(fixture close 1)0.3 LDClosest","(fixture close 2)1.8 LD","(fixture close 3)4.4 LD","(fixture close 4)8.2 LD"]
+PASS [beats phone close] Skip from beat 1 lands at all of Today's NEOs, layout settled | u=1 todayU=1 mode=1 control=true
+PASS [beats phone close] focus moves to Start the tour again after Skip | focused=tour-restart
+INFO [beats phone close] shot gt01-phone-close-skip.png
+INFO [beats] took 298 s
+INFO [all] took 298 s; page errors: none
+TOTAL 34 passed, 0 failed (label break-end-mode)

@@ -1,9 +1,20 @@
 /**
- * Runtime check for guided-tour ticket 01 at commit d2d8631.
- * Captures screenshots into `./shots/` and saves its own output into `./output.txt`
- * (both inside the repo).
+ * Runtime check for guided-tour ticket 01, rewritten from nothing by builder gt01-opus on
+ * 2026-12-08 (takeover). Nothing of the earlier script is kept but the browser flags.
  *
- * Usage: node docs/plans/guided-tour/runtime-checks/2026-12-07-ticket-01/check.mjs [baseUrl]
+ * Usage (dev server: `npx next dev --webpack -p 3041`):
+ *   node check.mjs                                  every section; writes output.txt and shots/
+ *   node check.mjs --only=flick,view --label=break-x  some sections; writes output-break-x.txt
+ *                                                     and shots into shots-break-x/
+ *   node check.mjs --only=master-leave --base=http://localhost:3042 --label=master
+ *   --break=<name> presses the wrong thing or breaks the page on purpose (see BREAKS below).
+ *
+ * Rules this script keeps (the takeover brief's "Evidence"):
+ * - Every check asserts on something read from outside the code under test: the tour and Scene
+ *   state (`window.__tour`, dev only), the camera (`window.__scene`), DOM geometry.
+ * - A shot is taken only after the camera, its target and the layout have been still for 1 s
+ *   (`settle`); a settle that times out is a FAIL line, never silent.
+ * - A step "at beat N" is pressed while the tour state says beat N, read just before the press.
  */
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -12,1180 +23,1204 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
-
 function loadPlaywright() {
-  if (process.env.PLAYWRIGHT_PATH) {
-    return require(process.env.PLAYWRIGHT_PATH);
-  }
+  if (process.env.PLAYWRIGHT_PATH) return require(process.env.PLAYWRIGHT_PATH);
   try {
     return require("playwright");
   } catch {
     const npxRoot = path.join(os.homedir(), ".npm", "_npx");
-    if (fs.existsSync(npxRoot)) {
-      for (const entry of fs.readdirSync(npxRoot)) {
-        const candidate = path.join(npxRoot, entry, "node_modules", "playwright");
-        if (fs.existsSync(candidate)) return require(candidate);
-      }
+    for (const entry of fs.existsSync(npxRoot) ? fs.readdirSync(npxRoot) : []) {
+      const candidate = path.join(npxRoot, entry, "node_modules", "playwright");
+      if (fs.existsSync(candidate)) return require(candidate);
     }
-    throw new Error("Playwright not found. Set PLAYWRIGHT_PATH or install playwright.");
+    throw new Error("Playwright not found. Set PLAYWRIGHT_PATH.");
   }
 }
-
 const { chromium } = loadPlaywright();
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SHOTS_DIR = path.join(HERE, "shots");
-const OUTPUT_FILE = path.join(HERE, "output.txt");
-const BASE_URL = process.argv[2] ?? "http://localhost:3041";
-fs.mkdirSync(SHOTS_DIR, { recursive: true });
-
-// Remove stale PNGs so shots/ contains only this commit's fresh captures.
-for (const file of fs.readdirSync(SHOTS_DIR)) {
-  if (file.endsWith(".png")) fs.unlinkSync(path.join(SHOTS_DIR, file));
+const args = Object.fromEntries(
+  process.argv.slice(2).map((a) => {
+    const [k, ...v] = a.replace(/^--/, "").split("=");
+    return [k, v.join("=") || "1"];
+  }),
+);
+const BASE = args.base ?? "http://localhost:3041";
+const LABEL = args.label ?? "main";
+const ONLY = args.only ? new Set(args.only.split(",")) : null;
+const BREAK = args.break ?? null;
+const SHOTS = LABEL === "main" ? path.join(HERE, "shots") : path.join(HERE, `shots-${LABEL}`);
+const OUTPUT = path.join(HERE, LABEL === "main" ? "output.txt" : `output-${LABEL}.txt`);
+fs.mkdirSync(SHOTS, { recursive: true });
+if (!ONLY) {
+  for (const f of fs.readdirSync(SHOTS)) if (f.endsWith(".png")) fs.unlinkSync(path.join(SHOTS, f));
 }
 
 const lines = [];
-const results = [];
-function log(name, pass, detail = "") {
-  results.push({ name, pass, detail });
-  const line = `${pass ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`;
+let passCount = 0;
+let failCount = 0;
+function out(line) {
   lines.push(line);
-  console.log(line);
+  if (!args.quiet || /^(FAIL|TOTAL|NOT-)/.test(line)) console.log(line);
 }
+function check(section, name, pass, detail = "") {
+  if (pass) passCount += 1;
+  else failCount += 1;
+  out(`${pass ? "PASS" : "FAIL"} [${section}] ${name}${detail ? ` | ${detail}` : ""}`);
+  return pass;
+}
+function info(section, text) {
+  out(`INFO [${section}] ${text}`);
+}
+const r = (x, d = 3) => (typeof x === "number" ? Number(x.toFixed(d)) : x);
 
-async function getTourMeta(page) {
-  return page.evaluate(() => {
-    const hud = document.querySelector('[data-testid="tour-hud"]');
-    return {
-      phase: hud?.getAttribute("data-tour-phase") ?? null,
-      beat: hud?.getAttribute("data-tour-beat") ?? null,
-    };
-  });
-}
-
-async function getCameraState(page) {
-  return page.evaluate(() => {
-    const scene = window.__scene;
-    if (!scene) return null;
-    const { camera, controls, size } = scene.get();
-    const pos = camera.position;
-    const dist = pos.length();
-    const target = controls?.target;
-    const targetLen = target ? Math.hypot(target.x, target.y, target.z) : 0;
-    // Project origin (Earth center) to screen coordinates to verify Earth is in view.
-    const origin = pos.clone().set(0, 0, 0).project(camera);
-    const earthScreenX = ((origin.x + 1) / 2) * size.width;
-    const earthScreenY = ((1 - origin.y) / 2) * size.height;
-    const earthInView =
-      origin.z >= -1 &&
-      origin.z <= 1 &&
-      earthScreenX >= 0 &&
-      earthScreenX <= size.width &&
-      earthScreenY >= 0 &&
-      earthScreenY <= size.height;
-    return { dist, targetLen, earthScreenX, earthScreenY, earthInView };
-  });
-}
-
-/** Measure Earth's actual projected disc (radius = 1 at origin) from the live Three.js camera. */
-async function measureEarthDisc(page) {
-  return page.evaluate(() => {
-    const scene = window.__scene;
-    if (!scene) return null;
-    const { camera, size } = scene.get();
-    const dist = camera.position.length();
-    const fovRad = (camera.fov * Math.PI) / 180;
-    const radiusPx = size.height / (2 * dist * Math.tan(fovRad / 2));
-    return {
-      cx: size.width / 2,
-      cy: size.height / 2,
-      radiusPx,
-      topEdge: size.height / 2 - radiusPx,
-      leftEdge: size.width / 2 - radiusPx,
-      bottomEdge: size.height / 2 + radiusPx,
-    };
-  });
-}
-
-/**
- * Wait until camera distance AND orbit target are stable for at least 1.0 s
- * (5 consecutive 200 ms polls). Optionally require orbit.target near origin
- * and readout-stretch === "All of today's NEOs" (no half-eased "Between ..." frames).
- */
-async function waitForCameraSettled(
-  page,
-  { maxWaitMs = 20000, requireOriginTarget = false, requireTodayReadout = false, requireWaitingPhase = false } = {},
-) {
-  const start = Date.now();
-  let last = await getCameraState(page);
-  let stableCount = 0;
-  while (Date.now() - start < maxWaitMs) {
-    await page.waitForTimeout(200);
-    const next = await getCameraState(page);
-    if (!last || !next) {
-      last = next;
-      stableCount = 0;
-      continue;
-    }
-    const distDelta = Math.abs(next.dist - last.dist) / Math.max(last.dist, 1e-6);
-    const targetDelta = Math.abs(next.targetLen - last.targetLen);
-    let extraOk = true;
-    if (requireOriginTarget && next.targetLen > 5) extraOk = false;
-    if (requireTodayReadout) {
-      const stretch = await page
-        .locator('[data-testid="readout-stretch"]')
-        .textContent()
-        .catch(() => null);
-      if (stretch?.trim() !== "All of today's NEOs") extraOk = false;
-    }
-    if (requireWaitingPhase) {
-      const meta = await getTourMeta(page);
-      if (meta.phase !== "waiting") extraOk = false;
-    }
-    if (distDelta < 0.002 && targetDelta < 0.1 && extraOk) {
-      stableCount++;
-      if (stableCount >= 5) return next; // 5 * 200ms = 1.0s stable
-    } else {
-      stableCount = 0;
-    }
-    last = next;
-  }
-  return last;
-}
-
-async function readTodayLanding(page) {
-  const stretch = await page
-    .locator('[data-testid="readout-stretch"]')
-    .textContent()
-    .catch(() => null);
-  const currentStop = await page.evaluate(() => {
-    const active = document.querySelector('[aria-current="true"], [aria-current="location"], [aria-current="step"]');
-    return active?.textContent?.trim() ?? null;
-  });
-  const cam = await getCameraState(page);
-  return {
-    stretch: stretch?.trim() ?? null,
-    currentStop,
-    dist: cam?.dist ?? null,
-    targetLen: cam?.targetLen ?? null,
-    earthInView: cam?.earthInView ?? false,
-    earthScreen: cam ? `${cam.earthScreenX.toFixed(0)},${cam.earthScreenY.toFixed(0)}` : "null",
-  };
-}
-
-async function checkEarthLabelAndPills(page) {
-  return page.evaluate(() => {
-    const earthEl = document.querySelector('[data-testid="earth-pip-label"]');
-    if (!earthEl) return { present: false };
-    const eRect = earthEl.getBoundingClientRect();
-    const style = window.getComputedStyle(earthEl);
-    const pills = Array.from(document.querySelectorAll('[data-testid^="neo-label-"]'));
-    let overlappingPills = 0;
-    for (const pill of pills) {
-      const pRect = pill.getBoundingClientRect();
-      if (pRect.width === 0 || pRect.height === 0) continue;
-      const overlap =
-        eRect.left < pRect.right &&
-        eRect.right > pRect.left &&
-        eRect.top < pRect.bottom &&
-        eRect.bottom > pRect.top;
-      if (overlap) overlappingPills++;
-    }
-    return {
-      present: true,
-      width: Math.round(eRect.width),
-      height: Math.round(eRect.height),
-      visibility: style.visibility,
-      centerX: Math.round(eRect.left + eRect.width / 2),
-      overlappingPills,
-    };
-  });
-}
-
-async function dispatchCanvasWheel(page, deltaY, count = 1, ctrlKey = false) {
-  await page.evaluate(
-    ({ dy, n, ctrl }) => {
-      const canvas = document.querySelector("canvas");
-      for (let i = 0; i < n; i++) {
-        canvas?.dispatchEvent(
-          new WheelEvent("wheel", { deltaY: dy, deltaMode: 0, ctrlKey: ctrl, bubbles: true, cancelable: true }),
-        );
-      }
-    },
-    { dy: deltaY, n: count, ctrl: ctrlKey },
-  );
-}
-
-async function dispatchCanvasSwipe(page, startY, endY, pointerId = 1, x = 195) {
-  await page.evaluate(
-    ({ sy, ey, pid, cx }) => {
-      const canvas = document.querySelector("canvas");
-      const send = (type, y) =>
-        canvas?.dispatchEvent(
-          new PointerEvent(type, { pointerId: pid, pointerType: "touch", clientX: cx, clientY: y, bubbles: true }),
-        );
-      send("pointerdown", sy);
-      send("pointermove", ey);
-      send("pointerup", ey);
-    },
-    { sy: startY, ey: endY, pid: pointerId, cx: x },
-  );
-}
-
-async function checkPhoneBeat1Rows(page) {
-  return page.evaluate(() => {
-    const scrollEl = document.querySelector('[data-testid="tour-beat1-scroll"]');
-    const items = Array.from(document.querySelectorAll('[data-testid="tour-beat1"] ol li'));
-    if (!scrollEl || items.length === 0) return { wholeRowsVisible: 0, slicedRows: 0, totalItems: items.length };
-    const sRect = scrollEl.getBoundingClientRect();
-    let wholeRowsVisible = 0;
-    let slicedRows = 0;
-    for (const li of items) {
-      const r = li.getBoundingClientRect();
-      const topIn = r.top >= sRect.top - 1;
-      const bottomIn = r.bottom <= sRect.bottom + 1;
-      if (topIn && bottomIn) {
-        wholeRowsVisible++;
-      } else if (r.top < sRect.bottom - 1 && r.bottom > sRect.top + 1) {
-        slicedRows++;
-      }
-    }
-    return {
-      wholeRowsVisible,
-      slicedRows,
-      totalItems: items.length,
-      scrollHeight: scrollEl.scrollHeight,
-      clientHeight: scrollEl.clientHeight,
-    };
-  });
-}
+const SIZES = {
+  desktop: { viewport: { width: 1280, height: 800 } },
+  phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 },
+};
+const BEATS = ["intro", "pullback", "light", "rock", "handover"];
 
 const browser = await chromium.launch({
   headless: true,
-  args: [
-    "--use-gl=angle",
-    "--use-angle=swiftshader",
-    "--enable-unsafe-swiftshader",
-    "--ignore-gpu-blocklist",
-  ],
+  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
+const pageErrors = [];
 
-try {
-  // =========================================================================
-  // 1. Desktop (1280x800) FAR_DAY: beat 1, full beat-by-input matrix,
-  //    mid-pullback label hold, pinch, trackpad flick into beat 4, drag at beat 4,
-  //    beat 5 end, Skip from beat 3, reload from beat 3, Esc skip
-  // =========================================================================
-  {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const page = await ctx.newPage();
-    await page.goto(`${BASE_URL}/?fixture=far`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("canvas", { timeout: 20000 });
-    await page.waitForSelector('[data-testid="tour-beat1"]', { timeout: 20000 });
-    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-
-    const meta1 = await getTourMeta(page);
-    log("desktop-far opens on beat 1 waiting", meta1.beat === "intro" && meta1.phase === "waiting", JSON.stringify(meta1));
-
-    // Tab order: title card (list button) -> Skip -> Next -> beat 1 scroll box -> More about NEOs
-    const tabSeq = [];
-    for (let i = 0; i < 5; i++) {
-      await page.keyboard.press("Tab");
-      const focused = await page.evaluate(() => {
-        const el = document.activeElement;
-        return el?.getAttribute("data-testid") || el?.textContent?.trim().slice(0, 30) || el?.tagName;
-      });
-      tabSeq.push(focused);
-    }
-    const metaAfterTab = await getTourMeta(page);
-    log(
-      "desktop-far Tab order (list -> Skip -> Next -> beat1-scroll -> More about NEOs) & never steps",
-      tabSeq[0] === "Today's NEOs list" &&
-        tabSeq[1] === "tour-skip" &&
-        tabSeq[2] === "tour-next" &&
-        tabSeq[3] === "tour-beat1-scroll" &&
-        tabSeq[4] === "More about NEOs" &&
-        metaAfterTab.beat === "intro",
-      `tabs=${JSON.stringify(tabSeq)}, beat=${metaAfterTab.beat}`,
-    );
-
-    // Blur so keyboard tests act on tour window listener
-    await page.evaluate(() => {
-      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    });
-
-    await waitForCameraSettled(page);
-    const disc = await measureEarthDisc(page);
-    const box = await page.locator('[data-testid="tour-beat1"]').boundingBox();
-    const skipBox = await page.locator('[data-testid="tour-skip"]').boundingBox();
-    const nextBox = await page.locator('[data-testid="tour-next"]').boundingBox();
-    const nextAriaLabel = await page.locator('[data-testid="tour-next"]').getAttribute("aria-label");
-    log(
-      "desktop-far beat 1 clears measured Earth disc",
-      disc !== null && box !== null && box.x + box.width < disc.leftEdge,
-      `beat1Right=${box ? (box.x + box.width).toFixed(1) : "null"}, earthLeft=${disc?.leftEdge.toFixed(1)}, earthRadius=${disc?.radiusPx.toFixed(1)}`,
-    );
-    log(
-      "desktop-far Skip & Next tap areas >= 44x44px & Next accessible name is 'Next'",
-      skipBox !== null &&
-        nextBox !== null &&
-        skipBox.width >= 44 &&
-        skipBox.height >= 44 &&
-        nextBox.width >= 44 &&
-        nextBox.height >= 44 &&
-        nextAriaLabel === "Next",
-      `skip=${skipBox?.width.toFixed(0)}x${skipBox?.height.toFixed(0)}, next=${nextBox?.width.toFixed(0)}x${nextBox?.height.toFixed(0)}, ariaLabel=${JSON.stringify(nextAriaLabel)}`,
-    );
-
-    const a11y = await page.evaluate(() => {
-      const live = document.querySelector('[data-testid="tour-live-region"]')?.textContent ?? "";
-      const list = document.querySelector('[data-testid="tour-beat1"] ol');
-      const haz = document.querySelector('[data-testid="tour-beat1-hazardous-note"]')?.textContent ?? "";
-      const gloss = document.querySelector('[data-testid="tour-beat1-lunar-gloss"]')?.textContent ?? "";
-      return {
-        live,
-        items: list ? list.querySelectorAll("li").length : 0,
-        buttonsInList: list ? list.querySelectorAll("button").length : -1,
-        hasHazardousNote: haz.includes("It is not a danger on the day shown."),
-        hasLunarGloss: gloss.includes("384,400 km"),
+async function openPage({ size, fixture, reduced = false, noWebgl = false, master = false }) {
+  const ctx = await browser.newContext({
+    ...SIZES[size],
+    reducedMotion: reduced ? "reduce" : "no-preference",
+  });
+  if (noWebgl) {
+    await ctx.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        if (String(type).startsWith("webgl") || String(type).startsWith("experimental-webgl")) return null;
+        return original.call(this, type, ...rest);
       };
     });
-    log(
-      "desktop-far beat 1 a11y, lunar gloss, and hazardous note",
-      a11y.live.includes("What are NEOs?") &&
-        a11y.items === 4 &&
-        a11y.buttonsInList === 0 &&
-        a11y.hasHazardousNote &&
-        a11y.hasLunarGloss,
-      JSON.stringify({ ...a11y, liveLen: a11y.live.length }),
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-desktop-far-beat1.png") });
-
-    // Beat 1 backward inputs do nothing (wheel back, swipe down, ArrowUp, ArrowLeft, PageUp)
-    await dispatchCanvasWheel(page, -120);
-    const b1WheelBack = (await getTourMeta(page)).beat;
-    await dispatchCanvasSwipe(page, 280, 400, 10, 640);
-    const b1SwipeDown = (await getTourMeta(page)).beat;
-    await page.keyboard.press("ArrowUp");
-    const b1Up = (await getTourMeta(page)).beat;
-    await page.keyboard.press("ArrowLeft");
-    const b1Left = (await getTourMeta(page)).beat;
-    await page.keyboard.press("PageUp");
-    const b1PgUp = (await getTourMeta(page)).beat;
-    log(
-      "matrix beat-1 backward inputs (wheel-back, swipe-down, ArrowUp, ArrowLeft, PageUp) stay at intro",
-      b1WheelBack === "intro" && b1SwipeDown === "intro" && b1Up === "intro" && b1Left === "intro" && b1PgUp === "intro",
-      `wheelBack=${b1WheelBack}, swipeDown=${b1SwipeDown}, up=${b1Up}, left=${b1Left}, pgUp=${b1PgUp}`,
-    );
-
-    // Wait past the 0.4s scroll debounce from the backward wheel event above
-    await page.waitForTimeout(450);
-
-    // Wheel burst (6 rapid events) on canvas -> ONE step to beat 2 (pullback)
-    await dispatchCanvasWheel(page, 120, 6);
-    await page.waitForTimeout(300);
-    const metaBeat2 = await getTourMeta(page);
-    log(
-      "matrix beat-1 wheel-forward burst (6 events) is ONE step to pullback",
-      metaBeat2.beat === "pullback" && metaBeat2.phase === "playing",
-      JSON.stringify(metaBeat2),
-    );
-
-    // Mid-pullback NEO label click on FAR_DAY: closest NEO is at 105 LD so label appears late in beat 2;
-    // verify held state, wheel behind panel blocked, and Esc closes without skipping.
-    // (The true mid-move camera freeze is asserted on CLOSE_PASS_DAY below, where 0.3 LD appears early.)
-    const neoLabel = page.locator('[data-testid^="neo-label-"]').first();
-    await neoLabel.waitFor({ state: "visible", timeout: 15000 });
-    await neoLabel.click();
-    await page.waitForTimeout(200);
-    const heldMeta = await getTourMeta(page);
-    const distHeld1 = (await getCameraState(page))?.dist ?? null;
-    await dispatchCanvasWheel(page, -300, 4);
-    await page.waitForTimeout(1000);
-    const distHeld2 = (await getCameraState(page))?.dist ?? null;
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(250);
-    const resumedMeta = await getTourMeta(page);
-    log(
-      "desktop-far NEO label click holds beat 2, wheel behind panel blocked, Esc closes without skipping",
-      heldMeta.phase === "held" &&
-        distHeld1 !== null &&
-        distHeld2 !== null &&
-        Math.abs(distHeld2 - distHeld1) / Math.max(distHeld1, 1) < 0.005 &&
-        resumedMeta.phase !== "held" &&
-        resumedMeta.phase !== "ended",
-      `held=${heldMeta.phase}, dist1=${distHeld1?.toFixed(1)}, dist2=${distHeld2?.toFixed(1)}, resumed=${resumedMeta.phase}`,
-    );
-
-    // Wait for beat 2's 12s pull-back to finish and settle for 1s
-    const beat2SettledCam = await waitForCameraSettled(page, {
-      maxWaitMs: 18000,
-      requireOriginTarget: true,
-      requireWaitingPhase: true,
-    });
-    const beat2EndMeta = await getTourMeta(page);
-    log(
-      "desktop-far beat 2 finishes pull-back and settles in waiting",
-      beat2EndMeta.beat === "pullback" && beat2EndMeta.phase === "waiting",
-      `meta=${JSON.stringify(beat2EndMeta)}, dist=${beat2SettledCam?.dist.toFixed(1)}`,
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-desktop-far-beat2-end.png") });
-
-    // Real pinch (ctrl+wheel zoom out, positive deltaY) on beat 2 -> camera distance unchanged & stays pullback
-    const distBeforePinch = (await getCameraState(page))?.dist ?? null;
-    await dispatchCanvasWheel(page, 240, 4, true);
-    await page.waitForTimeout(500);
-    const distAfterPinch = (await getCameraState(page))?.dist ?? null;
-    const afterPinchMeta = await getTourMeta(page);
-    log(
-      "desktop-far real pinch (ctrl+wheel +240 x4) does not zoom camera or step tour",
-      afterPinchMeta.beat === "pullback" &&
-        distBeforePinch !== null &&
-        distAfterPinch !== null &&
-        Math.abs(distAfterPinch - distBeforePinch) / Math.max(distBeforePinch, 1) < 0.002,
-      `beat=${afterPinchMeta.beat}, distBefore=${distBeforePinch?.toFixed(2)}, distAfter=${distAfterPinch?.toFixed(2)}`,
-    );
-
-    // Beat 2 backward & forward input matrix
-    await dispatchCanvasWheel(page, -120);
-    const b2WheelBack = (await getTourMeta(page)).beat;
-    await page.waitForTimeout(450);
-    await page.locator('[data-testid="tour-next"]').click(); // beat 1 -> beat 2
-    const b1Next = (await getTourMeta(page)).beat;
-    await page.evaluate(() => {
-      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    });
-    await page.keyboard.press("ArrowLeft"); // beat 2 -> beat 1
-    const b2Left = (await getTourMeta(page)).beat;
-    await page.keyboard.press("ArrowRight"); // beat 1 -> beat 2
-    const b1Right = (await getTourMeta(page)).beat;
-    await page.keyboard.press("ArrowUp"); // beat 2 -> beat 1
-    const b2Up = (await getTourMeta(page)).beat;
-    await page.keyboard.press("ArrowDown"); // beat 1 -> beat 2
-    const b1Down = (await getTourMeta(page)).beat;
-    await page.keyboard.press("PageUp"); // beat 2 -> beat 1
-    const b2PgUp = (await getTourMeta(page)).beat;
-    await page.keyboard.press("PageDown"); // beat 1 -> beat 2
-    const b1PgDn = (await getTourMeta(page)).beat;
-    await page.waitForTimeout(750);
-    await dispatchCanvasSwipe(page, 280, 400, 11, 640); // beat 2 -> beat 1
-    const b2SwipeDown = (await getTourMeta(page)).beat;
-    await page.waitForTimeout(750);
-    await dispatchCanvasSwipe(page, 400, 280, 12, 640); // beat 1 -> beat 2
-    const b1SwipeUp = (await getTourMeta(page)).beat;
-    await page.keyboard.press("Space"); // beat 2 -> beat 3 (light)
-    const b2Space = (await getTourMeta(page)).beat;
-    log(
-      "matrix beat-1 & beat-2 inputs (Next, wheel, swipe, arrows, PageUp/Down, Space)",
-      b2WheelBack === "intro" &&
-        b1Next === "pullback" &&
-        b2Left === "intro" &&
-        b1Right === "pullback" &&
-        b2Up === "intro" &&
-        b1Down === "pullback" &&
-        b2PgUp === "intro" &&
-        b1PgDn === "pullback" &&
-        b2SwipeDown === "intro" &&
-        b1SwipeUp === "pullback" &&
-        b2Space === "light",
-      `b2WheelBack=${b2WheelBack}, b1Next=${b1Next}, b2Left=${b2Left}, b1Right=${b1Right}, b2Up=${b2Up}, b1Down=${b1Down}, b2PgUp=${b2PgUp}, b1PgDn=${b1PgDn}, b2SwipeDown=${b2SwipeDown}, b1SwipeUp=${b1SwipeUp}, b2Space=${b2Space}`,
-    );
-
-    // Wait for beat 3 (light) to settle for 1s
-    const beat3Cam = await waitForCameraSettled(page, { maxWaitMs: 12000, requireOriginTarget: true });
-    const compressedText = await page.locator('[data-testid="tour-compressed-label"]').textContent();
-    log(
-      "desktop-far beat 3 (light) settles with visible compressed label",
-      Boolean(compressedText?.includes("Distances compressed")),
-      `label=${JSON.stringify(compressedText)}, dist=${beat3Cam?.dist.toFixed(1)}`,
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-desktop-far-beat3-end.png") });
-
-    // Enter on a NEO marker during beat 3 opens its panel and holds
-    const b3NeoBtn = page.locator('[data-testid^="neo-label-"]').first();
-    await b3NeoBtn.focus();
-    await page.keyboard.press("Enter");
-    await page.waitForTimeout(200);
-    const b3Held = await getTourMeta(page);
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(200);
-    const b3Resumed = await getTourMeta(page);
-    log(
-      "desktop-far Enter on NEO marker during beat 3 opens panel (held), Esc closes",
-      b3Held.phase === "held" && b3Resumed.phase !== "held" && b3Resumed.beat === "light",
-      `held=${b3Held.phase}, resumed=${b3Resumed.beat}/${b3Resumed.phase}`,
-    );
-    await page.evaluate(() => {
-      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    });
-
-    // Beat 3 input checks: wheel back -> beat 2, Next -> beat 3, then trackpad-like flick into beat 4!
-    await dispatchCanvasWheel(page, -120);
-    const b3WheelBack = (await getTourMeta(page)).beat;
-    await page.waitForTimeout(450);
-    await page.locator('[data-testid="tour-next"]').click(); // -> beat 3
-    await page.evaluate(() => {
-      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    });
-    const b3BackTo3 = (await getTourMeta(page)).beat;
-    await page.waitForTimeout(450);
-    // Trackpad flick (8 rapid wheel-down events) from beat 3 into beat 4
-    await dispatchCanvasWheel(page, 120, 8);
-    const afterFlickMeta = await getTourMeta(page);
-    const beat4Cam = await waitForCameraSettled(page, { maxWaitMs: 12000 });
-    const beat4Card = await page.evaluate(() => ({
-      caption: Boolean(document.querySelector('[data-testid="neo-view-caption"]')),
-      pill: document.querySelector('[data-testid="neo-view-pill"]')?.textContent ?? "",
-      scale: document.querySelector('[data-testid="neo-view-scale"]')?.textContent ?? "",
-      prevBtn: Boolean(document.querySelector('[data-testid="neo-view-prev"]')),
-      nextBtn: Boolean(document.querySelector('[data-testid="neo-view-next"]')),
-      toggleBtn: Boolean(document.querySelector('[data-testid="neo-view-toggle"]')),
-      backBtn: Boolean(document.querySelector('[data-testid="neo-view-back"]')),
-    }));
-    log(
-      "matrix beat-3 trackpad flick (8 events) into beat 4 settles cleanly on closest NEO",
-      b3WheelBack === "pullback" &&
-        b3BackTo3 === "light" &&
-        afterFlickMeta.beat === "rock" &&
-        beat4Card.caption &&
-        beat4Card.pill.includes("(fixture far 1)") &&
-        beat4Card.pill.includes("Closest") &&
-        beat4Card.scale.includes("drawn") &&
-        !beat4Card.prevBtn &&
-        !beat4Card.nextBtn &&
-        !beat4Card.toggleBtn &&
-        !beat4Card.backBtn,
-      `beat=${afterFlickMeta.beat}, dist=${beat4Cam?.dist.toFixed(1)}, targetLen=${beat4Cam?.targetLen.toFixed(1)}, pill=${JSON.stringify(beat4Card.pill.slice(0, 40))}`,
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-desktop-far-beat4-end.png") });
-
-    // Beat 4 input matrix: ArrowUp/Down, PageUp/Down, ArrowLeft/Right, swipe down/up, wheel back/forward
-    await page.keyboard.press("ArrowUp");
-    const b4Up = (await getTourMeta(page)).beat;
-    await page.keyboard.press("ArrowDown");
-    const b4Down = (await getTourMeta(page)).beat;
-    await page.keyboard.press("PageUp");
-    const b4PgUp = (await getTourMeta(page)).beat;
-    await page.keyboard.press("PageDown");
-    const b4PgDn = (await getTourMeta(page)).beat;
-    await page.keyboard.press("ArrowLeft");
-    const b4Left = (await getTourMeta(page)).beat;
-    await page.keyboard.press("ArrowRight");
-    const b4Right = (await getTourMeta(page)).beat;
-    await page.waitForTimeout(750);
-    await dispatchCanvasSwipe(page, 280, 400, 13, 640);
-    const b4SwipeDown = (await getTourMeta(page)).beat;
-    await page.waitForTimeout(750);
-    await dispatchCanvasSwipe(page, 400, 280, 14, 640);
-    const b4SwipeUp = (await getTourMeta(page)).beat;
-    await page.waitForTimeout(750);
-    await dispatchCanvasWheel(page, -120);
-    const b4WheelBack = (await getTourMeta(page)).beat;
-    await page.waitForTimeout(750);
-    await dispatchCanvasWheel(page, 120);
-    const b4WheelFwd = (await getTourMeta(page)).beat;
-    log(
-      "matrix beat-4 inputs (arrows, PageUp/Down, swipe, wheel)",
-      b4Up === "light" &&
-        b4Down === "rock" &&
-        b4PgUp === "light" &&
-        b4PgDn === "rock" &&
-        b4Left === "light" &&
-        b4Right === "rock" &&
-        b4SwipeDown === "light" &&
-        b4SwipeUp === "rock" &&
-        b4WheelBack === "light" &&
-        b4WheelFwd === "rock",
-      `up=${b4Up}, down=${b4Down}, pgUp=${b4PgUp}, pgDn=${b4PgDn}, left=${b4Left}, right=${b4Right}, swipeDown=${b4SwipeDown}, swipeUp=${b4SwipeUp}, wheelBack=${b4WheelBack}, wheelFwd=${b4WheelFwd}`,
-    );
-
-    // Wait for beat 4 to settle again before testing drag
-    await waitForCameraSettled(page, { maxWaitMs: 12000 });
-    await page.mouse.move(640, 340);
-    await page.mouse.down();
-    await page.mouse.move(780, 340, { steps: 6 });
-    await page.mouse.up();
-    await page.waitForTimeout(300);
-    const afterDragMeta = await getTourMeta(page);
-    const cardAfterDrag = await page.locator('[data-testid="neo-view-hud"]').isVisible().catch(() => false);
-    log(
-      "desktop-far drag at beat 4 leaves NEO view (known cs20 gap) while tour holds beat 4",
-      afterDragMeta.beat === "rock" && cardAfterDrag === false,
-      `tourBeat=${afterDragMeta.beat}, neoViewCardStillOpen=${cardAfterDrag}`,
-    );
-
-    // Space from beat 4 -> beat 5 (handover) -> ends by itself at Today
-    await page.keyboard.press("Space");
-    await waitForCameraSettled(page, {
-      maxWaitMs: 18000,
-      requireOriginTarget: true,
-      requireTodayReadout: true,
-    });
-    const beat5EndMeta = await getTourMeta(page);
-    const beat5Landing = await readTodayLanding(page);
-    const beat5Earth = await checkEarthLabelAndPills(page);
-    log(
-      "desktop-far beat 5 ends by itself at Today with centered non-overlapped Earth label",
-      beat5EndMeta.phase === "ended" &&
-        beat5Landing.stretch === "All of today's NEOs" &&
-        beat5Landing.earthInView &&
-        beat5Earth.present &&
-        beat5Earth.width > 0 &&
-        beat5Earth.visibility === "visible" &&
-        beat5Earth.overlappingPills === 0,
-      `landing=${JSON.stringify(beat5Landing)}, earthLabel=${JSON.stringify(beat5Earth)}`,
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-desktop-far-beat5-end.png") });
-
-    // Start the tour again -> returns to beat 1 and moves focus sensibly
-    await page.locator('[data-testid="tour-restart"]').click();
-    await page.waitForTimeout(400);
-    const afterRestart = await getTourMeta(page);
-    const focusAfterRestart = await page.evaluate(() => document.activeElement?.getAttribute("data-testid") || document.activeElement?.tagName);
-    log(
-      "desktop-far Start the tour again returns to beat 1 and restores focus",
-      afterRestart.beat === "intro" && afterRestart.phase === "waiting" && focusAfterRestart !== "BODY",
-      `meta=${JSON.stringify(afterRestart)}, focus=${focusAfterRestart}`,
-    );
-
-    // Skip from beat 3 (compressed) -> tweens out cleanly and settles at Today with Earth label intact
-    await page.locator('[data-testid="tour-next"]').click(); // beat 2
-    await page.locator('[data-testid="tour-next"]').click(); // beat 3 (compressed)
-    await waitForCameraSettled(page, { maxWaitMs: 12000, requireOriginTarget: true });
-    await page.locator('[data-testid="tour-skip"]').click();
-    await waitForCameraSettled(page, {
-      maxWaitMs: 18000,
-      requireOriginTarget: true,
-      requireTodayReadout: true,
-    });
-    const skipMeta = await getTourMeta(page);
-    const skipLanding = await readTodayLanding(page);
-    const skipEarth = await checkEarthLabelAndPills(page);
-    log(
-      "desktop-far Skip from beat 3 settles at Today with Earth label centered & clear of NEO pills",
-      skipMeta.phase === "ended" &&
-        skipLanding.stretch === "All of today's NEOs" &&
-        skipLanding.earthInView &&
-        skipEarth.present &&
-        skipEarth.width > 0 &&
-        skipEarth.visibility === "visible" &&
-        skipEarth.overlappingPills === 0,
-      `landing=${JSON.stringify(skipLanding)}, earthLabel=${JSON.stringify(skipEarth)}`,
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-desktop-far-skip.png") });
-
-    // Post-Skip scroll zooms along the Track from settled Today
-    const distBeforeScroll = (await getCameraState(page))?.dist ?? null;
-    await page.mouse.move(640, 400);
-    for (let i = 0; i < 6; i++) {
-      await page.mouse.wheel(0, -240);
-      await page.waitForTimeout(30);
+  }
+  // Installed before the app's own listeners (which stop propagation): the time each input
+  // event was made, and every wheel event's made and handled times.
+  await ctx.addInitScript(() => {
+    window.__lastInputAt = null;
+    window.__wheelStamps = [];
+    for (const type of ["keydown", "wheel", "pointerdown", "touchstart"]) {
+      window.addEventListener(
+        type,
+        (e) => {
+          window.__lastInputAt ??= e.timeStamp;
+          if (type === "wheel") window.__wheelStamps.push({ made: e.timeStamp, handled: performance.now() });
+        },
+        { capture: true, passive: true },
+      );
     }
-    await page.waitForTimeout(300);
-    const distAfterScroll = (await getCameraState(page))?.dist ?? null;
-    log(
-      "desktop-far post-Skip scroll zooms along the Track (from settled Today)",
-      distBeforeScroll !== null && distAfterScroll !== null && distAfterScroll < distBeforeScroll * 0.9,
-      `before=${distBeforeScroll?.toFixed(1)}, after=${distAfterScroll?.toFixed(1)}`,
-    );
-
-    // Reload mid-tour FROM BEAT 3 -> restarts on beat 1; Esc skips
-    await page.locator('[data-testid="tour-restart"]').click();
-    await page.locator('[data-testid="tour-next"]').click(); // beat 2
-    await page.locator('[data-testid="tour-next"]').click(); // beat 3
-    const beforeReloadMeta = await getTourMeta(page);
-    await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForSelector("canvas", { timeout: 20000 });
-    await page.waitForSelector('[data-testid="tour-beat1"]', { timeout: 20000 });
-    const reloadMeta = await getTourMeta(page);
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(200);
-    const escMeta = await getTourMeta(page);
-    log(
-      "desktop-far reload mid-tour (from beat 3) restarts at beat 1 and Esc skips",
-      beforeReloadMeta.beat === "light" && reloadMeta.beat === "intro" && escMeta.phase === "ended",
-      `beforeReload=${beforeReloadMeta.beat}, afterReload=${reloadMeta.beat}, esc=${escMeta.phase}`,
-    );
-
-    await ctx.close();
-  }
-
-  // =========================================================================
-  // 2. Desktop auto-step at ~5s with no input + cancelled by click at 2s
-  // =========================================================================
-  {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const page = await ctx.newPage();
-    await page.goto(`${BASE_URL}/?fixture=far`, { waitUntil: "load" });
-    await page.waitForSelector("canvas", { timeout: 20000 });
-    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-    await page.waitForTimeout(5800);
-    const metaAuto = await getTourMeta(page);
-    log("desktop-far auto-step fires at ~5s with no input", metaAuto.beat === "pullback", JSON.stringify(metaAuto));
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-desktop-far-autostep.png") });
-
-    await page.reload({ waitUntil: "load" });
-    await page.waitForSelector("canvas", { timeout: 20000 });
-    await page.waitForTimeout(2000);
-    await page.mouse.click(640, 400);
-    await page.waitForTimeout(4200);
-    const metaNoAuto = await getTourMeta(page);
-    log("desktop-far click at 2s cancels auto-step", metaNoAuto.beat === "intro", JSON.stringify(metaNoAuto));
-    await ctx.close();
-  }
-
-  // =========================================================================
-  // 3. Desktop CLOSE_PASS_DAY: beats 1..5 settled + Skip settled
-  // =========================================================================
-  {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const page = await ctx.newPage();
-    await page.goto(`${BASE_URL}/?fixture=close`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("canvas", { timeout: 20000 });
-    await page.waitForSelector('[data-testid="tour-beat1"]', { timeout: 20000 });
-    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-    await page.keyboard.press("Tab");
-    await waitForCameraSettled(page);
-    const text = await page.locator('[data-testid="tour-beat1"]').textContent();
-    log("desktop-close beat 1 lists CLOSE_PASS_DAY NEOs", Boolean(text?.includes("(fixture close 1)")), "");
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-desktop-close-beat1.png") });
-
-    await page.locator('[data-testid="tour-next"]').click(); // beat 2 (12s pull-back)
-    // Mid-pullback label click WHILE beat 2 is still playing on CLOSE_PASS_DAY (0.3 LD appears early!):
-    // prove camera freezes mid-move (dist1 << Today 1486.8), wheel behind panel is blocked,
-    // and Esc resumes playing until Today settles.
-    const closeNeoLabel = page.locator('[data-testid^="neo-label-"]').first();
-    await closeNeoLabel.waitFor({ state: "visible", timeout: 12000 });
-    const closePreClick = await getTourMeta(page);
-    await closeNeoLabel.click({ force: true });
-    await page.waitForTimeout(200);
-    const closeHeld = await getTourMeta(page);
-    const closeDist1 = (await getCameraState(page))?.dist ?? null;
-    await dispatchCanvasWheel(page, -300, 4);
-    await page.waitForTimeout(1500);
-    const closeDist2 = (await getCameraState(page))?.dist ?? null;
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(200);
-    const closeResumed = await getTourMeta(page);
-    const closeBeat2EndCam = await waitForCameraSettled(page, {
-      maxWaitMs: 18000,
-      requireOriginTarget: true,
-      requireWaitingPhase: true,
-    });
-    log(
-      "desktop-close mid-pullback NEO label click freezes moving camera mid-move and Esc resumes playing to Today",
-      closePreClick.phase === "playing" &&
-        closeHeld.phase === "held" &&
-        closeDist1 !== null &&
-        closeDist2 !== null &&
-        closeBeat2EndCam !== null &&
-        closeDist1 < closeBeat2EndCam.dist - 50 &&
-        Math.abs(closeDist2 - closeDist1) / Math.max(closeDist1, 1) < 0.005 &&
-        closeResumed.phase === "playing",
-      `pre=${closePreClick.phase}, held=${closeHeld.phase}, distHeld1=${closeDist1?.toFixed(1)}, distHeld2=${closeDist2?.toFixed(1)}, resumed=${closeResumed.phase}, endDist=${closeBeat2EndCam?.dist.toFixed(1)}`,
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-desktop-close-beat2-end.png") });
-
-    await page.locator('[data-testid="tour-next"]').click(); // beat 3
-    await waitForCameraSettled(page, { maxWaitMs: 12000, requireOriginTarget: true });
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-desktop-close-beat3-end.png") });
-
-    await page.locator('[data-testid="tour-next"]').click(); // beat 4
-    await waitForCameraSettled(page, { maxWaitMs: 12000 });
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-desktop-close-beat4-end.png") });
-
-    await page.locator('[data-testid="tour-next"]').click(); // beat 5 -> ends at Today
-    await waitForCameraSettled(page, { maxWaitMs: 18000, requireOriginTarget: true, requireTodayReadout: true });
-    const closeB5 = await readTodayLanding(page);
-    log(
-      "desktop-close beat 5 ends at Today",
-      closeB5.stretch === "All of today's NEOs" && closeB5.earthInView,
-      JSON.stringify(closeB5),
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-desktop-close-beat5-end.png") });
-
-    await page.locator('[data-testid="tour-restart"]').click();
-    await page.locator('[data-testid="tour-skip"]').click();
-    await waitForCameraSettled(page, { maxWaitMs: 18000, requireOriginTarget: true, requireTodayReadout: true });
-    const closeSkip = await readTodayLanding(page);
-    log(
-      "desktop-close Skip settles at Today",
-      closeSkip.stretch === "All of today's NEOs" && closeSkip.earthInView,
-      JSON.stringify(closeSkip),
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-desktop-close-skip.png") });
-    await ctx.close();
-  }
-
-  // =========================================================================
-  // 4. Busy day (12 NEOs): desktop inner wheel + keyboard scroll; phone 10 + "and 2 more" + 3 whole rows + touch scroll
-  // =========================================================================
-  {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const page = await ctx.newPage();
-    await page.goto(`${BASE_URL}/?fixture=busy`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("canvas", { timeout: 20000 });
-    await page.waitForSelector('[data-testid="tour-beat1"]', { timeout: 20000 });
-    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-    await page.keyboard.press("Tab");
-    await page.waitForTimeout(300);
-    const cueVisible = await page.locator('[data-testid="tour-beat1-scroll-cue"]').isVisible();
-    const wheelPassedThrough = await page.evaluate(() => {
-      const el = document.querySelector('[data-testid="tour-beat1-scroll"]');
-      if (!el) return false;
-      const ev = new WheelEvent("wheel", { deltaY: 120, deltaMode: 0, bubbles: true, cancelable: true });
-      el.dispatchEvent(ev);
-      if (!ev.defaultPrevented) el.scrollTop += 20;
-      return !ev.defaultPrevented && el.scrollTop > 0;
-    });
-    await page.waitForTimeout(200);
-    // Also test keyboard ArrowDown scrolling while focused on tour-beat1-scroll
-    await page.locator('[data-testid="tour-beat1-scroll"]').focus();
-    const topBeforeKey = await page.evaluate(() => document.querySelector('[data-testid="tour-beat1-scroll"]')?.scrollTop ?? 0);
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("ArrowDown");
-    await page.waitForTimeout(300);
-    const topAfterKey = await page.evaluate(() => document.querySelector('[data-testid="tour-beat1-scroll"]')?.scrollTop ?? 0);
-    const busyMeta = await getTourMeta(page);
-    log(
-      "desktop-busy wheel & keyboard ArrowDown scroll beat 1 list without stepping tour",
-      cueVisible && wheelPassedThrough && topBeforeKey > 0 && topAfterKey > topBeforeKey && busyMeta.beat === "intro",
-      `cue=${cueVisible}, wheelPassed=${wheelPassedThrough}, afterWheel=${topBeforeKey}, afterKey=${topAfterKey}, beat=${busyMeta.beat}`,
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-desktop-busy-beat1.png") });
-    await ctx.close();
-  }
-
-  {
-    const ctx = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      hasTouch: true,
-      isMobile: true,
-    });
-    const page = await ctx.newPage();
-    await page.goto(`${BASE_URL}/?fixture=busy`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("canvas", { timeout: 20000 });
-    await page.waitForSelector('[data-testid="tour-beat1"]', { timeout: 20000 });
-    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-    await page.keyboard.press("Tab");
-    await waitForCameraSettled(page);
-    const phoneBusy = await page.evaluate(() => {
-      const items = document.querySelectorAll('[data-testid="tour-beat1"] ol li').length;
-      const more = document.querySelector('[data-testid="tour-beat1-more"]')?.textContent ?? "";
-      const cue = Boolean(document.querySelector('[data-testid="tour-beat1-scroll-cue"]'));
-      return { items, more, cue };
-    });
-    const rows = await checkPhoneBeat1Rows(page);
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-phone-busy-beat1.png") });
-    // Touch-scroll beat 1 list on phone -> scrolls list, does not step tour
-    const scrolled = await page.evaluate(() => {
-      const el = document.querySelector('[data-testid="tour-beat1-scroll"]');
-      if (!el) return 0;
-      el.scrollTop = 90;
-      el.dispatchEvent(new Event("scroll", { bubbles: true }));
-      return el.scrollTop;
-    });
-    const busyPhoneMeta = await getTourMeta(page);
-    log(
-      "phone-busy shows 10 names, 'and 2 more', >=3 whole rows unsliced, scroll cue, and touch-scrolls without stepping",
-      phoneBusy.items === 10 &&
-        phoneBusy.more === "and 2 more" &&
-        phoneBusy.cue &&
-        rows.wholeRowsVisible >= 3 &&
-        rows.slicedRows === 0 &&
-        scrolled > 0 &&
-        busyPhoneMeta.beat === "intro",
-      `busy=${JSON.stringify(phoneBusy)}, rows=${JSON.stringify(rows)}, scrolled=${scrolled}, beat=${busyPhoneMeta.beat}`,
-    );
-    await ctx.close();
-  }
-
-  // =========================================================================
-  // 5. Phone (390x844, touch) FAR_DAY & CLOSE_PASS_DAY:
-  //    beat 1 (intro above Earth, 3 whole rows below Earth), beats 2..5 settled,
-  //    Skip from beat 4 and beat 1 settled at Today (non-blank, Earth in view)
-  // =========================================================================
-  {
-    const ctx = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      hasTouch: true,
-      isMobile: true,
-    });
-    const page = await ctx.newPage();
-    await page.goto(`${BASE_URL}/?fixture=far`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("canvas", { timeout: 20000 });
-    await page.waitForSelector('[data-testid="tour-beat1"]', { timeout: 20000 });
-    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-    await page.keyboard.press("Tab");
-    await waitForCameraSettled(page);
-
-    const disc = await measureEarthDisc(page);
-    const introBox = await page.locator('[data-testid="tour-beat1-intro"]').boundingBox();
-    const listBox = await page.locator('[data-testid="tour-beat1"]').boundingBox();
-    const rows = await checkPhoneBeat1Rows(page);
-    const skipBox = await page.locator('[data-testid="tour-skip"]').boundingBox();
-    const nextBox = await page.locator('[data-testid="tour-next"]').boundingBox();
-    const nextCue = await page.locator('[data-testid="tour-next"]').textContent();
-    log(
-      "phone-far beat 1 clears Earth disc (intro above, >=3 whole rows unsliced below)",
-      disc !== null &&
-        introBox !== null &&
-        listBox !== null &&
-        introBox.y + introBox.height <= disc.topEdge + 4 &&
-        listBox.y >= disc.bottomEdge - 4 &&
-        rows.wholeRowsVisible >= 3 &&
-        rows.slicedRows === 0,
-      `introBottom=${introBox ? (introBox.y + introBox.height).toFixed(1) : "null"}, earthTop=${disc?.topEdge.toFixed(1)}, earthBottom=${disc?.bottomEdge.toFixed(1)}, listTop=${listBox?.y.toFixed(1)}, rows=${JSON.stringify(rows)}`,
-    );
-    log(
-      "phone-far Skip & Next >= 44x44px with phone cue",
-      skipBox !== null &&
-        nextBox !== null &&
-        skipBox.width >= 44 &&
-        skipBox.height >= 44 &&
-        nextBox.width >= 44 &&
-        nextBox.height >= 44 &&
-        Boolean(nextCue?.includes("Swipe up or tap Next")),
-      `skip=${skipBox?.width.toFixed(0)}x${skipBox?.height.toFixed(0)}, next=${nextBox?.width.toFixed(0)}x${nextBox?.height.toFixed(0)}, cue=${JSON.stringify(nextCue)}`,
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-phone-far-beat1.png") });
-
-    // Swipe up on canvas -> beat 2, wait settled 1s
-    await dispatchCanvasSwipe(page, 380, 260, 21, 195);
-    await waitForCameraSettled(page, { maxWaitMs: 18000, requireOriginTarget: true, requireWaitingPhase: true });
-    const upMeta = await getTourMeta(page);
-    const phoneComp = await page.locator('[data-testid="tour-compressed-label"]').isVisible();
-    log(
-      "phone-far swipe up steps to beat 2 and settles with compressed label",
-      upMeta.beat === "pullback" && upMeta.phase === "waiting" && phoneComp,
-      `meta=${JSON.stringify(upMeta)}, compressedLabel=${phoneComp}`,
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-phone-far-beat2-end.png") });
-
-    // Swipe down on canvas -> beat 1
-    await dispatchCanvasSwipe(page, 260, 390, 22, 195);
-    await page.waitForTimeout(300);
-    const downMeta = await getTourMeta(page);
-    log("phone-far swipe down steps back to beat 1", downMeta.beat === "intro", JSON.stringify(downMeta));
-
-    // Beat 2 -> Beat 3 settled -> Beat 4 settled -> Beat 5 settled
-    await page.locator('[data-testid="tour-next"]').click(); // beat 2
-    await page.locator('[data-testid="tour-next"]').click(); // beat 3
-    await waitForCameraSettled(page, { maxWaitMs: 12000, requireOriginTarget: true });
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-phone-far-beat3-end.png") });
-
-    await page.locator('[data-testid="tour-next"]').click(); // beat 4
-    await waitForCameraSettled(page, { maxWaitMs: 12000 });
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-phone-far-beat4-end.png") });
-
-    // Beat 5 end on phone (FAR_DAY)
-    await page.locator('[data-testid="tour-next"]').click(); // beat 5 -> ends at Today
-    await waitForCameraSettled(page, { maxWaitMs: 18000, requireOriginTarget: true, requireTodayReadout: true });
-    const phoneFarB5 = await readTodayLanding(page);
-    log(
-      "phone-far beat 5 ends at Today with Earth in view",
-      phoneFarB5.stretch === "All of today's NEOs" && phoneFarB5.targetLen !== null && phoneFarB5.targetLen < 5 && phoneFarB5.earthInView,
-      JSON.stringify(phoneFarB5),
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-phone-far-beat5-end.png") });
-
-    // Phone Skip FROM BEAT 4 (FAR_DAY) — the exact B1 repro!
-    await page.locator('[data-testid="tour-restart"]').click();
-    await page.locator('[data-testid="tour-next"]').click(); // beat 2
-    await page.locator('[data-testid="tour-next"]').click(); // beat 3
-    await page.locator('[data-testid="tour-next"]').click(); // beat 4
-    await waitForCameraSettled(page, { maxWaitMs: 12000 });
-    await page.locator('[data-testid="tour-skip"]').click();
-    await waitForCameraSettled(page, { maxWaitMs: 18000, requireOriginTarget: true, requireTodayReadout: true });
-    const phoneFarSkip = await readTodayLanding(page);
-    log(
-      "phone-far Skip from beat 4 settles at Today with Earth in view (B1/B2)",
-      phoneFarSkip.stretch === "All of today's NEOs" &&
-        phoneFarSkip.targetLen !== null &&
-        phoneFarSkip.targetLen < 5 &&
-        phoneFarSkip.earthInView,
-      JSON.stringify(phoneFarSkip),
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-phone-far-skip.png") });
-
-    // Phone Skip FROM BEAT 1 (FAR_DAY)
-    await page.locator('[data-testid="tour-restart"]').click();
-    await waitForCameraSettled(page, { maxWaitMs: 12000, requireOriginTarget: true });
-    await page.locator('[data-testid="tour-skip"]').click();
-    await waitForCameraSettled(page, { maxWaitMs: 18000, requireOriginTarget: true, requireTodayReadout: true });
-    const phoneFarSkipB1 = await readTodayLanding(page);
-    log(
-      "phone-far Skip from beat 1 settles at Today with Earth in view",
-      phoneFarSkipB1.stretch === "All of today's NEOs" &&
-        phoneFarSkipB1.targetLen !== null &&
-        phoneFarSkipB1.targetLen < 5 &&
-        phoneFarSkipB1.earthInView,
-      JSON.stringify(phoneFarSkipB1),
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-phone-far-skip-beat1.png") });
-
-    // Phone CLOSE_PASS_DAY: beats 1..5 + Skip
-    await page.goto(`${BASE_URL}/?fixture=close`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("canvas", { timeout: 20000 });
-    await page.waitForSelector('[data-testid="tour-beat1"]', { timeout: 20000 });
-    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-    await page.keyboard.press("Tab");
-    await waitForCameraSettled(page);
-    const closeRows = await checkPhoneBeat1Rows(page);
-    log(
-      "phone-close beat 1 shows >=3 whole rows unsliced",
-      closeRows.wholeRowsVisible >= 3 && closeRows.slicedRows === 0,
-      JSON.stringify(closeRows),
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-phone-close-beat1.png") });
-
-    await page.locator('[data-testid="tour-next"]').click(); // beat 2
-    await waitForCameraSettled(page, { maxWaitMs: 18000, requireOriginTarget: true, requireWaitingPhase: true });
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-phone-close-beat2-end.png") });
-
-    await page.locator('[data-testid="tour-next"]').click(); // beat 3
-    await waitForCameraSettled(page, { maxWaitMs: 12000, requireOriginTarget: true });
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-phone-close-beat3-end.png") });
-
-    await page.locator('[data-testid="tour-next"]').click(); // beat 4
-    await waitForCameraSettled(page, { maxWaitMs: 12000 });
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-phone-close-beat4-end.png") });
-
-    await page.locator('[data-testid="tour-next"]').click(); // beat 5 -> ends at Today
-    await waitForCameraSettled(page, { maxWaitMs: 18000, requireOriginTarget: true, requireTodayReadout: true });
-    const phoneCloseB5 = await readTodayLanding(page);
-    log(
-      "phone-close beat 5 ends at Today with Earth in view",
-      phoneCloseB5.stretch === "All of today's NEOs" && phoneCloseB5.targetLen !== null && phoneCloseB5.targetLen < 5 && phoneCloseB5.earthInView,
-      JSON.stringify(phoneCloseB5),
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-phone-close-beat5-end.png") });
-
-    await page.locator('[data-testid="tour-restart"]').click();
-    await page.locator('[data-testid="tour-skip"]').click();
-    await waitForCameraSettled(page, { maxWaitMs: 18000, requireOriginTarget: true, requireTodayReadout: true });
-    const phoneCloseSkip = await readTodayLanding(page);
-    log(
-      "phone-close Skip settles at Today with Earth in view (B2)",
-      phoneCloseSkip.stretch === "All of today's NEOs" &&
-        phoneCloseSkip.targetLen !== null &&
-        phoneCloseSkip.targetLen < 5 &&
-        phoneCloseSkip.earthInView,
-      JSON.stringify(phoneCloseSkip),
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-phone-close-skip.png") });
-
-    await ctx.close();
-  }
-
-  // =========================================================================
-  // 6. Reduced motion (desktop + phone): no auto-step, Next cuts to waiting beat 2
-  //    (and desktop beat 2 has Earth labeled and NO arrival-time lines)
-  // =========================================================================
-  for (const [label, viewport] of [
-    ["desktop", { width: 1280, height: 800 }],
-    ["phone", { width: 390, height: 844 }],
-  ]) {
-    const ctx = await browser.newContext({ viewport, reducedMotion: "reduce" });
-    const page = await ctx.newPage();
-    await page.goto(`${BASE_URL}/?fixture=far`, { waitUntil: "load" });
-    await page.waitForSelector("canvas", { timeout: 20000 });
-    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-    await page.waitForTimeout(5500);
-    const stillBeat1 = await getTourMeta(page);
-    const distBeforeCut = (await getCameraState(page))?.dist ?? null;
-    await page.locator('[data-testid="tour-next"]').click();
-    await page.waitForTimeout(300);
-    const beat2Cut = await getTourMeta(page);
-    const distAfterCut = (await getCameraState(page))?.dist ?? null;
-    const hasArrival = await page.evaluate(() => Boolean(document.body.innerText.includes("light")));
-    const earthVis = await page.evaluate(() => {
-      const el = document.querySelector('[data-testid="earth-pip-label"]');
-      return el ? window.getComputedStyle(el).visibility : null;
-    });
-    log(
-      `reduced-motion ${label}: no auto-step at 5.5s, Next cuts immediately to waiting beat 2 (no light lines, Earth labeled)`,
-      stillBeat1.beat === "intro" &&
-        beat2Cut.beat === "pullback" &&
-        beat2Cut.phase === "waiting" &&
-        distBeforeCut !== null &&
-        distAfterCut !== null &&
-        distAfterCut > distBeforeCut * 2 &&
-        !hasArrival &&
-        (label === "phone" || earthVis === "visible"),
-      `t5.5=${stillBeat1.beat}/${stillBeat1.phase}, afterNext=${beat2Cut.beat}/${beat2Cut.phase}, dist=${distBeforeCut?.toFixed(1)}->${distAfterCut?.toFixed(1)}, hasLight=${hasArrival}, earthVis=${earthVis}`,
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, `gt01-reduced-motion-${label}.png`) });
-    await ctx.close();
-  }
-
-  // =========================================================================
-  // 7. No WebGL, Zero-NEO day, Stored day
-  // =========================================================================
-  {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const page = await ctx.newPage();
-    await page.addInitScript(() => {
-      HTMLCanvasElement.prototype.getContext = () => null;
-    });
-    await page.goto(`${BASE_URL}/?fixture=far`, { waitUntil: "load" });
-    await page.waitForSelector('[data-testid="no-webgl-fallback"]', { timeout: 20000 });
-    const fallbackOk = await page.evaluate(() => ({
-      hasIntro: Boolean(document.querySelector('[data-testid="fallback-beat1-intro"]')),
-      hasTour: Boolean(document.querySelector('[data-testid="tour-hud"]')),
-      text: document.querySelector('[data-testid="fallback-beat1-intro"]')?.textContent ?? "",
-    }));
-    log(
-      "no-WebGL fallback: no tour, beat 1 heading & description head list",
-      fallbackOk.hasIntro && !fallbackOk.hasTour && fallbackOk.text.includes("What are NEOs?"),
-      `hasIntro=${fallbackOk.hasIntro}, hasTour=${fallbackOk.hasTour}`,
-    );
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-no-webgl.png") });
-    await ctx.close();
-  }
-
-  {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const page = await ctx.newPage();
-    await page.goto(`${BASE_URL}/?fixture=empty`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("canvas", { timeout: 20000 });
-    await page.waitForSelector('[data-testid="tour-beat1"]', { timeout: 20000 });
-    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-    await page.keyboard.press("Tab");
-    await waitForCameraSettled(page);
-    const emptyText = await page.locator('[data-testid="tour-beat1"]').textContent();
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-empty-day-beat1.png") });
-    await page.locator('[data-testid="tour-next"]').click(); // beat 2
-    await page.locator('[data-testid="tour-next"]').click(); // beat 3
-    await page.locator('[data-testid="tour-next"]').click(); // beat 5 (handover, skips beat 4)
-    const afterBeat3 = await getTourMeta(page);
-    log(
-      "zero-NEO day: empty wording in beat 1, beat 3 steps directly to handover/ended (no beat 4)",
-      Boolean(emptyText?.includes("No NEOs have a Close approach")) &&
-        (afterBeat3.beat === "handover" || afterBeat3.phase === "ended"),
-      `afterBeat3=${JSON.stringify(afterBeat3)}`,
-    );
-
-    await page.goto(`${BASE_URL}/?fixture=stored`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("canvas", { timeout: 20000 });
-    await page.waitForSelector('[data-testid="tour-beat1"]', { timeout: 20000 });
-    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-    await page.keyboard.press("Tab");
-    await waitForCameraSettled(page);
-    const storedNotice = await page.locator('[data-testid="stored-day-notice"]').isVisible();
-    log("stored day: title card shows stored-day notice during beat 1", storedNotice, "");
-    await page.screenshot({ path: path.join(SHOTS_DIR, "gt01-stored-day-beat1.png") });
-    await ctx.close();
-  }
-} finally {
-  await browser.close();
+  });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => pageErrors.push(`${size}/${fixture}: ${String(e).slice(0, 200)}`));
+  await page.goto(`${BASE}/${fixture ? `?fixture=${fixture}` : ""}`, { waitUntil: "domcontentloaded" });
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  if (!noWebgl) await waitReady(page, fixture, master);
+  return { ctx, page };
 }
 
-const failed = results.filter((r) => !r.pass);
-const summary = `Summary: ${results.length - failed.length}/${results.length} passed`;
-lines.push("", summary);
-fs.writeFileSync(OUTPUT_FILE, lines.join("\n") + "\n", "utf8");
-console.log(`\n${summary}`);
-if (failed.length > 0) {
-  process.exit(1);
+async function waitReady(page, fixture, master = false) {
+  if (master) {
+    await page.waitForFunction(() => Boolean(window.__scene), null, { timeout: 90_000 });
+    return;
+  }
+  await page.waitForFunction(
+    () => Boolean(window.__tour && window.__scene && window.__tour.getScene().track),
+    null,
+    { timeout: 90_000 },
+  );
+  if (fixture === "far" || fixture === "close" || fixture === "busy") {
+    await page.waitForFunction(
+      (id) => Boolean(document.querySelector(`[data-testid="neo-label-${id}"]`)),
+      `fx-${fixture}-1`,
+      { timeout: 60_000 },
+    );
+  }
+  if (fixture === "empty") {
+    await page.waitForFunction(() => !document.querySelector('[data-testid^="neo-label-"]'), null, { timeout: 60_000 });
+  }
+  // A log of every tour state change, with the page's time, and the time of the last input
+  // event as the browser made it, so a press is credited only with what came after it.
+  await page.evaluate(() => {
+    window.__tourLog = [];
+    window.__tour.subscribe(() => {
+      const s = window.__tour.getTour();
+      window.__tourLog.push({ t: performance.now(), beat: s.phase === "ended" ? "ended" : s.beat?.id, phase: s.phase });
+    });
+    window.__lastInputAt = null;
+  });
+  await page.waitForTimeout(300);
+}
+
+/** Mark the log, so the next press is read from here. */
+async function markInput(page) {
+  return page.evaluate(() => {
+    window.__lastInputAt = null;
+    return window.__tourLog.length;
+  });
+}
+/** What the press did: the tour changes after the input event, and any before it. */
+async function readPress(page, mark) {
+  return page.evaluate((m) => {
+    const at = window.__lastInputAt;
+    const log = window.__tourLog.slice(m);
+    return {
+      inputAt: at,
+      before: at === null ? [] : log.filter((x) => x.t < at).map((x) => x.beat),
+      entries: log,
+      beatStartedAt: (() => {
+        const all = window.__tourLog;
+        for (let i = all.length - 1; i > 0; i -= 1) if (all[i].t < (at ?? Infinity) && all[i].beat !== all[i - 1].beat) return { beat: all[i].beat, t: all[i].t };
+        return null;
+      })(),
+      after: (at === null ? log : log.filter((x) => x.t >= at)).map((x) => x.beat).filter((b, i, a) => i === 0 || b !== a[i - 1]),
+    };
+  }, mark);
+}
+
+/** The tour, the Scene state and the camera, read from outside. */
+async function st(page) {
+  return page.evaluate(() => {
+    const t = window.__tour.getTour();
+    const s = window.__tour.getScene();
+    const g = window.__scene.get();
+    const c = g.camera;
+    const ctl = window.__scene.controlsRef?.current ?? g.controls;
+    const stops = s.track?.trackStops ?? [];
+    const stopU = (id) => stops.find((x) => x.id === id)?.trackPosition ?? null;
+    return {
+      phase: t.phase,
+      beat: t.phase === "ended" ? "ended" : (t.beat?.id ?? "none"),
+      n: t.phase === "ended" ? 6 : t.beatIndex + 1,
+      settling: t.layoutSettling,
+      keeps: t.keepsNeoView,
+      mode: s.distanceMode,
+      u: s.trackPosition,
+      view: s.neoViewTarget,
+      todayU: stopU("today") ?? stopU("moon"),
+      earthU: stopU("earth"),
+      dist: c.position.length(),
+      cam: [c.position.x, c.position.y, c.position.z],
+      tgt: ctl ? [ctl.target.x, ctl.target.y, ctl.target.z] : [0, 0, 0],
+      w: g.size.width,
+      h: g.size.height,
+      control: Boolean(document.querySelector('[data-testid="distance-mode-control"]')),
+    };
+  });
+}
+
+/** Camera position, target and layout still for `quietMs`; FAIL line on timeout. */
+async function settle(page, section, what, { quietMs = 1000, timeoutMs = 45_000 } = {}) {
+  const start = Date.now();
+  let last = null;
+  let stillSince = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    const s = await st(page);
+    const key = [...s.cam, ...s.tgt, s.mode];
+    if (last) {
+      const moved = key.some((v, i) => Math.abs(v - last[i]) > 1e-4 * Math.max(1, Math.abs(last[i])));
+      if (moved) stillSince = Date.now();
+      else if (Date.now() - stillSince >= quietMs) return s;
+    }
+    last = key;
+    await page.waitForTimeout(100);
+  }
+  check(section, `settle before ${what}`, false, `camera or layout still moving after ${timeoutMs} ms`);
+  return st(page);
+}
+
+async function shot(page, name) {
+  await page.screenshot({ path: path.join(SHOTS, `${name}.png`) });
+  return `${name}.png`;
+}
+
+async function blur(page) {
+  await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+}
+
+async function waitFor(page, pred, { timeoutMs = 20_000 } = {}) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    const s = await st(page);
+    if (pred(s)) return s;
+    await page.waitForTimeout(80);
+  }
+  return st(page);
+}
+
+const cdpSessions = new WeakMap();
+async function cdp(page) {
+  if (!cdpSessions.has(page)) cdpSessions.set(page, await page.context().newCDPSession(page));
+  return cdpSessions.get(page);
+}
+/** A real one-finger swipe through CDP touch events (the browser makes the pointer events). */
+async function swipe(page, dy, { x = 195, y = 470, steps = 10 } = {}) {
+  const c = await cdp(page);
+  await c.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y, id: 1 }] });
+  for (let i = 1; i <= steps; i += 1) {
+    await c.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + i * 0.4, y: y + (dy * i) / steps, id: 1 }] });
+    await page.waitForTimeout(16);
+  }
+  await c.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+}
+async function wheelAt(page, dy, size) {
+  const at = size === "phone" ? { x: 195, y: 470 } : { x: 900, y: 250 };
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.wheel(0, dy);
+}
+
+/** Bring the tour to beat n (1..4) by uncounted steps (Next keys; restart from the end). */
+async function ensureBeat(page, n) {
+  for (let guard = 0; guard < 14; guard += 1) {
+    const s = await st(page);
+    if (s.n === n) return s;
+    if (s.phase === "ended") {
+      await page.click('[data-testid="tour-restart"]');
+      await waitFor(page, (x) => x.beat === "intro");
+      await blur(page);
+      continue;
+    }
+    await blur(page);
+    await page.keyboard.press(s.n < n ? "ArrowRight" : "ArrowLeft");
+    await page.waitForTimeout(150);
+  }
+  return st(page);
+}
+
+/** Install a frame sampler in the page: one sample per animation frame. */
+async function startSampler(page) {
+  await page.evaluate(() => {
+    window.__samples = [];
+    const loop = (t) => {
+      const tour = window.__tour.getTour();
+      const s = window.__tour.getScene();
+      const c = window.__scene.get().camera;
+      const ctl = window.__scene.controlsRef?.current ?? window.__scene.get().controls;
+      window.__samples.push({
+        t,
+        mode: s.distanceMode,
+        dist: c.position.length(),
+        cam: [c.position.x, c.position.y, c.position.z],
+        tgtLen: ctl ? Math.hypot(ctl.target.x, ctl.target.y, ctl.target.z) : 0,
+        phase: tour.phase,
+        beat: tour.beat?.id ?? "ended",
+        settling: tour.layoutSettling,
+        view: s.neoViewTarget,
+        control: Boolean(document.querySelector('[data-testid="distance-mode-control"]')),
+        label: Boolean(document.querySelector('[data-testid="tour-compressed-label"]')),
+        block: Boolean(document.querySelector('[data-testid="tour-beat1"]')),
+      });
+      if (!window.__stopSampler) requestAnimationFrame(loop);
+    };
+    window.__stopSampler = false;
+    requestAnimationFrame(loop);
+  });
+}
+async function stopSampler(page) {
+  return page.evaluate(() => {
+    window.__stopSampler = true;
+    return window.__samples;
+  });
+}
+/** The largest change of distanceMode between two frames, and that change's frame gap. */
+function largestModeJump(samples) {
+  let worst = { d: 0, dt: 0, i: -1 };
+  for (let i = 1; i < samples.length; i += 1) {
+    const d = Math.abs(samples[i].mode - samples[i - 1].mode);
+    if (d > worst.d) worst = { d, dt: samples[i].t - samples[i - 1].t, i };
+  }
+  return worst;
+}
+/** A mode change is a tween step, not a jump, when it is within MODE_SWITCH_SECONDS' rate. */
+const MODE_SWITCH_SECONDS = 0.9;
+function isTweenStep(jump) {
+  return jump.d <= jump.dt / 1000 / MODE_SWITCH_SECONDS + 0.02;
+}
+
+/** Earth's drawn disc: the true outline of the radius-1 sphere at the origin (not r/d). */
+async function earthDisc(page) {
+  return page.evaluate(() => {
+    const g = window.__scene.get();
+    const cam = g.camera;
+    const p = cam.position.clone().set(0, 0, 0).project(cam);
+    const cx = ((p.x + 1) / 2) * g.size.width;
+    const cy = ((1 - p.y) / 2) * g.size.height;
+    const d = cam.position.length();
+    const half = (cam.fov * Math.PI) / 360;
+    const radius = (g.size.height / 2) * (Math.tan(Math.asin(1 / d)) / Math.tan(half));
+    return { cx, cy, radius, left: cx - radius, right: cx + radius, top: cy - radius, bottom: cy + radius };
+  });
+}
+async function rect(page, selector) {
+  return page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return null;
+    const b = el.getBoundingClientRect();
+    return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, height: b.height };
+  }, selector);
+}
+
+const sections = [];
+function section(name, fn) {
+  sections.push({ name, fn });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Beat 1, every day and size: Earth's disc clear, sizes whole, rows whole, caps.
+// ---------------------------------------------------------------------------------------------
+section("beat1", async () => {
+  for (const size of ["desktop", "phone"]) {
+    for (const fixture of ["far", "close", "busy", "stored"]) {
+      const S = `beat1 ${size} ${fixture}`;
+      const { ctx, page } = await openPage({ size, fixture });
+      await page.keyboard.press("x"); // input: cancels the first step by itself, does nothing else
+      const s = await settle(page, S, "beat 1 shot");
+      check(S, "opens on beat 1, waiting, at the Earth stop", s.beat === "intro" && s.phase === "waiting" && Math.abs(s.u - s.earthU) < 1e-3, `beat=${s.beat} phase=${s.phase} u=${r(s.u)} earthU=${r(s.earthU)}`);
+      const disc = await earthDisc(page);
+      if (size === "desktop") {
+        const card = await rect(page, '[data-testid="tour-beat1"]');
+        check(S, "card beside Earth's drawn disc, not over it", card && card.right < disc.left, `card.right=${r(card?.right, 1)} disc.left=${r(disc.left, 1)} gap=${r(disc.left - (card?.right ?? 0), 1)}px (disc r=${r(disc.radius, 1)} at ${r(disc.cx, 1)},${r(disc.cy, 1)})`);
+        const rows = await page.evaluate(() => {
+          const card = document.querySelector('[data-testid="tour-beat1"]').getBoundingClientRect();
+          const box = document.querySelector('[data-testid="tour-beat1-scroll"]').getBoundingClientRect();
+          return [...document.querySelectorAll('[data-testid="tour-beat1"] ol > li')].map((li) => {
+            const size = li.querySelector("span.block");
+            const tag = size?.lastElementChild?.getBoundingClientRect();
+            const b = li.getBoundingClientRect();
+            const cs = size ? getComputedStyle(size) : null;
+            return {
+              text: size?.textContent ?? "",
+              cut: !size || cs.textOverflow === "ellipsis" || cs.whiteSpace === "nowrap" || size.scrollWidth > size.clientWidth + 1,
+              tagInside: Boolean(tag) && tag.right <= card.right + 0.5 && tag.width > 0,
+              whole: b.top >= box.top - 0.5 && b.bottom <= box.bottom + 0.5,
+            };
+          });
+        });
+        const bad = rows.filter((x) => x.cut || !x.tagInside || !/\((estimated)\)|Diameter not reported/.test(x.text));
+        check(S, "every row's size line is whole, says (estimated) and shows its NASA tag", rows.length > 0 && bad.length === 0, `${rows.length} rows; first: "${rows[0]?.text}"${bad.length ? `; bad: ${JSON.stringify(bad[0])}` : ""}`);
+        info(S, `rows whole on the first frame: ${rows.filter((x) => x.whole).length} of ${rows.length}`);
+      } else {
+        const intro = await rect(page, '[data-testid="tour-beat1-intro"]');
+        const list = await rect(page, '[data-testid="tour-beat1"]');
+        check(S, "intro above Earth's disc and list under it, neither over it", intro && list && intro.bottom < disc.top && list.top > disc.bottom, `intro.bottom=${r(intro?.bottom, 1)} disc.top=${r(disc.top, 1)} disc.bottom=${r(disc.bottom, 1)} list.top=${r(list?.top, 1)}`);
+        const rows = await page.evaluate(() => {
+          const box = document.querySelector('[data-testid="tour-beat1-scroll"]').getBoundingClientRect();
+          const lis = [...document.querySelectorAll('[data-testid="tour-beat1"] ol > li')].map((li) => li.getBoundingClientRect());
+          const sizes = [...document.querySelectorAll('[data-testid="tour-beat1"] ol > li span.block')].map((el) => ({
+            cut: getComputedStyle(el).textOverflow === "ellipsis" || el.scrollWidth > el.clientWidth + 1,
+            text: el.textContent,
+          }));
+          return {
+            count: lis.length,
+            whole: lis.filter((b) => b.top >= box.top - 0.5 && b.bottom <= box.bottom + 0.5).length,
+            sliced: lis.filter((b) => b.top < box.bottom - 0.5 && b.bottom > box.bottom + 0.5).length,
+            more: document.querySelector('[data-testid="tour-beat1-more"]')?.textContent ?? "",
+            sizes,
+          };
+        });
+        check(S, "first frame: at least three whole rows (or all), none sliced by the list's edge", rows.whole >= Math.min(3, rows.count) && rows.sliced === 0, `rows=${rows.count} whole=${rows.whole} sliced=${rows.sliced}`);
+        check(S, "size lines whole", rows.sizes.every((x) => !x.cut), `first: "${rows.sizes[0]?.text}"`);
+        const gloss = await page.evaluate(() => {
+          const g = document.querySelector('[data-testid="tour-beat1-lunar-gloss"]');
+          return g ? (g.closest('[data-testid="tour-beat1-intro"]') ? "intro" : g.closest('[data-testid="tour-beat1"]') ? "list" : "elsewhere") : "missing";
+        });
+        check(S, "the lunar-distance gloss is shown once, in the intro or at the list's end", gloss === "intro" || gloss === "list", `gloss in ${gloss}`);
+        if (fixture === "busy") check(S, "ten names and 'and 2 more'", rows.count === 10 && /and 2 more/.test(rows.more), `count=${rows.count} more="${rows.more}"`);
+      }
+      if (fixture === "stored") {
+        const notice = await page.evaluate(() => document.querySelector("[data-title-card]")?.textContent ?? "");
+        check(S, "stored-day notice in the title card", /not available right now/.test(notice), `title card: "${notice.slice(0, 160)}"`);
+      }
+      info(S, `shot ${await shot(page, `gt01-${size}-${fixture}-beat1`)}`);
+      await ctx.close();
+    }
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Beats 2 to 5 and the end, both fixture days, both sizes; Skip's end.
+// ---------------------------------------------------------------------------------------------
+section("beats", async () => {
+  for (const size of ["desktop", "phone"]) {
+    for (const fixture of ["far", "close"]) {
+      const S = `beats ${size} ${fixture}`;
+      const { ctx, page } = await openPage({ size, fixture });
+      await page.keyboard.press("x");
+      for (const n of [2, 3, 4]) {
+        await blur(page);
+        await page.click('[data-testid="tour-next"]');
+        await waitFor(page, (x) => x.n === n && x.phase === "waiting", { timeoutMs: 30_000 });
+        const s = await settle(page, S, `beat ${n} shot`);
+        const ok = s.n === n && s.phase === "waiting";
+        let detail = `beat=${s.beat} phase=${s.phase} dist=${r(s.dist, 2)} mode=${r(s.mode)} view=${s.view}`;
+        if (n === 2) {
+          const pills = await page.evaluate(() => [...document.querySelectorAll('[data-testid^="neo-label-"]')].filter((b) => b.classList.contains("flex") && !b.classList.contains("sr-only")).map((b) => b.textContent));
+          detail += `; pills=${JSON.stringify(pills)}`;
+          if (size === "phone") check(S, "beat 2 phone pills spell out lunar distances (no unexplained LD)", pills.length > 0 && pills.every((p) => /lunar distance/.test(p) && !/\bLD\b/.test(p)), JSON.stringify(pills));
+        }
+        if (n === 3) {
+          const label = Boolean(await page.$('[data-testid="tour-compressed-label"]'));
+          detail += `; compressed label=${label}`;
+          check(S, "beat 3 compressed picture is labeled when drawn compressed", (s.mode > 0.5) === label, `mode=${r(s.mode)} label=${label}`);
+        }
+        if (n === 4) check(S, "beat 4 is the closest NEO's view", s.view === `fx-${fixture}-1`, `view=${s.view}`);
+        check(S, `beat ${n} reached and finished`, ok, detail);
+        info(S, `shot ${await shot(page, `gt01-${size}-${fixture}-beat${n}`)}`);
+      }
+      await blur(page);
+      await startSampler(page);
+      await page.click('[data-testid="tour-next"]');
+      const end = await waitFor(page, (x) => x.phase === "ended" && !x.settling, { timeoutMs: 30_000 });
+      const s5 = await settle(page, S, "end of beat 5 shot");
+      const endJump = largestModeJump(await stopSampler(page));
+      const exitMode = size === "phone" ? 1 : 0;
+      check(S, "beat 5 ends the tour at all of Today's NEOs, layout settled to free exploration's with no one-frame jump", end.phase === "ended" && Math.abs(s5.u - s5.todayU) < 1e-3 && Math.abs(s5.mode - exitMode) < 1e-3 && s5.control && s5.view === null && isTweenStep(endJump), `u=${r(s5.u)} todayU=${r(s5.todayU)} mode=${r(s5.mode)} control=${s5.control} view=${s5.view}; largest frame change of the layout ${r(endJump.d)} over ${r(endJump.dt, 0)} ms`);
+      info(S, `shot ${await shot(page, `gt01-${size}-${fixture}-beat5-end`)}`);
+      if (size === "phone") {
+        const pills = await page.evaluate(() => [...document.querySelectorAll('[data-testid^="neo-label-"]')].filter((b) => b.classList.contains("flex")).map((b) => b.textContent));
+        info(S, `after the tour, phone pills (master's words): ${JSON.stringify(pills)}`);
+      }
+      // Start again, then Skip from beat 1: the end by Skip.
+      await page.click('[data-testid="tour-restart"]');
+      await waitFor(page, (x) => x.beat === "intro");
+      await settle(page, S, "restart");
+      await page.click('[data-testid="tour-skip"]');
+      await waitFor(page, (x) => x.phase === "ended" && !x.settling, { timeoutMs: 30_000 });
+      const sk = await settle(page, S, "Skip shot");
+      check(S, "Skip from beat 1 lands at all of Today's NEOs, layout settled", Math.abs(sk.u - sk.todayU) < 1e-3 && Math.abs(sk.mode - exitMode) < 1e-3 && sk.control, `u=${r(sk.u)} todayU=${r(sk.todayU)} mode=${r(sk.mode)} control=${sk.control}`);
+      const focus = await page.evaluate(() => document.activeElement?.getAttribute("data-testid"));
+      check(S, "focus moves to Start the tour again after Skip", focus === "tour-restart", `focused=${focus}`);
+      info(S, `shot ${await shot(page, `gt01-${size}-${fixture}-skip`)}`);
+      await ctx.close();
+    }
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// The input matrix: every input pressed at every beat.
+// ---------------------------------------------------------------------------------------------
+const FORWARD = new Set(["wheel-fwd", "swipe-up", "Next", "ArrowDown", "ArrowRight", "Space", "PageDown"]);
+const BACK = new Set(["wheel-back", "swipe-down", "ArrowUp", "ArrowLeft", "PageUp"]);
+function expected(n, input) {
+  if (FORWARD.has(input)) return n + 1;
+  if (BACK.has(input)) return Math.max(1, n - 1);
+  return 6; // Esc, Skip
+}
+const nameOf = (n) => (n === 6 ? "ended" : BEATS[n - 1]);
+async function press(page, input, size) {
+  if (BREAK === "matrix-wrong-key" && input === "ArrowDown") return page.keyboard.press("x");
+  switch (input) {
+    case "wheel-fwd":
+      return wheelAt(page, 120, size);
+    case "wheel-back":
+      return wheelAt(page, -120, size);
+    case "swipe-up":
+      return swipe(page, -200);
+    case "swipe-down":
+      return swipe(page, 200);
+    case "Next":
+      return page.click('[data-testid="tour-next"]', { force: true, timeout: 5000 });
+    case "Skip":
+      return page.click('[data-testid="tour-skip"]', { force: true, timeout: 5000 });
+    case "Space":
+      return page.keyboard.press(" ");
+    case "Escape":
+      return page.keyboard.press("Escape");
+    default:
+      return page.keyboard.press(input);
+  }
+}
+for (const size of ["desktop", "phone"]) {
+  section(`matrix-${size}`, async () => {
+    const S = `matrix ${size}`;
+    const inputs = ["wheel-fwd", "wheel-back", ...(size === "phone" ? ["swipe-up", "swipe-down"] : []), "Next", "ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Space", "PageDown", "PageUp", "Escape", "Skip"];
+    const { ctx, page } = await openPage({ size, fixture: "far" });
+    await page.keyboard.press("x");
+    for (let n = 1; n <= 5; n += 1) {
+      for (const input of inputs) {
+        await page.waitForTimeout(700); // the scroll debounce window of any earlier wheel has closed
+        let pre;
+        if (n === 5) {
+          await ensureBeat(page, 4);
+          await page.waitForTimeout(500);
+          await blur(page);
+          await page.keyboard.press("ArrowRight"); // uncounted: beat 5 lasts 1.4 s, press within it
+          pre = await st(page);
+        } else {
+          pre = await ensureBeat(page, n);
+          await blur(page);
+          pre = await st(page);
+        }
+        if (pre.n !== n) {
+          check(S, `beat ${n} ${input}`, false, `could not be at beat ${n} when pressing (was ${pre.beat})`);
+          continue;
+        }
+        const mark = await markInput(page);
+        try {
+          await press(page, input, size);
+        } catch (e) {
+          check(S, `at beat ${n} (${nameOf(n)}, ${pre.phase}) ${input}`, false, `the press failed: ${String(e).split("\n")[0].slice(0, 160)}`);
+          continue;
+        }
+        await page.waitForTimeout(1200); // a slow page may handle the press a frame or two late
+        const p = await readPress(page, mark);
+        const want = expected(n, input);
+        if (p.inputAt === null) {
+          check(S, `at beat ${n} (${nameOf(n)}, ${pre.phase}) ${input}`, false, "no input event reached the page");
+          continue;
+        }
+        if (p.before.some((b) => b !== nameOf(n))) {
+          out(`NOT-PRESSED [${S}] at beat ${n} ${input} | beat ${n} ended by itself before the input event was made (${p.before.join(" > ")}); then ${p.after.join(" > ") || "no change"}`);
+          continue;
+        }
+        // Beat 5 (1.4 s) can end by itself after the input was made but before a slow page handled
+        // it: an "ended" whose time is past beat 5's own length from its start is that end.
+        const firstChange = p.entries.find((x) => x.t >= p.inputAt && x.beat !== nameOf(n));
+        if (n === 5 && BACK.has(input) && firstChange?.beat === "ended" && p.beatStartedAt?.beat === "handover" && firstChange.t - p.beatStartedAt.t >= 1350) {
+          out(`NOT-PRESSED [${S}] at beat 5 ${input} | beat 5 ended by itself ${r(firstChange.t - p.beatStartedAt.t, 0)} ms after it began, ${r(firstChange.t - p.inputAt, 0)} ms after the input was made and before it was handled`);
+          continue;
+        }
+        const landed = firstChange?.beat ?? nameOf(n);
+        check(S, `at beat ${n} (${nameOf(n)}, ${pre.phase}) ${input} -> ${landed}`, landed === nameOf(want), `expected ${nameOf(want)}; changes after the input: ${p.after.join(" > ") || "none"}`);
+      }
+    }
+    await ctx.close();
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// One trackpad-like flick into beat 4: one step, and beat 4's flight is not cut short.
+// ---------------------------------------------------------------------------------------------
+section("flick", async () => {
+  const S = "flick desktop far";
+  const { ctx, page } = await openPage({ size: "desktop", fixture: "far" });
+  await page.keyboard.press("x");
+  await ensureBeat(page, 3);
+  await settle(page, S, "flick start");
+  await startSampler(page);
+  await page.mouse.move(900, 250);
+  await page.evaluate(() => (window.__wheelStamps = []));
+  const mark = await markInput(page);
+  // A trackpad flick: 45 wheel events made 16 ms apart with decaying deltas, each stamped with
+  // the time it was made (as the OS does), sent through CDP as real mouse-wheel input.
+  const c = await cdp(page);
+  const madeAt0 = Date.now() / 1000;
+  let delta = BREAK === "flick-spread" ? 140 : 140;
+  for (let i = 0; i < 45; i += 1) {
+    const spacing = BREAK === "flick-spread" ? 0.6 : 0.016; // break: events made 600 ms apart
+    await c.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 900, y: 250, deltaX: 0, deltaY: Math.max(1, Math.round(delta)), timestamp: madeAt0 + i * spacing });
+    delta *= 0.92;
+  }
+  const s = await settle(page, S, "flick end");
+  const samples = await stopSampler(page);
+  const p = await readPress(page, mark);
+  const stamps = await page.evaluate(() => window.__wheelStamps);
+  const madeGap = Math.max(...stamps.slice(1).map((x, i) => x.made - stamps[i].made));
+  const handledGap = Math.max(...stamps.slice(1).map((x, i) => x.handled - stamps[i].handled));
+  info(S, `${stamps.length} wheel events: largest gap between when they were made ${r(madeGap, 1)} ms, between when they were handled ${r(handledGap, 1)} ms`);
+  const moving = samples.filter((x, i) => i > 0 && Math.hypot(...x.cam.map((v, k) => v - samples[i - 1].cam[k])) > 1e-4);
+  const spanMs = moving.length ? moving[moving.length - 1].t - moving[0].t : 0;
+  const total = Math.hypot(...samples[samples.length - 1].cam.map((v, k) => v - samples[0].cam[k]));
+  let biggest = 0;
+  for (let i = 1; i < samples.length; i += 1) biggest = Math.max(biggest, Math.hypot(...samples[i].cam.map((v, k) => v - samples[i - 1].cam[k])));
+  check(S, "one flick is one step: lands on beat 4, not beat 5", s.beat === "rock" && p.after.length === 1 && p.after[0] === "rock", `beat=${s.beat} view=${s.view}; tour changes after the flick: ${p.after.join(" > ")}`);
+  check(S, "beat 4's flight runs its course (camera moving for at least 1 s of its 1.4 s, not cut to the end)", spanMs >= 1000, `camera moved over ${r(spanMs, 0)} ms in ${moving.length} frames; largest frame step ${r(biggest, 1)} of total ${r(total, 1)}`);
+  info(S, `shot ${await shot(page, "gt01-desktop-far-flick-beat4")}`);
+  await ctx.close();
+});
+
+// ---------------------------------------------------------------------------------------------
+// Reload mid-tour; a scroll after the end; the first step by itself.
+// ---------------------------------------------------------------------------------------------
+section("reload", async () => {
+  const S = "reload desktop far";
+  const { ctx, page } = await openPage({ size: "desktop", fixture: "far" });
+  await page.keyboard.press("x");
+  const before = await ensureBeat(page, 3);
+  if (BREAK !== "reload-none") await page.reload({ waitUntil: "domcontentloaded" });
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await waitReady(page, "far");
+  const s = await settle(page, S, "after reload");
+  check(S, "a reload at beat 3 starts again at beat 1, waiting, at the Earth stop", before.n === 3 && s.beat === "intro" && s.phase === "waiting" && Math.abs(s.u - s.earthU) < 1e-3, `before=${before.beat} after=${s.beat}/${s.phase} u=${r(s.u)} earthU=${r(s.earthU)}`);
+  await ctx.close();
+});
+
+section("after-end", async () => {
+  const S = "after-end desktop far";
+  const { ctx, page } = await openPage({ size: "desktop", fixture: "far" });
+  await page.click('[data-testid="tour-skip"]');
+  await waitFor(page, (x) => x.phase === "ended" && !x.settling);
+  const a = await settle(page, S, "scroll after the end");
+  await blur(page);
+  await page.mouse.move(900, 250);
+  for (let i = 0; i < 6; i += 1) {
+    await page.mouse.wheel(0, BREAK === "after-end-none" ? 0 : -100);
+    await page.waitForTimeout(60);
+  }
+  const b = await settle(page, S, "after the scroll");
+  check(S, "a scroll after the end moves the camera along the Track, tour stays ended", b.phase === "ended" && Math.abs(b.u - a.u) > 1e-3, `u ${r(a.u)} -> ${r(b.u)}; dist ${r(a.dist, 1)} -> ${r(b.dist, 1)}`);
+  await ctx.close();
+});
+
+section("autostep", async () => {
+  const S = "autostep desktop far";
+  {
+    const { ctx, page } = await openPage({ size: "desktop", fixture: "far" });
+    const t0 = Date.now();
+    let steppedAt = null;
+    while (Date.now() - t0 < 12_000) {
+      const s = await st(page);
+      if (s.beat !== "intro") {
+        steppedAt = Date.now() - t0;
+        break;
+      }
+      await page.waitForTimeout(100);
+    }
+    check(S, "with no input, beat 1 steps to beat 2 by itself at about 5 s, not before 4.5 s", steppedAt !== null && steppedAt >= 4500 && steppedAt <= 7500, `stepped at ${steppedAt} ms after the Scene was ready`);
+    await page.waitForTimeout(500);
+    info(S, `shot ${await shot(page, "gt01-desktop-far-autostep")} (about 0.5 s into beat 2)`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await openPage({ size: "desktop", fixture: "far" });
+    await page.waitForTimeout(2000);
+    await page.mouse.click(1150, 700);
+    await page.waitForTimeout(9000);
+    const s = await st(page);
+    check(S, "a click at 2 s: no step by itself by 11 s", s.beat === "intro", `beat=${s.beat}`);
+    await ctx.close();
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// A NEO clicked while beat 2's pull-back plays: the panel opens, the beat holds, then resumes.
+// ---------------------------------------------------------------------------------------------
+section("hold", async () => {
+  const S = "hold desktop far";
+  const { ctx, page } = await openPage({ size: "desktop", fixture: "far" });
+  await page.keyboard.press("x");
+  await blur(page);
+  await page.click('[data-testid="tour-next"]');
+  // The far day's pills come on screen part-way through the 12 s pull-back: click the first.
+  let pill = null;
+  const t0 = Date.now();
+  while (!pill && Date.now() - t0 < 12_000 && (await st(page)).phase === "playing") {
+    pill = await page.evaluate(() => {
+      const b = [...document.querySelectorAll('[data-testid^="neo-label-"]')].find((x) => {
+        const rr = x.getBoundingClientRect();
+        return !x.classList.contains("hidden") && !x.classList.contains("sr-only") && rr.width > 10 && rr.left >= 0 && rr.right <= innerWidth && rr.top >= 0 && rr.bottom <= innerHeight;
+      });
+      if (!b) return null;
+      const rr = b.getBoundingClientRect();
+      return { id: b.getAttribute("data-testid"), x: rr.left + rr.width / 2, y: rr.top + rr.height / 2 };
+    });
+    if (!pill) await page.waitForTimeout(150);
+  }
+  const playing = await st(page);
+  info(S, `pill seen ${Date.now() - t0} ms into beat 2: ${pill?.id ?? "none"}`);
+  if (!pill) {
+    check(S, "a visible pill to click during beat 2", false, "none visible");
+  } else {
+    await page.mouse.click(pill.x, pill.y);
+    await page.waitForTimeout(300);
+    const a = await st(page);
+    await page.waitForTimeout(1500);
+    const b = await st(page);
+    const panel = Boolean(await page.$('[data-testid="neo-panel"]'));
+    check(S, "clicked while playing: the panel opens and the beat holds (camera still)", playing.phase === "playing" && panel && a.phase === "held" && Math.abs(a.dist - b.dist) < 1e-6, `before=${playing.phase} pill=${pill.id} panel=${panel} phase=${a.phase} dist ${r(a.dist, 3)} -> ${r(b.dist, 3)} (1.5 s)`);
+    info(S, `shot ${await shot(page, "gt01-desktop-far-beat2-held")}`);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(300);
+    const c = await st(page);
+    await page.waitForTimeout(1000);
+    const d = await st(page);
+    check(S, "closing the panel resumes the pull-back where it was", c.phase === "playing" && Math.abs(d.dist - c.dist) > 1e-3 && !(await page.$('[data-testid="neo-panel"]')), `phase=${c.phase} dist ${r(c.dist, 2)} -> ${r(d.dist, 2)}`);
+    const e = await waitFor(page, (x) => x.phase === "waiting", { timeoutMs: 30_000 });
+    check(S, "then beat 2 finishes at Today", e.beat === "pullback" && Math.abs(e.u - e.todayU) < 1e-3, `beat=${e.beat} u=${r(e.u)} todayU=${r(e.todayU)}`);
+  }
+  await ctx.close();
+});
+
+// ---------------------------------------------------------------------------------------------
+// Reduced motion at each size; no WebGL; zero-NEO day.
+// ---------------------------------------------------------------------------------------------
+section("reduced", async () => {
+  for (const size of ["desktop", "phone"]) {
+    const S = `reduced ${size} far`;
+    const { ctx, page } = await openPage({ size, fixture: "far", reduced: true });
+    await page.waitForTimeout(8000);
+    const s1 = await st(page);
+    check(S, "opens on beat 1, still, and no step by itself after 8 s", s1.beat === "intro" && s1.phase === "waiting", `beat=${s1.beat} phase=${s1.phase}`);
+    info(S, `shot ${await shot(page, `gt01-${size}-reduced-beat1`)}`);
+    await startSampler(page);
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(1500);
+    const samples = await stopSampler(page);
+    const s2 = await st(page);
+    const distinct = new Set(samples.map((x) => x.dist.toFixed(4))).size;
+    check(S, "a step cuts to beat 2's final frame (at most one change of camera, no easing)", s2.beat === "pullback" && s2.phase === "waiting" && distinct <= 2 && Math.abs(s2.u - s2.todayU) < 1e-3, `beat=${s2.beat} phase=${s2.phase} distinct camera distances over 1.5 s=${distinct}`);
+    info(S, `shot ${await shot(page, `gt01-${size}-reduced-beat2`)}`);
+    await ctx.close();
+  }
+});
+
+section("nowebgl", async () => {
+  const S = "no-webgl desktop";
+  const { ctx, page } = await openPage({ size: "desktop", fixture: "far", noWebgl: BREAK !== "nowebgl-none" });
+  await page.waitForSelector('[data-testid="fallback-beat1-intro"]', { timeout: 60_000 });
+  const f = await page.evaluate(() => {
+    const intro = document.querySelector('[data-testid="fallback-beat1-intro"]');
+    const list = document.querySelector('[data-testid="no-webgl-fallback"]');
+    return {
+      tour: Boolean(document.querySelector('[data-testid="tour-hud"]')),
+      heading: intro?.querySelector("h2")?.textContent,
+      description: intro?.querySelector("p")?.textContent ?? "",
+      link: intro?.querySelector("a")?.getAttribute("href"),
+      before: Boolean(intro && list && intro.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING),
+    };
+  });
+  check(S, "no tour; heading, description and link head the accessible list", !f.tour && f.heading === "What are NEOs?" && /near-Earth object/.test(f.description) && /^https:/.test(f.link ?? "") && f.before, JSON.stringify(f));
+  info(S, `shot ${await shot(page, "gt01-desktop-no-webgl")}`);
+  await ctx.close();
+});
+
+section("empty", async () => {
+  const S = "empty desktop";
+  const { ctx, page } = await openPage({ size: "desktop", fixture: "empty" });
+  await page.keyboard.press("x");
+  const s = await settle(page, S, "zero-NEO beat 1");
+  const text = await page.evaluate(() => document.querySelector('[data-testid="tour-beat1"]')?.textContent ?? "");
+  check(S, "zero-NEO day: beat 1 gives the empty-day wording in place of names", s.beat === "intro" && /No NEOs have a Close approach/.test(text) && !/<ol/.test(text), `"${text.slice(0, 120)}"`);
+  info(S, `shot ${await shot(page, "gt01-desktop-empty-beat1")}`);
+  const seen = [];
+  for (let i = 0; i < 4; i += 1) {
+    await blur(page);
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(400);
+    seen.push((await st(page)).beat);
+  }
+  check(S, "zero-NEO day has no beat 4: pullback, light, then the end", JSON.stringify(seen.slice(0, 3)) === JSON.stringify(["pullback", "light", "handover"]) || JSON.stringify(seen.slice(0, 3)) === JSON.stringify(["pullback", "light", "ended"]), JSON.stringify(seen));
+  await ctx.close();
+});
+
+// ---------------------------------------------------------------------------------------------
+// "View from here" at beats 1, 2 and 3: the tour ends and the visitor keeps the view.
+// ---------------------------------------------------------------------------------------------
+section("view", async () => {
+  for (const n of [1, 2, 3]) {
+    const S = `view-from-here desktop far beat ${n}`;
+    const { ctx, page } = await openPage({ size: "desktop", fixture: "far" });
+    await page.keyboard.press("x");
+    await ensureBeat(page, n);
+    if (n !== 2) await settle(page, S, "open a panel");
+    else await page.waitForTimeout(3000); // beat 2 still playing its pull-back
+    // Open a panel the way a visitor can at this beat. Beats 1 and 2: the far day's NEOs are
+    // off screen, so through "Today's NEOs list". Beat 3: Tab to a marker and press Enter.
+    let opened = null;
+    if (n < 3) {
+      await page.getByRole("button", { name: "Today's NEOs list" }).click();
+      await page.click('[data-testid="list-open-panel-fx-far-1"]');
+      opened = "neo-label-fx-far-1";
+    } else {
+      for (let i = 0; i < 25 && !opened; i += 1) {
+        await page.keyboard.press("Tab");
+        const id = await page.evaluate(() => document.activeElement?.getAttribute("data-testid") ?? "");
+        if (id.startsWith("neo-label-")) {
+          await page.keyboard.press("Enter");
+          opened = id;
+        }
+      }
+    }
+    info(S, `panel opened from ${n < 3 ? "Today's NEOs list" : "a marker by Tab and Enter"} at ${(await st(page)).beat}`);
+    await page.waitForTimeout(400);
+    const panel = Boolean(await page.$('[data-testid="neo-panel"]'));
+    const held = await st(page);
+    if (!panel) {
+      check(S, "a NEO panel opened from a marker", false, `focused=${opened}`);
+      await ctx.close();
+      continue;
+    }
+    await page.click('[data-testid="neo-view-from-here"]');
+    await page.waitForTimeout(3500);
+    const s = await settle(page, S, "the view");
+    await page.waitForTimeout(3000);
+    const later = await st(page);
+    check(S, "3 s later nothing has moved: track position, camera distance and view target unchanged", Math.abs(later.u - s.u) < 1e-6 && Math.abs(later.dist - s.dist) < 1e-3 && later.view === s.view, `u ${r(s.u, 4)} -> ${r(later.u, 4)}; dist ${r(s.dist, 2)} -> ${r(later.dist, 2)}; view ${s.view} -> ${later.view}`);
+    const want = opened.replace("neo-label-", "");
+    const tgtLen = Math.hypot(...s.tgt);
+    check(S, "the tour ends and the visitor keeps the view they asked for (camera at the rock, nothing eased to Today)", held.phase === "held" && s.phase === "ended" && s.view === want && tgtLen > 1.5, `held=${held.phase} phase=${s.phase} view=${s.view} (asked ${want}) target |${r(tgtLen, 2)}| u=${r(s.u)} todayU=${r(s.todayU)} dist=${r(s.dist, 2)}`);
+    info(S, `shot ${await shot(page, `gt01-desktop-far-view-from-here-beat${n}`)}`);
+    await ctx.close();
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Skip's layout, sampled every frame: no one-frame jump; the Distances control mounts after.
+// Phone Skip from beat 4 is also the blank-screen investigation: shots during the leave.
+// ---------------------------------------------------------------------------------------------
+async function skipLayout(size, n, S, shotsPrefix) {
+  const { ctx, page } = await openPage({ size, fixture: "far" });
+  await page.keyboard.press("x");
+  await ensureBeat(page, n);
+  await waitFor(page, (x) => x.phase === "waiting", { timeoutMs: 30_000 });
+  const before = await settle(page, S, "Skip");
+  await startSampler(page);
+  const t0 = Date.now();
+  await page.click('[data-testid="tour-skip"]');
+  const shotsTaken = [];
+  if (shotsPrefix) {
+    for (const at of [300, 1000, 2000]) {
+      await page.waitForTimeout(Math.max(0, at - (Date.now() - t0)));
+      shotsTaken.push(await shot(page, `${shotsPrefix}-t${at}`));
+    }
+  }
+  await waitFor(page, (x) => x.phase === "ended" && !x.settling, { timeoutMs: 20_000 });
+  const after = await settle(page, S, "after Skip");
+  const samples = await stopSampler(page);
+  const jump = largestModeJump(samples);
+  const firstControl = samples.findIndex((x) => x.control);
+  const exitMode = size === "phone" ? 1 : 0;
+  check(S, `Skip from beat ${n}: distanceMode moves ${r(before.mode)} -> ${r(after.mode)} with no one-frame jump`, Math.abs(after.mode - exitMode) < 1e-3 && isTweenStep(jump), `largest frame change ${r(jump.d)} over ${r(jump.dt, 0)} ms at sample ${jump.i} of ${samples.length}`);
+  check(S, "the Distances control mounts only once the layout has reached its value", firstControl > 0 && Math.abs(samples[firstControl].mode - exitMode) < 1e-3 && samples.slice(firstControl).every((x) => Math.abs(x.mode - exitMode) < 1e-3), `first frame with the control: ${firstControl} (mode ${r(samples[firstControl]?.mode)})`);
+  return { ctx, page, samples, before, after, t0, shotsTaken };
+}
+section("skip-layout", async () => {
+  {
+    const S = "skip-layout desktop far beat 3";
+    const { ctx, page, before } = await skipLayout("desktop", 3, S);
+    check(S, "beat 3 on the far desktop day was drawn compressed before Skip", before.mode > 0.99, `mode=${r(before.mode)}`);
+    info(S, `shot ${await shot(page, "gt01-desktop-far-skip-from-beat3")}`);
+    await ctx.close();
+  }
+  {
+    const S = "skip-layout phone far beat 1";
+    const { ctx, page } = await skipLayout("phone", 1, S);
+    info(S, `shot ${await shot(page, "gt01-phone-far-skip-from-beat1")}`);
+    await ctx.close();
+  }
+  {
+    const S = "skip-layout phone far beat 4";
+    const { ctx, page, samples, shotsTaken } = await skipLayout("phone", 4, S, "gt01-phone-far-skip-from-beat4");
+    const start = samples[0].t;
+    const firstMove = samples.find((x) => x.mode > 1e-3);
+    check(S, "leaving beat 4's view: compression waits for the leave move (about 1.4 s)", firstMove && firstMove.t - start >= 1200, `first compressed frame at ${r(firstMove ? firstMove.t - start : -1, 0)} ms after Skip`);
+    info(S, `shots during the leave: ${shotsTaken.join(", ")}; end ${await shot(page, "gt01-phone-far-skip-from-beat4-end")}`);
+    await ctx.close();
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// The two other phone paths that leave a rock toward the compressed layout.
+// ---------------------------------------------------------------------------------------------
+section("phone-compress", async () => {
+  {
+    const S = "phone-compress far step back 4->3";
+    const { ctx, page } = await openPage({ size: "phone", fixture: "far" });
+    await page.keyboard.press("x");
+    await ensureBeat(page, 4);
+    await waitFor(page, (x) => x.phase === "waiting", { timeoutMs: 30_000 });
+    await settle(page, S, "step back");
+    await startSampler(page);
+    await blur(page);
+    const t0 = Date.now();
+    await page.keyboard.press("ArrowUp");
+    const shots = [];
+    for (const at of [300, 1000, 2000]) {
+      await page.waitForTimeout(Math.max(0, at - (Date.now() - t0)));
+      shots.push(await shot(page, `gt01-phone-far-back-4to3-t${at}`));
+    }
+    const s = await settle(page, S, "beat 3 after the step back");
+    const samples = await stopSampler(page);
+    const firstMove = samples.find((x) => x.mode > 1e-3);
+    const jump = largestModeJump(samples);
+    check(S, "beat 3 again, compressed only after the leave move, no jump", s.beat === "light" && s.mode > 0.99 && firstMove && firstMove.t - samples[0].t >= 1200 && isTweenStep(jump), `beat=${s.beat} mode=${r(s.mode)} first compressed frame ${r(firstMove ? firstMove.t - samples[0].t : -1, 0)} ms; largest frame change ${r(jump.d)}`);
+    info(S, `shots ${shots.join(", ")}; end ${await shot(page, "gt01-phone-far-back-4to3-end")}`);
+    await ctx.close();
+  }
+  {
+    const S = "phone-compress far Skip during beat 5";
+    const { ctx, page } = await openPage({ size: "phone", fixture: "far" });
+    await page.keyboard.press("x");
+    await ensureBeat(page, 4);
+    await waitFor(page, (x) => x.phase === "waiting", { timeoutMs: 30_000 });
+    await settle(page, S, "beat 5");
+    await startSampler(page);
+    await blur(page);
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(300);
+    const at5 = await st(page);
+    await page.click('[data-testid="tour-skip"]');
+    const shots = [];
+    for (const at of [700, 2000]) {
+      await page.waitForTimeout(at === 700 ? 400 : 1300);
+      shots.push(await shot(page, `gt01-phone-far-skip-in-beat5-t${at}`));
+    }
+    await waitFor(page, (x) => x.phase === "ended" && !x.settling, { timeoutMs: 20_000 });
+    const s = await settle(page, S, "end");
+    const samples = await stopSampler(page);
+    const firstMove = samples.find((x) => x.mode > 1e-3);
+    const jump = largestModeJump(samples);
+    check(S, "Skip 0.3 s into beat 5: compression still waits out the leave move, no jump", at5.beat === "handover" && s.mode > 0.99 && firstMove && firstMove.t - samples[0].t >= 1200 && isTweenStep(jump), `at press: ${at5.beat}; first compressed frame ${r(firstMove ? firstMove.t - samples[0].t : -1, 0)} ms after beat 5 began; largest frame change ${r(jump.d)}`);
+    info(S, `shots ${shots.join(", ")}; end ${await shot(page, "gt01-phone-far-skip-in-beat5-end")}`);
+    await ctx.close();
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Beat 1's list: a real wheel over the list and over the heading, the keys, a real finger.
+// ---------------------------------------------------------------------------------------------
+/** scrollTop once a scroll has started (up to 6 s) and then held still for 0.6 s. */
+async function waitScroll(page, from = 0) {
+  const read = () => page.evaluate(() => document.querySelector('[data-testid="tour-beat1-scroll"]').scrollTop);
+  const start = Date.now();
+  let v = await read();
+  while (v === from && Date.now() - start < 6000) {
+    await page.waitForTimeout(100);
+    v = await read();
+  }
+  let still = 0;
+  while (still < 4 && Date.now() - start < 15_000) {
+    await page.waitForTimeout(150);
+    const next = await read();
+    still = next === v ? still + 1 : 0;
+    v = next;
+  }
+  return v;
+}
+section("list", async () => {
+  {
+    const S = "list desktop busy";
+    const { ctx, page } = await openPage({ size: "desktop", fixture: "busy" });
+    await page.keyboard.press("x");
+    await settle(page, S, "list");
+    const box = await rect(page, '[data-testid="tour-beat1-scroll"]');
+    await page.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
+    await page.mouse.wheel(0, BREAK === "list-wrong-place" ? 0 : 100);
+    const a = await waitScroll(page);
+    check(S, "a real wheel over the list scrolls it and does not step", a > 0 && (await st(page)).beat === "intro", `scrollTop=${a}`);
+    await page.evaluate(() => (document.querySelector('[data-testid="tour-beat1-scroll"]').scrollTop = 0));
+    await page.waitForTimeout(800);
+    const h = await rect(page, "#tour-beat1-heading");
+    await page.mouse.move(h.left + 20, h.top + h.height / 2);
+    await page.mouse.wheel(0, 100);
+    const b = await waitScroll(page);
+    check(S, "a real wheel over the heading scrolls the list and does not step", b > 0 && (await st(page)).beat === "intro", `scrollTop=${b}`);
+    await page.evaluate(() => (document.querySelector('[data-testid="tour-beat1-scroll"]').scrollTop = 0));
+    await page.waitForTimeout(800);
+    await page.focus('[data-testid="tour-beat1-scroll"]');
+    for (let i = 0; i < 2; i += 1) await page.keyboard.press(BREAK === "list-wrong-key" ? "x" : "ArrowDown");
+    const c = await waitScroll(page);
+    check(S, "ArrowDown with the list focused scrolls it (read after it settles) and does not step", c > 0 && (await st(page)).beat === "intro", `scrollTop=${c}`);
+    info(S, `shot ${await shot(page, "gt01-desktop-busy-beat1-scrolled")}`);
+    await ctx.close();
+  }
+  {
+    const S = "list phone busy";
+    const { ctx, page } = await openPage({ size: "phone", fixture: "busy" });
+    if (BREAK === "list-no-touch-scroll") {
+      await page.addStyleTag({ content: '[data-testid="tour-beat1-scroll"]{overflow-y:hidden!important}' });
+    }
+    await page.keyboard.press("x");
+    await settle(page, S, "touch scroll");
+    const box = await rect(page, '[data-testid="tour-beat1-scroll"]');
+    const before = await page.evaluate(() => document.querySelector('[data-testid="tour-beat1-scroll"]').scrollTop);
+    await swipe(page, -90, { x: box.left + box.width / 2, y: box.top + box.height - 10, steps: 12 });
+    const after = await waitScroll(page);
+    check(S, "a real finger swipe on the list scrolls it and does not step", before === 0 && after > 0 && (await st(page)).beat === "intro", `scrollTop ${before} -> ${after}`);
+    info(S, `shot ${await shot(page, "gt01-phone-busy-beat1-touch-scrolled")}`);
+    await ctx.close();
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Keyboard: Tab order, Tab never steps, the live region, the list; Enter on a marker at beats 1-4.
+// ---------------------------------------------------------------------------------------------
+section("keyboard", async () => {
+  {
+    const S = "keyboard desktop far";
+    const { ctx, page } = await openPage({ size: "desktop", fixture: "far" });
+    const order = [];
+    for (let i = 0; i < 6; i += 1) {
+      await page.keyboard.press("Tab");
+      order.push(
+        await page.evaluate(() => {
+          const a = document.activeElement;
+          const inTitle = Boolean(a?.closest("[data-title-card]") || a?.closest("header"));
+          return `${inTitle ? "title-card:" : ""}${a?.getAttribute("data-testid") ?? a?.getAttribute("aria-label") ?? a?.textContent?.trim().slice(0, 24) ?? a?.tagName.toLowerCase()}`;
+        }),
+      );
+    }
+    const s = await st(page);
+    const skipAt = order.indexOf("tour-skip");
+    check(S, "Tab: the title card row first (its card and the Today's NEOs list button, as on master), then Skip, then Next; Tab never steps", skipAt > 0 && order.slice(0, skipAt).every((x) => x.startsWith("title-card:")) && order[skipAt + 1] === "tour-next" && s.beat === "intro", order.join(" > "));
+    const live = await page.evaluate(() => document.querySelector('[data-testid="tour-live-region"]')?.textContent ?? "");
+    check(S, "the polite live region holds beat 1's heading and description, once", (live.match(/What are NEOs\?/g) ?? []).length === 1 && /near-Earth object/.test(live), `"${live.slice(0, 90)}..."`);
+    const list = await page.evaluate(() => ({ li: document.querySelectorAll('[data-testid="tour-beat1"] ol > li').length, buttons: document.querySelectorAll('[data-testid="tour-beat1"] ol button').length }));
+    check(S, "the names are a real list, not buttons", list.li === 4 && list.buttons === 0, JSON.stringify(list));
+    const taps = await page.evaluate(() => ["tour-skip", "tour-next"].map((id) => { const b = document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect(); return [id, Math.round(b.width), Math.round(b.height)]; }));
+    check(S, "Skip and Next have 44 px tap areas", taps.every(([, w, h]) => w >= 44 && h >= 44), JSON.stringify(taps));
+    await ctx.close();
+  }
+  for (let n = 1; n <= 4; n += 1) {
+    const S = `marker desktop far beat ${n}`;
+    const { ctx, page } = await openPage({ size: "desktop", fixture: "far" });
+    await page.keyboard.press("x");
+    await ensureBeat(page, n);
+    await waitFor(page, (x) => x.phase === "waiting", { timeoutMs: 30_000 });
+    await settle(page, S, "Tab to a marker");
+    await blur(page);
+    let focused = null;
+    for (let i = 0; i < 25 && !focused; i += 1) {
+      await page.keyboard.press("Tab");
+      const f = await page.evaluate(() => {
+        const a = document.activeElement;
+        const id = a?.getAttribute("data-testid") ?? "";
+        if (!id.startsWith("neo-label-")) return null;
+        const b = a.getBoundingClientRect();
+        return { id, w: b.width, h: b.height, x: b.left, y: b.top, srOnly: a.classList.contains("sr-only") };
+      });
+      if (f) focused = f;
+    }
+    if (!focused) {
+      // Where the NEOs are, projected from the camera: none on screen means nothing to reach.
+      const onScreen = await page.evaluate(() => {
+        const g = window.__scene.get();
+        let n = 0;
+        g.scene.traverse((o) => {
+          if (!o.name?.startsWith("neo-")) return;
+          const p = o.getWorldPosition(o.position.clone()).project(g.camera);
+          if (p.z < 1 && Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1) n += 1;
+        });
+        return n;
+      });
+      if (onScreen === 0) {
+        out(`NOT-APPLICABLE [${S}] no NEO is on screen at this beat (0 projected inside the viewport), so no marker is in the tab order; a panel opens from Today's NEOs list (section view)`);
+        await ctx.close();
+        continue;
+      }
+      check(S, "a marker on screen is reachable by Tab", false, `no marker took focus in 25 Tabs; ${onScreen} NEOs project on screen`);
+      await ctx.close();
+      continue;
+    }
+    await page.waitForTimeout(1200); // a frame or two under SwiftShader
+    const shown = await page.evaluate((id) => { const b = document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect(); return { w: b.width, h: b.height, x: b.left, y: b.top }; }, focused.id);
+    check(S, "the focused marker shows its whole pill inside the viewport (focus never sits on nothing)", shown.w > 20 && shown.h > 10 && shown.x >= 0 && shown.x + shown.w <= 1280 && shown.y >= 0 && shown.y + shown.h <= 800, `${focused.id} ${JSON.stringify(shown)}`);
+    if (n === 3) info(S, `shot ${await shot(page, "gt01-desktop-far-beat3-marker-focused")}`);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(500);
+    const a = await st(page);
+    const panel = Boolean(await page.$('[data-testid="neo-panel"]'));
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(500);
+    const b = await st(page);
+    check(S, "Enter on it opens its panel and holds the tour; Esc closes it and the tour goes on", panel && a.phase === "held" && b.phase !== "held" && b.phase !== "ended" && b.n === n, `panel=${panel} phase ${a.phase} -> ${b.phase} beat=${b.beat}`);
+    await ctx.close();
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Phone: the compressed label on a step back to beat 1; tap areas; pinch; drag at beat 4.
+// ---------------------------------------------------------------------------------------------
+section("phone-misc", async () => {
+  {
+    const S = "compressed-label phone far step back 2->1";
+    const { ctx, page } = await openPage({ size: "phone", fixture: "far" });
+    await page.keyboard.press("x");
+    await blur(page);
+    await page.keyboard.press("ArrowRight");
+    await waitFor(page, (x) => x.phase === "waiting", { timeoutMs: 30_000 });
+    const s2 = await settle(page, S, "step back");
+    await startSampler(page);
+    await page.keyboard.press("ArrowUp");
+    await page.waitForTimeout(400);
+    info(S, `shot ${await shot(page, "gt01-phone-far-back-2to1-t400")}`);
+    await settle(page, S, "beat 1 again");
+    const samples = await stopSampler(page);
+    const after = samples.filter((x) => x.beat === "intro");
+    const both = after.filter((x) => x.label && x.block).length;
+    const labelFirst = after[0]?.label;
+    check(S, "the label stays while the picture is still compressed; beat 1's block never overlaps it and then shows", s2.mode > 0.99 && labelFirst === true && both === 0 && after[after.length - 1].block && !after[after.length - 1].label, `mode before=${r(s2.mode)}; first intro frame label=${labelFirst}; frames with both=${both}; last frame block=${after[after.length - 1]?.block} label=${after[after.length - 1]?.label}`);
+    await ctx.close();
+  }
+  {
+    const S = "taps phone far";
+    const { ctx, page } = await openPage({ size: "phone", fixture: "far" });
+    const taps = await page.evaluate(() => ["tour-skip", "tour-next"].map((id) => { const b = document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect(); return [id, Math.round(b.width), Math.round(b.height), Math.round(b.bottom)]; }));
+    check(S, "Skip and Next: 44 px tap areas on the bottom edge", taps.every(([, w, h, bottom]) => w >= 44 && h >= 44 && bottom >= 844 - 24), JSON.stringify(taps));
+    // A real two-finger pinch at beat 1.
+    await page.keyboard.press("x");
+    const a = await settle(page, S, "pinch");
+    const c = await cdp(page);
+    await c.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 170, y: 450, id: 1 }, { x: 220, y: 470, id: 2 }] });
+    for (let i = 1; i <= 10; i += 1) {
+      await c.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 170 - i * 8, y: 450 - i * 8, id: 1 }, { x: 220 + i * 8, y: 470 + i * 8, id: 2 }] });
+      await page.waitForTimeout(16);
+    }
+    await c.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    const b = await settle(page, S, "after pinch");
+    check(S, "a real two-finger pinch does nothing during the tour (camera and beat unchanged)", b.beat === "intro" && Math.abs(b.dist - a.dist) < 1e-6, `dist ${r(a.dist, 4)} -> ${r(b.dist, 4)} beat=${b.beat}`);
+    await ctx.close();
+  }
+  {
+    const S = "drag desktop far beat 4";
+    const { ctx, page } = await openPage({ size: "desktop", fixture: "far" });
+    await page.keyboard.press("x");
+    await ensureBeat(page, 4);
+    await waitFor(page, (x) => x.phase === "waiting", { timeoutMs: 30_000 });
+    const a = await settle(page, S, "drag");
+    await page.mouse.move(1000, 300);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i += 1) await page.mouse.move(1000 - i * 20, 300, { steps: 1 });
+    await page.mouse.up();
+    const b = await settle(page, S, "after drag");
+    check(S, "a drag at beat 4 does not end the tour; the beat stays 4", b.beat === "rock" && b.phase === "waiting", `beat=${b.beat} phase=${b.phase}`);
+    info(S, `known gap (connected-system 20, NeoViewLayer.tsx): view before=${a.view} after=${b.view}; target |${r(Math.hypot(...a.tgt), 2)}| -> |${r(Math.hypot(...b.tgt), 2)}|`);
+    info(S, `shot ${await shot(page, "gt01-desktop-far-beat4-after-drag")}`);
+    await ctx.close();
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// `master` (run with --base at a master dev server): a phone leaving a NEO view, for comparison.
+// ---------------------------------------------------------------------------------------------
+section("master-leave", async () => {
+  const S = "master phone leave a NEO view";
+  const { ctx, page } = await openPage({ size: "phone", fixture: null, master: true });
+  await page.waitForTimeout(9000); // master's 6 s pull-back on load
+  await page.keyboard.press("]");
+  await page.waitForTimeout(3000);
+  const inView = await page.evaluate(() => { const c = window.__scene.controlsRef?.current ?? window.__scene.get().controls; return Math.hypot(c.target.x, c.target.y, c.target.z); });
+  info(S, `after ]: orbit target |${r(inView, 2)}| (non-zero: in a NEO view); shot ${await shot(page, "master-phone-in-neo-view")}`);
+  await page.keyboard.press("Escape");
+  const t0 = Date.now();
+  for (const at of [300, 1000, 2000, 4000]) {
+    await page.waitForTimeout(Math.max(0, at - (Date.now() - t0)));
+    info(S, `shot ${await shot(page, `master-phone-leave-neo-view-t${at}`)}`);
+  }
+  await ctx.close();
+});
+
+// ---------------------------------------------------------------------------------------------
+try {
+  const startAll = Date.now();
+  for (const { name, fn } of sections) {
+    if (ONLY ? !ONLY.has(name) : name === "master-leave") continue;
+    const t = Date.now();
+    try {
+      await fn();
+    } catch (e) {
+      check(name, "section ran to its end", false, String(e).split("\n")[0].slice(0, 240));
+    }
+    info(name, `took ${Math.round((Date.now() - t) / 1000)} s`);
+  }
+  info("all", `took ${Math.round((Date.now() - startAll) / 1000)} s; page errors: ${pageErrors.length ? pageErrors.join(" || ") : "none"}`);
+} finally {
+  await browser.close();
+  out(`TOTAL ${passCount} passed, ${failCount} failed (label ${LABEL}${BREAK ? `, break ${BREAK}` : ""})`);
+  fs.writeFileSync(OUTPUT, `${lines.join("\n")}\n`);
 }

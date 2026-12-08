@@ -1,0 +1,4 @@
+FAIL [nowebgl] section ran to its end | TimeoutError: page.waitForSelector: Timeout 60000ms exceeded.
+INFO [nowebgl] took 62 s
+INFO [all] took 62 s; page errors: none
+TOTAL 0 passed, 1 failed (label break-nowebgl-none, break nowebgl-none)

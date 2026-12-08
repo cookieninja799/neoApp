@@ -1,0 +1,4 @@
+FAIL [after-end desktop far] a scroll after the end moves the camera along the Track, tour stays ended | u 1 -> 1; dist 22443.2 -> 22443.2
+INFO [after-end] took 17 s
+INFO [all] took 17 s; page errors: none
+TOTAL 0 passed, 1 failed (label break-after-end-none, break after-end-none)

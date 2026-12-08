@@ -1,0 +1,4 @@
+FAIL [reload desktop far] a reload at beat 3 starts again at beat 1, waiting, at the Earth stop | before=light after=light/playing u=1 earthU=0.01
+INFO [reload] took 9 s
+INFO [all] took 9 s; page errors: none
+TOTAL 0 passed, 1 failed (label break-reload-none, break reload-none)

@@ -1,0 +1,71 @@
+PASS [beat1 desktop far] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.01 earthU=0.01
+FAIL [beat1 desktop far] card beside Earth's drawn disc, not over it | card.right=624 disc.left=300.8 gap=-323.2px (disc r=339.2 at 640,400)
+PASS [beat1 desktop far] every row's size line is whole, says (estimated) and shows its NASA tag | 4 rows; first: "105 lunar distances · 120–270 meters (estimated)NASA"
+INFO [beat1 desktop far] rows whole on the first frame: 4 of 4
+INFO [beat1 desktop far] shot gt01-desktop-far-beat1.png
+PASS [beat1 desktop close] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.015 earthU=0.015
+FAIL [beat1 desktop close] card beside Earth's drawn disc, not over it | card.right=624 disc.left=300.8 gap=-323.2px (disc r=339.2 at 640,400)
+PASS [beat1 desktop close] every row's size line is whole, says (estimated) and shows its NASA tag | 4 rows; first: "0.3 lunar distances · 6–14 meters (estimated)NASA"
+INFO [beat1 desktop close] rows whole on the first frame: 4 of 4
+INFO [beat1 desktop close] shot gt01-desktop-close-beat1.png
+PASS [beat1 desktop busy] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.01 earthU=0.01
+FAIL [beat1 desktop busy] card beside Earth's drawn disc, not over it | card.right=624 disc.left=300.8 gap=-323.2px (disc r=339.2 at 640,400)
+PASS [beat1 desktop busy] every row's size line is whole, says (estimated) and shows its NASA tag | 12 rows; first: "12 lunar distances · 120–270 meters (estimated)NASA"
+INFO [beat1 desktop busy] rows whole on the first frame: 8 of 12
+INFO [beat1 desktop busy] shot gt01-desktop-busy-beat1.png
+PASS [beat1 desktop stored] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.01 earthU=0.01
+FAIL [beat1 desktop stored] card beside Earth's drawn disc, not over it | card.right=624 disc.left=300.8 gap=-323.2px (disc r=339.2 at 640,400)
+PASS [beat1 desktop stored] every row's size line is whole, says (estimated) and shows its NASA tag | 6 rows; first: "14.2 lunar distances · 284–634 meters (estimated)NASA"
+INFO [beat1 desktop stored] rows whole on the first frame: 6 of 6
+PASS [beat1 desktop stored] stored-day notice in the title card | title card: "Today's NEOs2026-12-08 UTC·6 NEOsNASAShowing 2026-12-08: NASA's feed is not available right now."
+INFO [beat1 desktop stored] shot gt01-desktop-stored-beat1.png
+PASS [beat1 phone far] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.089 earthU=0.089
+PASS [beat1 phone far] intro above Earth's disc and list under it, neither over it | intro.bottom=219.6 disc.top=264.1 disc.bottom=579.9 list.top=604.5
+PASS [beat1 phone far] first frame: at least three whole rows (or all), none sliced by the list's edge | rows=4 whole=3 sliced=0
+PASS [beat1 phone far] size lines whole | first: "105 lunar distances · 120–270 meters (estimated)NASA"
+PASS [beat1 phone far] the lunar-distance gloss is shown once, in the intro or at the list's end | gloss in intro
+INFO [beat1 phone far] shot gt01-phone-far-beat1.png
+PASS [beat1 phone close] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.123 earthU=0.123
+PASS [beat1 phone close] intro above Earth's disc and list under it, neither over it | intro.bottom=219.6 disc.top=264.1 disc.bottom=579.9 list.top=604.5
+PASS [beat1 phone close] first frame: at least three whole rows (or all), none sliced by the list's edge | rows=4 whole=3 sliced=0
+PASS [beat1 phone close] size lines whole | first: "0.3 lunar distances · 6–14 meters (estimated)NASA"
+PASS [beat1 phone close] the lunar-distance gloss is shown once, in the intro or at the list's end | gloss in intro
+INFO [beat1 phone close] shot gt01-phone-close-beat1.png
+PASS [beat1 phone busy] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.09 earthU=0.09
+PASS [beat1 phone busy] intro above Earth's disc and list under it, neither over it | intro.bottom=219.6 disc.top=264.1 disc.bottom=579.9 list.top=604.5
+PASS [beat1 phone busy] first frame: at least three whole rows (or all), none sliced by the list's edge | rows=10 whole=3 sliced=0
+PASS [beat1 phone busy] size lines whole | first: "12 lunar distances · 120–270 meters (estimated)NASA"
+PASS [beat1 phone busy] the lunar-distance gloss is shown once, in the intro or at the list's end | gloss in intro
+PASS [beat1 phone busy] ten names and 'and 2 more' | count=10 more="and 2 more"
+INFO [beat1 phone busy] shot gt01-phone-busy-beat1.png
+PASS [beat1 phone stored] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.086 earthU=0.086
+PASS [beat1 phone stored] intro above Earth's disc and list under it, neither over it | intro.bottom=251.4 disc.top=264.1 disc.bottom=579.9 list.top=604.5
+PASS [beat1 phone stored] first frame: at least three whole rows (or all), none sliced by the list's edge | rows=6 whole=3 sliced=0
+PASS [beat1 phone stored] size lines whole | first: "14.2 lunar distances · 284–634 meters (estimated)NASA"
+PASS [beat1 phone stored] the lunar-distance gloss is shown once, in the intro or at the list's end | gloss in list
+PASS [beat1 phone stored] stored-day notice in the title card | title card: "Today's NEOs2026-12-08 UTC·6 NEOsNASAShowing 2026-12-08: NASA's feed is not available right now."
+INFO [beat1 phone stored] shot gt01-phone-stored-beat1.png
+INFO [beat1] took 94 s
+PASS [keyboard desktop far] Tab: the title card row first (its card and the Today's NEOs list button, as on master), then Skip, then Next; Tab never steps | title-card:Today's NEOs list > tour-skip > tour-next > tour-beat1-scroll > More about NEOs > Earthdrawn(fixture far 1
+PASS [keyboard desktop far] the polite live region holds beat 1's heading and description, once | "What are NEOs? A NEO, or near-Earth object, is an asteroid or comet whose orbit brings it ..."
+PASS [keyboard desktop far] the names are a real list, not buttons | {"li":4,"buttons":0}
+FAIL [keyboard desktop far] Skip and Next have 44 px tap areas | [["tour-skip",64,38],["tour-next",185,38]]
+NOT-APPLICABLE [marker desktop far beat 1] no NEO is on screen at this beat (0 projected inside the viewport), so no marker is in the tab order; a panel opens from Today's NEOs list (section view)
+PASS [marker desktop far beat 2] the focused marker shows its whole pill inside the viewport (focus never sits on nothing) | neo-label-fx-far-1 {"w":259.15625,"h":22.5,"x":634.740234375,"y":482.16748046875}
+PASS [marker desktop far beat 2] Enter on it opens its panel and holds the tour; Esc closes it and the tour goes on | panel=true phase held -> waiting beat=pullback
+PASS [marker desktop far beat 3] the focused marker shows its whole pill inside the viewport (focus never sits on nothing) | neo-label-fx-far-1 {"w":259.15625,"h":22.5,"x":931.154296875,"y":587.4390258789062}
+INFO [marker desktop far beat 3] shot gt01-desktop-far-beat3-marker-focused.png
+PASS [marker desktop far beat 3] Enter on it opens its panel and holds the tour; Esc closes it and the tour goes on | panel=true phase held -> waiting beat=light
+PASS [marker desktop far beat 4] the focused marker shows its whole pill inside the viewport (focus never sits on nothing) | neo-label-fx-far-1 {"w":259.15625,"h":22.5,"x":650,"y":146}
+PASS [marker desktop far beat 4] Enter on it opens its panel and holds the tour; Esc closes it and the tour goes on | panel=true phase held -> waiting beat=rock
+INFO [keyboard] took 86 s
+INFO [compressed-label phone far step back 2->1] shot gt01-phone-far-back-2to1-t400.png
+PASS [compressed-label phone far step back 2->1] the label stays while the picture is still compressed; beat 1's block never overlaps it and then shows | mode before=1; first intro frame label=true; frames with both=0; last frame block=true label=false
+FAIL [taps phone far] Skip and Next: 44 px tap areas on the bottom edge | [["tour-skip",60,34,832],["tour-next",184,34,832]]
+PASS [taps phone far] a real two-finger pinch does nothing during the tour (camera and beat unchanged) | dist 6.5308 -> 6.5308 beat=intro
+PASS [drag desktop far beat 4] a drag at beat 4 does not end the tour; the beat stays 4 | beat=rock phase=waiting
+INFO [drag desktop far beat 4] known gap (connected-system 20, NeoViewLayer.tsx): view before=fx-far-1 after=null; target |6310.53| -> |0|
+INFO [drag desktop far beat 4] shot gt01-desktop-far-beat4-after-drag.png
+INFO [phone-misc] took 79 s
+INFO [all] took 260 s; page errors: none
+TOTAL 43 passed, 6 failed (label break-card-and-taps)

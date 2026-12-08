@@ -1,0 +1,19 @@
+PASS [skip-layout desktop far beat 3] Skip from beat 3: distanceMode moves 1 -> 0 with no one-frame jump | largest frame change 0.333 over 300 ms at sample 3 of 11
+PASS [skip-layout desktop far beat 3] the Distances control mounts only once the layout has reached its value | first frame with the control: 5 (mode 0)
+PASS [skip-layout desktop far beat 3] beat 3 on the far desktop day was drawn compressed before Skip | mode=1
+INFO [skip-layout desktop far beat 3] shot gt01-desktop-far-skip-from-beat3.png
+PASS [skip-layout phone far beat 1] Skip from beat 1: distanceMode moves 0 -> 1 with no one-frame jump | largest frame change 0.074 over 67 ms at sample 5 of 211
+PASS [skip-layout phone far beat 1] the Distances control mounts only once the layout has reached its value | first frame with the control: 36 (mode 1)
+INFO [skip-layout phone far beat 1] shot gt01-phone-far-skip-from-beat1.png
+PASS [skip-layout phone far beat 4] Skip from beat 4: distanceMode moves 0 -> 1 with no one-frame jump | largest frame change 0.056 over 50 ms at sample 5 of 254
+PASS [skip-layout phone far beat 4] the Distances control mounts only once the layout has reached its value | first frame with the control: 53 (mode 1)
+FAIL [skip-layout phone far beat 4] leaving beat 4's view: compression waits for the leave move (about 1.4 s) | first compressed frame at 67 ms after Skip
+INFO [skip-layout phone far beat 4] shots during the leave: gt01-phone-far-skip-from-beat4-t300.png, gt01-phone-far-skip-from-beat4-t1000.png, gt01-phone-far-skip-from-beat4-t2000.png; end gt01-phone-far-skip-from-beat4-end.png
+INFO [skip-layout] took 55 s
+FAIL [phone-compress far step back 4->3] beat 3 again, compressed only after the leave move, no jump | beat=light mode=1 first compressed frame 0 ms; largest frame change 0.056
+INFO [phone-compress far step back 4->3] shots gt01-phone-far-back-4to3-t300.png, gt01-phone-far-back-4to3-t1000.png, gt01-phone-far-back-4to3-t2000.png; end gt01-phone-far-back-4to3-end.png
+FAIL [phone-compress far Skip during beat 5] Skip 0.3 s into beat 5: compression still waits out the leave move, no jump | at press: handover; first compressed frame 17 ms after beat 5 began; largest frame change 0.056
+INFO [phone-compress far Skip during beat 5] shots gt01-phone-far-skip-in-beat5-t700.png, gt01-phone-far-skip-in-beat5-t2000.png; end gt01-phone-far-skip-in-beat5-end.png
+INFO [phone-compress] took 22 s
+INFO [all] took 77 s; page errors: none
+TOTAL 7 passed, 3 failed (label break-leave-delay)

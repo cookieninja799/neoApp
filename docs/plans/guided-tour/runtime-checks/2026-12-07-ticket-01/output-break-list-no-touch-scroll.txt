@@ -1,0 +1,9 @@
+PASS [list desktop busy] a real wheel over the list scrolls it and does not step | scrollTop=100
+PASS [list desktop busy] a real wheel over the heading scrolls the list and does not step | scrollTop=100
+PASS [list desktop busy] ArrowDown with the list focused scrolls it (read after it settles) and does not step | scrollTop=80
+INFO [list desktop busy] shot gt01-desktop-busy-beat1-scrolled.png
+FAIL [list phone busy] a real finger swipe on the list scrolls it and does not step | scrollTop 0 -> 0
+INFO [list phone busy] shot gt01-phone-busy-beat1-touch-scrolled.png
+INFO [list] took 37 s
+INFO [all] took 37 s; page errors: none
+TOTAL 3 passed, 1 failed (label break-list-no-touch-scroll, break list-no-touch-scroll)

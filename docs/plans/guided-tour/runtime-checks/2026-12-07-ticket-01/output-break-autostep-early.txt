@@ -1,0 +1,6 @@
+FAIL [autostep desktop far] with no input, beat 1 steps to beat 2 by itself at about 5 s, not before 4.5 s | stepped at 1554 ms after the Scene was ready
+INFO [autostep desktop far] shot gt01-desktop-far-autostep.png (about 0.5 s into beat 2)
+FAIL [autostep desktop far] a click at 2 s: no step by itself by 11 s | beat=pullback
+INFO [autostep] took 33 s
+INFO [all] took 33 s; page errors: none
+TOTAL 0 passed, 2 failed (label break-autostep-early)

@@ -1,0 +1,7 @@
+INFO [flick desktop far] 45 wheel events: largest gap between when they were made 600.1 ms, between when they were handled 1634.4 ms
+FAIL [flick desktop far] one flick is one step: lands on beat 4, not beat 5 | beat=ended view=null; tour changes after the flick: rock > handover > ended
+PASS [flick desktop far] beat 4's flight runs its course (camera moving for at least 1 s of its 1.4 s, not cut to the end) | camera moved over 9550 ms in 22 frames; largest frame step 16248.3 of total 22430.2
+INFO [flick desktop far] shot gt01-desktop-far-flick-beat4.png
+INFO [flick] took 61 s
+INFO [all] took 61 s; page errors: none
+TOTAL 1 passed, 1 failed (label break-flick-spread, break flick-spread)

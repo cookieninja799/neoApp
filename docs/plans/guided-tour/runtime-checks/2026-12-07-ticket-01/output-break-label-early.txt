@@ -1,0 +1,10 @@
+INFO [compressed-label phone far step back 2->1] shot gt01-phone-far-back-2to1-t400.png
+FAIL [compressed-label phone far step back 2->1] the label stays while the picture is still compressed; beat 1's block never overlaps it and then shows | mode before=1; first intro frame label=true; frames with both=36; last frame block=true label=false
+PASS [taps phone far] Skip and Next: 44 px tap areas on the bottom edge | [["tour-skip",60,44,832],["tour-next",184,44,832]]
+PASS [taps phone far] a real two-finger pinch does nothing during the tour (camera and beat unchanged) | dist 6.5308 -> 6.5308 beat=intro
+PASS [drag desktop far beat 4] a drag at beat 4 does not end the tour; the beat stays 4 | beat=rock phase=waiting
+INFO [drag desktop far beat 4] known gap (connected-system 20, NeoViewLayer.tsx): view before=fx-far-1 after=null; target |6310.53| -> |0|
+INFO [drag desktop far beat 4] shot gt01-desktop-far-beat4-after-drag.png
+INFO [phone-misc] took 74 s
+INFO [all] took 74 s; page errors: none
+TOTAL 3 passed, 1 failed (label break-label-early)

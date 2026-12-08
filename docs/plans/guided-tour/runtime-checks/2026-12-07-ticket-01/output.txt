@@ -1,46 +1,332 @@
-PASS  desktop-far opens on beat 1 waiting — {"phase":"waiting","beat":"intro"}
-PASS  desktop-far Tab order (list -> Skip -> Next -> beat1-scroll -> More about NEOs) & never steps — tabs=["Today's NEOs list","tour-skip","tour-next","tour-beat1-scroll","More about NEOs"], beat=intro
-PASS  desktop-far beat 1 clears measured Earth disc — beat1Right=280.0, earthLeft=320.0, earthRadius=320.0
-PASS  desktop-far Skip & Next tap areas >= 44x44px & Next accessible name is 'Next' — skip=64x44, next=185x44, ariaLabel="Next"
-PASS  desktop-far beat 1 a11y, lunar gloss, and hazardous note — {"live":"What are NEOs? A NEO, or near-Earth object, is an asteroid or comet whose orbit brings it close to Earth's orbit. NASA lists the ones that pass close on a given day.","items":4,"buttonsInList":0,"hasHazardousNote":true,"hasLunarGloss":true,"liveLen":165}
-PASS  matrix beat-1 backward inputs (wheel-back, swipe-down, ArrowUp, ArrowLeft, PageUp) stay at intro — wheelBack=intro, swipeDown=intro, up=intro, left=intro, pgUp=intro
-PASS  matrix beat-1 wheel-forward burst (6 events) is ONE step to pullback — {"phase":"playing","beat":"pullback"}
-PASS  desktop-far NEO label click holds beat 2, wheel behind panel blocked, Esc closes without skipping — held=held, dist1=22443.2, dist2=22443.2, resumed=waiting
-PASS  desktop-far beat 2 finishes pull-back and settles in waiting — meta={"phase":"waiting","beat":"pullback"}, dist=22443.2
-PASS  desktop-far real pinch (ctrl+wheel +240 x4) does not zoom camera or step tour — beat=pullback, distBefore=22443.18, distAfter=22443.18
-PASS  matrix beat-1 & beat-2 inputs (Next, wheel, swipe, arrows, PageUp/Down, Space) — b2WheelBack=intro, b1Next=pullback, b2Left=intro, b1Right=pullback, b2Up=intro, b1Down=pullback, b2PgUp=intro, b1PgDn=pullback, b2SwipeDown=intro, b1SwipeUp=pullback, b2Space=light
-PASS  desktop-far beat 3 (light) settles with visible compressed label — label="Distances compresseddrawn", dist=16.1
-PASS  desktop-far Enter on NEO marker during beat 3 opens panel (held), Esc closes — held=held, resumed=light/playing
-PASS  matrix beat-3 trackpad flick (8 events) into beat 4 settles cleanly on closest NEO — beat=rock, dist=6310.5, targetLen=6310.5, pill="(fixture far 1)ClosestMiss distance: 40 "
-PASS  matrix beat-4 inputs (arrows, PageUp/Down, swipe, wheel) — up=light, down=rock, pgUp=light, pgDn=rock, left=light, right=rock, swipeDown=light, swipeUp=rock, wheelBack=light, wheelFwd=rock
-PASS  desktop-far drag at beat 4 leaves NEO view (known cs20 gap) while tour holds beat 4 — tourBeat=rock, neoViewCardStillOpen=false
-PASS  desktop-far beat 5 ends by itself at Today with centered non-overlapped Earth label — landing={"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":22443.182053848614,"targetLen":0,"earthInView":true,"earthScreen":"640,400"}, earthLabel={"present":true,"width":226,"height":20,"visibility":"visible","centerX":653,"overlappingPills":0}
-PASS  desktop-far Start the tour again returns to beat 1 and restores focus — meta={"phase":"waiting","beat":"intro"}, focus=tour-skip
-PASS  desktop-far Skip from beat 3 settles at Today with Earth label centered & clear of NEO pills — landing={"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":22443.182053848614,"targetLen":0,"earthInView":true,"earthScreen":"640,400"}, earthLabel={"present":true,"width":226,"height":20,"visibility":"visible","centerX":640,"overlappingPills":0}
-PASS  desktop-far post-Skip scroll zooms along the Track (from settled Today) — before=22443.2, after=3.9
-PASS  desktop-far reload mid-tour (from beat 3) restarts at beat 1 and Esc skips — beforeReload=light, afterReload=intro, esc=ended
-PASS  desktop-far auto-step fires at ~5s with no input — {"phase":"playing","beat":"pullback"}
-PASS  desktop-far click at 2s cancels auto-step — {"phase":"waiting","beat":"intro"}
-PASS  desktop-close beat 1 lists CLOSE_PASS_DAY NEOs
-PASS  desktop-close mid-pullback NEO label click freezes moving camera mid-move and Esc resumes playing to Today — pre=playing, held=held, distHeld1=1279.1, distHeld2=1279.1, resumed=playing, endDist=1486.8
-PASS  desktop-close beat 5 ends at Today — {"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":1486.7837595110686,"targetLen":0,"earthInView":true,"earthScreen":"640,400"}
-PASS  desktop-close Skip settles at Today — {"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":1486.7837595110684,"targetLen":0,"earthInView":true,"earthScreen":"640,400"}
-FAIL  desktop-busy wheel & keyboard ArrowDown scroll beat 1 list without stepping tour — cue=true, wheelPassed=true, afterWheel=20, afterKey=20, beat=intro
-PASS  phone-busy shows 10 names, 'and 2 more', >=3 whole rows unsliced, scroll cue, and touch-scrolls without stepping — busy={"items":10,"more":"and 2 more","cue":true}, rows={"wholeRowsVisible":3,"slicedRows":0,"totalItems":10,"scrollHeight":581,"clientHeight":132}, scrolled=90, beat=intro
-PASS  phone-far beat 1 clears Earth disc (intro above, >=3 whole rows unsliced below) — introBottom=219.6, earthTop=266.0, earthBottom=578.0, listTop=604.5, rows={"wholeRowsVisible":3,"slicedRows":0,"totalItems":4,"scrollHeight":295,"clientHeight":132}
-PASS  phone-far Skip & Next >= 44x44px with phone cue — skip=60x44, next=184x44, cue="NextSwipe up or tap Next"
-PASS  phone-far swipe up steps to beat 2 and settles with compressed label — meta={"phase":"waiting","beat":"pullback"}, compressedLabel=true
-PASS  phone-far swipe down steps back to beat 1 — {"phase":"waiting","beat":"intro"}
-PASS  phone-far beat 5 ends at Today with Earth in view — {"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":32.66909457557719,"targetLen":0,"earthInView":true,"earthScreen":"195,422"}
-PASS  phone-far Skip from beat 4 settles at Today with Earth in view (B1/B2) — {"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":32.66909457557719,"targetLen":0,"earthInView":true,"earthScreen":"195,422"}
-PASS  phone-far Skip from beat 1 settles at Today with Earth in view — {"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":32.6690945755772,"targetLen":0,"earthInView":true,"earthScreen":"195,422"}
-PASS  phone-close beat 1 shows >=3 whole rows unsliced — {"wholeRowsVisible":3,"slicedRows":0,"totalItems":4,"scrollHeight":295,"clientHeight":132}
-PASS  phone-close beat 5 ends at Today with Earth in view — {"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":32.6690945755772,"targetLen":0,"earthInView":true,"earthScreen":"195,422"}
-PASS  phone-close Skip settles at Today with Earth in view (B2) — {"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":32.6690945755772,"targetLen":0,"earthInView":true,"earthScreen":"195,422"}
-PASS  reduced-motion desktop: no auto-step at 5.5s, Next cuts immediately to waiting beat 2 (no light lines, Earth labeled) — t5.5=intro/waiting, afterNext=pullback/waiting, dist=3.0->22443.2, hasLight=false, earthVis=visible
-PASS  reduced-motion phone: no auto-step at 5.5s, Next cuts immediately to waiting beat 2 (no light lines, Earth labeled) — t5.5=intro/waiting, afterNext=pullback/waiting, dist=6.5->32.7, hasLight=false, earthVis=visible
-PASS  no-WebGL fallback: no tour, beat 1 heading & description head list — hasIntro=true, hasTour=false
-PASS  zero-NEO day: empty wording in beat 1, beat 3 steps directly to handover/ended (no beat 4) — afterBeat3={"phase":"playing","beat":"handover"}
-PASS  stored day: title card shows stored-day notice during beat 1
-
-Summary: 43/44 passed
+PASS [beat1 desktop far] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.01 earthU=0.01
+PASS [beat1 desktop far] card beside Earth's drawn disc, not over it | card.right=280 disc.left=300.8 gap=20.8px (disc r=339.2 at 640,400)
+PASS [beat1 desktop far] every row's size line is whole, says (estimated) and shows its NASA tag | 4 rows; first: "105 lunar distances · 120–270 meters (estimated)NASA"
+INFO [beat1 desktop far] rows whole on the first frame: 4 of 4
+INFO [beat1 desktop far] shot gt01-desktop-far-beat1.png
+PASS [beat1 desktop close] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.015 earthU=0.015
+PASS [beat1 desktop close] card beside Earth's drawn disc, not over it | card.right=280 disc.left=300.8 gap=20.8px (disc r=339.2 at 640,400)
+PASS [beat1 desktop close] every row's size line is whole, says (estimated) and shows its NASA tag | 4 rows; first: "0.3 lunar distances · 6–14 meters (estimated)NASA"
+INFO [beat1 desktop close] rows whole on the first frame: 4 of 4
+INFO [beat1 desktop close] shot gt01-desktop-close-beat1.png
+PASS [beat1 desktop busy] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.01 earthU=0.01
+PASS [beat1 desktop busy] card beside Earth's drawn disc, not over it | card.right=280 disc.left=300.8 gap=20.8px (disc r=339.2 at 640,400)
+PASS [beat1 desktop busy] every row's size line is whole, says (estimated) and shows its NASA tag | 12 rows; first: "12 lunar distances · 120–270 meters (estimated)NASA"
+INFO [beat1 desktop busy] rows whole on the first frame: 8 of 12
+INFO [beat1 desktop busy] shot gt01-desktop-busy-beat1.png
+PASS [beat1 desktop stored] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.01 earthU=0.01
+PASS [beat1 desktop stored] card beside Earth's drawn disc, not over it | card.right=280 disc.left=300.8 gap=20.8px (disc r=339.2 at 640,400)
+PASS [beat1 desktop stored] every row's size line is whole, says (estimated) and shows its NASA tag | 6 rows; first: "14.2 lunar distances · 284–634 meters (estimated)NASA"
+INFO [beat1 desktop stored] rows whole on the first frame: 6 of 6
+PASS [beat1 desktop stored] stored-day notice in the title card | title card: "Today's NEOs2026-12-08 UTC·6 NEOsNASAShowing 2026-12-08: NASA's feed is not available right now."
+INFO [beat1 desktop stored] shot gt01-desktop-stored-beat1.png
+PASS [beat1 phone far] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.089 earthU=0.089
+PASS [beat1 phone far] intro above Earth's disc and list under it, neither over it | intro.bottom=219.6 disc.top=264.1 disc.bottom=579.9 list.top=604.5
+PASS [beat1 phone far] first frame: at least three whole rows (or all), none sliced by the list's edge | rows=4 whole=3 sliced=0
+PASS [beat1 phone far] size lines whole | first: "105 lunar distances · 120–270 meters (estimated)NASA"
+PASS [beat1 phone far] the lunar-distance gloss is shown once, in the intro or at the list's end | gloss in intro
+INFO [beat1 phone far] shot gt01-phone-far-beat1.png
+PASS [beat1 phone close] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.123 earthU=0.123
+PASS [beat1 phone close] intro above Earth's disc and list under it, neither over it | intro.bottom=219.6 disc.top=264.1 disc.bottom=579.9 list.top=604.5
+PASS [beat1 phone close] first frame: at least three whole rows (or all), none sliced by the list's edge | rows=4 whole=3 sliced=0
+PASS [beat1 phone close] size lines whole | first: "0.3 lunar distances · 6–14 meters (estimated)NASA"
+PASS [beat1 phone close] the lunar-distance gloss is shown once, in the intro or at the list's end | gloss in intro
+INFO [beat1 phone close] shot gt01-phone-close-beat1.png
+PASS [beat1 phone busy] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.09 earthU=0.09
+PASS [beat1 phone busy] intro above Earth's disc and list under it, neither over it | intro.bottom=219.6 disc.top=264.1 disc.bottom=579.9 list.top=604.5
+PASS [beat1 phone busy] first frame: at least three whole rows (or all), none sliced by the list's edge | rows=10 whole=3 sliced=0
+PASS [beat1 phone busy] size lines whole | first: "12 lunar distances · 120–270 meters (estimated)NASA"
+PASS [beat1 phone busy] the lunar-distance gloss is shown once, in the intro or at the list's end | gloss in intro
+PASS [beat1 phone busy] ten names and 'and 2 more' | count=10 more="and 2 more"
+INFO [beat1 phone busy] shot gt01-phone-busy-beat1.png
+PASS [beat1 phone stored] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.086 earthU=0.086
+PASS [beat1 phone stored] intro above Earth's disc and list under it, neither over it | intro.bottom=251.4 disc.top=264.1 disc.bottom=579.9 list.top=604.5
+PASS [beat1 phone stored] first frame: at least three whole rows (or all), none sliced by the list's edge | rows=6 whole=3 sliced=0
+PASS [beat1 phone stored] size lines whole | first: "14.2 lunar distances · 284–634 meters (estimated)NASA"
+PASS [beat1 phone stored] the lunar-distance gloss is shown once, in the intro or at the list's end | gloss in list
+PASS [beat1 phone stored] stored-day notice in the title card | title card: "Today's NEOs2026-12-08 UTC·6 NEOsNASAShowing 2026-12-08: NASA's feed is not available right now."
+INFO [beat1 phone stored] shot gt01-phone-stored-beat1.png
+INFO [beat1] took 95 s
+PASS [beats desktop far] beat 2 reached and finished | beat=pullback phase=waiting dist=22443.18 mode=0 view=null; pills=["(fixture far 1)105 lunar distancesClosest","(fixture far 2)105 lunar distances","(fixture far 3)107 lunar distances","(fixture far 4)124 lunar distances"]
+INFO [beats desktop far] shot gt01-desktop-far-beat2.png
+PASS [beats desktop far] beat 3 compressed picture is labeled when drawn compressed | mode=1 label=true
+PASS [beats desktop far] beat 3 reached and finished | beat=light phase=waiting dist=16.07 mode=1 view=null; compressed label=true
+INFO [beats desktop far] shot gt01-desktop-far-beat3.png
+PASS [beats desktop far] beat 4 is the closest NEO's view | view=fx-far-1
+PASS [beats desktop far] beat 4 reached and finished | beat=rock phase=waiting dist=6310.53 mode=0 view=fx-far-1
+INFO [beats desktop far] shot gt01-desktop-far-beat4.png
+PASS [beats desktop far] beat 5 ends the tour at all of Today's NEOs, layout settled to free exploration's with no one-frame jump | u=1 todayU=1 mode=0 control=true view=null; largest frame change of the layout 0 over 0 ms
+INFO [beats desktop far] shot gt01-desktop-far-beat5-end.png
+PASS [beats desktop far] Skip from beat 1 lands at all of Today's NEOs, layout settled | u=1 todayU=1 mode=0 control=true
+PASS [beats desktop far] focus moves to Start the tour again after Skip | focused=tour-restart
+INFO [beats desktop far] shot gt01-desktop-far-skip.png
+PASS [beats desktop close] beat 2 reached and finished | beat=pullback phase=waiting dist=1486.78 mode=0 view=null; pills=["(fixture close 1)0.3 lunar distancesClosest","(fixture close 2)1.8 lunar distances","(fixture close 3)4.4 lunar distances","(fixture close 4)8.2 lunar distances"]
+INFO [beats desktop close] shot gt01-desktop-close-beat2.png
+PASS [beats desktop close] beat 3 compressed picture is labeled when drawn compressed | mode=1 label=true
+PASS [beats desktop close] beat 3 reached and finished | beat=light phase=waiting dist=16.07 mode=1 view=null; compressed label=true
+INFO [beats desktop close] shot gt01-desktop-close-beat3.png
+PASS [beats desktop close] beat 4 is the closest NEO's view | view=fx-close-1
+PASS [beats desktop close] beat 4 reached and finished | beat=rock phase=waiting dist=18.1 mode=0 view=fx-close-1
+INFO [beats desktop close] shot gt01-desktop-close-beat4.png
+PASS [beats desktop close] beat 5 ends the tour at all of Today's NEOs, layout settled to free exploration's with no one-frame jump | u=1 todayU=1 mode=0 control=true view=null; largest frame change of the layout 0 over 0 ms
+INFO [beats desktop close] shot gt01-desktop-close-beat5-end.png
+PASS [beats desktop close] Skip from beat 1 lands at all of Today's NEOs, layout settled | u=1 todayU=1 mode=0 control=true
+PASS [beats desktop close] focus moves to Start the tour again after Skip | focused=tour-restart
+INFO [beats desktop close] shot gt01-desktop-close-skip.png
+PASS [beats phone far] beat 2 phone pills spell out lunar distances (no unexplained LD) | ["(fixture far 1)105 lunar distancesClosest","(fixture far 2)105 lunar distances","(fixture far 3)107 lunar distances","(fixture far 4)124 lunar distances"]
+PASS [beats phone far] beat 2 reached and finished | beat=pullback phase=waiting dist=32.67 mode=1 view=null; pills=["(fixture far 1)105 lunar distancesClosest","(fixture far 2)105 lunar distances","(fixture far 3)107 lunar distances","(fixture far 4)124 lunar distances"]
+INFO [beats phone far] shot gt01-phone-far-beat2.png
+PASS [beats phone far] beat 3 compressed picture is labeled when drawn compressed | mode=1 label=true
+PASS [beats phone far] beat 3 reached and finished | beat=light phase=waiting dist=32.67 mode=1 view=null; compressed label=true
+INFO [beats phone far] shot gt01-phone-far-beat3.png
+PASS [beats phone far] beat 4 is the closest NEO's view | view=fx-far-1
+PASS [beats phone far] beat 4 reached and finished | beat=rock phase=waiting dist=6310.53 mode=0 view=fx-far-1
+INFO [beats phone far] shot gt01-phone-far-beat4.png
+PASS [beats phone far] beat 5 ends the tour at all of Today's NEOs, layout settled to free exploration's with no one-frame jump | u=1 todayU=1 mode=1 control=true view=null; largest frame change of the layout 0.056 over 50 ms
+INFO [beats phone far] shot gt01-phone-far-beat5-end.png
+INFO [beats phone far] after the tour, phone pills (master's words): ["(fixture far 1)105 LDClosest","(fixture far 2)105 LD","(fixture far 3)107 LD","(fixture far 4)124 LD"]
+PASS [beats phone far] Skip from beat 1 lands at all of Today's NEOs, layout settled | u=1 todayU=1 mode=1 control=true
+PASS [beats phone far] focus moves to Start the tour again after Skip | focused=tour-restart
+INFO [beats phone far] shot gt01-phone-far-skip.png
+PASS [beats phone close] beat 2 phone pills spell out lunar distances (no unexplained LD) | ["(fixture close 1)0.3 lunar distancesClosest","(fixture close 2)1.8 lunar distances","(fixture close 3)4.4 lunar distances","(fixture close 4)8.2 lunar distances"]
+PASS [beats phone close] beat 2 reached and finished | beat=pullback phase=waiting dist=32.67 mode=1 view=null; pills=["(fixture close 1)0.3 lunar distancesClosest","(fixture close 2)1.8 lunar distances","(fixture close 3)4.4 lunar distances","(fixture close 4)8.2 lunar distances"]
+INFO [beats phone close] shot gt01-phone-close-beat2.png
+PASS [beats phone close] beat 3 compressed picture is labeled when drawn compressed | mode=1 label=true
+PASS [beats phone close] beat 3 reached and finished | beat=light phase=waiting dist=32.67 mode=1 view=null; compressed label=true
+INFO [beats phone close] shot gt01-phone-close-beat3.png
+PASS [beats phone close] beat 4 is the closest NEO's view | view=fx-close-1
+PASS [beats phone close] beat 4 reached and finished | beat=rock phase=waiting dist=18.1 mode=0 view=fx-close-1
+INFO [beats phone close] shot gt01-phone-close-beat4.png
+PASS [beats phone close] beat 5 ends the tour at all of Today's NEOs, layout settled to free exploration's with no one-frame jump | u=1 todayU=1 mode=1 control=true view=null; largest frame change of the layout 0.056 over 50 ms
+INFO [beats phone close] shot gt01-phone-close-beat5-end.png
+INFO [beats phone close] after the tour, phone pills (master's words): ["(fixture close 1)0.3 LDClosest","(fixture close 2)1.8 LD","(fixture close 3)4.4 LD","(fixture close 4)8.2 LD"]
+PASS [beats phone close] Skip from beat 1 lands at all of Today's NEOs, layout settled | u=1 todayU=1 mode=1 control=true
+PASS [beats phone close] focus moves to Start the tour again after Skip | focused=tour-restart
+INFO [beats phone close] shot gt01-phone-close-skip.png
+INFO [beats] took 294 s
+PASS [matrix desktop] at beat 1 (intro, waiting) wheel-fwd -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix desktop] at beat 1 (intro, waiting) wheel-back -> intro | expected intro; changes after the input: none
+PASS [matrix desktop] at beat 1 (intro, waiting) Next -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix desktop] at beat 1 (intro, waiting) ArrowDown -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix desktop] at beat 1 (intro, waiting) ArrowRight -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix desktop] at beat 1 (intro, waiting) ArrowUp -> intro | expected intro; changes after the input: none
+PASS [matrix desktop] at beat 1 (intro, waiting) ArrowLeft -> intro | expected intro; changes after the input: none
+PASS [matrix desktop] at beat 1 (intro, waiting) Space -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix desktop] at beat 1 (intro, waiting) PageDown -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix desktop] at beat 1 (intro, waiting) PageUp -> intro | expected intro; changes after the input: none
+PASS [matrix desktop] at beat 1 (intro, waiting) Escape -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 1 (intro, waiting) Skip -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 2 (pullback, playing) wheel-fwd -> light | expected light; changes after the input: light
+PASS [matrix desktop] at beat 2 (pullback, playing) wheel-back -> intro | expected intro; changes after the input: intro
+PASS [matrix desktop] at beat 2 (pullback, playing) Next -> light | expected light; changes after the input: light
+PASS [matrix desktop] at beat 2 (pullback, playing) ArrowDown -> light | expected light; changes after the input: light
+PASS [matrix desktop] at beat 2 (pullback, playing) ArrowRight -> light | expected light; changes after the input: light
+PASS [matrix desktop] at beat 2 (pullback, playing) ArrowUp -> intro | expected intro; changes after the input: intro
+PASS [matrix desktop] at beat 2 (pullback, playing) ArrowLeft -> intro | expected intro; changes after the input: intro
+PASS [matrix desktop] at beat 2 (pullback, playing) Space -> light | expected light; changes after the input: light
+PASS [matrix desktop] at beat 2 (pullback, playing) PageDown -> light | expected light; changes after the input: light
+PASS [matrix desktop] at beat 2 (pullback, playing) PageUp -> intro | expected intro; changes after the input: intro
+PASS [matrix desktop] at beat 2 (pullback, playing) Escape -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 2 (pullback, playing) Skip -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 3 (light, playing) wheel-fwd -> rock | expected rock; changes after the input: rock
+PASS [matrix desktop] at beat 3 (light, playing) wheel-back -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix desktop] at beat 3 (light, playing) Next -> rock | expected rock; changes after the input: rock
+PASS [matrix desktop] at beat 3 (light, playing) ArrowDown -> rock | expected rock; changes after the input: rock
+PASS [matrix desktop] at beat 3 (light, playing) ArrowRight -> rock | expected rock; changes after the input: rock
+PASS [matrix desktop] at beat 3 (light, playing) ArrowUp -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix desktop] at beat 3 (light, playing) ArrowLeft -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix desktop] at beat 3 (light, playing) Space -> rock | expected rock; changes after the input: rock
+PASS [matrix desktop] at beat 3 (light, playing) PageDown -> rock | expected rock; changes after the input: rock
+PASS [matrix desktop] at beat 3 (light, playing) PageUp -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix desktop] at beat 3 (light, playing) Escape -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 3 (light, playing) Skip -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 4 (rock, playing) wheel-fwd -> handover | expected handover; changes after the input: handover
+PASS [matrix desktop] at beat 4 (rock, playing) wheel-back -> light | expected light; changes after the input: light
+PASS [matrix desktop] at beat 4 (rock, playing) Next -> handover | expected handover; changes after the input: handover
+PASS [matrix desktop] at beat 4 (rock, playing) ArrowDown -> handover | expected handover; changes after the input: handover
+PASS [matrix desktop] at beat 4 (rock, playing) ArrowRight -> handover | expected handover; changes after the input: handover
+PASS [matrix desktop] at beat 4 (rock, playing) ArrowUp -> light | expected light; changes after the input: light
+PASS [matrix desktop] at beat 4 (rock, playing) ArrowLeft -> light | expected light; changes after the input: light
+PASS [matrix desktop] at beat 4 (rock, playing) Space -> handover | expected handover; changes after the input: handover
+PASS [matrix desktop] at beat 4 (rock, playing) PageDown -> handover | expected handover; changes after the input: handover
+PASS [matrix desktop] at beat 4 (rock, playing) PageUp -> light | expected light; changes after the input: light
+PASS [matrix desktop] at beat 4 (rock, playing) Escape -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 4 (rock, playing) Skip -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 5 (handover, playing) wheel-fwd -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 5 (handover, playing) wheel-back -> rock | expected rock; changes after the input: rock
+PASS [matrix desktop] at beat 5 (handover, playing) Next -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 5 (handover, playing) ArrowDown -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 5 (handover, playing) ArrowRight -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 5 (handover, playing) ArrowUp -> rock | expected rock; changes after the input: rock
+PASS [matrix desktop] at beat 5 (handover, playing) ArrowLeft -> rock | expected rock; changes after the input: rock
+PASS [matrix desktop] at beat 5 (handover, playing) Space -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 5 (handover, playing) PageDown -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 5 (handover, playing) PageUp -> rock | expected rock; changes after the input: rock
+PASS [matrix desktop] at beat 5 (handover, playing) Escape -> ended | expected ended; changes after the input: ended
+PASS [matrix desktop] at beat 5 (handover, playing) Skip -> ended | expected ended; changes after the input: ended
+INFO [matrix-desktop] took 212 s
+PASS [matrix phone] at beat 1 (intro, waiting) wheel-fwd -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix phone] at beat 1 (intro, waiting) wheel-back -> intro | expected intro; changes after the input: none
+PASS [matrix phone] at beat 1 (intro, waiting) swipe-up -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix phone] at beat 1 (intro, waiting) swipe-down -> intro | expected intro; changes after the input: none
+PASS [matrix phone] at beat 1 (intro, waiting) Next -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix phone] at beat 1 (intro, waiting) ArrowDown -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix phone] at beat 1 (intro, waiting) ArrowRight -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix phone] at beat 1 (intro, waiting) ArrowUp -> intro | expected intro; changes after the input: none
+PASS [matrix phone] at beat 1 (intro, waiting) ArrowLeft -> intro | expected intro; changes after the input: none
+PASS [matrix phone] at beat 1 (intro, waiting) Space -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix phone] at beat 1 (intro, waiting) PageDown -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix phone] at beat 1 (intro, waiting) PageUp -> intro | expected intro; changes after the input: none
+PASS [matrix phone] at beat 1 (intro, waiting) Escape -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 1 (intro, waiting) Skip -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 2 (pullback, playing) wheel-fwd -> light | expected light; changes after the input: light
+PASS [matrix phone] at beat 2 (pullback, playing) wheel-back -> intro | expected intro; changes after the input: intro
+PASS [matrix phone] at beat 2 (pullback, playing) swipe-up -> light | expected light; changes after the input: light
+PASS [matrix phone] at beat 2 (pullback, playing) swipe-down -> intro | expected intro; changes after the input: intro
+PASS [matrix phone] at beat 2 (pullback, playing) Next -> light | expected light; changes after the input: light
+PASS [matrix phone] at beat 2 (pullback, playing) ArrowDown -> light | expected light; changes after the input: light
+PASS [matrix phone] at beat 2 (pullback, playing) ArrowRight -> light | expected light; changes after the input: light
+PASS [matrix phone] at beat 2 (pullback, playing) ArrowUp -> intro | expected intro; changes after the input: intro
+PASS [matrix phone] at beat 2 (pullback, playing) ArrowLeft -> intro | expected intro; changes after the input: intro
+PASS [matrix phone] at beat 2 (pullback, playing) Space -> light | expected light; changes after the input: light
+PASS [matrix phone] at beat 2 (pullback, playing) PageDown -> light | expected light; changes after the input: light
+PASS [matrix phone] at beat 2 (pullback, playing) PageUp -> intro | expected intro; changes after the input: intro
+PASS [matrix phone] at beat 2 (pullback, playing) Escape -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 2 (pullback, playing) Skip -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 3 (light, playing) wheel-fwd -> rock | expected rock; changes after the input: rock
+PASS [matrix phone] at beat 3 (light, playing) wheel-back -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix phone] at beat 3 (light, playing) swipe-up -> rock | expected rock; changes after the input: rock
+PASS [matrix phone] at beat 3 (light, playing) swipe-down -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix phone] at beat 3 (light, playing) Next -> rock | expected rock; changes after the input: rock
+PASS [matrix phone] at beat 3 (light, playing) ArrowDown -> rock | expected rock; changes after the input: rock
+PASS [matrix phone] at beat 3 (light, playing) ArrowRight -> rock | expected rock; changes after the input: rock
+PASS [matrix phone] at beat 3 (light, playing) ArrowUp -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix phone] at beat 3 (light, playing) ArrowLeft -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix phone] at beat 3 (light, playing) Space -> rock | expected rock; changes after the input: rock
+PASS [matrix phone] at beat 3 (light, playing) PageDown -> rock | expected rock; changes after the input: rock
+PASS [matrix phone] at beat 3 (light, playing) PageUp -> pullback | expected pullback; changes after the input: pullback
+PASS [matrix phone] at beat 3 (light, playing) Escape -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 3 (light, playing) Skip -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 4 (rock, playing) wheel-fwd -> handover | expected handover; changes after the input: handover
+PASS [matrix phone] at beat 4 (rock, playing) wheel-back -> light | expected light; changes after the input: light
+PASS [matrix phone] at beat 4 (rock, playing) swipe-up -> handover | expected handover; changes after the input: handover > ended
+PASS [matrix phone] at beat 4 (rock, playing) swipe-down -> light | expected light; changes after the input: light
+PASS [matrix phone] at beat 4 (rock, playing) Next -> handover | expected handover; changes after the input: handover
+PASS [matrix phone] at beat 4 (rock, playing) ArrowDown -> handover | expected handover; changes after the input: handover
+PASS [matrix phone] at beat 4 (rock, playing) ArrowRight -> handover | expected handover; changes after the input: handover
+PASS [matrix phone] at beat 4 (rock, playing) ArrowUp -> light | expected light; changes after the input: light
+PASS [matrix phone] at beat 4 (rock, playing) ArrowLeft -> light | expected light; changes after the input: light
+PASS [matrix phone] at beat 4 (rock, playing) Space -> handover | expected handover; changes after the input: handover
+PASS [matrix phone] at beat 4 (rock, playing) PageDown -> handover | expected handover; changes after the input: handover
+PASS [matrix phone] at beat 4 (rock, playing) PageUp -> light | expected light; changes after the input: light
+PASS [matrix phone] at beat 4 (rock, playing) Escape -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 4 (rock, playing) Skip -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 5 (handover, playing) wheel-fwd -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 5 (handover, playing) wheel-back -> rock | expected rock; changes after the input: rock
+PASS [matrix phone] at beat 5 (handover, playing) swipe-up -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 5 (handover, playing) swipe-down -> rock | expected rock; changes after the input: rock
+PASS [matrix phone] at beat 5 (handover, playing) Next -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 5 (handover, playing) ArrowDown -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 5 (handover, playing) ArrowRight -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 5 (handover, playing) ArrowUp -> rock | expected rock; changes after the input: rock
+PASS [matrix phone] at beat 5 (handover, playing) ArrowLeft -> rock | expected rock; changes after the input: rock
+PASS [matrix phone] at beat 5 (handover, playing) Space -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 5 (handover, playing) PageDown -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 5 (handover, playing) PageUp -> rock | expected rock; changes after the input: rock
+PASS [matrix phone] at beat 5 (handover, playing) Escape -> ended | expected ended; changes after the input: ended
+PASS [matrix phone] at beat 5 (handover, playing) Skip -> ended | expected ended; changes after the input: ended
+INFO [matrix-phone] took 180 s
+INFO [flick desktop far] 45 wheel events: largest gap between when they were made 16.1 ms, between when they were handled 2081.3 ms
+PASS [flick desktop far] one flick is one step: lands on beat 4, not beat 5 | beat=rock view=fx-far-1; tour changes after the flick: rock
+PASS [flick desktop far] beat 4's flight runs its course (camera moving for at least 1 s of its 1.4 s, not cut to the end) | camera moved over 1100 ms in 5 frames; largest frame step 4715.3 of total 6308.3
+INFO [flick desktop far] shot gt01-desktop-far-flick-beat4.png
+INFO [flick] took 91 s
+PASS [reload desktop far] a reload at beat 3 starts again at beat 1, waiting, at the Earth stop | before=light after=intro/waiting u=0.01 earthU=0.01
+INFO [reload] took 21 s
+PASS [after-end desktop far] a scroll after the end moves the camera along the Track, tour stays ended | u 1 -> 0.6; dist 22443.2 -> 611.5
+INFO [after-end] took 26 s
+PASS [autostep desktop far] with no input, beat 1 steps to beat 2 by itself at about 5 s, not before 4.5 s | stepped at 4867 ms after the Scene was ready
+INFO [autostep desktop far] shot gt01-desktop-far-autostep.png (about 0.5 s into beat 2)
+PASS [autostep desktop far] a click at 2 s: no step by itself by 11 s | beat=intro
+INFO [autostep] took 41 s
+INFO [hold desktop far] pill seen 8896 ms into beat 2: neo-label-fx-far-1
+PASS [hold desktop far] clicked while playing: the panel opens and the beat holds (camera still) | before=playing pill=neo-label-fx-far-1 panel=true phase=held dist 12162.96 -> 12162.96 (1.5 s)
+INFO [hold desktop far] shot gt01-desktop-far-beat2-held.png
+PASS [hold desktop far] closing the panel resumes the pull-back where it was | phase=playing dist 12183.79 -> 18918.84
+PASS [hold desktop far] then beat 2 finishes at Today | beat=pullback u=1 todayU=1
+INFO [hold] took 33 s
+PASS [reduced desktop far] opens on beat 1, still, and no step by itself after 8 s | beat=intro phase=waiting
+INFO [reduced desktop far] shot gt01-desktop-reduced-beat1.png
+PASS [reduced desktop far] a step cuts to beat 2's final frame (at most one change of camera, no easing) | beat=pullback phase=waiting distinct camera distances over 1.5 s=1
+INFO [reduced desktop far] shot gt01-desktop-reduced-beat2.png
+PASS [reduced phone far] opens on beat 1, still, and no step by itself after 8 s | beat=intro phase=waiting
+INFO [reduced phone far] shot gt01-phone-reduced-beat1.png
+PASS [reduced phone far] a step cuts to beat 2's final frame (at most one change of camera, no easing) | beat=pullback phase=waiting distinct camera distances over 1.5 s=1
+INFO [reduced phone far] shot gt01-phone-reduced-beat2.png
+INFO [reduced] took 33 s
+PASS [no-webgl desktop] no tour; heading, description and link head the accessible list | {"tour":false,"heading":"What are NEOs?","description":"A NEO, or near-Earth object, is an asteroid or comet whose orbit brings it close to Earth's orbit. NASA lists the ones that pass close on a given day.","link":"https://cneos.jpl.nasa.gov/about/basics.html","before":true}
+INFO [no-webgl desktop] shot gt01-desktop-no-webgl.png
+INFO [nowebgl] took 2 s
+PASS [empty desktop] zero-NEO day: beat 1 gives the empty-day wording in place of names | "What are NEOs?A NEO, or near-Earth object, is an asteroid or comet whose orbit brings it close to Earth's orbit. NASA li"
+INFO [empty desktop] shot gt01-desktop-empty-beat1.png
+PASS [empty desktop] zero-NEO day has no beat 4: pullback, light, then the end | ["pullback","light","handover","ended"]
+INFO [empty] took 17 s
+INFO [view-from-here desktop far beat 1] panel opened from Today's NEOs list at intro
+PASS [view-from-here desktop far beat 1] 3 s later nothing has moved: track position, camera distance and view target unchanged | u 0.8591 -> 0.8591; dist 6310.53 -> 6310.53; view fx-far-1 -> fx-far-1
+PASS [view-from-here desktop far beat 1] the tour ends and the visitor keeps the view they asked for (camera at the rock, nothing eased to Today) | held=held phase=ended view=fx-far-1 (asked fx-far-1) target |6310.53| u=0.859 todayU=1 dist=6310.53
+INFO [view-from-here desktop far beat 1] shot gt01-desktop-far-view-from-here-beat1.png
+INFO [view-from-here desktop far beat 2] panel opened from Today's NEOs list at pullback
+PASS [view-from-here desktop far beat 2] 3 s later nothing has moved: track position, camera distance and view target unchanged | u 0.8591 -> 0.8591; dist 6310.53 -> 6310.53; view fx-far-1 -> fx-far-1
+PASS [view-from-here desktop far beat 2] the tour ends and the visitor keeps the view they asked for (camera at the rock, nothing eased to Today) | held=held phase=ended view=fx-far-1 (asked fx-far-1) target |6310.53| u=0.859 todayU=1 dist=6310.53
+INFO [view-from-here desktop far beat 2] shot gt01-desktop-far-view-from-here-beat2.png
+INFO [view-from-here desktop far beat 3] panel opened from a marker by Tab and Enter at light
+PASS [view-from-here desktop far beat 3] 3 s later nothing has moved: track position, camera distance and view target unchanged | u 0.8591 -> 0.8591; dist 6310.53 -> 6310.53; view fx-far-1 -> fx-far-1
+PASS [view-from-here desktop far beat 3] the tour ends and the visitor keeps the view they asked for (camera at the rock, nothing eased to Today) | held=held phase=ended view=fx-far-1 (asked fx-far-1) target |6310.53| u=0.859 todayU=1 dist=6310.53
+INFO [view-from-here desktop far beat 3] shot gt01-desktop-far-view-from-here-beat3.png
+INFO [view] took 91 s
+PASS [skip-layout desktop far beat 3] Skip from beat 3: distanceMode moves 1 -> 0 with no one-frame jump | largest frame change 0.352 over 317 ms at sample 3 of 10
+PASS [skip-layout desktop far beat 3] the Distances control mounts only once the layout has reached its value | first frame with the control: 4 (mode 0)
+PASS [skip-layout desktop far beat 3] beat 3 on the far desktop day was drawn compressed before Skip | mode=1
+INFO [skip-layout desktop far beat 3] shot gt01-desktop-far-skip-from-beat3.png
+PASS [skip-layout phone far beat 1] Skip from beat 1: distanceMode moves 0 -> 1 with no one-frame jump | largest frame change 0.093 over 83 ms at sample 3 of 170
+PASS [skip-layout phone far beat 1] the Distances control mounts only once the layout has reached its value | first frame with the control: 35 (mode 1)
+INFO [skip-layout phone far beat 1] shot gt01-phone-far-skip-from-beat1.png
+PASS [skip-layout phone far beat 4] Skip from beat 4: distanceMode moves 0 -> 1 with no one-frame jump | largest frame change 0.074 over 67 ms at sample 46 of 161
+PASS [skip-layout phone far beat 4] the Distances control mounts only once the layout has reached its value | first frame with the control: 65 (mode 1)
+PASS [skip-layout phone far beat 4] leaving beat 4's view: compression waits for the leave move (about 1.4 s) | first compressed frame at 1517 ms after Skip
+INFO [skip-layout phone far beat 4] shots during the leave: gt01-phone-far-skip-from-beat4-t300.png, gt01-phone-far-skip-from-beat4-t1000.png, gt01-phone-far-skip-from-beat4-t2000.png; end gt01-phone-far-skip-from-beat4-end.png
+INFO [skip-layout] took 60 s
+PASS [phone-compress far step back 4->3] beat 3 again, compressed only after the leave move, no jump | beat=light mode=1 first compressed frame 1467 ms; largest frame change 0.074
+INFO [phone-compress far step back 4->3] shots gt01-phone-far-back-4to3-t300.png, gt01-phone-far-back-4to3-t1000.png, gt01-phone-far-back-4to3-t2000.png; end gt01-phone-far-back-4to3-end.png
+PASS [phone-compress far Skip during beat 5] Skip 0.3 s into beat 5: compression still waits out the leave move, no jump | at press: handover; first compressed frame 1433 ms after beat 5 began; largest frame change 0.093
+INFO [phone-compress far Skip during beat 5] shots gt01-phone-far-skip-in-beat5-t700.png, gt01-phone-far-skip-in-beat5-t2000.png; end gt01-phone-far-skip-in-beat5-end.png
+INFO [phone-compress] took 23 s
+PASS [list desktop busy] a real wheel over the list scrolls it and does not step | scrollTop=100
+PASS [list desktop busy] a real wheel over the heading scrolls the list and does not step | scrollTop=100
+PASS [list desktop busy] ArrowDown with the list focused scrolls it (read after it settles) and does not step | scrollTop=80
+INFO [list desktop busy] shot gt01-desktop-busy-beat1-scrolled.png
+PASS [list phone busy] a real finger swipe on the list scrolls it and does not step | scrollTop 0 -> 75
+INFO [list phone busy] shot gt01-phone-busy-beat1-touch-scrolled.png
+INFO [list] took 33 s
+PASS [keyboard desktop far] Tab: the title card row first (its card and the Today's NEOs list button, as on master), then Skip, then Next; Tab never steps | title-card:Today's NEOs list > tour-skip > tour-next > tour-beat1-scroll > More about NEOs > Earthdrawn(fixture far 1
+PASS [keyboard desktop far] the polite live region holds beat 1's heading and description, once | "What are NEOs? A NEO, or near-Earth object, is an asteroid or comet whose orbit brings it ..."
+PASS [keyboard desktop far] the names are a real list, not buttons | {"li":4,"buttons":0}
+PASS [keyboard desktop far] Skip and Next have 44 px tap areas | [["tour-skip",64,44],["tour-next",185,44]]
+NOT-APPLICABLE [marker desktop far beat 1] no NEO is on screen at this beat (0 projected inside the viewport), so no marker is in the tab order; a panel opens from Today's NEOs list (section view)
+PASS [marker desktop far beat 2] the focused marker shows its whole pill inside the viewport (focus never sits on nothing) | neo-label-fx-far-1 {"w":259.15625,"h":22.5,"x":634.740234375,"y":482.16748046875}
+PASS [marker desktop far beat 2] Enter on it opens its panel and holds the tour; Esc closes it and the tour goes on | panel=true phase held -> waiting beat=pullback
+PASS [marker desktop far beat 3] the focused marker shows its whole pill inside the viewport (focus never sits on nothing) | neo-label-fx-far-1 {"w":259.15625,"h":22.5,"x":931.154296875,"y":587.4390258789062}
+INFO [marker desktop far beat 3] shot gt01-desktop-far-beat3-marker-focused.png
+PASS [marker desktop far beat 3] Enter on it opens its panel and holds the tour; Esc closes it and the tour goes on | panel=true phase held -> waiting beat=light
+PASS [marker desktop far beat 4] the focused marker shows its whole pill inside the viewport (focus never sits on nothing) | neo-label-fx-far-1 {"w":259.15625,"h":22.5,"x":650,"y":146}
+PASS [marker desktop far beat 4] Enter on it opens its panel and holds the tour; Esc closes it and the tour goes on | panel=true phase held -> waiting beat=rock
+INFO [keyboard] took 89 s
+INFO [compressed-label phone far step back 2->1] shot gt01-phone-far-back-2to1-t400.png
+PASS [compressed-label phone far step back 2->1] the label stays while the picture is still compressed; beat 1's block never overlaps it and then shows | mode before=1; first intro frame label=true; frames with both=0; last frame block=true label=false
+PASS [taps phone far] Skip and Next: 44 px tap areas on the bottom edge | [["tour-skip",60,44,832],["tour-next",184,44,832]]
+PASS [taps phone far] a real two-finger pinch does nothing during the tour (camera and beat unchanged) | dist 6.5308 -> 6.5308 beat=intro
+PASS [drag desktop far beat 4] a drag at beat 4 does not end the tour; the beat stays 4 | beat=rock phase=waiting
+INFO [drag desktop far beat 4] known gap (connected-system 20, NeoViewLayer.tsx): view before=fx-far-1 after=null; target |6310.53| -> |0|
+INFO [drag desktop far beat 4] shot gt01-desktop-far-beat4-after-drag.png
+INFO [phone-misc] took 82 s
+INFO [all] took 1423 s; page errors: none
+TOTAL 249 passed, 0 failed (label main)

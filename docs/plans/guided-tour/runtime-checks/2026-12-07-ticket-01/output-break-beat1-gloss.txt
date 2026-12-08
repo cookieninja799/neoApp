@@ -1,0 +1,50 @@
+PASS [beat1 desktop far] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.01 earthU=0.01
+PASS [beat1 desktop far] card beside Earth's drawn disc, not over it | card.right=280 disc.left=300.8 gap=20.8px (disc r=339.2 at 640,400)
+PASS [beat1 desktop far] every row's size line is whole, says (estimated) and shows its NASA tag | 4 rows; first: "105 lunar distances · 120–270 meters (estimated)NASA"
+INFO [beat1 desktop far] rows whole on the first frame: 4 of 4
+INFO [beat1 desktop far] shot gt01-desktop-far-beat1.png
+PASS [beat1 desktop close] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.015 earthU=0.015
+PASS [beat1 desktop close] card beside Earth's drawn disc, not over it | card.right=280 disc.left=300.8 gap=20.8px (disc r=339.2 at 640,400)
+PASS [beat1 desktop close] every row's size line is whole, says (estimated) and shows its NASA tag | 4 rows; first: "0.3 lunar distances · 6–14 meters (estimated)NASA"
+INFO [beat1 desktop close] rows whole on the first frame: 4 of 4
+INFO [beat1 desktop close] shot gt01-desktop-close-beat1.png
+PASS [beat1 desktop busy] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.01 earthU=0.01
+PASS [beat1 desktop busy] card beside Earth's drawn disc, not over it | card.right=280 disc.left=300.8 gap=20.8px (disc r=339.2 at 640,400)
+PASS [beat1 desktop busy] every row's size line is whole, says (estimated) and shows its NASA tag | 12 rows; first: "12 lunar distances · 120–270 meters (estimated)NASA"
+INFO [beat1 desktop busy] rows whole on the first frame: 8 of 12
+INFO [beat1 desktop busy] shot gt01-desktop-busy-beat1.png
+PASS [beat1 desktop stored] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.01 earthU=0.01
+PASS [beat1 desktop stored] card beside Earth's drawn disc, not over it | card.right=280 disc.left=300.8 gap=20.8px (disc r=339.2 at 640,400)
+PASS [beat1 desktop stored] every row's size line is whole, says (estimated) and shows its NASA tag | 6 rows; first: "14.2 lunar distances · 284–634 meters (estimated)NASA"
+INFO [beat1 desktop stored] rows whole on the first frame: 6 of 6
+PASS [beat1 desktop stored] stored-day notice in the title card | title card: "Today's NEOs2026-12-08 UTC·6 NEOsNASAShowing 2026-12-08: NASA's feed is not available right now."
+INFO [beat1 desktop stored] shot gt01-desktop-stored-beat1.png
+PASS [beat1 phone far] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.089 earthU=0.089
+PASS [beat1 phone far] intro above Earth's disc and list under it, neither over it | intro.bottom=219.6 disc.top=264.1 disc.bottom=579.9 list.top=604.5
+PASS [beat1 phone far] first frame: at least three whole rows (or all), none sliced by the list's edge | rows=4 whole=3 sliced=0
+PASS [beat1 phone far] size lines whole | first: "105 lunar distances · 120–270 meters (estimated)NASA"
+PASS [beat1 phone far] the lunar-distance gloss is shown once, in the intro or at the list's end | gloss in intro
+INFO [beat1 phone far] shot gt01-phone-far-beat1.png
+PASS [beat1 phone close] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.123 earthU=0.123
+PASS [beat1 phone close] intro above Earth's disc and list under it, neither over it | intro.bottom=219.6 disc.top=264.1 disc.bottom=579.9 list.top=604.5
+PASS [beat1 phone close] first frame: at least three whole rows (or all), none sliced by the list's edge | rows=4 whole=3 sliced=0
+PASS [beat1 phone close] size lines whole | first: "0.3 lunar distances · 6–14 meters (estimated)NASA"
+PASS [beat1 phone close] the lunar-distance gloss is shown once, in the intro or at the list's end | gloss in intro
+INFO [beat1 phone close] shot gt01-phone-close-beat1.png
+PASS [beat1 phone busy] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.09 earthU=0.09
+PASS [beat1 phone busy] intro above Earth's disc and list under it, neither over it | intro.bottom=219.6 disc.top=264.1 disc.bottom=579.9 list.top=604.5
+PASS [beat1 phone busy] first frame: at least three whole rows (or all), none sliced by the list's edge | rows=10 whole=3 sliced=0
+PASS [beat1 phone busy] size lines whole | first: "12 lunar distances · 120–270 meters (estimated)NASA"
+PASS [beat1 phone busy] the lunar-distance gloss is shown once, in the intro or at the list's end | gloss in intro
+PASS [beat1 phone busy] ten names and 'and 2 more' | count=10 more="and 2 more"
+INFO [beat1 phone busy] shot gt01-phone-busy-beat1.png
+PASS [beat1 phone stored] opens on beat 1, waiting, at the Earth stop | beat=intro phase=waiting u=0.086 earthU=0.086
+FAIL [beat1 phone stored] intro above Earth's disc and list under it, neither over it | intro.bottom=285.6 disc.top=264.1 disc.bottom=579.9 list.top=604.5
+PASS [beat1 phone stored] first frame: at least three whole rows (or all), none sliced by the list's edge | rows=6 whole=3 sliced=0
+PASS [beat1 phone stored] size lines whole | first: "14.2 lunar distances · 284–634 meters (estimated)NASA"
+PASS [beat1 phone stored] the lunar-distance gloss is shown once, in the intro or at the list's end | gloss in intro
+PASS [beat1 phone stored] stored-day notice in the title card | title card: "Today's NEOs2026-12-08 UTC·6 NEOsNASAShowing 2026-12-08: NASA's feed is not available right now."
+INFO [beat1 phone stored] shot gt01-phone-stored-beat1.png
+INFO [beat1] took 95 s
+INFO [all] took 95 s; page errors: none
+TOTAL 34 passed, 1 failed (label break-beat1-gloss)

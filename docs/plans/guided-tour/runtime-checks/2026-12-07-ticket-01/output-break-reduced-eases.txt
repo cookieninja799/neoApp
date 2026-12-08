@@ -1,0 +1,11 @@
+PASS [reduced desktop far] opens on beat 1, still, and no step by itself after 8 s | beat=intro phase=waiting
+INFO [reduced desktop far] shot gt01-desktop-reduced-beat1.png
+FAIL [reduced desktop far] a step cuts to beat 2's final frame (at most one change of camera, no easing) | beat=pullback phase=playing distinct camera distances over 1.5 s=1
+INFO [reduced desktop far] shot gt01-desktop-reduced-beat2.png
+PASS [reduced phone far] opens on beat 1, still, and no step by itself after 8 s | beat=intro phase=waiting
+INFO [reduced phone far] shot gt01-phone-reduced-beat1.png
+FAIL [reduced phone far] a step cuts to beat 2's final frame (at most one change of camera, no easing) | beat=pullback phase=playing distinct camera distances over 1.5 s=2
+INFO [reduced phone far] shot gt01-phone-reduced-beat2.png
+INFO [reduced] took 29 s
+INFO [all] took 29 s; page errors: none
+TOTAL 2 passed, 2 failed (label break-reduced-eases)
