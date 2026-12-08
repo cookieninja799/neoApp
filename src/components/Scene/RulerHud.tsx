@@ -12,6 +12,8 @@ import {
 } from "@/lib/scene/copy.ruler";
 import { dayPaceMultiple, rulerRates } from "@/lib/scene/ruler";
 import { rulerController } from "@/lib/scene/rulerController";
+import { tourController } from "@/lib/scene/tourController";
+import { tourInputOwner } from "@/lib/scene/tourInput";
 import { useRulerState } from "@/lib/scene/useRulerState";
 import { useSceneState } from "@/lib/scene/useSceneState";
 import { useSceneTier } from "@/lib/scene/useSceneTier";
@@ -42,6 +44,9 @@ export function RulerHud() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (tourInputOwner(tourController.getState().phase, "key-space") !== "track") {
+        return;
+      }
       if (rulerController.getState().status === "idle") return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (MODIFIER_KEYS.has(event.key)) return;
@@ -63,6 +68,7 @@ export function RulerHud() {
       rulerController.stop();
     };
     const stopOnPress = (event: Event) => {
+      if (tourController.getState().phase !== "ended") return;
       if (inRuler(event.target)) return;
       rulerController.stop();
     };

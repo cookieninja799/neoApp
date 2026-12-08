@@ -6,6 +6,12 @@ import AccessibleNeoList from "@/components/AccessibleNeoList";
 import NeoPanel from "@/components/NeoPanel";
 import { formatSceneOverlay } from "@/lib/neo/overlay";
 import type { Neo, NeoDay, NeoDayResult } from "@/lib/neo/types";
+import {
+  BEAT1_DESCRIPTION,
+  BEAT1_HEADING,
+  MORE_ABOUT_NEOS_LABEL,
+  MORE_ABOUT_NEOS_URL,
+} from "@/lib/scene/copy.tour";
 import { registerNeos } from "@/lib/scene/neoViewControl";
 import type { ClosestNeo } from "@/lib/scene/sceneState";
 import {
@@ -14,6 +20,7 @@ import {
   type SceneAvailability,
 } from "./sceneAvailability";
 import SceneHud from "./SceneHud";
+import { TourHud, useTourState } from "./TourHud";
 
 const WEBGL_UNAVAILABLE_SENTENCE =
   "The 3D Scene is not shown because WebGL is not available in this browser.";
@@ -107,13 +114,59 @@ export interface ScenePageProps {
   result: NeoDayResult;
 }
 
+/**
+ * Development only: keep Beat 1's list, title card, and fallback in sync with
+ * `?fixture=far|close|empty|stored` during runtime checks. Dead code in production.
+ */
+function useDevFixtureDay(day: NeoDay): NeoDay {
+  const [override, setOverride] = useState<NeoDay | null>(null);
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    const which = new URLSearchParams(window.location.search).get("fixture");
+    let cancelled = false;
+    if (which === "empty") {
+      void Promise.resolve().then(() => {
+        if (!cancelled) setOverride({ ...day, neos: [] });
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+    if (which === "stored") {
+      void Promise.resolve().then(() => {
+        if (!cancelled) setOverride({ ...day, source: "snapshot" });
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+    if (which !== "far" && which !== "close") return;
+    void import("@/lib/scene/space.fixtures").then((mod) => {
+      if (!cancelled) {
+        setOverride({
+          date: "2026-12-06",
+          source: "live",
+          droppedCount: 0,
+          neos: [...(which === "far" ? mod.FAR_DAY : mod.CLOSE_PASS_DAY)],
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [day]);
+  return override ?? day;
+}
+
 function SceneView({
-  day,
+  day: serverDay,
   availability,
 }: {
   day: NeoDay;
   availability: SceneAvailability;
 }) {
+  const day = useDevFixtureDay(serverDay);
+  const tour = useTourState();
   const [selectedNeo, setSelectedNeo] = useState<Neo | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const listButtonRef = useRef<HTMLButtonElement>(null);
@@ -235,6 +288,30 @@ function SceneView({
             </p>
           </header>
 
+          <section
+            aria-labelledby="fallback-what-are-neos"
+            data-testid="fallback-beat1-intro"
+            className="rounded-lg border border-slate-800 bg-slate-950 p-4 text-slate-100"
+          >
+            <h2
+              id="fallback-what-are-neos"
+              className="text-base font-semibold text-slate-50"
+            >
+              {BEAT1_HEADING}
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-200">
+              {BEAT1_DESCRIPTION}
+            </p>
+            <a
+              href={MORE_ABOUT_NEOS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-block rounded text-sm font-medium text-sky-300 underline underline-offset-2 hover:text-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+            >
+              {MORE_ABOUT_NEOS_LABEL}
+            </a>
+          </section>
+
           <div data-testid="no-webgl-fallback" className="w-full">
             <AccessibleNeoList
               day={day}
@@ -247,10 +324,15 @@ function SceneView({
     );
   }
 
+  const hideRulerRingLabels =
+    tour.phase !== "ended" && tour.beat?.id !== "light";
+
   return (
     <main
       aria-label="Today's NEOs 3D Scene"
-      className="relative h-dvh w-full overflow-hidden bg-[#050814] text-slate-100"
+      className={`relative h-dvh w-full overflow-hidden bg-[#050814] text-slate-100${
+        hideRulerRingLabels ? ' [&_[data-testid^="ruler-ring-label-"]]:!hidden' : ""
+      }`}
     >
       {/* Full-viewport 3D Scene */}
       <div className="absolute inset-0">
@@ -315,8 +397,8 @@ function SceneView({
           </button>
         </header>
 
-        {/* Empty-day calm sentence (in flow below header so it never collides with the title card) */}
-        {overlay.emptyDaySentence && (
+        {/* Empty-day calm sentence (hidden during beat 1 where beat 1's block holds it) */}
+        {overlay.emptyDaySentence && tour.beat?.id !== "intro" && (
           <div className="flex justify-center">
             <p
               role="status"
@@ -328,6 +410,9 @@ function SceneView({
           </div>
         )}
       </div>
+
+      {/* Guided tour HUD (mounted right after the header so Tab reaches Skip & Next right after the title card) */}
+      <TourHud day={day} overlayOpen={listOpen || selectedNeo !== null} />
 
       {/* Keyboard- and screen-reader-reachable Today's NEOs list overlay */}
       {listOpen && (

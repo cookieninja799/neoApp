@@ -26,6 +26,8 @@ import {
 import { earthDirectionFromPose } from "@/lib/scene/neoView";
 import { getKnownNeo, neoViewControl } from "@/lib/scene/neoViewControl";
 import { sceneStore } from "@/lib/scene/sceneState";
+import { tourController } from "@/lib/scene/tourController";
+import { tourInputOwner } from "@/lib/scene/tourInput";
 import {
   apparentAngularDiameter,
   apparentRatioToFullMoon,
@@ -93,7 +95,11 @@ function describeNeo(stop: NeoViewStop) {
  * It also owns `[` and `]` while a view is open (they step NEOs), and at the Today stop `]` steps
  * into the nearest NEO's view; the track's own `[` and `]` handler never sees those keys then.
  */
-export function NeoViewHud() {
+export function NeoViewHud({
+  tourCaptionOnly = false,
+}: {
+  tourCaptionOnly?: boolean;
+} = {}) {
   const { track, neoViewTarget } = useSceneState();
   const pickerId = useId();
 
@@ -102,6 +108,9 @@ export function NeoViewHud() {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key !== "[" && event.key !== "]") return;
       if (isEditable(event.target)) return;
+      if (tourInputOwner(tourController.getState().phase, "key-bracket") !== "track") {
+        return;
+      }
       const state = sceneStore.getState();
       const current = state.track;
       if (!current || current.neoStops.length === 0) return;
@@ -127,6 +136,7 @@ export function NeoViewHud() {
   const stop = track.neoStops.find((s) => s.neoId === neoViewTarget);
 
   if (!stop) {
+    if (tourCaptionOnly) return null;
     return (
       <div className="pointer-events-auto self-stretch">
         <label htmlFor={pickerId} className="sr-only">
@@ -152,6 +162,27 @@ export function NeoViewHud() {
           })}
         </select>
       </div>
+    );
+  }
+
+  if (tourCaptionOnly) {
+    const info = describeNeo(stop);
+    return (
+      <section
+        aria-label={VIEW_REGION_LABEL}
+        data-testid="neo-view-hud"
+        className="pointer-events-auto max-w-2xl rounded-lg border border-slate-700/80 bg-slate-950/90 px-4 py-2.5 text-slate-100 backdrop-blur-md"
+      >
+        <div aria-label={VIEW_CAPTION_LABEL} role="group" aria-live="polite">
+          <p
+            data-testid="neo-view-caption"
+            className="text-xs leading-snug text-slate-50 sm:text-sm"
+          >
+            {viewFromNeoSentence(info.lunar, info.kilometers, info.moonRatio)}
+            {info.known && <Tag kind="NASA" />}
+          </p>
+        </div>
+      </section>
     );
   }
 

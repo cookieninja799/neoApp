@@ -1,0 +1,314 @@
+/**
+ * The guided tour's controller: a small state machine beside the track and
+ * ruler controllers. Pure: no DOM, no `three`, no React; clock passed in so
+ * tests drive it deterministically.
+ */
+import { MIN_MOVE_SEC } from "@/lib/scene/trackController";
+import { planTour, type TourBeat, type TourPlan } from "@/lib/scene/tourPlan";
+
+/** Seconds of visible stillness on page load before beat 1 steps to beat 2 once. */
+export const AUTO_STEP_DELAY_SEC = 5;
+
+/** Seconds of wheel stillness required after a scroll step before another scroll steps. */
+export const SCROLL_DEBOUNCE_SEC = MIN_MOVE_SEC;
+
+export type TourPhase = "playing" | "waiting" | "held" | "ended";
+
+export type StepSource = "scroll" | "other";
+
+export interface TourState {
+  readonly phase: TourPhase;
+  readonly beatIndex: number;
+  readonly beat: TourBeat | null;
+  readonly beatElapsedSec: number;
+  readonly autoStepArmed: boolean;
+  readonly autoStepElapsedSec: number;
+  readonly hasNeos: boolean;
+  /** Monotonic transition counter so consumers react to replays of the same beat. */
+  readonly stepSeq: number;
+}
+
+export interface TourController {
+  getState(): TourState;
+  getPlan(): TourPlan;
+  subscribe(listener: () => void): () => void;
+  setPlan(nextPlan: TourPlan): void;
+  tick(deltaSec: number, options?: { readonly pageVisible?: boolean }): void;
+  stepForward(source?: StepSource): void;
+  stepBack(source?: StepSource): void;
+  skip(): void;
+  restart(): void;
+  panelOpened(): void;
+  panelClosed(): void;
+  visitorInput(): void;
+}
+
+export function createTourController(
+  initialPlan: TourPlan,
+  now: () => number,
+): TourController {
+  let plan = initialPlan;
+  let phaseBeforeHold: "playing" | "waiting" = "waiting";
+  let lastScrollMs: number | null = null;
+  const listeners = new Set<() => void>();
+
+  let state: TourState = {
+    phase: "waiting",
+    beatIndex: 0,
+    beat: plan.beats[0] ?? null,
+    beatElapsedSec: 0,
+    autoStepArmed: !plan.reducedMotion,
+    autoStepElapsedSec: 0,
+    hasNeos: plan.hasNeos,
+    stepSeq: 0,
+  };
+
+  function emit(next: TourState): void {
+    state = next;
+    for (const listener of [...listeners]) listener();
+  }
+
+  function enterBeat(index: number, keepAutoStep = false): void {
+    const beat = plan.beats[index];
+    if (!beat) {
+      emit({
+        ...state,
+        phase: "ended",
+        beatIndex: plan.beats.length,
+        beat: null,
+        beatElapsedSec: 0,
+        autoStepArmed: false,
+        stepSeq: state.stepSeq + 1,
+      });
+      return;
+    }
+
+    if (beat.durationSec <= 0) {
+      if (beat.id === "handover") {
+        emit({
+          ...state,
+          phase: "ended",
+          beatIndex: index,
+          beat: null,
+          beatElapsedSec: 0,
+          autoStepArmed: false,
+          stepSeq: state.stepSeq + 1,
+        });
+        return;
+      }
+      emit({
+        ...state,
+        phase: "waiting",
+        beatIndex: index,
+        beat,
+        beatElapsedSec: 0,
+        autoStepArmed: keepAutoStep ? state.autoStepArmed : false,
+        stepSeq: state.stepSeq + 1,
+      });
+      return;
+    }
+
+    emit({
+      ...state,
+      phase: "playing",
+      beatIndex: index,
+      beat,
+      beatElapsedSec: 0,
+      autoStepArmed: false,
+      stepSeq: state.stepSeq + 1,
+    });
+  }
+
+  function allowScrollStep(): boolean {
+    const t = now();
+    if (
+      lastScrollMs !== null &&
+      t - lastScrollMs < SCROLL_DEBOUNCE_SEC * 1000
+    ) {
+      // Wheel is still in motion: keep extending the stillness window.
+      lastScrollMs = t;
+      return false;
+    }
+    lastScrollMs = t;
+    return true;
+  }
+
+  return {
+    getState: () => state,
+    getPlan: () => plan,
+
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+
+    setPlan(nextPlan) {
+      plan = nextPlan;
+      if (state.phase === "ended") {
+        emit({ ...state, hasNeos: plan.hasNeos, autoStepArmed: false });
+        return;
+      }
+      const clampedIndex = Math.min(state.beatIndex, Math.max(plan.beats.length - 1, 0));
+      const beat = plan.beats[clampedIndex] ?? null;
+      const disarm = plan.reducedMotion ? false : state.autoStepArmed;
+      if (plan.reducedMotion && state.phase === "playing") {
+        if (beat?.id === "handover") {
+          emit({
+            ...state,
+            phase: "ended",
+            beatIndex: clampedIndex,
+            beat: null,
+            beatElapsedSec: 0,
+            autoStepArmed: false,
+            hasNeos: plan.hasNeos,
+          });
+          return;
+        }
+        emit({
+          ...state,
+          phase: "waiting",
+          beatIndex: clampedIndex,
+          beat,
+          beatElapsedSec: 0,
+          autoStepArmed: false,
+          hasNeos: plan.hasNeos,
+        });
+        return;
+      }
+      emit({
+        ...state,
+        beatIndex: clampedIndex,
+        beat,
+        autoStepArmed: disarm,
+        hasNeos: plan.hasNeos,
+      });
+    },
+
+    tick(deltaSec, options) {
+      if (!Number.isFinite(deltaSec) || deltaSec <= 0) return;
+      if (state.phase === "ended" || state.phase === "held") return;
+
+      if (state.phase === "waiting") {
+        const visible = options?.pageVisible ?? true;
+        if (
+          state.beatIndex === 0 &&
+          state.autoStepArmed &&
+          !plan.reducedMotion &&
+          visible
+        ) {
+          const nextAutoElapsed = state.autoStepElapsedSec + deltaSec;
+          if (nextAutoElapsed >= AUTO_STEP_DELAY_SEC) {
+            enterBeat(1);
+          } else {
+            emit({ ...state, autoStepElapsedSec: nextAutoElapsed });
+          }
+        }
+        return;
+      }
+
+      // phase === "playing"
+      const current = state.beat;
+      if (!current) return;
+      const nextElapsed = state.beatElapsedSec + deltaSec;
+      if (nextElapsed >= current.durationSec) {
+        if (current.id === "handover") {
+          emit({
+            ...state,
+            phase: "ended",
+            beat: null,
+            beatElapsedSec: current.durationSec,
+            autoStepArmed: false,
+            stepSeq: state.stepSeq + 1,
+          });
+        } else {
+          emit({
+            ...state,
+            phase: "waiting",
+            beatElapsedSec: current.durationSec,
+          });
+        }
+      } else {
+        emit({ ...state, beatElapsedSec: nextElapsed });
+      }
+    },
+
+    stepForward(source = "other") {
+      if (state.autoStepArmed) {
+        state = { ...state, autoStepArmed: false };
+      }
+      if (state.phase === "ended" || state.phase === "held") return;
+      if (source === "scroll" && !allowScrollStep()) return;
+      enterBeat(state.beatIndex + 1);
+    },
+
+    stepBack(source = "other") {
+      if (state.autoStepArmed) {
+        state = { ...state, autoStepArmed: false };
+      }
+      if (state.phase === "ended" || state.phase === "held") return;
+      if (source === "scroll" && !allowScrollStep()) return;
+      if (state.beatIndex <= 0) return;
+      enterBeat(state.beatIndex - 1);
+    },
+
+    skip() {
+      if (state.phase === "ended" && !state.autoStepArmed) return;
+      emit({
+        ...state,
+        phase: "ended",
+        beat: null,
+        beatElapsedSec: 0,
+        autoStepArmed: false,
+        stepSeq: state.stepSeq + 1,
+      });
+    },
+
+    restart() {
+      lastScrollMs = null;
+      const first = plan.beats[0] ?? null;
+      emit({
+        phase: "waiting",
+        beatIndex: 0,
+        beat: first,
+        beatElapsedSec: 0,
+        autoStepArmed: false,
+        autoStepElapsedSec: 0,
+        hasNeos: plan.hasNeos,
+        stepSeq: state.stepSeq + 1,
+      });
+    },
+
+    panelOpened() {
+      if (state.phase === "playing" || state.phase === "waiting") {
+        phaseBeforeHold = state.phase;
+        emit({ ...state, phase: "held", autoStepArmed: false });
+      } else if (state.autoStepArmed) {
+        emit({ ...state, autoStepArmed: false });
+      }
+    },
+
+    panelClosed() {
+      if (state.phase === "held") {
+        emit({ ...state, phase: phaseBeforeHold });
+      }
+    },
+
+    visitorInput() {
+      if (!state.autoStepArmed) return;
+      emit({ ...state, autoStepArmed: false });
+    },
+  };
+}
+
+/** The one tour controller the Scene and its HUD share. */
+export const tourController: TourController = createTourController(
+  planTour({
+    neos: [],
+    phone: false,
+    reducedMotion: false,
+    viewport: { width: 1280, height: 800 },
+  }),
+  () => (typeof performance !== "undefined" ? performance.now() : Date.now()),
+);

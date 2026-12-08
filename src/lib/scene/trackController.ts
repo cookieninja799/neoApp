@@ -84,6 +84,13 @@ interface Motion {
   readonly startMs: number;
   readonly durationMs: number;
   readonly pullback: boolean;
+  readonly tourOwned: boolean;
+}
+
+export interface PullbackOptions {
+  readonly durationSec?: number;
+  readonly stopId?: string;
+  readonly tourOwned?: boolean;
 }
 
 export interface TrackController {
@@ -91,6 +98,14 @@ export interface TrackController {
   setReducedMotion(reduced: boolean): void;
   /** Place the camera for the first frame; once only. Null if already opened or no track yet. */
   open(input: OpeningInput): OpeningPlan | null;
+  /** Start a pull-back toward Today (or `stopId`) over `durationSec` seconds. */
+  pullback(options?: PullbackOptions): void;
+  /** Ease from the current position to `stopId` (cuts under reduced motion). */
+  easeToStop(stopId: string, options?: { readonly durationSec?: number; readonly tourOwned?: boolean }): void;
+  /** Hold an active tour-owned move while a panel is open over the tour. */
+  pauseTourMove(): void;
+  /** Resume a held tour-owned move when the panel closes. */
+  resumeTourMove(): void;
   /** Advance an automatic move to the clock's now. Call once per frame. */
   tick(): void;
   /** Stop an automatic move (a tap or drag on the Scene). True if one was running. */
@@ -113,6 +128,12 @@ export function createTrackController(
   let opened = false;
   let motion: Motion | null = null;
   let paused: { to: number; toStopId: string | null } | null = null;
+  let heldTourMove: {
+    to: number;
+    toStopId: string | null;
+    remainingMs: number;
+    pullback: boolean;
+  } | null = null;
 
   const track = (): CameraTrack | null => store.getState().track;
   const position = (): number => store.getState().trackPosition;
@@ -125,6 +146,7 @@ export function createTrackController(
 
   function finish(to: number): void {
     motion = null;
+    heldTourMove = null;
     store.setTrackPosition(to);
     store.setPullbackActive(false);
   }
@@ -133,26 +155,34 @@ export function createTrackController(
     to: number,
     toStopId: string | null,
     pullback: boolean,
+    options?: { readonly durationSec?: number; readonly tourOwned?: boolean },
   ): void {
+    heldTourMove = null;
     const from = position();
     const span = Math.abs(to - from);
     if (reducedMotion || span < 1e-9) {
       finish(to);
       return;
     }
+    const explicitSec = options?.durationSec;
+    const durationSec =
+      explicitSec !== undefined && Number.isFinite(explicitSec) && explicitSec > 0
+        ? explicitSec
+        : moveSeconds(span, store.getState().playbackRate);
     motion = {
       from,
       to,
       toStopId,
       startMs: now(),
-      durationMs: moveSeconds(span, store.getState().playbackRate) * 1000,
+      durationMs: durationSec * 1000,
       pullback,
+      tourOwned: options?.tourOwned ?? false,
     };
     store.setPullbackActive(pullback);
   }
 
   function interrupt(): boolean {
-    if (motion === null) return false;
+    if (motion === null || motion.tourOwned) return false;
     motion = null;
     store.setPullbackActive(false);
     return true;
@@ -230,6 +260,57 @@ export function createTrackController(
         moveToStop(getTodayStop(t), true);
       }
       return plan;
+    },
+
+    pullback(options) {
+      paused = null;
+      heldTourMove = null;
+      const t = track();
+      if (!t || t.trackStops.length === 0) return;
+      const target =
+        options?.stopId !== undefined
+          ? (t.trackStops.find((s) => s.id === options.stopId) ?? getTodayStop(t))
+          : getTodayStop(t);
+      startMove(target.trackPosition, target.id, true, {
+        durationSec: options?.durationSec,
+        tourOwned: options?.tourOwned,
+      });
+    },
+
+    easeToStop(stopId, options) {
+      paused = null;
+      heldTourMove = null;
+      const stop = track()?.trackStops.find((s) => s.id === stopId);
+      if (!stop) return;
+      startMove(stop.trackPosition, stop.id, false, options);
+    },
+
+    pauseTourMove() {
+      if (!motion || !motion.tourOwned) return;
+      const elapsed = Math.max(0, now() - motion.startMs);
+      const remainingMs = Math.max(0, motion.durationMs - elapsed);
+      heldTourMove = {
+        to: stopPosition(motion.toStopId, motion.to),
+        toStopId: motion.toStopId,
+        remainingMs,
+        pullback: motion.pullback,
+      };
+      motion = null;
+      store.setPullbackActive(false);
+    },
+
+    resumeTourMove() {
+      if (!heldTourMove) return;
+      const resume = heldTourMove;
+      heldTourMove = null;
+      if (resume.remainingMs <= 0 || reducedMotion) {
+        finish(stopPosition(resume.toStopId, resume.to));
+        return;
+      }
+      startMove(resume.to, resume.toStopId, resume.pullback, {
+        durationSec: resume.remainingMs / 1000,
+        tourOwned: true,
+      });
     },
 
     tick() {
