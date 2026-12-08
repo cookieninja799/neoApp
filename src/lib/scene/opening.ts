@@ -1,9 +1,9 @@
 /**
- * The opening pull-back's rules and captions. Pure: no DOM, no `three`.
+ * The opening's rules and captions. Pure: no DOM, no `three`.
  *
- * - Every page load (ticket 13): the page opens on the Earth stop and pulls
- *   back to Today; only reduced motion opens on the Today stop, still (spec
- *   Slice 4, Slice 3). Nothing is remembered between loads.
+ * - Every page load (guided-tour 01): the page opens on the Earth stop and
+ *   waits for the tour's first step, both with and without reduced motion.
+ *   Nothing is remembered between loads.
  * - A caption is one calm line for the stop the camera is at, with the tag and
  *   note the spec asks for; between stops it is a label for the empty stretch.
  */
@@ -42,13 +42,11 @@ export interface OpeningPlan {
 
 export function planOpening(
   track: CameraTrack,
-  input: OpeningInput,
+  _input: OpeningInput,
 ): OpeningPlan {
-  const skipPullback = input.reducedMotion;
-  const startStop = skipPullback
-    ? getTodayStop(track)
-    : getFirstVisitLandingStop(track, false);
-  return { startStop, playPullback: !skipPullback };
+  void _input;
+  const startStop = getFirstVisitLandingStop(track, false);
+  return { startStop, playPullback: false };
 }
 
 /**

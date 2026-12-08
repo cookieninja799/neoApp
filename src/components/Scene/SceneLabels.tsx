@@ -23,6 +23,8 @@ import {
   type LabelRect,
 } from "@/lib/scene/labelLayout";
 import { sceneStore } from "@/lib/scene/sceneState";
+import { tourController } from "@/lib/scene/tourController";
+import { tourVisibility } from "@/lib/scene/tourVisibility";
 import type { NeoSpaceValue } from "@/lib/scene/space";
 import { sceneController } from "@/lib/scene/trackController";
 import { useSceneTier } from "@/lib/scene/useSceneTier";
@@ -380,6 +382,13 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
     return;
   }
 
+  const tourState = tourController.getState();
+  const vis = tourVisibility({
+    phase: tourState.phase,
+    beatId: tourState.beat?.id ?? null,
+    labelException: tourState.beat?.labelException ?? "none",
+  });
+
   const cameraDistance = camera.position.length();
   const earthShare = earthShareOfView(cameraDistance, camera.fov, viewport);
   const toScreen = (point: THREE.Vector3): { x: number; y: number } | null => {
@@ -394,26 +403,37 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
   // The Moon's label, at the Moon's world position: the dot on the Moon, the words to its right.
   const obstacles: LabelRect[] = [];
   if (moon) {
-    if (!moon.object || !moon.object.parent) {
-      moon.object = scene.getObjectByName("moon") ?? null;
-    }
-    const at =
-      moon.object && showMoonLabel(cameraDistance)
-        ? toScreen(moon.object.getWorldPosition(world))
-        : null;
-    if (at) {
-      if (moon.width === 0) measure(moon.el, moon);
-      const x0 = at.x - MOON_DOT_HALF_PX;
-      const y0 = at.y - moon.height / 2;
-      moon.el.style.transform = `translate(${x0}px, ${y0}px)`;
-      setShown(moon.el, true);
-      obstacles.push({ x0, y0, x1: x0 + moon.width, y1: y0 + moon.height });
-    } else {
+    if (!vis.showMoonLabel) {
       setShown(moon.el, false);
+    } else {
+      if (!moon.object || !moon.object.parent) {
+        moon.object = scene.getObjectByName("moon") ?? null;
+      }
+      const at =
+        moon.object && showMoonLabel(cameraDistance)
+          ? toScreen(moon.object.getWorldPosition(world))
+          : null;
+      if (at) {
+        if (moon.width === 0) measure(moon.el, moon);
+        const x0 = at.x - MOON_DOT_HALF_PX;
+        const y0 = at.y - moon.height / 2;
+        moon.el.style.transform = `translate(${x0}px, ${y0}px)`;
+        setShown(moon.el, true);
+        obstacles.push({ x0, y0, x1: x0 + moon.width, y1: y0 + moon.height });
+      } else {
+        setShown(moon.el, false);
+      }
     }
   }
   if (sceneLabelShared.earthLabelRect) obstacles.push(sceneLabelShared.earthLabelRect);
   sceneLabelShared.namedRects = obstacles;
+
+  if (!vis.showNeoLabels) {
+    for (const label of labels) hideNeoLabel(label);
+    sceneLabelShared.stackRects = [];
+    layer.layout = undefined;
+    return;
+  }
 
   // Each NEO's anchor this frame, when its label (or its ruler line) shows.
   const inputs = new Map<string, LabelInput>();

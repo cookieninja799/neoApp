@@ -41,38 +41,57 @@ beforeEach(() => {
 const earthU = () => track.trackStops.find((s) => s.kind === "earth")!.trackPosition;
 const todayU = () => getTodayStop(track).trackPosition;
 
-describe("the opening", () => {
-  it("first visit: starts on Earth, then eases out to Today in at most 6 seconds", () => {
+describe("the opening (guided-tour 01)", () => {
+  it("opens on Earth and waits for the tour's step (no pull-back on load)", () => {
     controller.open({ reducedMotion: false });
     expect(store.getState().trackPosition).toBeCloseTo(earthU(), 9);
-    expect(store.getState().pullbackActive).toBe(true);
+    expect(store.getState().pullbackActive).toBe(false);
 
-    advance(1000);
-    const early = store.getState().trackPosition;
-    expect(early).toBeGreaterThan(earthU());
-    expect(early).toBeLessThan(todayU());
-
-    advance(DEFAULT_PULLBACK_DURATION_SEC * 1000);
-    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+    advance(10_000);
+    expect(store.getState().trackPosition).toBeCloseTo(earthU(), 9);
     expect(store.getState().pullbackActive).toBe(false);
   });
 
-  it("is still running at 2 seconds and over by 6, however the clock ticks", () => {
+  it("plays a pull-back with a given duration (12 seconds for beat 2)", () => {
     controller.open({ reducedMotion: false });
-    advance(2000);
+    controller.pullback({ durationSec: 12 });
     expect(store.getState().pullbackActive).toBe(true);
-    advance(4000);
+
+    advance(6000);
+    const mid = store.getState().trackPosition;
+    expect(mid).toBeGreaterThan(earthU());
+    expect(mid).toBeLessThan(todayU());
+    expect(store.getState().pullbackActive).toBe(true);
+
+    advance(6000);
     expect(store.getState().pullbackActive).toBe(false);
     expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
   });
 
-  it("reduced motion opens on Today, still; nothing starts on its own", () => {
+  it("tour-owned pull-back keeps going on interrupt (drag) and holds/resumes on panel open/close", () => {
+    controller.open({ reducedMotion: false });
+    controller.pullback({ durationSec: 12, tourOwned: true });
+    advance(3000);
+    expect(controller.interrupt()).toBe(false);
+    expect(store.getState().pullbackActive).toBe(true);
+
+    controller.pauseTourMove();
+    const heldAt = store.getState().trackPosition;
+    advance(10_000);
+    expect(store.getState().trackPosition).toBe(heldAt);
+
+    controller.resumeTourMove();
+    advance(9000);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+  });
+
+  it("reduced motion opens on Earth, still; nothing starts on its own", () => {
     controller.setReducedMotion(true);
     controller.open({ reducedMotion: true });
-    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+    expect(store.getState().trackPosition).toBeCloseTo(earthU(), 9);
     expect(store.getState().pullbackActive).toBe(false);
     advance(10_000);
-    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+    expect(store.getState().trackPosition).toBeCloseTo(earthU(), 9);
   });
 
   it("opens only once", () => {
@@ -84,6 +103,7 @@ describe("the opening", () => {
 describe("any input stops an automatic move", () => {
   beforeEach(() => {
     controller.open({ reducedMotion: false });
+    controller.pullback();
     advance(2000);
   });
 
@@ -120,6 +140,7 @@ describe("any input stops an automatic move", () => {
 describe("Space plays and pauses", () => {
   it("pauses a move in progress, and resumes it toward the same stop", () => {
     controller.open({ reducedMotion: false });
+    controller.pullback();
     advance(2000);
     controller.togglePlay();
     const paused = store.getState().trackPosition;
@@ -281,6 +302,7 @@ describe("the visitor moving", () => {
 
   it("the slider sets the position and stops a move", () => {
     controller.open({ reducedMotion: false });
+    controller.pullback();
     advance(1000);
     controller.setPosition(0.3);
     expect(store.getState().trackPosition).toBe(0.3);
@@ -325,6 +347,7 @@ describe("a resize never resets the camera", () => {
 
   it("keeps a move going toward Today across a rebuild", () => {
     controller.open({ reducedMotion: false });
+    controller.pullback();
     advance(2000);
     const next = buildTrack(0.46);
     controller.setTrack(next);

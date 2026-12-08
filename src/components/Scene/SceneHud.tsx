@@ -2,12 +2,16 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { ClosestNeo } from "@/lib/scene/sceneState";
+import { tourController } from "@/lib/scene/tourController";
+import { tourInputOwner } from "@/lib/scene/tourInput";
+import { tourVisibility } from "@/lib/scene/tourVisibility";
 import { sceneController } from "@/lib/scene/trackController";
 import { useSceneState } from "@/lib/scene/useSceneState";
 import { DistanceModeControl } from "./DistanceModeControl";
 import { NeoViewHud } from "./NeoViewHud";
 import { RulerHud } from "./RulerHud";
 import SceneLegend from "./SceneLegend";
+import { useTourState } from "./TourHud";
 import { TrackReadout, TrackStops } from "./TrackReadout";
 
 export interface SceneHudProps {
@@ -95,6 +99,8 @@ export default function SceneHud({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (MODIFIER_ONLY_KEYS.has(event.key)) return;
+      const tourPhase = tourController.getState().phase;
+      if (tourPhase !== "ended") return;
 
       const target = event.target;
       // Enter or Space on Skip is Skip's own click: stopping the move first would
@@ -108,6 +114,7 @@ export default function SceneHud({
       }
       switch (event.key) {
         case " ":
+          if (tourInputOwner(tourPhase, "key-space") !== "track") return;
           if (target instanceof Element && target.closest(OWN_SPACE_SELECTOR)) {
             sceneController.interrupt();
             return;
@@ -117,10 +124,12 @@ export default function SceneHud({
           return;
         case "[":
         case "]":
+          if (tourInputOwner(tourPhase, "key-bracket") !== "track") return;
           if (isEditable(target)) return;
           sceneController.step(event.key === "]" ? "next" : "prev");
           return;
         case "Escape":
+          if (tourInputOwner(tourPhase, "key-escape") !== "track") return;
           if (!escapeEnabled) return;
           sceneController.escape();
           return;
@@ -129,6 +138,7 @@ export default function SceneHud({
       }
     };
     const onPress = (event: Event) => {
+      if (tourController.getState().phase !== "ended") return;
       // Skip hides itself the moment a move stops; leave it to its own click.
       if (event.target instanceof Element && event.target.closest("[data-skip]")) {
         return;
@@ -149,8 +159,18 @@ export default function SceneHud({
   const phone = usePhoneLayout();
   const titleBottom = useTitleCardBottom();
   const { neoViewTarget } = useSceneState();
+  const tour = useTourState();
+  const visibility = tourVisibility({
+    phase: tour.phase,
+    beatId: tour.beat?.id ?? null,
+    labelException: tour.beat?.labelException ?? "none",
+  });
   const inNeoView = neoViewTarget !== null;
   const belowTitle = { top: `${titleBottom + 8}px` };
+
+  if (!visibility.showSceneHud) {
+    return null;
+  }
 
   if (phone) {
     return (
