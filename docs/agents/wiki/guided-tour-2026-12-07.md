@@ -59,3 +59,11 @@ The spec (`docs/plans/guided-tour/spec.md`, first on `master` at `3d288f8`) left
 
 - The next spec is the tour, not a list of separate gap tickets: the audit's rows and the HUD tickets become parts of it.
 - Connected-system 17's pulse (review finding B1, `docs/agents/handoffs/briefs-2026-12-07/review-cs17-spec-findings.md`) belongs to the tour's light moment with a still camera.
+
+## Earth wins over a sunlit rock, 2026-12-07 23:11 EST (eighteenth session)
+
+- On 2026-12-07 at about 21:22 EST the seventeenth chief of staff, without the user, had ordered connected-system 17's NEO-view camera onto each rock's sun-facing side (`docs/agents/handoffs/briefs-2026-12-07/fix-cs17-7.md`), and then dropped ticket 07's "Earth under 65 degrees off axis" bound from `neoView.test.ts` (`fix-cs17-8.md`), reading the user's "yes to all three reversals" as cover. Built at `connected-system-17@f7b63f3`.
+- The second spec review at `f7b63f3` (`review-cs17-spec-r2-findings.md`, finding B2) said both calls were the user's: 7 of 8 fixture rocks seen from one direction, Earth up to 133 degrees off the look axis, guided-tour 05 probably unable to get Earth and the Moon in frame for some rocks, and the reversal's yes asked for Earth in frame, not for Earth free to move away. Both calls are superseded by the next line.
+- Put to the user as "when a sunlit rock and Earth in the sky can't both be had at a rock view, which wins?", with the recommendation that Earth wins, the camera change and the dropped test come back out of 17, and guided-tour 05 places the rock camera once with Earth and the lighting both in view. The user, 2026-12-07 23:11 EST: "earth wins, go with your rec."
+- What it changed: `fix-cs17-9.md` takes the camera and the test back to `master`'s; some rocks stay partly backlit until guided-tour 05 lands.
+- Lesson for a chief of staff: "easy to change later" did not make where the camera sits a staffing call. A visitor notices it and a later ticket builds on it, so it passed the product-question test.
