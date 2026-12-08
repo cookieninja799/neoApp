@@ -1,0 +1,36 @@
+PASS  desktop-far opens on beat 1 waiting — {"phase":"waiting","beat":"intro"}
+PASS  desktop-far Tab order (list -> Skip -> Next -> More about NEOs) & never steps — tabs=["Today's NEOs list","tour-skip","tour-next","More about NEOs"], beat=intro
+PASS  desktop-far beat 1 clears measured Earth disc — beat1Right=280.0, earthLeft=320.0, earthRadius=320.0
+PASS  desktop-far Skip & Next tap areas >= 44x44px — skip=64x44, next=185x44
+PASS  desktop-far beat 1 a11y & glossary hazardous wording — items=4, buttons=0, glossary=true
+PASS  desktop-far pinch (ctrl+wheel) does nothing during tour — {"phase":"waiting","beat":"intro"}
+PASS  desktop-far wheel burst on canvas is ONE step (intro -> pullback) — {"phase":"playing","beat":"pullback"}
+PASS  desktop-far NEO label click holds camera, wheel behind panel does not zoom, Esc closes without skipping — held=held, dist1=22443.2, dist2=22443.2, resumed=waiting
+PASS  desktop-far Next steps to beat 3 (light) with visible compressed label — beat=light, label="Distances compresseddrawn"
+PASS  desktop-far Space steps to beat 4 (rock) keeping name/Closest/drawn and hiding the 4 controls — beat=rock, hasName=true, hasDrawn=true
+PASS  desktop-far keys ArrowUp/Down/Left/Right & PageUp/Down — up=light, down=rock, pgUp=light, pgDn=rock, left=light, right=rock
+PASS  desktop-far drag at beat 4 (known cs20 gap: leaves NEO view, tour stays on beat 4) — tourBeat=rock, neoViewCardStillOpen=false
+PASS  desktop-far beat 5 ends by itself at all of Today's NEOs — phase=ended, atToday=true
+PASS  desktop-far Start the tour again returns to beat 1 — {"phase":"waiting","beat":"intro"}
+PASS  desktop-far Skip settles at all of Today's NEOs — phase=ended, atToday=true
+PASS  desktop-far post-Skip scroll zooms along the Track (from settled Today) — before=22443.2, after=3.9
+PASS  desktop-far reload restarts at beat 1 and Esc skips — reload=intro, esc=ended
+PASS  desktop-far auto-step fires at ~5s with no input — {"phase":"playing","beat":"pullback"}
+PASS  desktop-far click at 2s cancels auto-step — {"phase":"waiting","beat":"intro"}
+PASS  desktop-close beat 1 lists CLOSE_PASS_DAY NEOs
+PASS  desktop-close Skip settles at all of Today's NEOs
+PASS  desktop-busy wheel over overflowing beat 1 scrolls list without stepping tour — cue=true, scrollTop=300, beat=intro
+PASS  phone-busy shows 10 names, 'and 2 more', and visible scroll cue — {"items":10,"more":"and 2 more","cue":true}
+PASS  phone-far beat 1 clears measured Earth disc & shows scroll cue — beat1Top=580.0, earthBottom=578.0
+PASS  phone-far Skip & Next >= 44x44px with phone cue — skip=60x44, next=184x44
+PASS  phone-far swipe up steps to beat 2 with compressed label — beat=pullback, compressedLabel=true
+PASS  phone-far swipe down steps back to beat 1 — {"phase":"waiting","beat":"intro"}
+PASS  phone-far Skip settles at all of Today's NEOs — phase=ended, atToday=true
+PASS  phone-close Skip settles at all of Today's NEOs
+PASS  reduced-motion desktop: no auto-step at 5.5s, Next cuts to waiting beat 2 — t5.5=intro/waiting, afterNext=pullback/waiting
+PASS  reduced-motion phone: no auto-step at 5.5s, Next cuts to waiting beat 2 — t5.5=intro/waiting, afterNext=pullback/waiting
+PASS  no-WebGL fallback: no tour, beat 1 heading & description head list — hasIntro=true, hasTour=false
+PASS  zero-NEO day: empty wording in beat 1, beat 3 steps directly to handover/ended (no beat 4) — afterBeat3={"phase":"playing","beat":"handover"}
+PASS  stored day: title card shows stored-day notice during beat 1
+
+Summary: 34/34 passed
