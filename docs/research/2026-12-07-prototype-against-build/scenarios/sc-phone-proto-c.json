@@ -1,0 +1,12 @@
+{
+  "url": "http://localhost:3040/?variant=c",
+  "outDir": "/tmp/claude-1000/s/387430155371/scratchpad/run-phone-proto-c-390",
+  "width": 390,
+  "height": 844,
+  "touch": true,
+  "steps": [
+    { "do": "wait", "ms": 7000 },
+    { "do": "shot", "name": "00-rock" },
+    { "do": "text", "name": "00-rock" }
+  ]
+}

@@ -1,0 +1,17 @@
+0.3s loaded http://localhost:3020/
+9.3s selects: [["View from a NEO…=","(2016 NV)=3754386","(2018 XU3)=3836881","(2019 WQ4)=3893721","(2016 DB)=3744560","(2015 NZ22)=3724114","(2015 VC105)=3734467"]]
+9.5s select {"index":1}
+17.9s wheel -400 at 640,400
+21.2s shot 01-wheel-in-only
+21.2s text 01-wheel-in-only: Earth Moon · 1 lunar distance Moon · 1 lunar distance 1 lunar distance · 1.28 s of light travel 10 lunar distances · 13 s of light travel 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distance from Earth to your view 455,442 km , 1.18 lunar distances Light from Earth takes 1.52 s to reach your view Between Earth and the Moon's orbit Empt
+22.5s wheel 1200 at 640,400
+25.8s shot 02-wheel-out-only
+25.8s text 02-wheel-out-only: Earth (smaller than a pixel from here) (2016 NV) 14.2 lunar distances CLOSEST (2018 XU3) 27.1 lunar distances (2019 WQ4) 114 lunar distances (2016 DB) 123 lunar distances (2015 NZ22) 142 lunar distances (2015 VC105) 170 lunar distances 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distance from Earth to your view 197 million km , 511 lun
+25.8s selects: [["View from a NEO…=","(2016 NV)=3754386","(2018 XU3)=3836881","(2019 WQ4)=3893721","(2016 DB)=3744560","(2015 NZ22)=3724114","(2015 VC105)=3734467"]]
+25.9s select {"index":1}
+31.9s click 1000,620
+35.2s shot 03-tap-empty-only
+35.2s text 03-tap-empty-only: Earth DRAWN Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distance from Earth to your view 5.5 million km , 14.2 lunar distances Light from Earth takes 18 s to reach your view Between the Moon's orbit and the closest NEO Empty space between the Moon's orbit and the closest NEO Scroll or pinch to travel. Space plays or pauses, [ and ] step between stops, Esc goes back. Closest today: (
+
+ERRORS:
+

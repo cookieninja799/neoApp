@@ -1,0 +1,25 @@
+{
+  "url": "http://localhost:3040/?variant=c",
+  "outDir": "/tmp/claude-1000/s/387430155371/scratchpad/run-proto-c-sweep-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "wait", "ms": 6000 },
+    { "do": "drag", "x1": 400, "y1": 400, "x2": 800, "y2": 400, "n": 25 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "s1-after-drag-right-400" },
+    { "do": "drag", "x1": 400, "y1": 400, "x2": 800, "y2": 400, "n": 25 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "s2-after-drag-right-400" },
+    { "do": "drag", "x1": 400, "y1": 300, "x2": 400, "y2": 600, "n": 25 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "s3-after-drag-down-300" },
+    { "do": "drag", "x1": 400, "y1": 300, "x2": 400, "y2": 600, "n": 25 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "s4-after-drag-down-300" },
+    { "do": "wheel", "x": 640, "y": 400, "dy": 2000 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "s5-after-wheel-out-max" },
+    { "do": "text", "name": "s5-after-wheel-out-max" }
+  ]
+}

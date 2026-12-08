@@ -1,0 +1,11 @@
+0.3s loaded http://localhost:3040/?variant=b
+9.6s shot 01-pulse-9s
+9.6s text 01-pulse-9s: 1 LD · Moon · 1.28 s 10 LD · 12.8 s light 100 LD · 2m 08s light (2016 NV) CLOSEST Light ETA 10.7 s · 14.2 LD (2018 XU3) Light ETA 27.1 s · 27.1 LD (2019 WQ4) Light ETA 2m 19s · 114.4 LD (2016 DB) Light ETA 2m 30s · 122.7 LD (2015 NZ22) Light ETA 2m 54s · 141.6 LD (2015 VC105) Light ETA 3m 31s · 170.2 LD LIGHT PULSE FROM EARTH 1× REAL TIME 7.62 s 5.9 LD · 2.28M km Next arrival: (2016 NV) in 10.7 s 
+21.8s shot 02-pulse-21s
+21.8s text 02-pulse-21s: 1 LD · Moon · 1.28 s 10 LD · 12.8 s light 100 LD · 2m 08s light (2016 NV) CLOSEST 18.3 s light · 14.2 LD (2018 XU3) Light ETA 14.9 s · 27.1 LD (2019 WQ4) Light ETA 2m 07s · 114.4 LD (2016 DB) Light ETA 2m 17s · 122.7 LD (2015 NZ22) Light ETA 2m 42s · 141.6 LD (2015 VC105) Light ETA 3m 18s · 170.2 LD LIGHT PULSE FROM EARTH 1× REAL TIME 19.9 s 15.5 LD · 5.95M km Next arrival: (2018 XU3) in 14.9 s Re
+21.9s clickText 20× preview
+26.2s shot 03-pulse-20x-4s
+26.2s text 03-pulse-20x-4s: 1 LD · Moon · 1.28 s 10 LD · 12.8 s light 100 LD · 2m 08s light (2016 NV) CLOSEST 18.3 s light · 14.2 LD (2018 XU3) 34.7 s light · 27.1 LD (2019 WQ4) Light ETA 43.2 s · 114.4 LD (2016 DB) Light ETA 53.8 s · 122.7 LD (2015 NZ22) Light ETA 1m 18s · 141.6 LD (2015 VC105) Light ETA 1m 55s · 170.2 LD LIGHT PULSE FROM EARTH 20× PREVIEW 1m 44s 80.8 LD · 31.1M km Next arrival: (2019 WQ4) in 43.2 s Restart
+
+ERRORS:
+

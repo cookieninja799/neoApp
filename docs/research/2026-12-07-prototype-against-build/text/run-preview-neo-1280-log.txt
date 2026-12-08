@@ -1,0 +1,22 @@
+0.3s loaded http://localhost:3020/
+10.5s shot 00-overview
+10.5s selects: [["View from a NEO…=","(2016 NV)=3754386","(2018 XU3)=3836881","(2019 WQ4)=3893721","(2016 DB)=3744560","(2015 NZ22)=3724114","(2015 VC105)=3734467"]]
+10.6s select {"index":1}
+19.0s shot 01-neo-view
+19.0s text 01-neo-view: Earth DRAWN Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distance from Earth to your view 5.5 million km , 14.2 lunar distances Light from Earth takes 18 s to reach your view Between the Moon's orbit and the closest NEO Empty space between the Moon's orbit and the closest NEO Scroll or pinch to travel. Space plays or pauses, [ and ] step between stops, Esc goes back. Closest today: (
+25.3s drag 640,400 -> 900,400
+28.1s shot 02-neo-drag-right
+28.1s text 02-neo-drag-right: Earth (smaller than a pixel from here) (2016 NV) 14.2 lunar distances CLOSEST (2018 XU3) 27.1 lunar distances (2019 WQ4) 114 lunar distances (2016 DB) 123 lunar distances (2015 NZ22) 142 lunar distances (2015 VC105) 170 lunar distances 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distance from Earth to your view 197 million km , 511 lun
+37.8s drag 900,400 -> 300,400
+40.6s shot 03-neo-drag-left-far
+40.6s text 03-neo-drag-left-far: Earth (smaller than a pixel from here) (2016 NV) 14.2 lunar distances CLOSEST (2018 XU3) 27.1 lunar distances (2019 WQ4) 114 lunar distances (2016 DB) 123 lunar distances +1 nearby (2015 VC105) 170 lunar distances 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distance from Earth to your view 197 million km , 511 lunar distances Light fro
+41.8s wheel -400 at 640,400
+44.6s shot 04-neo-wheel-in
+45.9s wheel 1200 at 640,400
+48.8s shot 05-neo-wheel-out
+48.8s click 1000,620
+52.4s shot 06-neo-tap-empty
+52.4s text 06-neo-tap-empty: Earth (smaller than a pixel from here) (2016 NV) 14.2 lunar distances CLOSEST (2018 XU3) 27.1 lunar distances (2019 WQ4) 114 lunar distances (2016 DB) 123 lunar distances (2015 NZ22) 142 lunar distances (2015 VC105) 170 lunar distances 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distance from Earth to your view 197 million km , 511 lun
+
+ERRORS:
+

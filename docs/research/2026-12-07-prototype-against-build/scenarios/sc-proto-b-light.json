@@ -1,0 +1,18 @@
+{
+  "url": "http://localhost:3040/?variant=b",
+  "outDir": "/tmp/claude-1000/s/387430155371/scratchpad/run-proto-b-light-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "wait", "ms": 9000 },
+    { "do": "shot", "name": "01-pulse-9s" },
+    { "do": "text", "name": "01-pulse-9s" },
+    { "do": "wait", "ms": 12000 },
+    { "do": "shot", "name": "02-pulse-21s" },
+    { "do": "text", "name": "02-pulse-21s" },
+    { "do": "clickText", "text": "20× preview", "exact": true },
+    { "do": "wait", "ms": 4000 },
+    { "do": "shot", "name": "03-pulse-20x-4s" },
+    { "do": "text", "name": "03-pulse-20x-4s" }
+  ]
+}

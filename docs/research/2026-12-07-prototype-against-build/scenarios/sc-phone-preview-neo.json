@@ -1,0 +1,16 @@
+{
+  "url": "http://localhost:3020/",
+  "outDir": "/tmp/claude-1000/s/387430155371/scratchpad/run-phone-preview-neo-390",
+  "width": 390,
+  "height": 844,
+  "touch": true,
+  "steps": [
+    { "do": "wait", "ms": 9000 },
+    { "do": "shot", "name": "00-overview" },
+    { "do": "text", "name": "00-overview" },
+    { "do": "select", "index": 1 },
+    { "do": "wait", "ms": 7000 },
+    { "do": "shot", "name": "01-neo-view" },
+    { "do": "text", "name": "01-neo-view" }
+  ]
+}

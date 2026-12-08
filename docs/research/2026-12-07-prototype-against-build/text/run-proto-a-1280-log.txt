@@ -1,0 +1,18 @@
+0.3s loaded http://localhost:3040/?variant=a
+1.4s shot 00-load
+1.4s text 00-load: Loading Variant A (Pull back) Preparing Earth at true astronomical proportions... Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list True scale: Earth-to-Moon orbit ratio (60.3 Earth radii), Miss distances in lunar distances, and light travel timeNASA Approach directions, locator pips, and close-up asteroid shapes are inventedDRAWN Moon's orbit at true 1 LD (60.3 Earth radii) NASA Potentia
+4.8s shot 01-t3
+4.8s text 01-t3: DISTANCE FROM EARTH TRUE SCALE 53,030 km 0.14 LD · Light: 0.18 s Pulling away from Earth Skip to overview (Space) Closest today: (2016 NV)(14.2 LD · 18.3 s light) SCROLL TO FLY Earth close-up Moon · 1 LD Inspect closest NEO Full day overview Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list True scale: Earth-to-Moon orbit ratio (60.3 Earth radii), Miss distances in lunar distances, and li
+13.0s shot 02-t11
+13.0s text 02-t11: Earth (2016 NV) 14.2 LD CLOSEST (2018 XU3) 27.1 LD (2019 WQ4) 114.4 LD (2016 DB) 122.7 LD (2015 NZ22) 141.6 LD (2015 VC105) 170.2 LD DISTANCE FROM EARTH TRUE SCALE 257.9M km 670.96 LD · Light: 14m 20s Today's full NEO neighborhood Skip to overview (Space) Closest today: (2016 NV)(14.2 LD · 18.3 s light) SCROLL TO FLY Earth close-up Moon · 1 LD Inspect closest NEO Full day overview Today's NEOs 202
+13.1s wheel -300 at 640,400
+16.3s shot 03-wheel-up-300
+16.3s text 03-wheel-up-300: Earth (2016 NV) 14.2 LD CLOSEST (2018 XU3) 27.1 LD (2019 WQ4) 114.4 LD (2016 DB) 122.7 LD (2015 VC105) 170.2 LD DISTANCE FROM EARTH TRUE SCALE 30.8M km 80.04 LD · Light: 1m 43s Today's full NEO neighborhood Replay pull-back Closest today: (2016 NV)(14.2 LD · 18.3 s light) SCROLL TO FLY Earth close-up Moon · 1 LD Inspect closest NEO Full day overview Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's
+17.3s drag 640,400 -> 900,400
+18.9s shot 04-drag-right
+18.9s click 1000,600
+20.6s shot 05-tap-empty
+20.6s text 05-tap-empty: Earth (2016 NV) 14.2 LD CLOSEST (2018 XU3) 27.1 LD (2019 WQ4) 114.4 LD (2016 DB) 122.7 LD (2015 NZ22) 141.6 LD (2015 VC105) 170.2 LD DISTANCE FROM EARTH TRUE SCALE 30.8M km 80.04 LD · Light: 1m 43s Today's full NEO neighborhood Replay pull-back Closest today: (2016 NV)(14.2 LD · 18.3 s light) SCROLL TO FLY Earth close-up Moon · 1 LD Inspect closest NEO Full day overview Today's NEOs 2026-12-08 UTC
+
+ERRORS:
+

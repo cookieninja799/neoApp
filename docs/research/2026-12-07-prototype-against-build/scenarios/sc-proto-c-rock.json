@@ -1,0 +1,32 @@
+{
+  "url": "http://localhost:3040/?variant=c",
+  "outDir": "/tmp/claude-1000/s/387430155371/scratchpad/run-proto-c-rock-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "wait", "ms": 6000 },
+    { "do": "shot", "name": "00-rock" },
+    { "do": "drag", "x1": 640, "y1": 400, "x2": 900, "y2": 400, "n": 20 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "01-drag-right" },
+    { "do": "text", "name": "01-drag-right" },
+    { "do": "drag", "x1": 900, "y1": 400, "x2": 300, "y2": 400, "n": 30 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "02-drag-left-far" },
+    { "do": "text", "name": "02-drag-left-far" },
+    { "do": "wheel", "x": 640, "y": 400, "dy": -400 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "03-wheel-in" },
+    { "do": "wheel", "x": 640, "y": 400, "dy": 1200 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "04-wheel-out" },
+    { "do": "text", "name": "04-wheel-out" },
+    { "do": "click", "x": 1000, "y": 620 },
+    { "do": "wait", "ms": 2500 },
+    { "do": "shot", "name": "05-tap-empty" },
+    { "do": "key", "key": "ArrowDown" },
+    { "do": "wait", "ms": 3000 },
+    { "do": "shot", "name": "06-arrowdown-next-neo" },
+    { "do": "text", "name": "06-arrowdown-next-neo" }
+  ]
+}

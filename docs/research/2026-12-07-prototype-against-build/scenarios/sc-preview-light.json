@@ -1,0 +1,19 @@
+{
+  "url": "http://localhost:3020/",
+  "outDir": "/tmp/claude-1000/s/387430155371/scratchpad/run-preview-light-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "wait", "ms": 9000 },
+    { "do": "clickText", "text": "Run at light speed", "exact": true },
+    { "do": "wait", "ms": 3000 },
+    { "do": "shot", "name": "01-light-3s" },
+    { "do": "text", "name": "01-light-3s" },
+    { "do": "wait", "ms": 6000 },
+    { "do": "shot", "name": "02-light-9s" },
+    { "do": "text", "name": "02-light-9s" },
+    { "do": "wait", "ms": 12000 },
+    { "do": "shot", "name": "03-light-21s" },
+    { "do": "text", "name": "03-light-21s" }
+  ]
+}

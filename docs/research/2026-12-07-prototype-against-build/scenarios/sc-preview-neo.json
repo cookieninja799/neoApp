@@ -1,0 +1,32 @@
+{
+  "url": "http://localhost:3020/",
+  "outDir": "/tmp/claude-1000/s/387430155371/scratchpad/run-preview-neo-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "wait", "ms": 9000 },
+    { "do": "shot", "name": "00-overview" },
+    { "do": "select", "index": 1 },
+    { "do": "wait", "ms": 7000 },
+    { "do": "shot", "name": "01-neo-view" },
+    { "do": "text", "name": "01-neo-view" },
+    { "do": "drag", "x1": 640, "y1": 400, "x2": 900, "y2": 400, "n": 20 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "02-neo-drag-right" },
+    { "do": "text", "name": "02-neo-drag-right" },
+    { "do": "drag", "x1": 900, "y1": 400, "x2": 300, "y2": 400, "n": 30 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "03-neo-drag-left-far" },
+    { "do": "text", "name": "03-neo-drag-left-far" },
+    { "do": "wheel", "x": 640, "y": 400, "dy": -400 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "04-neo-wheel-in" },
+    { "do": "wheel", "x": 640, "y": 400, "dy": 1200 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "05-neo-wheel-out" },
+    { "do": "click", "x": 1000, "y": 620 },
+    { "do": "wait", "ms": 2500 },
+    { "do": "shot", "name": "06-neo-tap-empty" },
+    { "do": "text", "name": "06-neo-tap-empty" }
+  ]
+}

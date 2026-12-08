@@ -1,0 +1,10 @@
+0.3s loaded http://localhost:3020/
+9.5s shot 00-overview
+9.5s text 00-overview: (2016 NV) 14.2 LD CLOSEST (2018 XU3) 27.1 LD (2019 WQ4) 114 LD (2015 VC105) 170 LD Moon · 1 LD Moon · 1 lunar distance Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list View from a NEO View from a NEO… (2016 NV) (2018 XU3) (2019 WQ4) (2016 DB) (2015 NZ22) (2015 VC105) Distance from Earth to your view Distances compressed · rings: Earth at the center, the Moon's orbit All of today's NEOs Mor
+9.5s selects: [["View from a NEO…=","(2016 NV)=3754386","(2018 XU3)=3836881","(2019 WQ4)=3893721","(2016 DB)=3744560","(2015 NZ22)=3724114","(2015 VC105)=3734467"]]
+9.6s select {"index":1}
+16.7s shot 01-neo-view
+16.7s text 01-neo-view: Earth DRAWN Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list From here Earth is 5.5 million km away (14.2 lunar distances) and looks about 1/4th as wide as the full Moon does from your backyardNASA (2016 NV) Miss distance: 5.5 million kmNASA Speed: 10.4 km/sNASA View, shape and spin: DRAWN Rock drawn at 16% of its true sizeDRAWN What is drawn here Previous NEO Next NEO [ and ] step between
+
+ERRORS:
+

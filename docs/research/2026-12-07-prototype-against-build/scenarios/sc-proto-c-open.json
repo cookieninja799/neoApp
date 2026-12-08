@@ -1,0 +1,16 @@
+{
+  "url": "http://localhost:3040/?variant=c",
+  "outDir": "/tmp/claude-1000/s/387430155371/scratchpad/run-proto-c-open-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "shot", "name": "00-load" },
+    { "do": "text", "name": "00-load" },
+    { "do": "wait", "ms": 2500 },
+    { "do": "shot", "name": "01-t3" },
+    { "do": "text", "name": "01-t3" },
+    { "do": "wait", "ms": 7000 },
+    { "do": "shot", "name": "02-t10" },
+    { "do": "text", "name": "02-t10" }
+  ]
+}

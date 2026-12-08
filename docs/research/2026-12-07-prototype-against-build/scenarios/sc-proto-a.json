@@ -1,0 +1,27 @@
+{
+  "url": "http://localhost:3040/?variant=a",
+  "outDir": "/tmp/claude-1000/s/387430155371/scratchpad/run-proto-a-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "shot", "name": "00-load" },
+    { "do": "text", "name": "00-load" },
+    { "do": "wait", "ms": 3000 },
+    { "do": "shot", "name": "01-t3" },
+    { "do": "text", "name": "01-t3" },
+    { "do": "wait", "ms": 8000 },
+    { "do": "shot", "name": "02-t11" },
+    { "do": "text", "name": "02-t11" },
+    { "do": "wheel", "x": 640, "y": 400, "dy": -300 },
+    { "do": "wait", "ms": 3000 },
+    { "do": "shot", "name": "03-wheel-up-300" },
+    { "do": "text", "name": "03-wheel-up-300" },
+    { "do": "drag", "x1": 640, "y1": 400, "x2": 900, "y2": 400, "n": 20 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "04-drag-right" },
+    { "do": "click", "x": 1000, "y": 600 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "05-tap-empty" },
+    { "do": "text", "name": "05-tap-empty" }
+  ]
+}

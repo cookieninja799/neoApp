@@ -1,0 +1,12 @@
+0.9s loaded http://localhost:3020/
+16.9s drag 640,400 -> 900,400
+19.7s shot 01-overview-drag-right
+21.0s wheel -400 at 640,400
+23.5s shot 02-overview-wheel-in
+23.5s text 02-overview-wheel-in: Earth (smaller than a pixel from here) (2016 NV) 14.2 lunar distances CLOSEST (2018 XU3) 27.1 lunar distances 10 lunar distances · 13 s of light travel 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distance from Earth to your view 16.4 million km , 42.5 lunar distances Light from Earth takes 55 s to reach your view Closest NEO Closest NE
+23.5s click 1000,600
+26.5s shot 03-overview-tap-empty
+26.5s text 03-overview-tap-empty: Earth (smaller than a pixel from here) (2016 NV) 14.2 lunar distances CLOSEST (2018 XU3) 27.1 lunar distances 10 lunar distances · 13 s of light travel 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distance from Earth to your view 16.4 million km , 42.5 lunar distances Light from Earth takes 55 s to reach your view Closest NEO Closest NE
+
+ERRORS:
+

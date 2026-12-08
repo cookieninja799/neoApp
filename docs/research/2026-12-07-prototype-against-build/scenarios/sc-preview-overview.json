@@ -1,0 +1,20 @@
+{
+  "url": "http://localhost:3020/",
+  "outDir": "/tmp/claude-1000/s/387430155371/scratchpad/run-preview-overview-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "wait", "ms": 9000 },
+    { "do": "drag", "x1": 640, "y1": 400, "x2": 900, "y2": 400, "n": 20 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "01-overview-drag-right" },
+    { "do": "wheel", "x": 640, "y": 400, "dy": -400 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "02-overview-wheel-in" },
+    { "do": "text", "name": "02-overview-wheel-in" },
+    { "do": "click", "x": 1000, "y": 600 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "03-overview-tap-empty" },
+    { "do": "text", "name": "03-overview-tap-empty" }
+  ]
+}

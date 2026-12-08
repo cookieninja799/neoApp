@@ -1,0 +1,25 @@
+{
+  "url": "http://localhost:3020/",
+  "outDir": "/tmp/claude-1000/s/387430155371/scratchpad/run-preview-neo-clean-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "wait", "ms": 9000 },
+    { "do": "select", "index": 1 },
+    { "do": "wait", "ms": 7000 },
+    { "do": "wheel", "x": 640, "y": 400, "dy": -400 },
+    { "do": "wait", "ms": 2000 },
+    { "do": "shot", "name": "01-wheel-in-only" },
+    { "do": "text", "name": "01-wheel-in-only" },
+    { "do": "wheel", "x": 640, "y": 400, "dy": 1200 },
+    { "do": "wait", "ms": 2000 },
+    { "do": "shot", "name": "02-wheel-out-only" },
+    { "do": "text", "name": "02-wheel-out-only" },
+    { "do": "select", "index": 1 },
+    { "do": "wait", "ms": 6000 },
+    { "do": "click", "x": 1000, "y": 620 },
+    { "do": "wait", "ms": 2000 },
+    { "do": "shot", "name": "03-tap-empty-only" },
+    { "do": "text", "name": "03-tap-empty-only" }
+  ]
+}
