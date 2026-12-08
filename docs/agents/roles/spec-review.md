@@ -30,7 +30,8 @@ Reads files and runs read-only commands (`git diff`, `git log`, search).
 
 ## Skills
 
-`code-review`: `.agents/skills/code-review/SKILL.md` (its Spec axis).
+- `code-review`: `.agents/skills/code-review/SKILL.md` (its Spec axis).
+- `awwwards`: `.agents/skills/awwwards/NEOAPP.md` first, then the pages it says apply, when the change is one a visitor sees or feels (the user, 2026-12-08: "builders and spec reviewers should use it"). Use it to judge craft; the ticket and the Vision decide what blocks.
 
 ## Who can fill it
 

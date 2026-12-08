@@ -63,6 +63,8 @@ Interventions: staffing 2 · guidance 0 · product 0 · reserved 0 · counted ye
 - Staffing, about 00:08 EST: the user typed `! rm -rf .next/dev`, after a permission rule refused it to the chief of staff.
 - "Any staffing or token calls I missed?" was asked at about 00:22 EST; the user had not answered when this was written. The retro's count, when it differs, stands over this line. Times above are from memory of the session, not read from the transcript.
 
+- **Update, about 00:27 EST:** the user answered "no calls missed, builders and spec reviewers should use it". The awwwards skill is now on the builder and spec-review cards' Skills sections; to-do 6's question is answered. The panes running now started before that and were not told.
+
 Finish line at the start of this session: clean streak 2 of 5, regression count 0, if the eighteenth session's count stands. Two staffing interventions here break the streak; the class is "a refused command handed to the user" (also seen in the fifteenth session's retro).
 
 DONE chief-of-staff 2026-12-08a: guided-tour 01 failed both reviews and is on fix round 1; 17 is rebuilt at 0024551 with master's camera and in its third review; the dev server is up on master; the awwwards skill and its neoApp note are in the repo.
