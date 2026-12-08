@@ -87,4 +87,7 @@ Look at the opening and Today again together: 16 was shot with the old, smaller 
 - `./wf land connected-system-15` refused once: "origin/master moved while the check ran"; the second run landed.
 - The `cs16-fix` reviewer's pane showed `./wf preflight` failing earlier in its run (seen by a subagent; cause not checked).
 
-DONE coordinator pc-coord3: 15 landed at `afc4807`, 16 ready to land at `d40f046`, 17 paused at `35c58a2`; the 15 worktree waits for the chief to stop the 3015 server.
+## 20:10 EST: 16 landed at `0d24151`
+Recorded in RUNS.md; the four to-see items are in `cs16-to-see.md`. This replaces "ready to land" above. The 15 worktree and branch are kept (the 3015 server still runs, the chief could not stop it). 17 stays paused. Ticket 19 was waiting on 16: not started.
+
+DONE coordinator pc-coord3: 15 landed at `afc4807`, 16 landed at `0d24151`, 17 paused at `35c58a2`; the 15 worktree is kept while the 3015 server runs.

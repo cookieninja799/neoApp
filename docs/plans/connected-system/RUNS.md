@@ -235,3 +235,15 @@ Models: coordinator claude sonnet (`pc-coord3`), builder claude opus (Herdr pane
 **Evidence.** Baseline: the build's 3 test files (12 tests) fail on `master`; for the fix, `track.test.ts` fails 14 of 38 on `master`. `./wf check` green on the landing branch: 459 tests. All three reviews have no blocking finding. Screenshots looked at on both sizes. Not shown, left for the user: the light ruler's ring labels are drawn across Earth on the desktop opening frame (`RulerLayer.tsx`); on the phone, panels hid Earth at Today and "True" looked highlighted while the readout said compressed (cause not checked); a real touch device.
 
 **Merge danger.** Not a one-way door: UI and pure logic; `git revert` of the 2 commits undoes it. Blast radius: the camera on `/`.
+
+## 2026-12-07: ticket 16, a compact readout, stops at the side, plain words, landed
+
+Landed on `master` at `0d24151` (4 commits) and pushed, under the user's standing grant to land a reviewed ticket that is not a one-way door ([permissions.md](../../agents/permissions.md)); the chief of staff said to land it at 20:07 EST. The first `./wf land` was refused because `origin/master` moved during the check.
+
+Models: coordinator claude sonnet (`pc-coord3`), builder claude opus (Herdr pane `cs16`), standards review agy gemini-4-hydrogen-medium, spec review agy gemini-4-hydrogen-medium, review of the fix commits agy gemini-4-hydrogen-medium.
+
+**Summary.** The readout is compact with plain stop names, the stops sit at the side, and the phone folds the key and the lesser controls. Two fix rounds from the screenshots: overlaps on the phone and at the NEO view, and "What is drawn here" showing no text when opened.
+
+**Evidence.** Baseline: 6 test files fail on `master` (40 of 69 tests). `./wf check` green on the landing branch: 490 tests. All reviews have no blocking finding. Screenshots looked at on both sizes; four things left for the user are in [cs16-to-see.md](../../agents/handoffs/briefs-2026-12-07/cs16-to-see.md). Not shown: a real touch device.
+
+**Merge danger.** Not a one-way door: UI and pure logic; `git revert` of the 4 commits undoes it. Blast radius: the readout and panels on `/`.

@@ -34,12 +34,12 @@ Updated by whoever lands a ticket built or reviewed by a row below `trusted` (Co
 | `standards-review` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `standards-review` / `claude` / `sonnet` / `default` | `trusted` | 0 | 2026-12-06 |
 | `standards-review` / `agy` / `gemini-4-hydrogen-low` / `low` | `supervised` | 0 | 2026-12-06 |
-| `standards-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 18 | 2026-12-07 |
+| `standards-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 19 | 2026-12-07 |
 | `standards-review` / `grok` / `grok-4.7` / `low` | `supervised` | 0 | 2026-12-06 |
 | `spec-review` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `spec-review` / `claude` / `sonnet` / `default` | `trusted` | 0 | 2026-12-06 |
 | `spec-review` / `agy` / `gemini-4-hydrogen-low` / `low` | `supervised` | 0 | 2026-12-06 |
-| `spec-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 18 | 2026-12-07 |
+| `spec-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 19 | 2026-12-07 |
 | `spec-review` / `grok` / `grok-4.7` / `low` | `supervised` | 0 | 2026-12-06 |
 | `researcher` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
 | `researcher` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `trial` | 0 | 2026-12-07 |
@@ -90,3 +90,4 @@ The comparisons start from whichever harness wrote the briefs, the cards and mos
 - 2026-12-06: connected-system 14 (builder `claude` `opus`, `trusted`, reviewed by `agy` `gemini-4-hydrogen-medium` spec and standards: both pass, no blocking findings; one fix round, Moon-stop ring caption overlap, `b7e7104` before the rebase, done by the same builder) landed as `1763ce8`. Tally +1 each for the two `hydrogen-medium` review rows (16 to 17); the builder row is `trusted`, so no tally row moved. No escape, no demotion.
 - 2026-12-07: connected-system 15 (builder `claude` `opus`, `trusted`, reviewed by `agy` `gemini-4-hydrogen-medium` spec and standards: both pass; one later fix commit, also passed on `hydrogen-medium`) landed as `afc4807`. Tally +1 each for the two `hydrogen-medium` review rows (17 to 18). No escape, no demotion.
 - 2026-12-07: workflow-tooling 18 (builder `agy` `gemini-4-neon-medium`, `standard`, two fix rounds; reviewed by `claude` `haiku` spec in a pane, the findings fixed, and two headless reviews; no escape, the last review clean) landed as `e4d4944`, `5729160` and `36b9a5d`. Tally +1 for the builder `neon-medium` row (5 to 6). The `haiku` reviews are not rows in this table, so none moved. The row is past the 5 clean landings that earn a promotion proposal; the proposal is the user's call. Caveat: `./wf baseline` was not used to see the new test red on `master`; the builder reported the red run.
+- 2026-12-07: connected-system 16 (builder `claude` `opus`, `trusted`, reviewed by `agy` `gemini-4-hydrogen-medium` spec and standards, and its fix commits again on spec: no blocking findings; two fix rounds from screenshot defects the reviews did not raise) landed as `0d24151`. Tally +1 each for the two `hydrogen-medium` review rows (18 to 19). No escape, no demotion.
