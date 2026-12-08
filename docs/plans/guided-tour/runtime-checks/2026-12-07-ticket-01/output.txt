@@ -1,36 +1,46 @@
 PASS  desktop-far opens on beat 1 waiting — {"phase":"waiting","beat":"intro"}
-PASS  desktop-far Tab order (list -> Skip -> Next -> More about NEOs) & never steps — tabs=["Today's NEOs list","tour-skip","tour-next","More about NEOs"], beat=intro
+PASS  desktop-far Tab order (list -> Skip -> Next -> beat1-scroll -> More about NEOs) & never steps — tabs=["Today's NEOs list","tour-skip","tour-next","tour-beat1-scroll","More about NEOs"], beat=intro
 PASS  desktop-far beat 1 clears measured Earth disc — beat1Right=280.0, earthLeft=320.0, earthRadius=320.0
-PASS  desktop-far Skip & Next tap areas >= 44x44px — skip=64x44, next=185x44
-PASS  desktop-far beat 1 a11y & glossary hazardous wording — items=4, buttons=0, glossary=true
-PASS  desktop-far pinch (ctrl+wheel) does nothing during tour — {"phase":"waiting","beat":"intro"}
-PASS  desktop-far wheel burst on canvas is ONE step (intro -> pullback) — {"phase":"playing","beat":"pullback"}
-PASS  desktop-far NEO label click holds camera, wheel behind panel does not zoom, Esc closes without skipping — held=held, dist1=22443.2, dist2=22443.2, resumed=waiting
-PASS  desktop-far Next steps to beat 3 (light) with visible compressed label — beat=light, label="Distances compresseddrawn"
-PASS  desktop-far Space steps to beat 4 (rock) keeping name/Closest/drawn and hiding the 4 controls — beat=rock, hasName=true, hasDrawn=true
-PASS  desktop-far keys ArrowUp/Down/Left/Right & PageUp/Down — up=light, down=rock, pgUp=light, pgDn=rock, left=light, right=rock
-PASS  desktop-far drag at beat 4 (known cs20 gap: leaves NEO view, tour stays on beat 4) — tourBeat=rock, neoViewCardStillOpen=false
-PASS  desktop-far beat 5 ends by itself at all of Today's NEOs — phase=ended, atToday=true
-PASS  desktop-far Start the tour again returns to beat 1 — {"phase":"waiting","beat":"intro"}
-PASS  desktop-far Skip settles at all of Today's NEOs — phase=ended, atToday=true
+PASS  desktop-far Skip & Next tap areas >= 44x44px & Next accessible name is 'Next' — skip=64x44, next=185x44, ariaLabel="Next"
+PASS  desktop-far beat 1 a11y, lunar gloss, and hazardous note — {"live":"What are NEOs? A NEO, or near-Earth object, is an asteroid or comet whose orbit brings it close to Earth's orbit. NASA lists the ones that pass close on a given day.","items":4,"buttonsInList":0,"hasHazardousNote":true,"hasLunarGloss":true,"liveLen":165}
+PASS  matrix beat-1 backward inputs (wheel-back, swipe-down, ArrowUp, ArrowLeft, PageUp) stay at intro — wheelBack=intro, swipeDown=intro, up=intro, left=intro, pgUp=intro
+PASS  matrix beat-1 wheel-forward burst (6 events) is ONE step to pullback — {"phase":"playing","beat":"pullback"}
+PASS  desktop-far NEO label click holds beat 2, wheel behind panel blocked, Esc closes without skipping — held=held, dist1=22443.2, dist2=22443.2, resumed=waiting
+PASS  desktop-far beat 2 finishes pull-back and settles in waiting — meta={"phase":"waiting","beat":"pullback"}, dist=22443.2
+PASS  desktop-far real pinch (ctrl+wheel +240 x4) does not zoom camera or step tour — beat=pullback, distBefore=22443.18, distAfter=22443.18
+PASS  matrix beat-1 & beat-2 inputs (Next, wheel, swipe, arrows, PageUp/Down, Space) — b2WheelBack=intro, b1Next=pullback, b2Left=intro, b1Right=pullback, b2Up=intro, b1Down=pullback, b2PgUp=intro, b1PgDn=pullback, b2SwipeDown=intro, b1SwipeUp=pullback, b2Space=light
+PASS  desktop-far beat 3 (light) settles with visible compressed label — label="Distances compresseddrawn", dist=16.1
+PASS  desktop-far Enter on NEO marker during beat 3 opens panel (held), Esc closes — held=held, resumed=light/playing
+PASS  matrix beat-3 trackpad flick (8 events) into beat 4 settles cleanly on closest NEO — beat=rock, dist=6310.5, targetLen=6310.5, pill="(fixture far 1)ClosestMiss distance: 40 "
+PASS  matrix beat-4 inputs (arrows, PageUp/Down, swipe, wheel) — up=light, down=rock, pgUp=light, pgDn=rock, left=light, right=rock, swipeDown=light, swipeUp=rock, wheelBack=light, wheelFwd=rock
+PASS  desktop-far drag at beat 4 leaves NEO view (known cs20 gap) while tour holds beat 4 — tourBeat=rock, neoViewCardStillOpen=false
+PASS  desktop-far beat 5 ends by itself at Today with centered non-overlapped Earth label — landing={"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":22443.182053848614,"targetLen":0,"earthInView":true,"earthScreen":"640,400"}, earthLabel={"present":true,"width":226,"height":20,"visibility":"visible","centerX":653,"overlappingPills":0}
+PASS  desktop-far Start the tour again returns to beat 1 and restores focus — meta={"phase":"waiting","beat":"intro"}, focus=tour-skip
+PASS  desktop-far Skip from beat 3 settles at Today with Earth label centered & clear of NEO pills — landing={"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":22443.182053848614,"targetLen":0,"earthInView":true,"earthScreen":"640,400"}, earthLabel={"present":true,"width":226,"height":20,"visibility":"visible","centerX":640,"overlappingPills":0}
 PASS  desktop-far post-Skip scroll zooms along the Track (from settled Today) — before=22443.2, after=3.9
-PASS  desktop-far reload restarts at beat 1 and Esc skips — reload=intro, esc=ended
+PASS  desktop-far reload mid-tour (from beat 3) restarts at beat 1 and Esc skips — beforeReload=light, afterReload=intro, esc=ended
 PASS  desktop-far auto-step fires at ~5s with no input — {"phase":"playing","beat":"pullback"}
 PASS  desktop-far click at 2s cancels auto-step — {"phase":"waiting","beat":"intro"}
 PASS  desktop-close beat 1 lists CLOSE_PASS_DAY NEOs
-PASS  desktop-close Skip settles at all of Today's NEOs
-PASS  desktop-busy wheel over overflowing beat 1 scrolls list without stepping tour — cue=true, scrollTop=300, beat=intro
-PASS  phone-busy shows 10 names, 'and 2 more', and visible scroll cue — {"items":10,"more":"and 2 more","cue":true}
-PASS  phone-far beat 1 clears measured Earth disc & shows scroll cue — beat1Top=580.0, earthBottom=578.0
-PASS  phone-far Skip & Next >= 44x44px with phone cue — skip=60x44, next=184x44
-PASS  phone-far swipe up steps to beat 2 with compressed label — beat=pullback, compressedLabel=true
+PASS  desktop-close mid-pullback NEO label click freezes moving camera mid-move and Esc resumes playing to Today — pre=playing, held=held, distHeld1=1279.1, distHeld2=1279.1, resumed=playing, endDist=1486.8
+PASS  desktop-close beat 5 ends at Today — {"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":1486.7837595110686,"targetLen":0,"earthInView":true,"earthScreen":"640,400"}
+PASS  desktop-close Skip settles at Today — {"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":1486.7837595110684,"targetLen":0,"earthInView":true,"earthScreen":"640,400"}
+FAIL  desktop-busy wheel & keyboard ArrowDown scroll beat 1 list without stepping tour — cue=true, wheelPassed=true, afterWheel=20, afterKey=20, beat=intro
+PASS  phone-busy shows 10 names, 'and 2 more', >=3 whole rows unsliced, scroll cue, and touch-scrolls without stepping — busy={"items":10,"more":"and 2 more","cue":true}, rows={"wholeRowsVisible":3,"slicedRows":0,"totalItems":10,"scrollHeight":581,"clientHeight":132}, scrolled=90, beat=intro
+PASS  phone-far beat 1 clears Earth disc (intro above, >=3 whole rows unsliced below) — introBottom=219.6, earthTop=266.0, earthBottom=578.0, listTop=604.5, rows={"wholeRowsVisible":3,"slicedRows":0,"totalItems":4,"scrollHeight":295,"clientHeight":132}
+PASS  phone-far Skip & Next >= 44x44px with phone cue — skip=60x44, next=184x44, cue="NextSwipe up or tap Next"
+PASS  phone-far swipe up steps to beat 2 and settles with compressed label — meta={"phase":"waiting","beat":"pullback"}, compressedLabel=true
 PASS  phone-far swipe down steps back to beat 1 — {"phase":"waiting","beat":"intro"}
-PASS  phone-far Skip settles at all of Today's NEOs — phase=ended, atToday=true
-PASS  phone-close Skip settles at all of Today's NEOs
-PASS  reduced-motion desktop: no auto-step at 5.5s, Next cuts to waiting beat 2 — t5.5=intro/waiting, afterNext=pullback/waiting
-PASS  reduced-motion phone: no auto-step at 5.5s, Next cuts to waiting beat 2 — t5.5=intro/waiting, afterNext=pullback/waiting
+PASS  phone-far beat 5 ends at Today with Earth in view — {"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":32.66909457557719,"targetLen":0,"earthInView":true,"earthScreen":"195,422"}
+PASS  phone-far Skip from beat 4 settles at Today with Earth in view (B1/B2) — {"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":32.66909457557719,"targetLen":0,"earthInView":true,"earthScreen":"195,422"}
+PASS  phone-far Skip from beat 1 settles at Today with Earth in view — {"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":32.6690945755772,"targetLen":0,"earthInView":true,"earthScreen":"195,422"}
+PASS  phone-close beat 1 shows >=3 whole rows unsliced — {"wholeRowsVisible":3,"slicedRows":0,"totalItems":4,"scrollHeight":295,"clientHeight":132}
+PASS  phone-close beat 5 ends at Today with Earth in view — {"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":32.6690945755772,"targetLen":0,"earthInView":true,"earthScreen":"195,422"}
+PASS  phone-close Skip settles at Today with Earth in view (B2) — {"stretch":"All of today's NEOs","currentStop":"All of today's NEOs","dist":32.6690945755772,"targetLen":0,"earthInView":true,"earthScreen":"195,422"}
+PASS  reduced-motion desktop: no auto-step at 5.5s, Next cuts immediately to waiting beat 2 (no light lines, Earth labeled) — t5.5=intro/waiting, afterNext=pullback/waiting, dist=3.0->22443.2, hasLight=false, earthVis=visible
+PASS  reduced-motion phone: no auto-step at 5.5s, Next cuts immediately to waiting beat 2 (no light lines, Earth labeled) — t5.5=intro/waiting, afterNext=pullback/waiting, dist=6.5->32.7, hasLight=false, earthVis=visible
 PASS  no-WebGL fallback: no tour, beat 1 heading & description head list — hasIntro=true, hasTour=false
 PASS  zero-NEO day: empty wording in beat 1, beat 3 steps directly to handover/ended (no beat 4) — afterBeat3={"phase":"playing","beat":"handover"}
 PASS  stored day: title card shows stored-day notice during beat 1
 
-Summary: 34/34 passed
+Summary: 43/44 passed
