@@ -62,6 +62,8 @@ Interventions: staffing 2 · guidance 0 · product 0 · reserved 1 · counted ye
 
 - **Update, about 01:27 EST:** the user asked how to get the score toward 8.5, and, asked whether an art-direction spec starts alongside the guided tour or after it: "after tour". Written in [wiki/awwwards-audit-2026-12-08.md](../wiki/awwwards-audit-2026-12-08.md). So: start no art-direction spec, grilling brief or prototype until guided-tour 01 to 05 have landed; then offer it. A product call, which moves neither count. `gt01` at 01:15 EST had its round-2 code committed (`8f608b4`, `68509d0`, 559 tests by its report) and was running its runtime check, 28 files uncommitted.
 
+- **Update, about 01:31 EST:** the user: "no calls missed 8.5 should be our goal". So the count above stands (staffing 2, reserved 1), and a predicted awwwards score of 8.5 is the goal the design work is steered by ([wiki/awwwards-audit-2026-12-08.md](../wiki/awwwards-audit-2026-12-08.md)). For the next session: when the tour has landed, offer the art-direction spec with 8.5 as its target and a re-audit after each stage; ask the user whether the goal goes into `docs/VISION.md` and what gives where the Vision and a jury's taste differ. Not asked this session.
+
 Finish line at the start of this session: clean streak 0 of 5, regression count 1 session (3 staffing calls by the nineteenth retro). After this one: streak 0, regression count 2 sessions, 5 calls. The classes: "a staffing pick the user overruled" and "a stopped pane the watch missed".
 
 DONE chief-of-staff 2026-12-08b: 17 is on master; the awwwards audit is running on a Fable researcher on the main PC; guided-tour 01 failed its second reviews and is on fix round 2.
