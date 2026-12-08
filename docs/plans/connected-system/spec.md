@@ -33,13 +33,14 @@ Tickets 01 to 03 were cut first (wave 1, 2026-12-06: the parts the spec marked f
 | 14 | [Names in the Scene: NEO labels, Earth and the Moon](issues/14-names-in-the-scene.md) | 06, 07, 12 | done |
 | 15 | [The opening and the camera path, as in the prototype](issues/15-opening-and-camera-path.md) | 07, 10, 13, 18 | done |
 | 16 | [A compact readout, stops at the side, plain words](issues/16-readout-declutter.md) | 06, 07, 10, 12, 13, 18 | done |
-| 17 | [Rocks, sunlight and the light pulse at the prototype's quality](issues/17-rocks-light-and-pulse.md) | 06, 07 | ready-for-agent |
+| 17 | [Rocks, sunlight and the light pulse at the prototype's quality](issues/17-rocks-light-and-pulse.md) | 06, 07 | done (2026-12-08, landed on `master` at `668ea4f`) |
 | 18 | [The rock clear of the card at a NEO view, and a Distances control that tells the truth](issues/18-neo-view-clear-rock-and-honest-control.md) | 06 | done (2026-12-06, built on connected-system-18; not landed) |
 | 19 | [The hint fades once used, and controls show only where they apply](issues/19-hint-fade-and-controls-where-they-apply.md) | 16 | wontfix |
 | 20 | [A drag at a NEO view orbits the rock](issues/20-neo-view-drag-orbits-the-rock.md) | 17 | ready-for-agent |
 | 21 | [A second look at what the build lost from the prototype](issues/21-second-look-at-what-the-build-lost.md) | - | ready-for-agent |
 | 22 | [The rock may pop into view on the last frame of the move to a NEO view](issues/22-rock-pops-into-view-at-the-end-of-the-move.md) | guided-tour 05 | needs-triage |
 | 23 | [A pale line is drawn across or out of the rock at a NEO view](issues/23-pale-line-across-the-rock-at-a-neo-view.md) | 17 | needs-triage |
+| 24 | [Ticket 17's small leftovers: a weakened test, README sentences and two untested or duplicated bits](issues/24-ticket-17-leftovers.md) | - | needs-triage |
 
 Numbers 01 to 11 below and in the companion files are these tickets' numbers (the spec first called them P01 to P11).
 

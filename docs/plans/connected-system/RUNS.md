@@ -247,3 +247,15 @@ Models: coordinator claude sonnet (`pc-coord3`), builder claude opus (Herdr pane
 **Evidence.** Baseline: 6 test files fail on `master` (40 of 69 tests). `./wf check` green on the landing branch: 490 tests. All reviews have no blocking finding. Screenshots looked at on both sizes; four things left for the user are in [cs16-to-see.md](../../agents/handoffs/briefs-2026-12-07/cs16-to-see.md). Not shown: a real touch device.
 
 **Merge danger.** Not a one-way door: UI and pure logic; `git revert` of the 4 commits undoes it. Blast radius: the readout and panels on `/`.
+
+## 2026-12-08: ticket 17, rocks, sunlight and the light pulse, landed
+
+Landed on `master` at `668ea4f` (11 commits, from `04d78a3`) and pushed, by the chief of staff with `./wf land connected-system-17` on the main PC at about 00:34 EST, under the user's standing grant to land each ticket when its reviews pass ([permissions.md](../../agents/permissions.md)). The rebase stopped on one conflict, in the ticket file, resolved by taking the branch's copy (the third review's spec finding 2); after it the ticket file and `src/` matched the reviewed branch at `0024551`. The ticket needed three review rounds and ten builder fix rounds; the light pulse was moved out of it, and the NEO-view camera is `master`'s again (the user, 2026-12-07 23:11 EST: "earth wins, go with your rec").
+
+Models: coordinator and chief of staff `claude`, on the main PC; builder `agy` `gemini-4-neon-medium` (row rung `standard`, Herdr pane `cs17`); third review `claude` `sonnet`, both axes in one pane (`cs17-r3`, [findings](../../agents/handoffs/briefs-2026-12-08/review-cs17-r3-findings.md)); the first two rounds are in the handoffs of 2026-12-07.
+
+**Summary.** At a NEO view the rock is a cratered, smooth-shaded geodesic mesh lit by one sun from `SUN_DIRECTION`, with a warmer palette and fewer, deeper craters on a Potentially hazardous rock. The overview keeps its lights and the rig blends between them.
+
+**Evidence.** The third review passes with no blocking finding and 5 non-blocking, filed as ticket 24 (the pale line is ticket 23). `./wf check` green on the landing branch at landing: 44 test files, 502 tests, build OK. Eight before-and-after pairs from `master` and the branch's runtime shots are in `runtime-checks/2026-12-06-ticket-17/`; the reviewer opened them. Not shown: no browser was run at landing, only `./wf check`. The shipped hazardous-rock shots are backlit (dot products -0.77 and -0.90) and read as a dark shape, not a rock; this was accepted until guided-tour 05 places the camera, and the craters on a hazardous rock were judged on four shots from `f7b63f3`, a camera that is not shipped. The user has not yet compared the rock to the prototype's by eye. A pale line or stub over some rocks is ticket 23. A real touch device was not tried.
+
+**Merge danger.** Not a one-way door: UI and pure logic, no key, no deploy; `git revert` of the 11 commits undoes it. Blast radius: the rock at a NEO view and the lights on `/`.

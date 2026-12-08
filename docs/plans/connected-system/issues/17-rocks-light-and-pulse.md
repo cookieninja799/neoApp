@@ -39,17 +39,17 @@ The audience is a kid or a layman standing beside a NEO (ticket 07's view): the 
 
 **Size:** M.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-08, landed on `master` at `668ea4f`)
 
 Builder: the Assignment's `claude` `opus` builder row, at the user's word (wiki/opus-builders-for-larger-tickets.md).
 
 Files you own: `src/components/Scene/rockGeometry.ts` and its test, `RockyNeo.tsx`, a new `SceneLights.tsx` with a pure helper for the rig and its test, `SceneCanvas.tsx` (replacing the four light elements with `SceneLights` only), `constants.ts` (the light constants only), the pulse's look wherever 06 put it (in `RulerLayer.tsx` or a file of its own: the pulse only), and `NeoViewLayer.tsx` (moving any lights 07 added there, only). Do not edit `NeoObject.tsx`, `Earth.tsx`, `earthShaders.ts`, `track.ts`, `space.ts`, `MoonOrbitRing.tsx`, `TrackLayer.tsx` (ticket 15's), `EarthPip.tsx` or the labels layer (ticket 14's, which may own the placement of 06's light-time labels in `RulerLayer.tsx`), or any HUD file (ticket 16's).
 
-- [ ] Tests first, seen failing: `rockGeometry.test.ts` keeps 09's (same id same rock, different ids differ, the 0.6 to 1.3 bound, fewer faces on phones) and adds: the rock has craters (a pure crater profile: the full depth at the center, a raised rim just outside the crater radius, nothing beyond 1.25 radii; and some vertices of a built rock inside a crater bowl); normals are smooth (no two vertices at one position with different normals); the Potentially hazardous rock's colors are warmer than the other's and its stated shape trait holds. The light rig helper returns the overview rig without a NEO view, the NEO-view rig with one, and blends between. ~~If the pulse changes: a pure profile (brightest at the radius, a soft trail inward, nothing outside, never above a cap).~~ (moved, see above)
-- [ ] Runtime check, screenshots at a NEO view of the far day's nearest NEO, the close day's nearest and a Potentially hazardous one (`fx-far-2` or `fx-close-3`), at 1280 by 800 and 390 by 844: craters and ridges visible, a lit side and a dark side, the lit side facing the same way as Earth's day side, not pale, the hazardous rock distinct and calm. ~~The ruler running at 20x on both days: the pulse visible as a soft glow at the Today stop and mid-travel, no flash.~~ (moved, see above) Before-and-after pairs from `master`. The builder says what was not seen. (Hazardous-shot bar judged on the four `f7b63f3` shots in `shots/f7b63f3-sun-side-camera/`; shipped hazardous fixture rocks are backlit from `master`'s camera until guided-tour 05.)
-- [ ] Reduced motion: the rock does not spin, the lights cut, ~~no pulse~~ (moved, see above) (how you checked).
-- [ ] The rock build time for a 20-NEO day, desktop and phone width, reported.
-- [ ] `./wf check` passes.
+- [x] Tests first, seen failing: `rockGeometry.test.ts` keeps 09's (same id same rock, different ids differ, the 0.6 to 1.3 bound, fewer faces on phones) and adds: the rock has craters (a pure crater profile: the full depth at the center, a raised rim just outside the crater radius, nothing beyond 1.25 radii; and some vertices of a built rock inside a crater bowl); normals are smooth (no two vertices at one position with different normals); the Potentially hazardous rock's colors are warmer than the other's and its stated shape trait holds. The light rig helper returns the overview rig without a NEO view, the NEO-view rig with one, and blends between. ~~If the pulse changes: a pure profile (brightest at the radius, a soft trail inward, nothing outside, never above a cap).~~ (moved, see above)
+- [x] Runtime check, screenshots at a NEO view of the far day's nearest NEO, the close day's nearest and a Potentially hazardous one (`fx-far-2` or `fx-close-3`), at 1280 by 800 and 390 by 844: craters and ridges visible, a lit side and a dark side, the lit side facing the same way as Earth's day side, not pale, the hazardous rock distinct and calm. ~~The ruler running at 20x on both days: the pulse visible as a soft glow at the Today stop and mid-travel, no flash.~~ (moved, see above) Before-and-after pairs from `master`. The builder says what was not seen. (Hazardous-shot bar judged on the four `f7b63f3` shots in `shots/f7b63f3-sun-side-camera/`; shipped hazardous fixture rocks are backlit from `master`'s camera until guided-tour 05.)
+- [x] Reduced motion: the rock does not spin, the lights cut, ~~no pulse~~ (moved, see above) (how you checked).
+- [x] The rock build time for a 20-NEO day, desktop and phone width, reported.
+- [x] `./wf check` passes.
 
 ## Comments
 
