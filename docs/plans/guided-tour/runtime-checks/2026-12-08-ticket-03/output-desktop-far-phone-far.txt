@@ -1,0 +1,93 @@
+--- desktop-far
+INFO [desktop far] the tour ended 1136 ms after the fourth Next (beat 5's own end)
+INFO [desktop far] line just after the end: wrap opacity 0, transition 0.7s
+PASS [desktop far] the line fades in (a transition on its opacity) | 0.7s
+INFO [desktop far] shot desktop-far-1-line-appearing.png
+PASS [desktop far] no NEO pill at rest | visible: none
+PASS [desktop far] no Earth label at rest
+PASS [desktop far] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [desktop far] one Start the tour again, in the line
+PASS [desktop far] the line is dim at rest (the light strip is not left open by the tour) | row opacity 0.6
+PASS [desktop far] the light strip is closed at rest
+INFO [desktop far] line controls: Earth · Moon's orbit · All of today's NEOs · Light speed · distance-mode-true · distance-mode-compressed · View from a NEO…(fixture far 1)(fixture far 2)(fixture far 3)(fixture far 4) · Distance from Earth · Key · Start the tour again
+PASS [desktop far] no two HUD parts overlap at Today
+INFO [desktop far] shot desktop-far-2-today-at-rest.png
+PASS [desktop far] the line comes to full brightness on hover | row opacity 1
+INFO [desktop far] 4 NEO markers on screen: fx-far-1@640,673 fx-far-2@457,247 fx-far-3@906,518 fx-far-4@953,536
+PASS [desktop far] a NEO marker is on screen to hover
+PASS [desktop far] hovering a NEO shows its pill, and only its | hovered fx-far-1; visible fx-far-1
+INFO [desktop far] shot desktop-far-3-neo-hovered.png
+PASS [desktop far] the pill stays while the pointer moves onto it
+PASS [desktop far] the pill hides when the pointer leaves
+PASS [desktop far] hovering Earth shows Earth's label
+INFO [desktop far] shot desktop-far-4-earth-hovered.png
+PASS [desktop far] Earth's label hides when the pointer leaves
+PASS [desktop far] Tab reaches a NEO marker
+PASS [desktop far] the focused NEO shows its pill, and only its | focused fx-far-1; visible fx-far-1
+INFO [desktop far] shot desktop-far-5-neo-focused.png
+PASS [desktop far] the Earth stop focused shows Earth's label
+PASS [desktop far] no NEO pill while the Earth stop has focus
+INFO [desktop far] shot desktop-far-5b-earth-stop-focused.png
+INFO [desktop far] Tab order in the line: stop-earth → stop-moon → stop-today → dim-line-light → distance-mode-true → neo-picker → dim-line-readout → dim-line-key → tour-restart
+PASS [desktop far] Tab reaches every control in the line, ending at Start the tour again | stop-earth,stop-moon,stop-today,dim-line-light,distance-mode-true,neo-picker,dim-line-readout,dim-line-key,tour-restart
+PASS [desktop far] Distance from Earth opens the readout: distance, light line, Closest today | Distance from Earth to your view143 million km, 372 lunar distancesLight from Earth takes 7 min 57 s to reach your viewAll of today's NEOsScroll or pinch to tra
+PASS [desktop far] no overlap with the readout open
+PASS [desktop far] nothing in the readout runs past its card | []
+INFO [desktop far] shot desktop-far-6-numbers-summoned-readout.png
+PASS [desktop far] Esc closes the fold
+PASS [desktop far] Key opens the legend: layout line, trails, Moon's orbit, Potentially hazardous | Distances in true proportion; markers drawn larger than true sizedrawnTrails are drawn behind each rock; a trail's length is stretched so it can be seendrawnMoo
+INFO [desktop far] shot desktop-far-7-key.png
+PASS [desktop far] Light speed opens the ruler's controls
+PASS [desktop far] the light run plays, its clock naming the rate | 1x light speed · light time traveled 0.21 s
+INFO [desktop far] shot desktop-far-8-light-run.png
+PASS [desktop far] the light run pauses, and its strip stays with the clock | Run at light speed
+PASS [desktop far] Compressed draws the compressed view, labeled
+INFO [desktop far] shot desktop-far-9-compressed.png
+PASS [desktop far] True takes the label away once the picture is true
+PASS [desktop far] at the Earth stop the distance control gives way to its note | {"control":false,"note":"Earth and NEO views are always in true proportion"}
+PASS [desktop far] at the Earth stop nothing touches Earth's disc | disc r 339 at 640,400; touching: none
+INFO [desktop far] shot desktop-far-10-earth-stop.png
+PASS [desktop far] stop moon moves the camera there | u 0.465 vs 0.465
+PASS [desktop far] stop today moves the camera there | u 1.000 vs 1.000
+PASS [desktop far] View from a NEO enters a NEO view | view fx-far-1
+PASS [desktop far] at a NEO view: no light run and no picker in the line | Earth · Moon's orbit · All of today's NEOs · Distance from Earth · Key · Start the tour again
+PASS [desktop far] at a NEO view: the card and the line do not overlap
+PASS [desktop far] at a NEO view: no NEO pill and no Earth label
+INFO [desktop far] shot desktop-far-11-neo-view.png
+PASS [desktop far] a click on a NEO's marker opens its panel | NEOWhat is a NEO?+(fixture far 1)CloseView from hereMiss distanceNASAAbout Miss distance+104.59 lunar distancesWhat is a
+INFO [desktop far] shot desktop-far-12-neo-panel.png
+PASS [desktop far] Start the tour again returns to beat 1 | intro
+PASS [desktop far] the line is gone while the tour runs
+PASS [desktop far] focus goes to Skip | tour-skip
+--- phone-far
+PASS [phone far] no NEO pill at rest | visible: none
+PASS [phone far] no Earth label at rest
+PASS [phone far] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [phone far] one Start the tour again, in the line
+INFO [phone far] line controls: Earth · Moon's orbit · All of today's NEOs · More
+PASS [phone far] no two HUD parts overlap at Today
+INFO [phone far] HUD height at Today, from the bottom edge: 50 px (the line's row 44 px)
+PASS [phone far] every button on the line has a 44 px tap area | [{"t":"Earth","h":44,"w":106.65625},{"t":"Moon's orbit","h":44,"w":106.671875},{"t":"All of today's NEOs","h":44,"w":106.671875},{"t":"More","h":44,"w":44}]
+INFO [phone far] shot phone-far-1-today-at-rest.png
+PASS [phone far] a NEO marker is on screen to tap
+PASS [phone far] a tap on a NEO shows its pill, and only its | tapped fx-far-1; visible fx-far-1
+INFO [phone far] the tap also opened: the NEO panel (as on master: a tap on a marker opens it)
+INFO [phone far] shot phone-far-2-neo-tapped.png
+PASS [phone far] a tap elsewhere hides it
+INFO [phone far] shot phone-far-3-tapped-elsewhere.png
+PASS [phone far] a tap on Earth shows Earth's label
+PASS [phone far] a tap elsewhere hides Earth's label
+PASS [phone far] More holds Light speed, Distances, View from a NEO, Distance from Earth, Key, Start the tour again | Light speed / Distances / Distances: / True / Compressed / Rocks are drawn closer in than they are; their order by Miss distance is the same / View from a NEO / View from a NEO… / (fixture far 1) / (fixture far 2) / (fixture far 3) / (fixture far 4) / Distance from Earth / Key / Start the tour again
+PASS [phone far] no overlap with More open
+INFO [phone far] shot phone-far-4-more.png
+PASS [phone far] Distance from Earth opens the readout above the line
+PASS [phone far] the readout fits the phone's width and does not overlap the line | {"x0":67,"y0":632.75,"x1":323,"y1":786} 
+INFO [phone far] shot phone-far-5-numbers-summoned.png
+PASS [phone far] at the Earth stop nothing touches Earth's disc | disc r 158 at 195,422; touching: none
+PASS [phone far] at the Earth stop no two HUD parts overlap
+INFO [phone far] shot phone-far-5b-earth-stop.png
+PASS [phone far] View from a NEO enters a NEO view
+PASS [phone far] at a NEO view: no two HUD parts overlap
+INFO [phone far] shot phone-far-6-neo-view.png
+PASS [page] no page errors
+TOTAL 62 passed, 0 failed

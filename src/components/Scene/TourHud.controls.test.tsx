@@ -78,9 +78,11 @@ describe("TourHud's own Next, Skip and Start the tour again", () => {
     expect(controller.getState().phase).toBe("ended");
     expect(focused).toEqual(['[data-testid="tour-restart"]']);
 
+    // Guided-tour 03: "Start the tour again" is now in the dim line (`DimLine`, same test id),
+    // not a separate button of the tour's; `DimLine.test.tsx` presses it.
     const ended = renderControls(controller);
     expect(ended.showTourControls).toBe(false);
-    expect(ended.showRestartButton).toBe(true);
+    expect(ended.showRestartButton).toBe(false);
   });
 
   it("Start the tour again returns to beat 1, waiting, and moves focus to Skip", () => {

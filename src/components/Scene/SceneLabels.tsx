@@ -24,7 +24,16 @@ import {
 } from "@/lib/scene/labelLayout";
 import { sceneStore } from "@/lib/scene/sceneState";
 import { tourController } from "@/lib/scene/tourController";
-import { tourVisibility } from "@/lib/scene/tourVisibility";
+import { rulerController } from "@/lib/scene/rulerController";
+import {
+  EARTH_TARGET,
+  lingerHover,
+  revealTargetAt,
+  rulerHoldsLine,
+  tourVisibility,
+  type HoverLinger,
+  type RevealTarget,
+} from "@/lib/scene/tourVisibility";
 import type { NeoSpaceValue } from "@/lib/scene/space";
 import { sceneController } from "@/lib/scene/trackController";
 import { useSceneTier } from "@/lib/scene/useSceneTier";
@@ -66,12 +75,41 @@ export const sceneLabelShared: {
   stackRects: readonly LabelRect[];
   /** Where the Moon's and Earth's labels are this frame. */
   namedRects: readonly LabelRect[];
+  /** Earth's drawn disc on screen this frame (`EarthPip`), for a pointer or a tap on Earth. */
+  earthDisc: { x: number; y: number; r: number } | null;
+  /**
+   * The object whose label shows in free exploration (guided-tour 03): hovered, focused or
+   * tapped, decided by `tourVisibility` here each frame; `EarthPip` reads it for Earth.
+   */
+  revealed: RevealTarget | null;
 } = {
   earthLabelRect: null,
   arrivals: new Map(),
   stackRects: [],
   namedRects: [],
+  earthDisc: null,
+  revealed: null,
 };
+
+/** A tap moves less than this and lasts less than `TAP_MAX_MS` (a drag turns the view). */
+const TAP_SLOP_PX = 10;
+const TAP_MAX_MS = 500;
+
+/** Where the pointer and the last tap are, kept between frames (host-relative CSS pixels). */
+interface PointerState {
+  /** A mouse or pen over the Scene, or null when it is not. */
+  hoverAt: { x: number; y: number } | null;
+  /** A NEO's pill under the mouse (its own label keeps it revealed). */
+  pillHover: string | null;
+  /** A touch that may become a tap. */
+  down: { x: number; y: number; t: number; id: number } | null;
+  /** A tap not yet read by a frame. */
+  pendingTap: { x: number; y: number } | null;
+  /** What the last tap was on (phone); null after a tap on empty space. */
+  tapped: RevealTarget | null;
+  /** The hovered object, kept a moment after the pointer leaves it (`lingerHover`). */
+  linger: HoverLinger | null;
+}
 
 interface Size {
   width: number;
@@ -108,6 +146,9 @@ interface LayerState {
   layoutKey: string;
   selectedId: string | null;
   short: boolean;
+  /** The phone tier: a tap stands in for hover (guided-tour 03). */
+  phone: boolean;
+  readonly pointer: PointerState;
   readonly projected: THREE.Vector3;
   readonly world: THREE.Vector3;
 }
@@ -128,9 +169,14 @@ export interface SceneLabelsProps {
  * Enter stops an automatic move and opens its panel, as a tap on its marker
  * does.
  *
- * Each label shows once the camera has pulled back far enough for it
- * (`showNeoLabel`), or while the ruler shows that NEO's light time; none at a
- * NEO view, where 07's own labels are. The layout (`layoutLabels`) runs about
+ * When a label shows follows the tour (`tourVisibility`). In free exploration
+ * (guided-tour 03) no pill shows at rest: only the NEO under the mouse or with
+ * keyboard focus (desktop), or the one last tapped (phone; a tap elsewhere
+ * hides it), and any NEO while the ruler shows its light time. The others stay
+ * in the tab order, read by a screen reader, so a Tab reaches each marker on
+ * screen and shows its pill. During the tour's beat 2 every pill shows once the
+ * camera has pulled back far enough for it (`showNeoLabel`). None at a NEO
+ * view, where 07's own labels are. The layout (`layoutLabels`) runs about
  * ten times a second and decides each label's side or hides it; between runs
  * labels follow their NEOs on the same side.
  *
@@ -164,10 +210,18 @@ export function SceneLabels({ neos, space, selectedNeoId, onSelectNeo }: SceneLa
     if (!host) return;
     const canvas = gl.domElement;
     const select = (neo: Neo) => onSelectRef.current(neo);
+    const pointer: PointerState = {
+      hoverAt: null,
+      pillHover: null,
+      down: null,
+      pendingTap: null,
+      tapped: null,
+      linger: null,
+    };
     const layer: LayerState = {
       host,
       labels: ordered.map((neo) =>
-        createNeoLabel(neo, neo.id === closestId, host, canvas, select),
+        createNeoLabel(neo, neo.id === closestId, host, canvas, select, pointer),
       ),
       moon: createMoonLabel(host),
       layout: undefined,
@@ -175,11 +229,15 @@ export function SceneLabels({ neos, space, selectedNeoId, onSelectNeo }: SceneLa
       layoutKey: "",
       selectedId: null,
       short: false,
+      phone: false,
+      pointer,
       projected: new THREE.Vector3(),
       world: new THREE.Vector3(),
     };
     layerRef.current = layer;
+    const detach = attachRevealPointer(host, pointer);
     return () => {
+      detach();
       removeLayer(layer);
       layerRef.current = null;
     };
@@ -191,6 +249,7 @@ export function SceneLabels({ neos, space, selectedNeoId, onSelectNeo }: SceneLa
     // During the tour no gloss for "LD" is on screen past beat 1, so the pills spell out
     // "lunar distances" on a phone too; once the tour has ended they are `master`'s.
     const short = phone && tourController.getState().phase === "ended";
+    layer.phone = phone;
     setOptions(layer, short, selectedNeoId);
     frameLabels(layer, state, scene);
   });
@@ -204,6 +263,7 @@ function createNeoLabel(
   host: HTMLElement,
   canvas: HTMLCanvasElement,
   select: (neo: Neo) => void,
+  pointer: PointerState,
 ): NeoLabel {
   const hazardous = neo.isPotentiallyHazardous;
   const button = document.createElement("button");
@@ -257,6 +317,13 @@ function createNeoLabel(
     sceneController.interrupt();
     select(neo);
   });
+  // A pill shown on hover stays while the pointer moves from the marker onto it (to press it).
+  button.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "touch") pointer.pillHover = neo.id;
+  });
+  button.addEventListener("pointerleave", () => {
+    if (pointer.pillHover === neo.id) pointer.pillHover = null;
+  });
   button.addEventListener(
     "wheel",
     (event) => {
@@ -304,6 +371,101 @@ function createMoonLabel(host: HTMLElement): MoonLabel {
   el.append(dot, text, spoken);
   host.appendChild(el);
   return { el, text, object: null, width: 0, height: 0 };
+}
+
+/**
+ * Track the pointer over the Scene for hover (a mouse or pen) and taps (a finger), in the host's
+ * CSS pixels. A press that moves or lasts is a drag, not a tap. A press on a pill never reaches
+ * here (the pill stops it), so a tap on a pill opens its panel and keeps it revealed.
+ */
+function attachRevealPointer(host: HTMLElement, pointer: PointerState): () => void {
+  const local = (event: PointerEvent) => {
+    const origin = host.getBoundingClientRect();
+    return { x: event.clientX - origin.left, y: event.clientY - origin.top };
+  };
+  const onMove = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    pointer.hoverAt = local(event);
+  };
+  const onLeave = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    pointer.hoverAt = null;
+  };
+  const onDown = (event: PointerEvent) => {
+    if (event.pointerType !== "touch") return;
+    pointer.down = { ...local(event), t: event.timeStamp, id: event.pointerId };
+  };
+  const onUp = (event: PointerEvent) => {
+    const down = pointer.down;
+    if (event.pointerType !== "touch" || !down || down.id !== event.pointerId) return;
+    pointer.down = null;
+    const at = local(event);
+    if (
+      Math.hypot(at.x - down.x, at.y - down.y) <= TAP_SLOP_PX &&
+      event.timeStamp - down.t <= TAP_MAX_MS
+    ) {
+      pointer.pendingTap = at;
+    }
+  };
+  const onCancel = () => {
+    pointer.down = null;
+  };
+  host.addEventListener("pointermove", onMove);
+  host.addEventListener("pointerleave", onLeave);
+  host.addEventListener("pointerdown", onDown);
+  host.addEventListener("pointerup", onUp);
+  host.addEventListener("pointercancel", onCancel);
+  return () => {
+    host.removeEventListener("pointermove", onMove);
+    host.removeEventListener("pointerleave", onLeave);
+    host.removeEventListener("pointerdown", onDown);
+    host.removeEventListener("pointerup", onUp);
+    host.removeEventListener("pointercancel", onCancel);
+  };
+}
+
+/**
+ * Free exploration: what is hovered, focused and tapped this frame, and so which label shows
+ * (`tourVisibility`'s `revealed`). Markers are this frame's screen points of every NEO on screen.
+ */
+function readReveal(
+  layer: LayerState,
+  markers: readonly { id: string; x: number; y: number }[],
+): RevealTarget | null {
+  const { pointer } = layer;
+  const earth = sceneLabelShared.earthDisc;
+  if (pointer.pendingTap) {
+    pointer.tapped = revealTargetAt(pointer.pendingTap, markers, earth);
+    pointer.pendingTap = null;
+  }
+  pointer.linger = lingerHover(
+    pointer.linger,
+    pointer.pillHover ?? (pointer.hoverAt ? revealTargetAt(pointer.hoverAt, markers, earth) : null),
+    performance.now(),
+  );
+  // Once the pointer has left the Scene, nothing lingers.
+  const hovered = pointer.hoverAt || pointer.pillHover ? pointer.linger.target : null;
+  const tourState = tourController.getState();
+  return tourVisibility({
+    phase: tourState.phase,
+    beatId: tourState.beat?.id ?? null,
+    labelException: "none",
+    phone: layer.phone,
+    reveal: { hovered, focused: focusedTarget(layer), tapped: pointer.tapped },
+  }).revealed;
+}
+
+/**
+ * What keyboard focus is on: a NEO's pill (its marker's button), or Earth while the line's Earth
+ * stop has focus (Earth itself is not a control; the stop is its keyboard stand-in).
+ */
+function focusedTarget(layer: LayerState): RevealTarget | null {
+  if (typeof document === "undefined") return null;
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement)) return null;
+  const label = layer.labels.find((l) => l.button === active);
+  if (label) return label.neo.id;
+  return active.closest(`[data-reveals="${EARTH_TARGET}"]`) ? EARTH_TARGET : null;
 }
 
 function removeLayer(layer: LayerState): void {
@@ -381,6 +543,7 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
     phase: tourState.phase,
     beatId: tourState.beat?.id ?? null,
     labelException: tourState.beat?.labelException ?? "none",
+    lightRunActive: rulerHoldsLine(rulerController.getState()),
   });
 
   const toScreen = (point: THREE.Vector3): { x: number; y: number } | null => {
@@ -393,6 +556,7 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
   };
 
   if (sceneStore.getState().neoViewTarget !== null) {
+    sceneLabelShared.revealed = null;
     if (moon) setShown(moon.el, false);
     sceneLabelShared.stackRects = [];
     sceneLabelShared.namedRects = [];
@@ -441,13 +605,32 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
   if (sceneLabelShared.earthLabelRect) obstacles.push(sceneLabelShared.earthLabelRect);
   sceneLabelShared.namedRects = obstacles;
 
-  if (!vis.showNeoLabels) {
-    // The tour hides the pills, not the markers: each marker on screen stays reachable by Tab
-    // and Enter at every beat, and shows its pill while focused.
-    keepMarkersFocusable(labels, scene, world, toScreen, viewport);
-    sceneLabelShared.stackRects = [];
-    layer.layout = undefined;
-    return;
+  // Free exploration (guided-tour 03): no pill at rest; the hovered, focused or tapped object's
+  // shows, laid out by ticket 14's layout like any other. The rest stay reachable by Tab.
+  const freeExploration = vis.labelsOnlyWhenRevealed;
+  const onScreen = new Map<string, { x: number; y: number }>();
+  let revealedNeo: string | null = null;
+  if (freeExploration) {
+    const markers: { id: string; x: number; y: number }[] = [];
+    for (const label of labels) {
+      const at = markerOnScreen(label, scene, world, toScreen, viewport);
+      if (!at) continue;
+      onScreen.set(label.neo.id, at);
+      markers.push({ id: label.neo.id, ...at });
+    }
+    const revealed = readReveal(layer, markers);
+    sceneLabelShared.revealed = revealed;
+    revealedNeo = revealed !== null && revealed !== EARTH_TARGET ? revealed : null;
+  } else {
+    sceneLabelShared.revealed = null;
+    if (!vis.showNeoLabels) {
+      // The tour hides the pills, not the markers: each marker on screen stays reachable by Tab
+      // and Enter at every beat, and shows its pill while focused.
+      keepMarkersFocusable(labels, scene, world, toScreen, viewport);
+      sceneLabelShared.stackRects = [];
+      layer.layout = undefined;
+      return;
+    }
   }
   for (const label of labels) {
     label.button.classList.remove("sr-only");
@@ -465,9 +648,10 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
     }
     if (!label.object) continue;
     label.object.getWorldPosition(world);
-    const revealed =
-      arrivalWanted ||
-      showNeoLabel({ cameraDistance, neoDistance: world.length(), earthShare });
+    const revealed = freeExploration
+      ? arrivalWanted || label.neo.id === revealedNeo
+      : arrivalWanted ||
+        showNeoLabel({ cameraDistance, neoDistance: world.length(), earthShare });
     if (!revealed) continue;
     const at = toScreen(world);
     if (!at) continue;
@@ -508,7 +692,14 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
     const input = inputs.get(label.neo.id);
     const placement = layer.layout?.get(label.neo.id);
     if (!input || !placement || !placement.shown || !label.anchor) {
-      hideNeoLabel(label);
+      if (freeExploration && onScreen.has(label.neo.id)) {
+        // Not revealed: read only by a screen reader, still in the tab order (focus reveals it).
+        hideNeoLabel(label);
+        setShown(label.button, true);
+        label.button.classList.add("sr-only");
+      } else {
+        hideNeoLabel(label);
+      }
       continue;
     }
     setNearby(label, placement.nearby);
@@ -626,13 +817,8 @@ function keepMarkersFocusable(
   for (const label of labels) {
     label.leader.classList.add("hidden");
     sceneLabelShared.arrivals.get(label.neo.id)?.el.classList.add("hidden");
-    if (!label.object || !label.object.parent) {
-      label.object = scene.getObjectByName(`neo-${label.neo.id}`) ?? null;
-    }
-    const at = label.object ? toScreen(label.object.getWorldPosition(world)) : null;
-    const onScreen =
-      at !== null && at.x >= 0 && at.x <= viewport.width && at.y >= 0 && at.y <= viewport.height;
-    if (!at || !onScreen) {
+    const at = markerOnScreen(label, scene, world, toScreen, viewport);
+    if (!at) {
       label.button.classList.remove("sr-only");
       hideNeoLabel(label);
       continue;
@@ -647,6 +833,23 @@ function keepMarkersFocusable(
       label.button.classList.add("sr-only");
     }
   }
+}
+
+/** A NEO marker's point on screen this frame, or null when behind the camera or off screen. */
+function markerOnScreen(
+  label: NeoLabel,
+  scene: THREE.Scene,
+  world: THREE.Vector3,
+  toScreen: (point: THREE.Vector3) => { x: number; y: number } | null,
+  viewport: { readonly width: number; readonly height: number },
+): { x: number; y: number } | null {
+  if (!label.object || !label.object.parent) {
+    label.object = scene.getObjectByName(`neo-${label.neo.id}`) ?? null;
+  }
+  const at = label.object ? toScreen(label.object.getWorldPosition(world)) : null;
+  if (!at) return null;
+  const inside = at.x >= 0 && at.x <= viewport.width && at.y >= 0 && at.y <= viewport.height;
+  return inside ? at : null;
 }
 
 /** Measure a flex-row label: shown but invisible for one read. */

@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { tourVisibility } from "@/lib/scene/tourVisibility";
+import {
+  EARTH_TARGET,
+  MASTER_HUD_PARTS,
+  freeExplorationPlaces,
+  HOVER_LINGER_MS,
+  labelShows,
+  lingerHover,
+  revealTargetAt,
+  rulerHoldsLine,
+  tourVisibility,
+} from "@/lib/scene/tourVisibility";
 
 describe("tourVisibility", () => {
   it("hides master HUD, ruler ring labels, Earth label, and NEO labels during beat 1", () => {
@@ -108,21 +118,238 @@ describe("tourVisibility", () => {
     expect(beat4.showRulerRingLabels).toBe(false);
   });
 
-  it("restores master's HUD and labels in ended and offers Start the tour again", () => {
-    const ended = tourVisibility({
-      phase: "ended",
-      beatId: null,
-      labelException: "none",
+});
+
+// Free exploration (guided-tour 03): the HUD verdict. Names hidden until wanted, one dim line,
+// numbers summoned.
+describe("tourVisibility in ended (free exploration)", () => {
+  const ENDED = {
+    phase: "ended",
+    beatId: null,
+    labelException: "none",
+    canCompress: true,
+    inNeoView: false,
+  } as const;
+
+  it("on desktop shows no pill at rest, and a NEO's or Earth's pill only while it is hovered or focused", () => {
+    const rest = tourVisibility({ ...ENDED, phone: false });
+    expect(rest.revealed).toBeNull();
+    expect(labelShows(rest, "neo-a")).toBe(false);
+    expect(labelShows(rest, EARTH_TARGET)).toBe(false);
+
+    const hovered = tourVisibility({ ...ENDED, phone: false, reveal: { hovered: "neo-a" } });
+    expect(hovered.revealed).toBe("neo-a");
+    expect(labelShows(hovered, "neo-a")).toBe(true);
+    expect(labelShows(hovered, "neo-b")).toBe(false);
+    expect(labelShows(hovered, EARTH_TARGET)).toBe(false);
+
+    const focused = tourVisibility({ ...ENDED, phone: false, reveal: { focused: "neo-b" } });
+    expect(focused.revealed).toBe("neo-b");
+    expect(labelShows(focused, "neo-b")).toBe(true);
+
+    const earth = tourVisibility({ ...ENDED, phone: false, reveal: { hovered: EARTH_TARGET } });
+    expect(earth.revealed).toBe(EARTH_TARGET);
+    expect(labelShows(earth, EARTH_TARGET)).toBe(true);
+    expect(labelShows(earth, "neo-a")).toBe(false);
+
+    // The pointer wins over focus when both name something: it is where the visitor looks.
+    const both = tourVisibility({
+      ...ENDED,
+      phone: false,
+      reveal: { hovered: "neo-a", focused: "neo-b" },
     });
-    expect(ended.showTourControls).toBe(false);
-    expect(ended.showIntroBlock).toBe(false);
-    expect(ended.showCompressedLabel).toBe(false);
-    expect(ended.showRestartButton).toBe(true);
-    expect(ended.showSceneHud).toBe(true);
-    expect(ended.neoViewCardMode).toBe("full");
-    expect(ended.showNeoLabels).toBe(true);
-    expect(ended.showMoonLabel).toBe(true);
-    expect(ended.showEarthLabel).toBe(true);
-    expect(ended.showRulerRingLabels).toBe(true);
+    expect(both.revealed).toBe("neo-a");
+
+    // A tap stands in for hover only on a phone.
+    const tapOnDesktop = tourVisibility({ ...ENDED, phone: false, reveal: { tapped: "neo-a" } });
+    expect(tapOnDesktop.revealed).toBeNull();
+  });
+
+  it("on a phone shows a pill only after a tap on that object, and a tap elsewhere (no target) hides it", () => {
+    const tapped = tourVisibility({ ...ENDED, phone: true, reveal: { tapped: "neo-a" } });
+    expect(tapped.revealed).toBe("neo-a");
+    expect(labelShows(tapped, "neo-a")).toBe(true);
+    expect(labelShows(tapped, "neo-b")).toBe(false);
+
+    const earth = tourVisibility({ ...ENDED, phone: true, reveal: { tapped: EARTH_TARGET } });
+    expect(labelShows(earth, EARTH_TARGET)).toBe(true);
+
+    const elsewhere = tourVisibility({ ...ENDED, phone: true, reveal: { tapped: null } });
+    expect(elsewhere.revealed).toBeNull();
+    expect(labelShows(elsewhere, "neo-a")).toBe(false);
+    expect(labelShows(elsewhere, EARTH_TARGET)).toBe(false);
+
+    // A phone has no hover: a stray hover does not reveal.
+    const hover = tourVisibility({ ...ENDED, phone: true, reveal: { hovered: "neo-a" } });
+    expect(hover.revealed).toBeNull();
+    // A keyboard on a phone or tablet still reveals what it focuses.
+    const focused = tourVisibility({ ...ENDED, phone: true, reveal: { focused: "neo-a" } });
+    expect(focused.revealed).toBe("neo-a");
+  });
+
+  it("hides the tour's controls and shows the dim line, with Start the tour again in it, not as its own button", () => {
+    const v = tourVisibility({ ...ENDED, phone: false });
+    expect(v.showTourControls).toBe(false);
+    expect(v.showIntroBlock).toBe(false);
+    expect(v.showRestartButton).toBe(false);
+    expect(v.showSceneHud).toBe(true);
+    expect(v.showDimLine).toBe(true);
+    expect(v.neoViewCardMode).toBe("full");
+    // Gates the Scene's own labels still read (the ruler's rings and arrival times, the Moon's).
+    expect(v.showRulerRingLabels).toBe(true);
+    expect(v.showMoonLabel).toBe(true);
+  });
+
+  it("shows the light's arrival labels only while the light run holds the line, never at rest", () => {
+    // The tour's light beat can leave every NEO's arrival marked (reduced motion jumps to the end):
+    // at rest that would be every pill on screen again.
+    expect(tourVisibility({ ...ENDED, phone: false }).showArrivalLabels).toBe(false);
+    expect(tourVisibility({ ...ENDED, phone: false, lightRunActive: true }).showArrivalLabels).toBe(true);
+    expect(
+      tourVisibility({ ...ENDED, phone: false, lightRunActive: true, inNeoView: true }).showArrivalLabels,
+    ).toBe(false);
+  });
+
+  it("holds the line for a light run that runs, or is paused with light time traveled", () => {
+    // The tour's light beat leaves the ruler paused at 0 s: that is a rest, not a run.
+    expect(rulerHoldsLine({ status: "paused", traveledLightSeconds: 0 })).toBe(false);
+    expect(rulerHoldsLine({ status: "idle", traveledLightSeconds: 0 })).toBe(false);
+    expect(rulerHoldsLine({ status: "running", traveledLightSeconds: 0 })).toBe(true);
+    expect(rulerHoldsLine({ status: "paused", traveledLightSeconds: 3.2 })).toBe(true);
+  });
+
+  it("has no dim line while the tour runs", () => {
+    for (const beatId of ["intro", "pullback", "light", "rock", "handover"] as const) {
+      const v = tourVisibility({
+        phase: "playing",
+        beatId,
+        labelException: "none",
+      });
+      expect(v.showDimLine, beatId).toBe(false);
+      expect(v.revealed, beatId).toBeNull();
+    }
+  });
+
+  it("shows the distance control only at the overview stops, where true and compressed differ", () => {
+    const overview = tourVisibility({ ...ENDED, phone: false, canCompress: true });
+    expect(overview.showDistanceControl).toBe(true);
+
+    // The Earth stop: the layout stays true with the control at its fullest.
+    const earthStop = tourVisibility({ ...ENDED, phone: false, canCompress: false });
+    expect(earthStop.showDistanceControl).toBe(false);
+    // The fact the control stood for stays on screen.
+    expect(earthStop.showTrueOnlyNote).toBe(true);
+
+    const neoView = tourVisibility({
+      ...ENDED,
+      phone: false,
+      canCompress: false,
+      inNeoView: true,
+    });
+    expect(neoView.showDistanceControl).toBe(false);
+    expect(neoView.showTrueOnlyNote).toBe(true);
+
+    expect(overview.showTrueOnlyNote).toBe(false);
+  });
+
+  it("shows the light run where it can run: not at a NEO view, not under reduced motion", () => {
+    expect(tourVisibility({ ...ENDED, phone: false }).showLightRun).toBe(true);
+    expect(
+      tourVisibility({ ...ENDED, phone: false, inNeoView: true, canCompress: false }).showLightRun,
+    ).toBe(false);
+    expect(tourVisibility({ ...ENDED, phone: false, reducedMotion: true }).showLightRun).toBe(
+      false,
+    );
+  });
+
+  it("labels the compressed view whenever it is drawn, with no legend on screen", () => {
+    expect(
+      tourVisibility({ ...ENDED, phone: false, drawnCompressed: true }).showCompressedLabel,
+    ).toBe(true);
+    expect(
+      tourVisibility({ ...ENDED, phone: true, drawnCompressed: true }).showCompressedLabel,
+    ).toBe(true);
+    expect(
+      tourVisibility({ ...ENDED, phone: false, drawnCompressed: false }).showCompressedLabel,
+    ).toBe(false);
+  });
+
+  it("offers the NEO view picker only away from a NEO view (the card's own buttons step there)", () => {
+    expect(tourVisibility({ ...ENDED, phone: false }).showNeoPicker).toBe(true);
+    expect(
+      tourVisibility({ ...ENDED, phone: false, inNeoView: true, canCompress: false }).showNeoPicker,
+    ).toBe(false);
+  });
+
+  it("keeps every HUD part master has reachable: each has a place, none is removed", () => {
+    for (const phone of [false, true]) {
+      const places = freeExplorationPlaces(phone);
+      for (const part of MASTER_HUD_PARTS) {
+        const place = places[part];
+        expect(place, `${part} (phone=${phone})`).toBeDefined();
+        expect(["line", "line-fold", "card", "panel", "list"]).toContain(place);
+      }
+    }
+    // The stops stay on the line at both sizes; on a phone the rest folds, never shrinks.
+    expect(freeExplorationPlaces(false).stops).toBe("line");
+    expect(freeExplorationPlaces(true).stops).toBe("line");
+    expect(freeExplorationPlaces(false).distanceFromEarth).toBe("line-fold");
+    expect(freeExplorationPlaces(false).closestToday).toBe("line-fold");
+    expect(freeExplorationPlaces(true).restartTour).toBe("line-fold");
+    expect(freeExplorationPlaces(false).restartTour).toBe("line");
+    expect(freeExplorationPlaces(false).neoViewCard).toBe("card");
+    expect(freeExplorationPlaces(false).neosList).toBe("list");
+  });
+});
+
+describe("lingerHover: a pill stays while the pointer crosses to it", () => {
+  it("keeps the last hovered object for a moment after the pointer leaves it, then lets it go", () => {
+    let s = lingerHover(null, "neo-a", 1000);
+    expect(s.target).toBe("neo-a");
+    s = lingerHover(s, null, 1000 + HOVER_LINGER_MS - 1);
+    expect(s.target).toBe("neo-a");
+    s = lingerHover(s, null, 1000 + HOVER_LINGER_MS + 1);
+    expect(s.target).toBeNull();
+  });
+
+  it("moves at once to a new object", () => {
+    const s = lingerHover(lingerHover(null, "neo-a", 0), "neo-b", 10);
+    expect(s.target).toBe("neo-b");
+  });
+});
+
+describe("revealTargetAt: what a pointer or a tap is on", () => {
+  const markers = [
+    { id: "neo-a", x: 100, y: 100 },
+    { id: "neo-b", x: 108, y: 100 },
+    { id: "neo-c", x: 400, y: 300 },
+  ];
+  const earthDisc = { x: 640, y: 400, r: 60 };
+
+  it("names the nearest NEO marker within the tap radius (half the 24 px pick target)", () => {
+    expect(revealTargetAt({ x: 101, y: 101 }, markers, earthDisc)).toBe("neo-a");
+    expect(revealTargetAt({ x: 106, y: 100 }, markers, earthDisc)).toBe("neo-b");
+    expect(revealTargetAt({ x: 400, y: 311 }, markers, earthDisc)).toBe("neo-c");
+    expect(revealTargetAt({ x: 400, y: 313 }, markers, earthDisc)).toBeNull();
+  });
+
+  it("names Earth inside its drawn disc, and a NEO in front of Earth before Earth", () => {
+    expect(revealTargetAt({ x: 640, y: 400 }, markers, earthDisc)).toBe(EARTH_TARGET);
+    expect(revealTargetAt({ x: 690, y: 400 }, markers, earthDisc)).toBe(EARTH_TARGET);
+    expect(revealTargetAt({ x: 702, y: 400 }, markers, earthDisc)).toBeNull();
+    expect(
+      revealTargetAt({ x: 640, y: 400 }, [{ id: "neo-d", x: 645, y: 402 }], earthDisc),
+    ).toBe("neo-d");
+  });
+
+  it("gives Earth at least a NEO's hit radius when it is drawn under a pixel", () => {
+    const tiny = { x: 195, y: 422, r: 3 };
+    expect(revealTargetAt({ x: 205, y: 422 }, [], tiny)).toBe(EARTH_TARGET);
+    expect(revealTargetAt({ x: 209, y: 422 }, [], tiny)).toBeNull();
+  });
+
+  it("names nothing in empty space, or with no Earth on screen", () => {
+    expect(revealTargetAt({ x: 900, y: 50 }, markers, earthDisc)).toBeNull();
+    expect(revealTargetAt({ x: 640, y: 400 }, [], null)).toBeNull();
   });
 });

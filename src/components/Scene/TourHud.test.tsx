@@ -184,8 +184,8 @@ describe("TourHud", () => {
     );
     expect(endedHtml).not.toContain('data-testid="tour-skip"');
     expect(endedHtml).not.toContain('data-testid="tour-compressed-label"');
-    expect(endedHtml).toContain('data-testid="tour-restart"');
-    expect(endedHtml).toContain("Start the tour again");
+    // Guided-tour 03: "Start the tour again" moved to the dim line (`DimLine.test.tsx`).
+    expect(endedHtml).not.toContain('data-testid="tour-restart"');
   });
 
   it("caps beat 1's list at 10 names on a phone, shows gloss above Earth and 'and N more' below, and labels compressed view on phone beat 2", () => {

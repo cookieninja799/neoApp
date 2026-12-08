@@ -1,0 +1,62 @@
+--- desktop-close
+INFO [desktop close] the tour ended 1860 ms after the fourth Next (beat 5's own end)
+INFO [desktop close] line just after the end: wrap opacity 0, transition 0.7s
+PASS [desktop close] the line fades in (a transition on its opacity) | 0.7s
+PASS [desktop close] no NEO pill at rest | visible: none
+PASS [desktop close] no Earth label at rest
+PASS [desktop close] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [desktop close] one Start the tour again, in the line
+PASS [desktop close] the line is dim at rest (the light strip is not left open by the tour) | row opacity 0.6
+PASS [desktop close] the light strip is closed at rest
+INFO [desktop close] line controls: Earth · Closest NEO · Moon's orbit · All of today's NEOs · Light speed · distance-mode-true · distance-mode-compressed · View from a NEO…(fixture close 1)(fixture close 2)(fixture close 3)(fixture close 4) · Distance from Earth · Key · Start the tour again
+PASS [desktop close] no two HUD parts overlap at Today
+INFO [desktop close] shot desktop-close-2-today-at-rest.png
+PASS [desktop close] the line comes to full brightness on hover | row opacity 1
+INFO [desktop close] 4 NEO markers on screen: fx-close-1@640,409 fx-close-2@627,450 fx-close-3@641,275 fx-close-4@395,302
+PASS [desktop close] a NEO marker is on screen to hover
+PASS [desktop close] hovering a NEO shows its pill, and only its | hovered fx-close-1; visible fx-close-1
+INFO [desktop close] shot desktop-close-3-neo-hovered.png
+PASS [desktop close] the pill stays while the pointer moves onto it
+PASS [desktop close] the pill hides when the pointer leaves
+PASS [desktop close] hovering Earth's point names fx-close-1, drawn in front of Earth within the hit radius | fx-close-1
+INFO [desktop close] shot desktop-close-4-earth-hovered.png
+PASS [desktop close] Earth's label hides when the pointer leaves
+PASS [desktop close] Tab reaches a NEO marker
+PASS [desktop close] the focused NEO shows its pill, and only its | focused fx-close-1; visible fx-close-1
+INFO [desktop close] shot desktop-close-5-neo-focused.png
+PASS [desktop close] the Earth stop focused shows Earth's label
+PASS [desktop close] no NEO pill while the Earth stop has focus
+INFO [desktop close] shot desktop-close-5b-earth-stop-focused.png
+INFO [desktop close] Tab order in the line: stop-earth → stop-nearest → stop-moon → stop-today → dim-line-light → distance-mode-true → neo-picker → dim-line-readout → dim-line-key → tour-restart
+PASS [desktop close] Tab reaches every control in the line, ending at Start the tour again | stop-earth,stop-nearest,stop-moon,stop-today,dim-line-light,distance-mode-true,neo-picker,dim-line-readout,dim-line-key,tour-restart
+PASS [desktop close] Distance from Earth opens the readout: distance, light line, Closest today | Distance from Earth to your view9.5 million km, 24.6 lunar distancesLight from Earth takes 32 s to reach your viewAll of today's NEOsScroll or pinch to travel. 
+PASS [desktop close] no overlap with the readout open
+INFO [desktop close] shot desktop-close-6-numbers-summoned-readout.png
+PASS [desktop close] Esc closes the fold
+PASS [desktop close] Key opens the legend: layout line, trails, Moon's orbit, Potentially hazardous | Distances in true proportion; markers drawn larger than true sizedrawnTrails are drawn behind each rock; a trail's length is stretched so it can be seendrawnMoo
+INFO [desktop close] shot desktop-close-7-key.png
+PASS [desktop close] Light speed opens the ruler's controls
+PASS [desktop close] the light run plays, its clock naming the rate | 1x light speed · light time traveled 0.27 s
+INFO [desktop close] shot desktop-close-8-light-run.png
+PASS [desktop close] the light run pauses, and its strip stays with the clock | Run at light speed
+PASS [desktop close] Compressed draws the compressed view, labeled
+INFO [desktop close] shot desktop-close-9-compressed.png
+PASS [desktop close] True takes the label away once the picture is true
+PASS [desktop close] at the Earth stop the distance control gives way to its note | {"control":false,"note":"Earth and NEO views are always in true proportion"}
+PASS [desktop close] at the Earth stop nothing touches Earth's disc | disc r 339 at 640,400; touching: none
+INFO [desktop close] shot desktop-close-10-earth-stop.png
+PASS [desktop close] stop moon moves the camera there | u 0.666 vs 0.666
+PASS [desktop close] stop nearest moves the camera there | u 0.474 vs 0.474
+PASS [desktop close] stop today moves the camera there | u 1.000 vs 1.000
+PASS [desktop close] View from a NEO enters a NEO view | view fx-close-1
+PASS [desktop close] at a NEO view: no light run and no picker in the line | Earth · Closest NEO · Moon's orbit · All of today's NEOs · Distance from Earth · Key · Start the tour again
+PASS [desktop close] at a NEO view: the card and the line do not overlap
+PASS [desktop close] at a NEO view: no NEO pill and no Earth label
+INFO [desktop close] shot desktop-close-11-neo-view.png
+PASS [desktop close] a click on a NEO's marker opens its panel | NEOWhat is a NEO?+(fixture close 1)CloseView from hereMiss distanceNASAAbout Miss distance+0.30 lunar distancesWhat is a
+INFO [desktop close] shot desktop-close-12-neo-panel.png
+PASS [desktop close] Start the tour again returns to beat 1 | intro
+PASS [desktop close] the line is gone while the tour runs
+PASS [desktop close] focus goes to Skip | tour-skip
+PASS [page] no page errors
+TOTAL 43 passed, 0 failed

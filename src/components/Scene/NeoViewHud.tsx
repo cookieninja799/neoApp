@@ -139,7 +139,8 @@ export function NeoViewHud({
   if (!stop) {
     if (tourMode) return null;
     return (
-      <div className="pointer-events-auto self-stretch">
+      // In free exploration's dim line (guided-tour 03): text on the Scene, no box of its own.
+      <div className="pointer-events-auto shrink-0">
         <label htmlFor={pickerId} className="sr-only">
           {NEO_PICKER_LABEL}
         </label>
@@ -150,7 +151,7 @@ export function NeoViewHud({
           onChange={(event) => {
             if (event.target.value) neoViewControl.enter(event.target.value);
           }}
-          className="min-h-11 max-w-full rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-xs text-slate-100 backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 sm:min-h-9"
+          className="min-h-11 w-full max-w-[10rem] cursor-pointer rounded bg-transparent px-1 text-[11px] text-slate-300 hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sky-300 sm:min-h-9 sm:w-auto [&>option]:bg-slate-950 [&>option]:text-slate-100"
         >
           <option value="">{NEO_PICKER_PLACEHOLDER}</option>
           {track.neoStops.map((s) => {

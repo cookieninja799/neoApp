@@ -39,6 +39,10 @@ type Choice = 0 | 1;
  * read (`effectiveLayout`), not the remembered choice. Where the picture cannot be
  * compressed (every NEO view, the Earth stop) True is lit, Compressed is off and a
  * note says why; the remembered choice waits for the overview.
+ *
+ * Where it sits (guided-tour 03): as text in free exploration's dim line, with no box of its
+ * own. The line hides it where it does not apply and shows the note there in its place; it
+ * stays mounted throughout, since it holds the session's choice and moves the layout.
  */
 export function DistanceModeControl() {
   const { track, trackPosition, distanceMode, neoViewTarget } = useSceneState();
@@ -130,12 +134,12 @@ export function DistanceModeControl() {
         />
         <label
           htmlFor={id}
-          className={`flex min-h-9 items-center rounded px-2.5 py-1 text-xs font-medium peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-sky-300 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-slate-950 ${
+          className={`flex min-h-11 items-center rounded px-1.5 text-[11px] leading-tight peer-focus-visible:text-white peer-focus-visible:outline-none peer-focus-visible:ring-1 peer-focus-visible:ring-sky-300 sm:min-h-9 ${
             checked
-              ? "cursor-pointer bg-sky-950 text-sky-100 ring-1 ring-sky-400"
+              ? "cursor-pointer text-sky-200 underline decoration-sky-500/70 underline-offset-4"
               : disabled
-                ? "cursor-default text-slate-400"
-                : "cursor-pointer text-slate-100 hover:bg-slate-800"
+                ? "cursor-default text-slate-500"
+                : "cursor-pointer text-slate-300 hover:text-white"
           }`}
         >
           {label}
@@ -148,10 +152,10 @@ export function DistanceModeControl() {
     <fieldset
       data-testid="distance-mode-control"
       aria-describedby={hintId}
-      className="pointer-events-auto flex min-w-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-0 rounded-lg border border-slate-700/80 bg-slate-950/90 px-2 py-1 text-xs text-slate-100 backdrop-blur-md"
+      className="pointer-events-auto flex min-w-0 items-center gap-0.5 text-[11px] text-slate-300"
     >
       <legend className="sr-only">{DISTANCE_CONTROL_LABEL}</legend>
-      <span aria-hidden="true" className="px-1 text-slate-300">
+      <span aria-hidden="true" className="px-1 text-slate-400">
         {DISTANCE_CONTROL_LABEL}:
       </span>
       {option(0, DISTANCE_CONTROL_TRUE_LABEL)}

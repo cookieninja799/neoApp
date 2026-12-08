@@ -2,11 +2,30 @@
  * Visibility rules for HUD surfaces and Scene labels across the tour's states.
  * Pure: no DOM, no `three`, no React.
  *
- * In `ended`, ticket 01 restores everything `master` shows today unchanged;
- * ticket 03 changes the `ended` branch to the HUD verdict.
+ * The tour's branch is ticket 01's. The `ended` branch (free exploration) is guided-tour 03's,
+ * the HUD verdict of 2026-12-07: no cards and no name pills at rest; a NEO's or Earth's label
+ * shows only while it is hovered or focused (desktop), or after a tap on it (phone); the
+ * controls are one dim line on the bottom edge; every number a hidden card held is one tap away.
  */
+import type { RulerState } from "@/lib/scene/rulerController";
 import type { TourPhase } from "@/lib/scene/tourController";
 import type { TourBeatId, TourLabelException, TourLayout } from "@/lib/scene/tourPlan";
+
+/** Earth, as a reveal target; any other target is a NEO's id. */
+export const EARTH_TARGET = "earth";
+
+/** What a label can be revealed for: a NEO's id, or `EARTH_TARGET`. */
+export type RevealTarget = string;
+
+/** What the pointer, the keyboard and a finger are on (each null when on nothing of the Scene). */
+export interface RevealInput {
+  /** Under a mouse or pen (desktop). */
+  readonly hovered?: RevealTarget | null;
+  /** Holding keyboard focus. */
+  readonly focused?: RevealTarget | null;
+  /** The last tap's object (phone); a tap on empty space sets it to null. */
+  readonly tapped?: RevealTarget | null;
+}
 
 export interface TourVisibilityInput {
   readonly phase: TourPhase;
@@ -20,6 +39,31 @@ export interface TourVisibilityInput {
    * sits where the label does, waits for it.
    */
   readonly drawnCompressed?: boolean;
+  /** The phone tier: a tap stands in for hover. */
+  readonly phone?: boolean;
+  /** Free exploration only: what is hovered, focused or tapped. */
+  readonly reveal?: RevealInput;
+  /**
+   * Free exploration only: true where true and compressed differ (the overview stops); false at
+   * the Earth stop and at a NEO view, where the picture stays true whatever the control says.
+   */
+  readonly canCompress?: boolean;
+  /** Free exploration only: the camera is at a NEO view. */
+  readonly inNeoView?: boolean;
+  readonly reducedMotion?: boolean;
+  /** Free exploration only: the light run holds the line (`rulerHoldsLine`). */
+  readonly lightRunActive?: boolean;
+}
+
+/**
+ * Whether the light run holds the line (its strip shown, its arrival labels on the NEOs): while
+ * it runs, or is paused with light time traveled, so its clock always names the rate. The tour's
+ * light beat leaves the ruler paused at 0 s, which is a rest, not a run.
+ */
+export function rulerHoldsLine(ruler: Pick<RulerState, "status" | "traveledLightSeconds">): boolean {
+  return (
+    ruler.status === "running" || (ruler.status === "paused" && ruler.traveledLightSeconds > 0)
+  );
 }
 
 export interface TourVisibility {
@@ -27,40 +71,80 @@ export interface TourVisibility {
   readonly showTourControls: boolean;
   /** Beat 1's "What are NEOs?" block. */
   readonly showIntroBlock: boolean;
-  /** Visible compressed-view label during the tour whenever distances are compressed (or still tweening out). */
+  /** The visible compressed-view label, whenever distances are drawn compressed. */
   readonly showCompressedLabel: boolean;
-  /** "Start the tour again" button (in `ended`). */
+  /** Ticket 01's separate "Start the tour again" button (it now lives in the dim line). */
   readonly showRestartButton: boolean;
-  /** Master's SceneHud (readout, stops, legend, ruler, distance control, NEO picker). */
+  /** The free-exploration HUD host (`SceneHud`). */
   readonly showSceneHud: boolean;
+  /** The one dim line of controls on the bottom edge (free exploration). */
+  readonly showDimLine: boolean;
+  /** The distance control's True and Compressed, in the line. */
+  readonly showDistanceControl: boolean;
+  /** "Earth and NEO views are always in true proportion", in the line where the control is not. */
+  readonly showTrueOnlyNote: boolean;
+  /** The light run's button, in the line. */
+  readonly showLightRun: boolean;
+  /** "View from a NEO…", in the line. */
+  readonly showNeoPicker: boolean;
   /** How NeoViewHud renders its card: hidden, tour mode (beat 4), or full (`ended`). */
   readonly neoViewCardMode: "hidden" | "tour" | "full";
-  /** Whether NEO name pills show in SceneLabels. */
+  /**
+   * Whether every NEO name pill shows (the tour's beat 2). False in free exploration, where
+   * only `revealed`'s pill shows (`labelShows`).
+   */
   readonly showNeoLabels: boolean;
-  /** Whether ruler arrival-time lines under NEO pills show in SceneLabels. */
+  /** Whether ruler arrival-time lines under NEO pills may show in SceneLabels. */
   readonly showArrivalLabels: boolean;
   /** Whether the Moon's label shows in SceneLabels. */
   readonly showMoonLabel: boolean;
-  /** Whether Earth's label shows (`EarthPip`). */
+  /**
+   * Whether Earth's label may show at all (`SceneLoader` hides it with CSS when false). In free
+   * exploration it shows only when `revealed` is Earth (`labelShows`).
+   */
   readonly showEarthLabel: boolean;
   /** Whether ruler ring labels show (`RulerLayer`). */
   readonly showRulerRingLabels: boolean;
+  /** Labels show only for `revealed` (free exploration), not for a beat's subject. */
+  readonly labelsOnlyWhenRevealed: boolean;
+  /**
+   * The object whose label shows now in free exploration: the hovered one, else the focused one
+   * (desktop); the tapped one, else the focused one (phone). Ticket 04 shows that NEO's light
+   * arrival time with its name.
+   */
+  readonly revealed: RevealTarget | null;
+}
+
+function revealedTarget(phone: boolean, reveal: RevealInput | undefined): RevealTarget | null {
+  if (!reveal) return null;
+  const pointer = phone ? reveal.tapped : reveal.hovered;
+  return pointer ?? reveal.focused ?? null;
 }
 
 export function tourVisibility(input: TourVisibilityInput): TourVisibility {
   if (input.phase === "ended") {
+    const inNeoView = input.inNeoView === true;
+    const canCompress = input.canCompress !== false && !inNeoView;
     return {
       showTourControls: false,
       showIntroBlock: false,
-      showCompressedLabel: false,
-      showRestartButton: true,
+      showCompressedLabel: input.drawnCompressed === true,
+      showRestartButton: false,
       showSceneHud: true,
+      showDimLine: true,
+      showDistanceControl: canCompress,
+      showTrueOnlyNote: !canCompress,
+      showLightRun: !inNeoView && input.reducedMotion !== true,
+      showNeoPicker: !inNeoView,
       neoViewCardMode: "full",
-      showNeoLabels: true,
-      showArrivalLabels: true,
+      showNeoLabels: false,
+      // Never at rest: only while the light run the visitor started holds the line.
+      showArrivalLabels: input.lightRunActive === true && !inNeoView,
       showMoonLabel: true,
       showEarthLabel: true,
       showRulerRingLabels: true,
+      labelsOnlyWhenRevealed: true,
+      revealed: revealedTarget(input.phone === true, input.reveal),
     };
   }
 
@@ -75,6 +159,11 @@ export function tourVisibility(input: TourVisibilityInput): TourVisibility {
     showCompressedLabel: compressedActive,
     showRestartButton: false,
     showSceneHud: false,
+    showDimLine: false,
+    showDistanceControl: false,
+    showTrueOnlyNote: false,
+    showLightRun: false,
+    showNeoPicker: false,
     neoViewCardMode: input.beatId === "rock" ? "tour" : "hidden",
     showNeoLabels: input.labelException === "neo-names",
     showArrivalLabels: input.labelException === "arrival-times",
@@ -82,5 +171,144 @@ export function tourVisibility(input: TourVisibilityInput): TourVisibility {
     showEarthLabel:
       input.labelException === "earth-and-moon" || input.beatId === "pullback",
     showRulerRingLabels: input.beatId === "light",
+    labelsOnlyWhenRevealed: false,
+    revealed: null,
+  };
+}
+
+/** Whether `target`'s name label (a NEO's pill, or Earth's) shows under `v`. */
+export function labelShows(v: TourVisibility, target: RevealTarget): boolean {
+  const allowed = target === EARTH_TARGET ? v.showEarthLabel : v.showNeoLabels;
+  if (!v.labelsOnlyWhenRevealed) return allowed;
+  return v.revealed === target;
+}
+
+/**
+ * How far from a NEO marker's center a pointer or a tap still names it, in CSS pixels: half the
+ * 24 px tap target every marker has (`NEO_MIN_PICK_PX` in the Scene's constants).
+ */
+export const REVEAL_HIT_RADIUS_PX = 12;
+
+/**
+ * How long a hovered object stays revealed after the pointer leaves it, in milliseconds: long
+ * enough to cross from a marker to its pill (ticket 14's layout puts the pill beside it) and
+ * press it; short enough that a pill does not trail the pointer around the Scene.
+ */
+export const HOVER_LINGER_MS = 400;
+
+export interface HoverLinger {
+  readonly target: RevealTarget | null;
+  /** When the pointer was last on `target`. */
+  readonly at: number;
+}
+
+/** The hovered object this frame, kept for `HOVER_LINGER_MS` after the pointer leaves it. */
+export function lingerHover(
+  previous: HoverLinger | null,
+  hovered: RevealTarget | null,
+  now: number,
+): HoverLinger {
+  if (hovered !== null) return { target: hovered, at: now };
+  if (previous && previous.target !== null && now - previous.at <= HOVER_LINGER_MS) {
+    return previous;
+  }
+  return { target: null, at: now };
+}
+
+export interface ScreenPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+/**
+ * What a pointer or a tap at `point` is on: the nearest NEO marker within the hit radius, else
+ * Earth when inside its drawn disc (`r`, CSS pixels), else nothing. A marker comes before Earth:
+ * it is drawn in front of it.
+ */
+export function revealTargetAt(
+  point: ScreenPoint,
+  markers: readonly (ScreenPoint & { readonly id: string })[],
+  earthDisc: (ScreenPoint & { readonly r: number }) | null,
+  hitRadiusPx: number = REVEAL_HIT_RADIUS_PX,
+): RevealTarget | null {
+  let best: string | null = null;
+  let bestDistance = hitRadiusPx;
+  for (const marker of markers) {
+    const d = Math.hypot(marker.x - point.x, marker.y - point.y);
+    if (d <= bestDistance) {
+      best = marker.id;
+      bestDistance = d;
+    }
+  }
+  if (best !== null) return best;
+  // Earth drawn under a pixel (its ring) is still as easy to point at as a NEO.
+  const earthRadius = earthDisc ? Math.max(earthDisc.r, hitRadiusPx) : 0;
+  if (earthDisc && Math.hypot(earthDisc.x - point.x, earthDisc.y - point.y) <= earthRadius) {
+    return EARTH_TARGET;
+  }
+  return null;
+}
+
+/**
+ * Every part of the HUD `master` showed in free exploration before guided-tour 03, named so a
+ * test can hold each one to a place.
+ */
+export const MASTER_HUD_PARTS = [
+  "distanceFromEarth",
+  "lightLine",
+  "stretchLine",
+  "stopCaption",
+  "closestToday",
+  "slider",
+  "stops",
+  "legendLayoutLine",
+  "legendTrailsLine",
+  "legendMoonOrbit",
+  "legendPotentiallyHazardous",
+  "lightRun",
+  "distanceControl",
+  "neoPicker",
+  "neoViewCard",
+  "restartTour",
+  "neosList",
+] as const;
+
+export type MasterHudPart = (typeof MASTER_HUD_PARTS)[number];
+
+/**
+ * Where a part is now, one tap at most from the Scene at rest:
+ * - `line`: on the dim line itself.
+ * - `line-fold`: behind one button on the line (Distance from Earth, Key, Light speed, or on a
+ *   phone More), shown above the line.
+ * - `card`: the NEO view's card, at a NEO view (ticket 18's, unchanged).
+ * - `panel`: a NEO's panel, summoned by a click, tap or Enter on its marker.
+ * - `list`: Today's NEOs list, from its button in the title card's row.
+ */
+export type HudPlace = "line" | "line-fold" | "card" | "panel" | "list";
+
+export function freeExplorationPlaces(phone: boolean): Record<MasterHudPart, HudPlace> {
+  const lineOrFold: HudPlace = phone ? "line-fold" : "line";
+  return {
+    // Under "Distance from Earth": the readout, whole.
+    distanceFromEarth: "line-fold",
+    lightLine: "line-fold",
+    stretchLine: "line-fold",
+    stopCaption: "line-fold",
+    closestToday: "line-fold",
+    slider: "line-fold",
+    // The stops stay on the line at both sizes.
+    stops: "line",
+    // Under "Key": the legend, whole.
+    legendLayoutLine: "line-fold",
+    legendTrailsLine: "line-fold",
+    legendMoonOrbit: "line-fold",
+    legendPotentiallyHazardous: "line-fold",
+    // Under "Light speed": the ruler's Run, rates and clock.
+    lightRun: "line-fold",
+    distanceControl: lineOrFold,
+    neoPicker: lineOrFold,
+    neoViewCard: "card",
+    restartTour: lineOrFold,
+    neosList: "list",
   };
 }

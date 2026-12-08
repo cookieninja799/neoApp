@@ -7,6 +7,8 @@ import { EARTH_UNDER_PIXEL_LABEL } from "@/lib/scene/copy";
 import { EARTH_LABEL } from "@/lib/scene/copy.labels";
 import { showEarthLabel } from "@/lib/scene/labelLayout";
 import { sceneStore } from "@/lib/scene/sceneState";
+import { tourController } from "@/lib/scene/tourController";
+import { EARTH_TARGET } from "@/lib/scene/tourVisibility";
 import { EARTH_PIP_BELOW_PX, EARTH_PIP_PX, SCENE_COLORS } from "./constants";
 import { getRingTexture } from "./markerTextures";
 import { sceneLabelShared } from "./SceneLabels";
@@ -20,7 +22,9 @@ const LABEL_GAP_PX = 6;
  * label reads "Earth" once Earth no longer fills the view (`showEarthLabel`)
  * and the under-a-pixel line from `copy.ts` while the ring shows. None in a
  * NEO view (ticket 07), whose own markers name Earth there. Earth's size is
- * never changed; the ring is a drawn pointer to it.
+ * never changed; the ring is a drawn pointer to it. In free exploration the
+ * label shows only while Earth is hovered, tapped, or focused through the
+ * line's Earth stop (guided-tour 03).
  *
  * The label is a plain DOM element laid over the canvas (real text, not canvas
  * text), moved each frame to just below Earth on screen. Its box is shared
@@ -51,6 +55,7 @@ export function EarthPip() {
       label.remove();
       labelRef.current = null;
       sceneLabelShared.earthLabelRect = null;
+      sceneLabelShared.earthDisc = null;
     };
   }, [gl]);
 
@@ -77,7 +82,20 @@ export function EarthPip() {
     const inNeoView = sceneStore.getState().neoViewTarget !== null;
     projected.copy(earthWorld).project(camera);
     const onScreen = projected.z >= -1 && projected.z <= 1;
-    const show = !inNeoView && onScreen && (underPixel || showEarthLabel(distance));
+    const x = ((projected.x + 1) / 2) * state.size.width;
+    const y = ((1 - projected.y) / 2) * heightPx;
+    // Earth's drawn disc (or its ring when under a pixel), for a pointer or a tap on Earth.
+    sceneLabelShared.earthDisc =
+      !inNeoView && onScreen ? { x, y, r: Math.max(earthPx / 2, EARTH_PIP_PX / 2) } : null;
+    // In free exploration Earth's label shows only while Earth is hovered, focused (through the
+    // line's Earth stop) or tapped (guided-tour 03), at any distance: asked for, it answers even
+    // where Earth fills the view. During the tour the distance rule holds and the page's CSS
+    // gates it.
+    const freeExploration = tourController.getState().phase === "ended";
+    const wanted = freeExploration
+      ? sceneLabelShared.revealed === EARTH_TARGET
+      : underPixel || showEarthLabel(distance);
+    const show = wanted && !inNeoView && onScreen;
     if (!show) {
       label.classList.add("hidden");
       sceneLabelShared.earthLabelRect = null;
@@ -91,8 +109,6 @@ export function EarthPip() {
       label.textContent = text;
       sizeRef.current = { width: label.offsetWidth, height: label.offsetHeight };
     }
-    const x = ((projected.x + 1) / 2) * state.size.width;
-    const y = ((1 - projected.y) / 2) * heightPx;
     const below = Math.max(earthPx / 2, EARTH_PIP_PX / 2) + LABEL_GAP_PX;
     const { width, height } = sizeRef.current;
     const x0 = x - width / 2;
