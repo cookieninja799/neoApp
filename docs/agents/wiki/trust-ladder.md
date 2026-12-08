@@ -42,6 +42,7 @@ Updated by whoever lands a ticket built or reviewed by a row below `trusted` (Co
 | `spec-review` / `agy` / `gemini-4-hydrogen-medium` / `medium` | `supervised` | 17 | 2026-12-06 |
 | `spec-review` / `grok` / `grok-4.7` / `low` | `supervised` | 0 | 2026-12-06 |
 | `researcher` / `claude` / `haiku` / `default` | `trusted` | 0 | 2026-12-06 |
+| `researcher` / `agy` / `gemini-4-neon-medium` / `medium` | `trial` | 0 | 2026-12-07 |
 | `researcher` / `grok` / `grok-4.7` / `medium` | `supervised` | 0 | 2026-12-06 |
 
 ## Escapes
