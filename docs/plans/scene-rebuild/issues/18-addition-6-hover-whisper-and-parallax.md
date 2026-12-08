@@ -31,3 +31,4 @@ Spec sections: Slice 4 ("Pointer hover whisper and subtle parallax"), Slice 5 ("
 ## Comments
 
 - 2026-12-06 (connected-system overtakes): hover targets are screen-space markers; the path arc it brightens is a straight true-speed path or a short drawn line (connected-system 09's trail); parallax moves the camera-attached sky.
+- 2026-12-07 (guided-tour overtakes): the hover pill is taken into guided-tour 03, with the phone rule replaced by a tap (the chief of staff's call, 2026-12-07 21:06). Parallax stands.

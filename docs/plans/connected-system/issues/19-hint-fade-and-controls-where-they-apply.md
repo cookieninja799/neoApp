@@ -24,7 +24,7 @@ The user's pick, 2026-12-06 21:37 EST: the chief of staff recommended "take the 
 
 **Size:** S.
 
-**Status:** ready-for-agent
+**Status:** wontfix (2026-12-07, folded into guided-tour 03)
 
 Builder: the Assignment's `claude` `sonnet` builder row (a small ticket; the user's standing rule sends only larger tickets to Opus).
 
@@ -39,3 +39,4 @@ Files you own: `SceneHud.tsx` (what shows where, not the layout ticket 16 set), 
 
 - 2026-12-06 (21:37 EST): cut by a subagent of the chief of staff from the user's pick of the tora-apps clutter research, after reading tickets 06, 16 and 18 and `grep` of `src/components/Scene` and `src/lib/scene` for hint text (only screen-reader-only hints found: `KEYS_HINT`, `NEO_VIEW_KEYS_HINT` and the controls' own `sr-only` hint ids). Not checked: whether ticket 16's landing leaves any visible orientation hint, which is why the first bullet has a no-op case.
 - Not adopted (the user's pick, 2026-12-06): hiding the whole HUD while a panel is open; hiding a label's distance until hover; scan lines, vignette and glow. Do not re-propose them.
+- 2026-12-07 (guided-tour overtakes, decided by the chief of staff on the user's words, `docs/agents/wiki/guided-tour-2026-12-07.md`): Status `wontfix`. Folded into guided-tour 03: controls only where they apply live in the dim line; the hint fade has nothing to fade.

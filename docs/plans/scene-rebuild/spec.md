@@ -34,7 +34,7 @@ Compressed distances are now a named mode; see `docs/plans/connected-system/spec
 | 16 | [Addition 4: Interactive size comparison stage](issues/16-addition-4-size-comparison-stage.md) | 11, 12 | ready-for-agent |
 | 17 | [Addition 5: Daily sky signature and factual caption](issues/17-addition-5-daily-sky-signature.md) | 10, 12 | ready-for-agent |
 | 18 | [Addition 6: Pointer hover whisper and starfield parallax](issues/18-addition-6-hover-whisper-and-parallax.md) | 10, 11, 12, connected-system 04 | ready-for-agent |
-| 19 | [Addition 7: Guided Highlight Tour](issues/19-addition-7-tour-today.md) | 11, 12, connected-system 05, connected-system 07 | ready-for-agent |
+| 19 | [Addition 7: Guided Highlight Tour](issues/19-addition-7-tour-today.md) | 11, 12, connected-system 05, connected-system 07 | wontfix |
 | 20 | [Addition 8: True-scale reality check](issues/20-addition-8-true-scale-toggle.md) | 10, 12 | wontfix |
 | 21 | [Clean-up, metadata and README](issues/21-clean-up-metadata-readme.md) | 12 | ready-for-agent |
 | 22 | [Earth's size in the default view](issues/22-earth-size-in-the-default-view.md) | 10 | wontfix |
