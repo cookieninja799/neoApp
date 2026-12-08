@@ -36,6 +36,20 @@ export const MIN_MOVE_SEC = 0.4;
 /** Closer than this in track position counts as already there. */
 export const AT_POSITION_EPSILON = 0.005;
 
+/**
+ * The tour's pull-back ease (guided-tour 02): prototype A's, quadratic in and out over its
+ * 12 seconds (`VariantA.tsx`, the intro clock). The track's own cubic ease holds almost still on
+ * Earth for the first three of the 12 seconds and then rushes the middle; this one leaves Earth
+ * at once and passes the Moon's orbit at a pace a visitor can read. The tour's pull-back only.
+ */
+export function easeTourPullback(t: number): number {
+  const s = Number.isFinite(t) ? Math.min(Math.max(t, 0), 1) : 0;
+  return s < 0.5 ? 2 * s * s : 1 - Math.pow(-2 * s + 2, 2) / 2;
+}
+
+/** Which ease a move uses: the track's own, or the tour pull-back's. */
+type MoveEase = "track" | "tourPullback";
+
 export function wheelDeltaU(
   delta: number,
   deltaMode: number,
@@ -85,6 +99,7 @@ interface Motion {
   readonly durationMs: number;
   readonly pullback: boolean;
   readonly tourOwned: boolean;
+  readonly ease: MoveEase;
 }
 
 export interface PullbackOptions {
@@ -137,6 +152,7 @@ export function createTrackController(
     toStopId: string | null;
     remainingMs: number;
     pullback: boolean;
+    ease: MoveEase;
     queued: typeof queuedAfterMotion;
   } | null = null;
   let queuedAfterMotion: {
@@ -145,6 +161,7 @@ export function createTrackController(
     durationSec?: number;
     pullback: boolean;
     tourOwned: boolean;
+    ease: MoveEase;
   } | null = null;
 
   const track = (): CameraTrack | null => store.getState().track;
@@ -168,7 +185,11 @@ export function createTrackController(
     to: number,
     toStopId: string | null,
     pullback: boolean,
-    options?: { readonly durationSec?: number; readonly tourOwned?: boolean },
+    options?: {
+      readonly durationSec?: number;
+      readonly tourOwned?: boolean;
+      readonly ease?: MoveEase;
+    },
   ): void {
     heldTourMove = null;
     queuedAfterMotion = null;
@@ -191,6 +212,7 @@ export function createTrackController(
       durationMs: durationSec * 1000,
       pullback,
       tourOwned: options?.tourOwned ?? false,
+      ease: options?.ease ?? "track",
     };
     store.setPullbackActive(pullback);
   }
@@ -284,6 +306,8 @@ export function createTrackController(
         options?.stopId !== undefined
           ? (t.trackStops.find((s) => s.id === options.stopId) ?? getTodayStop(t))
           : getTodayStop(t);
+      // The tour's pull-back eases as prototype A's; every other pull-back keeps the track's.
+      const ease: MoveEase = options?.tourOwned ? "tourPullback" : "track";
       const earth = earthStop();
       if (
         options?.fromEarth &&
@@ -301,12 +325,14 @@ export function createTrackController(
           durationSec: options.durationSec,
           pullback: true,
           tourOwned: options.tourOwned ?? false,
+          ease,
         };
         return;
       }
       startMove(target.trackPosition, target.id, true, {
         durationSec: options?.durationSec,
         tourOwned: options?.tourOwned,
+        ease,
       });
     },
 
@@ -332,6 +358,7 @@ export function createTrackController(
         toStopId: motion.toStopId,
         remainingMs,
         pullback: motion.pullback,
+        ease: motion.ease,
         queued: queuedAfterMotion,
       };
       motion = null;
@@ -350,6 +377,7 @@ export function createTrackController(
           startMove(next.to, next.toStopId, next.pullback, {
             durationSec: next.durationSec,
             tourOwned: next.tourOwned,
+            ease: next.ease,
           });
         }
         return;
@@ -357,6 +385,7 @@ export function createTrackController(
       startMove(resume.to, resume.toStopId, resume.pullback, {
         durationSec: resume.remainingMs / 1000,
         tourOwned: true,
+        ease: resume.ease,
       });
       queuedAfterMotion = resume.queued;
     },
@@ -380,11 +409,16 @@ export function createTrackController(
           startMove(next.to, next.toStopId, next.pullback, {
             durationSec: next.durationSec,
             tourOwned: next.tourOwned,
+            ease: next.ease,
           });
         }
         return;
       }
-      store.setTrackPosition(interpolateTrackPosition(motion.from, to, t));
+      store.setTrackPosition(
+        motion.ease === "tourPullback"
+          ? motion.from + (to - motion.from) * easeTourPullback(t)
+          : interpolateTrackPosition(motion.from, to, t),
+      );
     },
 
     interrupt,

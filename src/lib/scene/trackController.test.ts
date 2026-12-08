@@ -11,6 +11,7 @@ import { toTrackInput } from "@/lib/scene/trackAdapter";
 import { createSceneStore, type SceneStore } from "@/lib/scene/sceneState";
 import {
   createTrackController,
+  easeTourPullback,
   pinchDeltaU,
   wheelDeltaU,
   type TrackController,
@@ -186,6 +187,46 @@ describe("the opening (guided-tour 01)", () => {
     controller.resumeTourMove();
     advance(15_000);
     expect(store.getState().trackPosition).toBe(held);
+  });
+
+  it("the tour's pull-back eases as prototype A's: quadratic in and out over 12 s (guided-tour 02)", () => {
+    controller.open({ reducedMotion: false });
+    controller.pullback({ durationSec: 12, tourOwned: true, fromEarth: true });
+    const span = todayU() - earthU();
+    const at = (sec: number) => {
+      const s = sec / 12;
+      const eased = s < 0.5 ? 2 * s * s : 1 - Math.pow(-2 * s + 2, 2) / 2;
+      return earthU() + span * eased;
+    };
+    for (const sec of [1, 3, 6, 9, 11]) {
+      advance(sec * 1000 - (clock - 1000));
+      expect(store.getState().trackPosition).toBeCloseTo(at(sec), 6);
+    }
+    advance(1000);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+    expect(easeTourPullback(0.25)).toBeCloseTo(0.125, 9);
+    expect(easeTourPullback(0.5)).toBeCloseTo(0.5, 9);
+    expect(easeTourPullback(0.75)).toBeCloseTo(0.875, 9);
+  });
+
+  it("the replayed tour pull-back keeps the quadratic ease after its 0.8 s leg back to Earth", () => {
+    controller.open({ reducedMotion: false });
+    controller.setPosition(todayU());
+    controller.pullback({ durationSec: 12, tourOwned: true, fromEarth: true });
+    advance(800); // the leg ends; the 12 s pull-back starts on this tick's clock
+    const start = clock;
+    clock = start + 3000;
+    controller.tick();
+    const eased = earthU() + (todayU() - earthU()) * 0.125;
+    expect(store.getState().trackPosition).toBeCloseTo(eased, 6);
+  });
+
+  it("a pull-back that is not the tour's keeps the track's own ease", () => {
+    controller.open({ reducedMotion: false });
+    controller.pullback({ durationSec: 12 });
+    advance(3000);
+    const cubic = earthU() + (todayU() - earthU()) * 4 * 0.25 ** 3;
+    expect(store.getState().trackPosition).toBeCloseTo(cubic, 6);
   });
 
   it("cancelTourMove leaves the visitor's own move alone", () => {
