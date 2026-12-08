@@ -54,8 +54,10 @@
       "Bash(head * ~/*)",
       "Bash(tail ~/*)",
       "Bash(tail * ~/*)",
-      "Bash(./wf land -*)",
-      "Bash(./wf land * -*)",
+      "Bash(./wf land --continue*)",
+      "Bash(./wf land --force-window*)",
+      "Bash(./wf land * --continue*)",
+      "Bash(./wf land * --force-window*)",
       "Bash(./wf land *$*)",
       "Bash(./wf land *`*)"
     ],
