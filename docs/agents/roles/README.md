@@ -36,7 +36,7 @@ Written once. A card points here and does not restate these.
 
 - **The user merges a pull request.** An agent lands a branch with `./wf land <branch>`, from the checkout where `master` is checked out.
 - **A one-way door waits for the user's yes.** The list for this repo is [merge-danger.md](../merge-danger.md), "One-way doors here".
-- **An approval card waits for the user who owns that agent.** Tell the user which pane is waiting.
+- **An approval card waits for the user who owns that agent.** Tell the user which pane is waiting. Exception, the user, 2026-12-07, about 19:50 EST, on a card for `./wf land --help` that had waited 20 minutes: "No you should be able to approve that. If I can't do that with auto mode, then I will just run it with `dangerously accept permissions`. I really don't care." So a chief of staff answers Yes itself, after reading the command on the card, when the card is in a pane of this repo's workspace and the command is one of this repo's `./wf` commands doing what the user already said yes to (a landing they approved) or only reading (`--help`, `--dry-run`). The scope is the chief of staff's reading, not the user's words; any other card still goes to the user.
 - **Every commit names the user as author** (the `author` in `.agents/workflow/config.json`). The pre-commit hook, `./wf push` and `./wf land` refuse any other author on a commit ahead of origin.
 - **An upstream skill stays as shipped.** This repo's own rules live in `docs/agents/`, not in edits to a skill installed from someone else's repo.
 - **sudo, system services, and the user's global files and dotfiles are the user's.** Name the command for the user.
