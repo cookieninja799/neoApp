@@ -57,6 +57,8 @@ Interventions: staffing 1 · guidance 0 · product 0 · reserved 0 · counted ye
 
 Finish line at the start of this session: clean streak 0 of 5; regression count 10 sessions. This session makes it 11. Class: work left idle until the user asked.
 
+**Third update, after the retro reported:** the retro is on `master`: [wiki/retro-2026-12-07-sixteenth-cos-session.md](../wiki/retro-2026-12-07-sixteenth-cos-session.md); no need to run it again. The chief of staff has not read the page. Its transcript is `5f62815e-1837-4e49-8672-b876e644f97b.jsonl`, and it read up to 20:56:55, so it does not count the user's guided-tour message (product 1) or "no calls missed". Its top candidates, as its writer reported them: a hold names its reason and its release and is checked at session start; a trial-row finding reaches the user only after its check; a done-line wait (a `./wf wait`, or the loop on the card). It found the audit brief's "20:40 EST" written 3 min 21 s ahead of the clock. Not established by it: whether the check's weak rows (2 and 3, single software frames) undercut the three moments this handoff says still stand; treat the moments as the user's and the reviewer's impression, not as measured.
+
 **Second update, 20:58 EST, the user's answers (they overtake to-do 2 and 4 and "For you to look over" 2):**
 
 - "yes to all three reversals": 06 (still camera, arrival times always on), 07 (Earth in frame at the rock), 15 (12-second pull-back with a replay). And "no calls missed", so the Interventions line stands: staffing 1, plus product 1 for the message below.
