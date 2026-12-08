@@ -1,0 +1,20 @@
+{
+  "url": "http://localhost:3041/?fixture=close",
+  "outDir": "/tmp/proto-audit/master-close-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "shot", "name": "00-load" },
+    { "do": "text", "name": "00-load" },
+    { "do": "wait", "ms": 5000 },
+    { "do": "shot", "name": "01-t5" },
+    { "do": "text", "name": "01-t5" },
+    { "do": "wait", "ms": 10000 },
+    { "do": "shot", "name": "02-t15" },
+    { "do": "text", "name": "02-t15" },
+    { "do": "clickText", "text": "Closest today" },
+    { "do": "wait", "ms": 2000 },
+    { "do": "shot", "name": "03-neo-view" },
+    { "do": "text", "name": "03-neo-view" }
+  ]
+}

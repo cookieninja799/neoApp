@@ -1,0 +1,23 @@
+{
+  "url": "http://localhost:3040/?variant=b",
+  "outDir": "/tmp/proto-audit/proto-b-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "shot", "name": "00-load" },
+    { "do": "text", "name": "00-load" },
+    { "do": "wait", "ms": 5000 },
+    { "do": "shot", "name": "01-t5" },
+    { "do": "text", "name": "01-t5" },
+    { "do": "wait", "ms": 10000 },
+    { "do": "shot", "name": "02-t15" },
+    { "do": "text", "name": "02-t15" },
+    { "do": "clickText", "text": "20× preview" },
+    { "do": "wait", "ms": 4000 },
+    { "do": "shot", "name": "03-20x" },
+    { "do": "text", "name": "03-20x" },
+    { "do": "drag", "x1": 640, "y1": 400, "x2": 900, "y2": 320, "n": 20 },
+    { "do": "wait", "ms": 1000 },
+    { "do": "shot", "name": "04-drag" }
+  ]
+}

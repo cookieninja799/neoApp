@@ -1,0 +1,16 @@
+0.3s loaded http://localhost:3041/
+13.5s shot 00-before-light
+13.5s text 00-before-light: Earth (smaller than a pixel from here) (2016 NV) 14.2 lunar distances CLOSEST (2018 XU3) 27.1 lunar distances (2019 WQ4) 114 lunar distances (2016 DB) 123 lunar distances (2015 NZ22) 142 lunar distances (2015 VC105) 170 lunar distances 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distance from Earth to your view 197 million km , 511 lun
+14.0s clickText Run at light speed
+18.1s shot 01-light-3s
+18.1s text 01-light-3s: Earth (2018 XU3) 27.1 lunar distances Moon · 1 lunar distance Moon · 1 lunar distance 1 lunar distance · 1.28 s of light travel 10 lunar distances · 13 s of light travel 100 lunar distances · 2 min 8 s of light travel light takes 35 s to reach itNASA 3836881, worked from NASA's Miss distance Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distance from Earth to your view 353,228 km , 0.
+25.4s shot 02-light-9s
+25.4s text 02-light-9s: Earth Moon · 1 lunar distance Moon · 1 lunar distance 1 lunar distance · 1.28 s of light travel 10 lunar distances · 13 s of light travel 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distance from Earth to your view 989,627 km , 2.57 lunar distances Light from Earth takes 3.3 s to reach your view Between Earth and the Moon's orbit The M
+37.5s shot 03-light-20s
+37.5s text 03-light-20s: Earth Moon · 1 lunar distance Moon · 1 lunar distance 1 lunar distance · 1.28 s of light travel 10 lunar distances · 13 s of light travel 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distance from Earth to your view 2.1 million km , 5.54 lunar distances Light from Earth takes 7.11 s to reach your view Between the Moon's orbit and the cl
+37.6s key Escape
+39.8s shot 04-esc-stop
+39.8s text 04-esc-stop: 1 lunar distance · 1.28 s of light travel 10 lunar distances · 13 s of light travel 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distance from Earth to your view 27,902 km , 0.07 lunar distances Light from Earth takes 0.09 s to reach your view Between Earth and the Moon's orbit Earth, 12,742 km acrossNASA Scroll or pinch to travel. Spac
+
+ERRORS:
+

@@ -1,0 +1,48 @@
+Earth
+(2016 NV)
+14.2 LD
+CLOSEST
+(2018 XU3)
+27.1 LD
+(2019 WQ4)
+114.4 LD
+(2016 DB)
+122.7 LD
+(2015 NZ22)
+141.6 LD
+(2015 VC105)
+170.2 LD
+DISTANCE FROM EARTH
+TRUE SCALE
+291.1M km
+757.26 LD
+·
+Light: 16m 11s
+
+Today's full NEO neighborhood
+
+Replay pull-back
+Closest today: (2016 NV)(14.2 LD · 18.3 s light)
+Today's NEOs
+
+2026-12-08 UTC
+6 NEOsNASA
+
+Today's NEOs list
+Selected NEO: (2016 NV)Potentially hazardous
+Clear
+
+NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term and is not a danger on the day shown. NASA defines it as an Earth MOID (minimum orbit intersection distance) of 0.05 au (astronomical units, where 1 au is Earth's average distance from the Sun) or less and an absolute magnitude (a measure of intrinsic brightness used to estimate size) of 22.0 or less. NASA CNEOS: NEO Groups
+
+True scale: Earth-to-Moon orbit ratio (60.3 Earth radii), Miss distances in lunar distances, and light travel timeNASA
+
+Approach directions, locator pips, and close-up asteroid shapes are inventedDRAWN
+
+Moon's orbit at true 1 LD (60.3 Earth radii)
+NASA
+Potentially hazardous
+NASA
+←
+PROTOA (Pull back)
+→
+Snapshot day

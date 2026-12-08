@@ -1,0 +1,13 @@
+0.5s loaded http://localhost:3040/?variant=a
+2.2s shot 00-load
+2.3s text 00-load: DISTANCE FROM EARTH TRUE SCALE 17,558 km 0.046 LD · Light: 0.06 s Low-to-medium Earth view Skip to overview (Space) Closest today: (2016 NV)(14.2 LD · 18.3 s light) Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list True scale: Earth-to-Moon orbit ratio (60.3 Earth radii), Miss distances in lunar distances, and light travel timeNASA Approach directions, locator pips, and close-up asteroid sh
+7.5s shot 01-t5
+7.5s text 01-t5: Moon · 1 LD Earth DISTANCE FROM EARTH TRUE SCALE 787,656 km 2.05 LD · Light: 2.63 s Moon's orbit (1 LD · 60.3 Earth radii) Skip to overview (Space) Closest today: (2016 NV)(14.2 LD · 18.3 s light) Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list True scale: Earth-to-Moon orbit ratio (60.3 Earth radii), Miss distances in lunar distances, and light travel timeNASA Approach directions, locato
+17.6s shot 02-t15
+17.6s text 02-t15: Earth (2016 NV) 14.2 LD CLOSEST (2018 XU3) 27.1 LD (2019 WQ4) 114.4 LD (2016 DB) 122.7 LD (2015 NZ22) 141.6 LD (2015 VC105) 170.2 LD DISTANCE FROM EARTH TRUE SCALE 291.1M km 757.26 LD · Light: 16m 11s Today's full NEO neighborhood Replay pull-back Closest today: (2016 NV)(14.2 LD · 18.3 s light) Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list True scale: Earth-to-Moon orbit ratio (60.3 Ea
+17.8s clickText (2016 NV)
+19.4s shot 03-neo-selected
+19.4s text 03-neo-selected: Earth (2016 NV) 14.2 LD CLOSEST (2018 XU3) 27.1 LD (2019 WQ4) 114.4 LD (2016 DB) 122.7 LD (2015 NZ22) 141.6 LD (2015 VC105) 170.2 LD DISTANCE FROM EARTH TRUE SCALE 291.1M km 757.26 LD · Light: 16m 11s Today's full NEO neighborhood Replay pull-back Closest today: (2016 NV)(14.2 LD · 18.3 s light) Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list Selected NEO: (2016 NV)Potentially hazardous C
+
+ERRORS:
+

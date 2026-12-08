@@ -1,0 +1,25 @@
+{
+  "url": "http://localhost:3041/",
+  "outDir": "/tmp/proto-audit/master-light-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "wait", "ms": 12000 },
+    { "do": "shot", "name": "00-before-light" },
+    { "do": "text", "name": "00-before-light" },
+    { "do": "clickText", "text": "Run at light speed" },
+    { "do": "wait", "ms": 3000 },
+    { "do": "shot", "name": "01-light-3s" },
+    { "do": "text", "name": "01-light-3s" },
+    { "do": "wait", "ms": 6000 },
+    { "do": "shot", "name": "02-light-9s" },
+    { "do": "text", "name": "02-light-9s" },
+    { "do": "wait", "ms": 11000 },
+    { "do": "shot", "name": "03-light-20s" },
+    { "do": "text", "name": "03-light-20s" },
+    { "do": "key", "key": "Escape" },
+    { "do": "wait", "ms": 1000 },
+    { "do": "shot", "name": "04-esc-stop" },
+    { "do": "text", "name": "04-esc-stop" }
+  ]
+}

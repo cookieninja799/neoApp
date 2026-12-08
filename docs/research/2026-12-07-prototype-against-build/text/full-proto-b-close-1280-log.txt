@@ -1,0 +1,10 @@
+0.4s loaded http://localhost:3040/?variant=b&day=close
+2.0s shot 00-load
+2.4s text 00-load: 1 LD · Moon · 1.28 s 10 LD · 12.8 s light 100 LD · 2m 08s light (2026 DEMO-A) DEMO CLOSEST Light ETA 0.35 s · 0.4 LD (2026 DEMO-B) DEMO Light ETA 3.79 s · 3.1 LD (2026 DEMO-C) DEMO Light ETA 15.7 s · 12.4 LD (2026 DEMO-D) DEMO Light ETA 57.3 s · 44.8 LD (2026 DEMO-E) DEMO Light ETA 2m 24s · 112.5 LD LIGHT PULSE FROM EARTH 1× REAL TIME 0.18 s 0.1 LD · 55,102 km Crossing toward the Moon's orbit (1.2
+7.8s shot 01-t5
+7.8s text 01-t5: 1 LD · Moon · 1.28 s 10 LD · 12.8 s light 100 LD · 2m 08s light (2026 DEMO-A) DEMO CLOSEST 0.54 s light · 0.4 LD (2026 DEMO-B) DEMO 3.97 s light · 3.1 LD (2026 DEMO-C) DEMO Light ETA 10.3 s · 12.4 LD (2026 DEMO-D) DEMO Light ETA 51.9 s · 44.8 LD (2026 DEMO-E) DEMO Light ETA 2m 19s · 112.5 LD LIGHT PULSE FROM EARTH 1× REAL TIME 5.58 s 4.4 LD · 1.67M km Next arrival: (2026 DEMO-C) in 10.3 s Restart 
+18.1s shot 02-t15
+18.1s text 02-t15: 1 LD · Moon · 1.28 s 10 LD · 12.8 s light 100 LD · 2m 08s light (2026 DEMO-A) DEMO CLOSEST 0.54 s light · 0.4 LD (2026 DEMO-B) DEMO 3.97 s light · 3.1 LD (2026 DEMO-C) DEMO Light ETA 0.01 s · 12.4 LD (2026 DEMO-D) DEMO Light ETA 41.6 s · 44.8 LD (2026 DEMO-E) DEMO Light ETA 2m 08s · 112.5 LD LIGHT PULSE FROM EARTH 1× REAL TIME 15.9 s 12.4 LD · 4.76M km Next arrival: (2026 DEMO-C) in 0.01 s Restart
+
+ERRORS:
+

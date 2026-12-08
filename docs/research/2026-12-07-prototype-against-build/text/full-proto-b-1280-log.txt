@@ -1,0 +1,15 @@
+0.3s loaded http://localhost:3040/?variant=b
+1.5s shot 00-load
+1.5s text 00-load: Loading Variant B (Light ruler) Preparing real-time light-travel rings... Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list True values: speed of light (299,792 km/s), light travel times, Miss distances on labeled rings, and 900 km/h passenger-jet timesNASA Logarithmic ring spacing (labeled), body sizes, and approach directions are drawnDRAWN 1 LD ring (1.28 s light time) NASA Potentially
+6.7s shot 01-t5
+6.7s text 01-t5: 1 LD · Moon · 1.28 s 10 LD · 12.8 s light 100 LD · 2m 08s light (2016 NV) CLOSEST Light ETA 13.5 s · 14.2 LD (2018 XU3) Light ETA 30.0 s · 27.1 LD (2019 WQ4) Light ETA 2m 22s · 114.4 LD (2016 DB) Light ETA 2m 33s · 122.7 LD (2015 NZ22) Light ETA 2m 57s · 141.6 LD (2015 VC105) Light ETA 3m 34s · 170.2 LD LIGHT PULSE FROM EARTH 1× REAL TIME 4.74 s 3.7 LD · 1.42M km Next arrival: (2016 NV) in 13.5 s 
+16.9s shot 02-t15
+16.9s text 02-t15: 1 LD · Moon · 1.28 s 10 LD · 12.8 s light 100 LD · 2m 08s light (2016 NV) CLOSEST Light ETA 3.34 s · 14.2 LD (2018 XU3) Light ETA 19.8 s · 27.1 LD (2019 WQ4) Light ETA 2m 12s · 114.4 LD (2016 DB) Light ETA 2m 22s · 122.7 LD (2015 NZ22) Light ETA 2m 47s · 141.6 LD (2015 VC105) Light ETA 3m 23s · 170.2 LD LIGHT PULSE FROM EARTH 1× REAL TIME 14.9 s 11.6 LD · 4.48M km Next arrival: (2016 NV) in 3.34 s
+17.0s clickText 20× preview
+21.2s shot 03-20x
+21.2s text 03-20x: 1 LD · Moon · 1.28 s 10 LD · 12.8 s light 100 LD · 2m 08s light (2016 NV) CLOSEST 18.3 s light · 14.2 LD (2018 XU3) 34.7 s light · 27.1 LD (2019 WQ4) Light ETA 48.7 s · 114.4 LD (2016 DB) Light ETA 59.3 s · 122.7 LD (2015 NZ22) Light ETA 1m 24s · 141.6 LD (2015 VC105) Light ETA 2m 00s · 170.2 LD LIGHT PULSE FROM EARTH 20× PREVIEW 1m 38s 76.5 LD · 29.4M km Next arrival: (2019 WQ4) in 48.7 s Restart
+22.4s drag 640,400 -> 900,320
+23.5s shot 04-drag
+
+ERRORS:
+

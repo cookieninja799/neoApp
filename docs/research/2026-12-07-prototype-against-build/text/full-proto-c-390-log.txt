@@ -1,0 +1,10 @@
+0.4s loaded http://localhost:3040/?variant=c
+1.7s shot 00-load
+1.7s text 00-load: Loading Variant C (From the rock) Positioning viewpoint beside today's closest NEO... Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list True values: Miss distance, Earth's apparent angular size, Earth–Moon angular separation, NEO diameter and speedNASA Asteroid shape, surface texture, camera proximity, and sunlight angle are drawnDRAWN Earth & Moon shown at true angular separation NASA Pote
+4.9s shot 01-t3
+4.9s text 01-t3: Earth Moon STANDING BESIDE (2016 NV) Closest today Potentially hazardous From here, Earth is 5.5 million km away (14.2 LD) and looks about a quarter as wide as the full Moon does from your backyard. Estimated diameter: 284–634 m Relative speed: 10.4 km/s·Light: 18.3 s Moon Earth NEAREST → FARTHEST 1 / 6 ↑ Closer ↓ Farther (2016 NV) 14.2 LD (2018 XU3) 27.1 LD (2019 WQ4) 114.4 LD (2016 DB) 122.7 LD 
+6.1s drag 195,400 -> 320,400
+7.1s shot 02-drag-right
+
+ERRORS:
+

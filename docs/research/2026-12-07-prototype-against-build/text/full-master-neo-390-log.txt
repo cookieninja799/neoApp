@@ -1,0 +1,17 @@
+0.5s loaded http://localhost:3041/
+3.5s selects: [["View from a NEO…=","(2016 NV)=3754386","(2018 XU3)=3836881","(2019 WQ4)=3893721","(2016 DB)=3744560","(2015 NZ22)=3724114","(2015 VC105)=3734467"]]
+3.6s select {"index":1}
+6.3s shot 01-neo-view
+6.3s text 01-neo-view: Earth DRAWN Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list From here Earth is 5.5 million km away (14.2 lunar distances) and looks about 1/4th as wide as the full Moon does from your backyardNASA (2016 NV) Miss distance: 5.5 million kmNASA Speed: 10.4 km/sNASA View, shape and spin: DRAWN Rock drawn at 16% of its true sizeDRAWN What is drawn here Previous NEO Next NEO [ and ] step between
+6.4s clickText What is drawn here
+7.3s shot 02-fold-open
+7.3s text 02-fold-open: Earth DRAWN Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list Earth is off screen, 54 degrees to the leftDRAWN The rock is drawn at a size chosen to fill a third of the frame; Earth and the Moon are at their true apparent size The distance and the Moon comparison are worked from NASA's Miss distance From here Earth is 5.5 million km away (14.2 lunar distances) and looks about 1/4th as wide 
+17.3s clickText FAILED Back to Earth: locator.click: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for getByText('Back to Earth').first()[22m
+[2m    -
+17.3s clickText Back to Earth
+18.9s shot 03-back-to-earth
+
+ERRORS:
+

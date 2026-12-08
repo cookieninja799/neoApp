@@ -1,0 +1,21 @@
+{
+  "url": "http://localhost:3041/",
+  "outDir": "/tmp/proto-audit/master-neo-390",
+  "width": 390,
+  "height": 844,
+  "touch": true,
+  "steps": [
+    { "do": "wait", "ms": 3000 },
+    { "do": "select", "index": 1 },
+    { "do": "wait", "ms": 2500 },
+    { "do": "shot", "name": "01-neo-view" },
+    { "do": "text", "name": "01-neo-view" },
+    { "do": "clickText", "text": "What is drawn here" },
+    { "do": "wait", "ms": 800 },
+    { "do": "shot", "name": "02-fold-open" },
+    { "do": "text", "name": "02-fold-open" },
+    { "do": "clickText", "text": "Back to Earth" },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "03-back-to-earth" }
+  ]
+}

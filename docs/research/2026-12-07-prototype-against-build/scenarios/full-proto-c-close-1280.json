@@ -1,0 +1,16 @@
+{
+  "url": "http://localhost:3040/?variant=c&day=close",
+  "outDir": "/tmp/proto-audit/proto-c-close-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "shot", "name": "00-load" },
+    { "do": "text", "name": "00-load" },
+    { "do": "wait", "ms": 3000 },
+    { "do": "shot", "name": "01-t3" },
+    { "do": "text", "name": "01-t3" },
+    { "do": "drag", "x1": 640, "y1": 400, "x2": 1000, "y2": 400, "n": 20 },
+    { "do": "wait", "ms": 800 },
+    { "do": "shot", "name": "02-drag-right" }
+  ]
+}

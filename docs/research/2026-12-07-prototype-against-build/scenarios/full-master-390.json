@@ -1,0 +1,25 @@
+{
+  "url": "http://localhost:3041/",
+  "outDir": "/tmp/proto-audit/master-390",
+  "width": 390,
+  "height": 844,
+  "touch": true,
+  "steps": [
+    { "do": "shot", "name": "00-load" },
+    { "do": "text", "name": "00-load" },
+    { "do": "wait", "ms": 5000 },
+    { "do": "shot", "name": "01-t5" },
+    { "do": "text", "name": "01-t5" },
+    { "do": "wait", "ms": 10000 },
+    { "do": "shot", "name": "02-t15" },
+    { "do": "text", "name": "02-t15" },
+    { "do": "clickText", "text": "Closest today" },
+    { "do": "wait", "ms": 2000 },
+    { "do": "shot", "name": "03-neo-view" },
+    { "do": "text", "name": "03-neo-view" },
+    { "do": "clickText", "text": "Back to Earth" },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "04-back-to-earth" },
+    { "do": "text", "name": "04-back-to-earth" }
+  ]
+}

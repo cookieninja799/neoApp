@@ -1,0 +1,68 @@
+1 LD · Moon · 1.28 s
+10 LD · 12.8 s light
+100 LD · 2m 08s light
+(2026 DEMO-A)
+DEMO
+CLOSEST
+Light ETA 0.35 s · 0.4 LD
+(2026 DEMO-B)
+DEMO
+Light ETA 3.79 s · 3.1 LD
+(2026 DEMO-C)
+DEMO
+Light ETA 15.7 s · 12.4 LD
+(2026 DEMO-D)
+DEMO
+Light ETA 57.3 s · 44.8 LD
+(2026 DEMO-E)
+DEMO
+Light ETA 2m 24s · 112.5 LD
+LIGHT PULSE FROM EARTH
+1× REAL TIME
+0.18 s
+0.1 LD · 55,102 km
+
+Crossing toward the Moon's orbit (1.28 s)…
+
+Restart pulse
+20× preview
+Show all
+(2026 DEMO-A)CLOSEST
+0.54 s
+~7 days by passenger jet
+(2026 DEMO-B)
+3.97 s
+~55 days by passenger jet
+(2026 DEMO-C)
+15.9 s
+~221 days by passenger jet
+(2026 DEMO-D)
+57.4 s
+~2.2 years by passenger jet
+(2026 DEMO-E)
+2m 24s
+~5.5 years by passenger jet
+Today's NEOs
+
+2026-12-06 UTC
+·
+5 NEOsINVENTED
+
+Invented demo day (not NASA data) — synthetic passes from 0.4 to 112.5 LD.
+
+Today's NEOs list
+
+Invented demo day: all NEO designations, Miss distances, diameters, and speeds shown here are synthetic (not NASA data)INVENTED
+
+True values: speed of light (299,792 km/s), light travel times, Miss distances on labeled rings, and 900 km/h passenger-jet timesINVENTED
+
+Logarithmic ring spacing (labeled), body sizes, and approach directions are drawnDRAWN
+
+1 LD ring (1.28 s light time)
+NASA
+Potentially hazardous
+INVENTED
+←
+PROTOB (Light ruler)
+→
+Invented close day

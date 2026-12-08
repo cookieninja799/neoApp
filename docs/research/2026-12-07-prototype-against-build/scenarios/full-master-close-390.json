@@ -1,0 +1,16 @@
+{
+  "url": "http://localhost:3041/?fixture=close",
+  "outDir": "/tmp/proto-audit/master-close-390",
+  "width": 390,
+  "height": 844,
+  "touch": true,
+  "steps": [
+    { "do": "wait", "ms": 15000 },
+    { "do": "shot", "name": "01-t15" },
+    { "do": "text", "name": "01-t15" },
+    { "do": "clickText", "text": "Closest today" },
+    { "do": "wait", "ms": 2000 },
+    { "do": "shot", "name": "02-neo-view" },
+    { "do": "text", "name": "02-neo-view" }
+  ]
+}

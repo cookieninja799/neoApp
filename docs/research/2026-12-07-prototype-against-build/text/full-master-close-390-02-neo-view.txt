@@ -1,0 +1,42 @@
+(fixture close 1)
+0.3 LD
+CLOSEST
+(fixture close 2)
+1.8 LD
+(fixture close 3)
+4.4 LD
+(fixture close 4)
+8.2 LD
+Moon · 1 LD
+Moon · 1 lunar distance
+Today's NEOs
+
+2026-12-08 UTC
+6 NEOsNASA
+
+Today's NEOs list
+View from a NEO
+View from a NEO…
+(fixture close 1)
+(fixture close 2)
+(fixture close 3)
+(fixture close 4)
+Distance from Earth to your view
+
+Distances compressed · rings: Earth at the center, the Moon's orbit
+
+More
+
+All of today's NEOs
+
+Scroll or pinch to travel. Space plays or pauses, [ and ] step between stops, Esc goes back.
+
+Closest today: (fixture close 1), 0.3 lunar distancesNASA
+Earth
+Closest NEO
+Moon's orbit
+All of today's NEOs
+
+Distances compressedDRAWN
+
+Key

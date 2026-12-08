@@ -1,0 +1,18 @@
+{
+  "url": "http://localhost:3040/?variant=a",
+  "outDir": "/tmp/proto-audit/proto-a-neo-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "wait", "ms": 2500 },
+    { "do": "key", "key": "Space" },
+    { "do": "wait", "ms": 1000 },
+    { "do": "clickText", "text": "Inspect closest NEO" },
+    { "do": "wait", "ms": 2500 },
+    { "do": "shot", "name": "01-neo-view" },
+    { "do": "text", "name": "01-neo-view" },
+    { "do": "clickText", "text": "Back to Earth" },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "02-back-to-earth" }
+  ]
+}

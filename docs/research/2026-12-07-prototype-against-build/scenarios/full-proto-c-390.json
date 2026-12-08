@@ -1,0 +1,17 @@
+{
+  "url": "http://localhost:3040/?variant=c",
+  "outDir": "/tmp/proto-audit/proto-c-390",
+  "width": 390,
+  "height": 844,
+  "touch": true,
+  "steps": [
+    { "do": "shot", "name": "00-load" },
+    { "do": "text", "name": "00-load" },
+    { "do": "wait", "ms": 3000 },
+    { "do": "shot", "name": "01-t3" },
+    { "do": "text", "name": "01-t3" },
+    { "do": "drag", "x1": 195, "y1": 400, "x2": 320, "y2": 400, "n": 15 },
+    { "do": "wait", "ms": 800 },
+    { "do": "shot", "name": "02-drag-right" }
+  ]
+}

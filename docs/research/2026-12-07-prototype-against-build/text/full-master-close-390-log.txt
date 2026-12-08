@@ -1,0 +1,9 @@
+0.4s loaded http://localhost:3041/?fixture=close
+15.7s shot 01-t15
+15.7s text 01-t15: (fixture close 1) 0.3 LD CLOSEST (fixture close 2) 1.8 LD (fixture close 3) 4.4 LD (fixture close 4) 8.2 LD Moon · 1 LD Moon · 1 lunar distance Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list View from a NEO View from a NEO… (fixture close 1) (fixture close 2) (fixture close 3) (fixture close 4) Distance from Earth to your view Distances compressed · rings: Earth at the center, the Moon's
+15.8s clickText Closest today
+17.9s shot 02-neo-view
+17.9s text 02-neo-view: (fixture close 1) 0.3 LD CLOSEST (fixture close 2) 1.8 LD (fixture close 3) 4.4 LD (fixture close 4) 8.2 LD Moon · 1 LD Moon · 1 lunar distance Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list View from a NEO View from a NEO… (fixture close 1) (fixture close 2) (fixture close 3) (fixture close 4) Distance from Earth to your view Distances compressed · rings: Earth at the center, the Moon's
+
+ERRORS:
+

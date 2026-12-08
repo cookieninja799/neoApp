@@ -1,0 +1,13 @@
+0.4s loaded http://localhost:3041/?fixture=close
+1.6s shot 00-load
+1.6s text 00-load: Loading the 3D Scene of Today's NEOs Preparing Earth and the Moon's orbit... Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Distances in true proportion; markers drawn larger than true sizeDRAWN Trails are drawn behind each rock; a trail's length is stretched so it can be seenDRAWN Moon's orbit, in true proportion DRAWN Potentially hazardous NASA
+8.1s shot 01-t5
+8.1s text 01-t5: Earth (smaller than a pixel from here) (fixture close 1) 0.3 lunar distances CLOSEST (fixture close 2) 1.8 lunar distances (fixture close 3) 4.4 lunar distances (fixture close 4) 8.2 lunar distances Moon · 1 lunar distance Moon · 1 lunar distance 10 lunar distances · 13 s of light travel 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Dist
+19.9s shot 02-t15
+19.9s text 02-t15: Earth (smaller than a pixel from here) (fixture close 1) 0.3 lunar distances CLOSEST (fixture close 2) 1.8 lunar distances (fixture close 3) 4.4 lunar distances (fixture close 4) 8.2 lunar distances Moon · 1 lunar distance Moon · 1 lunar distance 10 lunar distances · 13 s of light travel 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Dist
+20.6s clickText Closest today
+24.0s shot 03-neo-view
+24.0s text 03-neo-view: Earth (smaller than a pixel from here) (fixture close 1) 0.3 lunar distances CLOSEST (fixture close 2) 1.8 lunar distances (fixture close 3) 4.4 lunar distances (fixture close 4) 8.2 lunar distances Moon · 1 lunar distance Moon · 1 lunar distance 10 lunar distances · 13 s of light travel 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Dist
+
+ERRORS:
+

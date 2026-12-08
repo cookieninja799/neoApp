@@ -1,0 +1,33 @@
+{
+  "url": "http://localhost:3040/?variant=a",
+  "outDir": "/tmp/proto-audit/proto-a-1280",
+  "width": 1280,
+  "height": 800,
+  "steps": [
+    { "do": "shot", "name": "00-load" },
+    { "do": "text", "name": "00-load" },
+    { "do": "wait", "ms": 5000 },
+    { "do": "shot", "name": "01-t5" },
+    { "do": "text", "name": "01-t5" },
+    { "do": "wait", "ms": 10000 },
+    { "do": "shot", "name": "02-t15" },
+    { "do": "text", "name": "02-t15" },
+    { "do": "wheel", "x": 640, "y": 400, "dy": -400 },
+    { "do": "wait", "ms": 2000 },
+    { "do": "shot", "name": "03-wheel-in" },
+    { "do": "text", "name": "03-wheel-in" },
+    { "do": "drag", "x1": 640, "y1": 400, "x2": 920, "y2": 320, "n": 20 },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "04-drag" },
+    { "do": "click", "x": 1000, "y": 600 },
+    { "do": "wait", "ms": 1000 },
+    { "do": "shot", "name": "05-tap-empty" },
+    { "do": "clickText", "text": "Replay pull-back" },
+    { "do": "wait", "ms": 1500 },
+    { "do": "shot", "name": "06-replay" },
+    { "do": "key", "key": "Escape" },
+    { "do": "wait", "ms": 1000 },
+    { "do": "shot", "name": "07-esc-skip" },
+    { "do": "text", "name": "07-esc-skip" }
+  ]
+}

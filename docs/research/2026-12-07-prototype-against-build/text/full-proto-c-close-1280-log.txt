@@ -1,0 +1,10 @@
+0.4s loaded http://localhost:3040/?variant=c&day=close
+1.9s shot 00-load
+1.9s text 00-load: Loading Variant C (From the rock) Positioning viewpoint beside today's closest NEO... Today's NEOs 2026-12-06 UTC · 5 NEOsINVENTED Invented demo day (not NASA data) — synthetic passes from 0.4 to 112.5 LD. Today's NEOs list Invented demo day: all NEO designations, Miss distances, diameters, and speeds shown here are synthetic (not NASA data)INVENTED True values: Miss distance, Earth's apparent ang
+5.2s shot 01-t3
+5.2s text 01-t3: Earth STANDING BESIDE (2026 DEMO-A) INVENTED Closest today From here, Earth is 161,448 km away (0.4 LD) and looks 8.7 times as wide as the full Moon does from your backyard. Estimated diameter: 8–18 m Relative speed: 11.4 km/s·Light: 0.54 s Moon Earth NEAREST → FARTHEST 1 / 5 ↑ Closer ↓ Farther (2026 DEMO-A) 0.4 LD (2026 DEMO-B) 3.1 LD (2026 DEMO-C) 12.4 LD (2026 DEMO-D) 44.8 LD (2026 DEMO-E) 112.
+6.5s drag 640,400 -> 1000,400
+7.5s shot 02-drag-right
+
+ERRORS:
+

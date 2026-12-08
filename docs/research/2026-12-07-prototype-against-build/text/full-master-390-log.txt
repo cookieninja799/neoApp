@@ -1,0 +1,20 @@
+0.4s loaded http://localhost:3041/
+1.6s shot 00-load
+1.6s text 00-load: Loading the 3D Scene of Today's NEOs Preparing Earth and the Moon's orbit... Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list Distances in true proportion; markers drawn larger than true sizeDRAWN Key
+6.7s shot 01-t5
+6.7s text 01-t5: (2016 NV) 14.2 LD CLOSEST (2018 XU3) 27.1 LD (2019 WQ4) 114 LD (2015 VC105) 170 LD Moon · 1 LD Moon · 1 lunar distance Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list View from a NEO View from a NEO… (2016 NV) (2018 XU3) (2019 WQ4) (2016 DB) (2015 NZ22) (2015 VC105) Distance from Earth to your view Distances compressed · rings: Earth at the center, the Moon's orbit More All of today's NEO
+16.9s shot 02-t15
+16.9s text 02-t15: (2016 NV) 14.2 LD CLOSEST (2018 XU3) 27.1 LD (2019 WQ4) 114 LD (2015 VC105) 170 LD Moon · 1 LD Moon · 1 lunar distance Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list View from a NEO View from a NEO… (2016 NV) (2018 XU3) (2019 WQ4) (2016 DB) (2015 NZ22) (2015 VC105) Distance from Earth to your view Distances compressed · rings: Earth at the center, the Moon's orbit More All of today's NEO
+17.1s clickText Closest today
+19.3s shot 03-neo-view
+19.3s text 03-neo-view: (2016 NV) 14.2 LD CLOSEST (2018 XU3) 27.1 LD (2019 WQ4) 114 LD (2015 VC105) 170 LD Moon · 1 LD Moon · 1 lunar distance Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list NEO What is a NEO? + (2016 NV) Close View from here Miss distance NASA About Miss distance + 14.24 lunar distances What is a lunar distance? + 5,478,003 kilometers Light travel time NASA What is light travel time? + light ta
+29.4s clickText FAILED Back to Earth: locator.click: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for getByText('Back to Earth').first()[22m
+
+29.4s clickText Back to Earth
+31.1s shot 04-back-to-earth
+31.1s text 04-back-to-earth: (2016 NV) 14.2 LD CLOSEST (2018 XU3) 27.1 LD (2019 WQ4) 114 LD (2015 VC105) 170 LD Moon · 1 LD Moon · 1 lunar distance Today's NEOs 2026-12-08 UTC 6 NEOsNASA Today's NEOs list NEO What is a NEO? + (2016 NV) Close View from here Miss distance NASA About Miss distance + 14.24 lunar distances What is a lunar distance? + 5,478,003 kilometers Light travel time NASA What is light travel time? + light ta
+
+ERRORS:
+

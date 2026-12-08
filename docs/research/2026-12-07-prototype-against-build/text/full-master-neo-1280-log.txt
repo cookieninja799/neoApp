@@ -1,0 +1,24 @@
+0.4s loaded http://localhost:3041/
+5.3s clickText Closest today
+10.3s shot 01-neo-view
+10.3s text 01-neo-view: Earth (smaller than a pixel from here) (2016 NV) 14.2 lunar distances CLOSEST (2018 XU3) 27.1 lunar distances 10 lunar distances · 13 s of light travel 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list NEO What is a NEO? + (2016 NV) Close View from here Miss distance NASA About Miss distance + 14.24 lunar distances What is a lunar distance? 
+20.3s clickText FAILED What is drawn here: locator.click: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for getByText('What is drawn here').first()[22m
+
+20.3s clickText What is drawn here
+23.1s shot 02-fold-open
+23.1s text 02-fold-open: Earth (smaller than a pixel from here) (2016 NV) 14.2 lunar distances CLOSEST (2018 XU3) 27.1 lunar distances 10 lunar distances · 13 s of light travel 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list NEO What is a NEO? + (2016 NV) Close View from here Miss distance NASA About Miss distance + 14.24 lunar distances What is a lunar distance? 
+23.1s key ]
+26.4s shot 03-next-neo
+26.4s text 03-next-neo: Earth (smaller than a pixel from here) (2016 NV) 14.2 lunar distances CLOSEST (2018 XU3) 27.1 lunar distances (2019 WQ4) 114 lunar distances (2016 DB) 123 lunar distances (2015 NZ22) 142 lunar distances (2015 VC105) 170 lunar distances 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list NEO What is a NEO? + (2016 NV) Close View from here Miss 
+33.6s drag 640,300 -> 900,300
+36.4s shot 04-after-drag
+36.5s text 04-after-drag: Earth (smaller than a pixel from here) (2016 NV) 14.2 lunar distances CLOSEST (2018 XU3) 27.1 lunar distances (2019 WQ4) 114 lunar distances (2016 DB) 123 lunar distances (2015 NZ22) 142 lunar distances (2015 VC105) 170 lunar distances 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list NEO What is a NEO? + (2016 NV) Close View from here Miss 
+37.1s clickText Closest today
+40.4s wheel 800 at 640,300
+43.0s shot 05-after-wheel-out
+43.0s text 05-after-wheel-out: Earth (smaller than a pixel from here) (2016 NV) 14.2 lunar distances CLOSEST (2018 XU3) 27.1 lunar distances (2019 WQ4) 114 lunar distances (2016 DB) 123 lunar distances (2015 NZ22) 142 lunar distances (2015 VC105) 170 lunar distances 100 lunar distances · 2 min 8 s of light travel Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list NEO What is a NEO? + (2016 NV) Close View from here Miss 
+
+ERRORS:
+

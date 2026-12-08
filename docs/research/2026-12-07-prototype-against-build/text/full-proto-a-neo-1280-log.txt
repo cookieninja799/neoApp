@@ -1,0 +1,10 @@
+0.3s loaded http://localhost:3040/?variant=a
+2.8s key Space
+4.0s clickText Inspect closest NEO
+6.8s shot 01-neo-view
+6.8s text 01-neo-view: (2016 NV) 14.2 LD CLOSEST DISTANCE FROM EARTH TRUE SCALE 26,758 km 0.070 LD · Light: 0.09 s Pulling away from Earth Replay pull-back Back to Earth Closest today: (2016 NV)(14.2 LD · 18.3 s light) SCROLL TO FLY Earth close-up Moon · 1 LD Inspect closest NEO Full day overview Fly to (2016 NV) Today's NEOs 2026-12-08 UTC · 6 NEOsNASA Today's NEOs list Selected NEO: (2016 NV)Potentially hazardous Clea
+6.8s clickText Back to Earth
+8.5s shot 02-back-to-earth
+
+ERRORS:
+

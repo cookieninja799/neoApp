@@ -1,0 +1,66 @@
+Earth (smaller than a pixel from here)
+(fixture close 1)
+0.3 lunar distances
+CLOSEST
+(fixture close 2)
+1.8 lunar distances
+(fixture close 3)
+4.4 lunar distances
+(fixture close 4)
+8.2 lunar distances
+Moon · 1 lunar distance
+Moon · 1 lunar distance
+10 lunar distances · 13 s of light travel
+100 lunar distances · 2 min 8 s of light travel
+Today's NEOs
+
+2026-12-08 UTC
+·
+6 NEOsNASA
+
+Today's NEOs list
+Distance from Earth to your view
+
+9.5 million km
+,
+24.6 lunar distances
+
+Light from Earth takes 32 s to reach your view
+
+All of today's NEOs
+
+Scroll or pinch to travel. Space plays or pauses, [ and ] step between stops, Esc goes back.
+
+Closest today: (fixture close 1), 0.3 lunar distancesNASA
+Run at light speed
+1x
+5.3x
+20x
+200x
+
+1x light speed · light time traveled 0 s
+
+Distances
+Distances:
+True
+Compressed
+Rocks are drawn closer in than they are; their order by Miss distance is the same
+Earth
+Closest NEO
+Moon's orbit
+All of today's NEOs
+View from a NEO
+View from a NEO…
+(fixture close 1)
+(fixture close 2)
+(fixture close 3)
+(fixture close 4)
+
+Distances in true proportion; markers drawn larger than true sizeDRAWN
+
+Trails are drawn behind each rock; a trail's length is stretched so it can be seenDRAWN
+
+Moon's orbit, in true proportion
+DRAWN
+Potentially hazardous
+NASA
