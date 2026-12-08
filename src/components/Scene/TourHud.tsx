@@ -428,11 +428,17 @@ export function TourHud({
 
   // If the visitor summons "View from here" or double-taps a marker during beats 1-3,
   // end the tour cleanly so the NEO view has its full card and Back to Earth control (Spec 6).
+  // Track the previous target so leaving beat 4 (while neoViewTarget is still clearing)
+  // is never mistaken for a newly summoned NEO view.
+  const prevNeoViewTargetRef = useRef<string | null>(neoViewTarget);
   useEffect(() => {
+    const prev = prevNeoViewTargetRef.current;
+    prevNeoViewTargetRef.current = neoViewTarget;
     if (
+      prev === null &&
+      neoViewTarget !== null &&
       tour.phase !== "ended" &&
-      tour.beat?.id !== "rock" &&
-      neoViewTarget !== null
+      tour.beat?.id !== "rock"
     ) {
       controller.skip();
     }
