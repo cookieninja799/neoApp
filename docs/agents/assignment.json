@@ -260,7 +260,7 @@
         },
         {
           "harness": "agy",
-          "model": "gemini-4-neon-medium",
+          "model": "gemini-4-hydrogen-medium",
           "effort": "medium",
           "rung": "trial",
           "when": "research in a Herdr pane (an audit, a comparison of builds, a rendered-page pass) while Anthropic carries more of the running agents than Google; added on the user's yes of 2026-12-07 to take research load off Claude (wiki/provider-balance-2026-12-07.md)",
