@@ -32,6 +32,8 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 - [hud-at-the-right-moment-2026-12-07](hud-at-the-right-moment-2026-12-07.md): 2026-12-07, the user's "not satisfied" verdict on a preview of tickets 15, 16 and 17 together: the light run, looking around from a rock, and a HUD that should disappear and show up at the right time; the tickets each touches and how it sits with the Vision. At about 20:27 EST the user's verdict on the three-variant HUD prototype: summoned for an object's information, the pill-box labels hidden until hovered, the captioned variant's controls, "a mix of both".
 
+- [guided-tour-2026-12-07](guided-tour-2026-12-07.md): 2026-12-07, the user's words that the app opens as a guided tour (what a NEO is, how far, nothing to fear) and ends in free exploration; "yes to all three reversals" of tickets 06, 07 and 15; the chief of staff's readings and what was not asked.
+
 ## Carried over
 - [carried-over-lessons](carried-over-lessons.md): 2026-12-06, lessons from the repo this workflow was proven in. Leads to check here, not rules.
 

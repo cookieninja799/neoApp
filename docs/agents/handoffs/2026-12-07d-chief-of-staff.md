@@ -57,7 +57,13 @@ Interventions: staffing 1 · guidance 0 · product 0 · reserved 0 · counted ye
 
 Finish line at the start of this session: clean streak 0 of 5; regression count 10 sessions. This session makes it 11. Class: work left idle until the user asked.
 
-**Update, 20:59 EST, after both reviews reported (the "Running" lines above for the two review panes are overtaken):**
+**Second update, 20:58 EST, the user's answers (they overtake to-do 2 and 4 and "For you to look over" 2):**
+
+- "yes to all three reversals": 06 (still camera, arrival times always on), 07 (Earth in frame at the rock), 15 (12-second pull-back with a replay). And "no calls missed", so the Interventions line stands: staffing 1, plus product 1 for the message below.
+- **The app opens as a guided tour.** The user's words, whole, and the readings: [wiki/guided-tour-2026-12-07.md](../wiki/guided-tour-2026-12-07.md). Read it and `docs/VISION.md` before anything else. The next piece of work is one spec for the tour (`to-spec`, then `to-tickets`), built from the audit's three moments, the HUD verdict and the three reversals. If the tour goes against the Vision anywhere, say so to the user. Questions for the user that the spec needs, to ask as it is drafted and not as pick-one options: skipping or leaving midway and what a returning visitor gets; how the tour advances; the phone's hidden labels.
+- 17: with the still camera decided, the split stands as the chief of staff's call: 17 keeps the rocks (fix B2, B3, B4 and the two standards blockers; B4's sun direction is still the user's yes or removal, not asked), and the pulse moves to the tour's light moment. Not yet sent to the builder: write the fix brief and edit the ticket first.
+
+**Update, about 20:57 EST (first written as 20:59, ahead of the clock), after both reviews reported (the "Running" lines above for the two review panes are overtaken):**
 
 - Neither passes. Both findings files are on `master`: [briefs-2026-12-07/review-cs17-spec-findings.md](briefs-2026-12-07/review-cs17-spec-findings.md) (4 blocking, 4 not) and [briefs-2026-12-07/review-cs17-standards-findings.md](briefs-2026-12-07/review-cs17-standards-findings.md) (2 blocking, 7 not). The chief of staff read only their headings and the spec review's "As a visitor, beside the prototype" section.
 - Spec, blocking: B1 the pulse is barely or not visible (an arc at the top edge, nothing on a phone at Today); B2 ragged rims remain after round 5; B3 light colours in the wrong colour space; B4 the sun is not at `SUN_DIRECTION` for most camera angles, which needs the user's yes or removal.

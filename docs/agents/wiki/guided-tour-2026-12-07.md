@@ -1,0 +1,35 @@
+# The app opens as a guided tour (the user, 2026-12-07)
+
+## What the user said
+
+On 2026-12-07 at about 20:57 EST, in the sixteenth chief-of-staff session, after the prototype audit ([prototype-audit-2026-12-07](prototype-audit-2026-12-07.md)) had been relayed, the user wrote (dictated, as written):
+
+> When the app loads, it should function almost like a guided tour of the Neos and shows you teaches you what a Neo is, teaches you about the expansiveness of how far they are and like teaching them that they're not anything to be worried about, and people think that we're destined to be hit by an asteroid any minute now, but like trying to alleviate some of that, and that's part of what the design thing said, like where nothing's never dangerous or whatever, but it should be more like a guided tour, and that incorporates basically all of our things in our prototype and all of our design and stuff, and then at the end of the tour, you could go back, start over the tour, or you can use our controls or our control panel thing that we have, bar or whatever, or you can just click different Neos that you want to revisit and different points of the roller that you want to come at, and scroll in, scroll out, you know, all the stuff we already have. But it initially is a guided tour. Does that make sense?
+
+## The same message: three earlier decisions reversed
+
+Asked whether the prototype as the reference means yes to reversing three decided tickets, the user: "yes to all three reversals". As asked, the three were:
+
+1. Ticket 06: the camera stays still during the light run, with arrival times always on.
+2. Ticket 07: Earth in frame at the rock (a NEO view).
+3. Ticket 15: a 12-second pull-back with a replay.
+
+These answer two of the three "Open question (user)" lines in `docs/research/2026-12-07-prototype-against-build/findings.md` (Earth in frame; arrival times and the still camera). The third (the wheel at a NEO view) was not asked again.
+
+## Readings, the chief of staff's, not confirmed by the user
+
+- The tour is the order the prototype's three moments are met in: the pull-back from Earth, light crossing the rings, standing beside a rock. Each teaches one thing the user names: what a NEO is, how far they are, that they are not a thing to fear.
+- "the design thing ... nothing's never dangerous": probably the Vision's principle on not alarming the visitor. Not checked against `docs/VISION.md` in that session.
+- After the tour: start over, the controls ("control panel thing ... bar": read as the captioned variant's one dim line from the HUD verdict, [hud-at-the-right-moment-2026-12-07](hud-at-the-right-moment-2026-12-07.md)), clicking NEOs, "points of the roller" (read as the ruler's rings or the track's stops), and the wheel. So free exploration is what `master` already has, reached at the tour's end.
+- It fits the HUD verdict: during the tour, information shows at the moment it is about; the controls come after.
+
+## Open when this was written
+
+- Whether a visitor can skip or leave the tour midway, and what a returning visitor gets. Not asked.
+- How the tour advances (by itself, by a tap, by scroll). Not asked.
+- On a phone, how a hidden label shows: asked twice in the session, not answered.
+
+## What it changed
+
+- The next spec is the tour, not a list of separate gap tickets: the audit's rows and the HUD tickets become parts of it.
+- Connected-system 17's pulse (review finding B1, `docs/agents/handoffs/briefs-2026-12-07/review-cs17-spec-findings.md`) belongs to the tour's light moment with a still camera.
