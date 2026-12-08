@@ -284,6 +284,14 @@
           "rung": "supervised",
           "when": "web research that benefits from posts and discussion as well as primary sources, in a Herdr pane; out of usage until 2026-12-15 11:41 AM ET (a headless grok-4.7 call on omarchy on 2026-12-06 was refused with \"You're out of usage\"; wiki/grok-and-cursor-agent.md)",
           "note": "Writes one file in docs/research/; posts are leads, cited as such, not primary sources."
+        },
+        {
+          "harness": "claude",
+          "model": "claude-fable-5-2",
+          "effort": "default",
+          "rung": "trial",
+          "when": "the user names it for a research job that needs the strongest judgment (a design audit of the whole app); added on the user's words of 2026-12-08, about the awwwards audit: \"send a fable researcher to it\"",
+          "note": "A Claude Code agent in a Herdr pane. The heaviest row (load weight 8): never the default. Rung set by the chief of staff at the starting rung for a new row; the user has not named one. Writes one file in docs/research/."
         }
       ]
     }
