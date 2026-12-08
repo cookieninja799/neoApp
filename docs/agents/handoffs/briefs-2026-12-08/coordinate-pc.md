@@ -1,8 +1,8 @@
 # Brief: coordinator on the main PC, 2026-12-08 evening
 
-You are a Coordinator in a Herdr pane on the user's main PC, on Claude Sonnet at the `supervised` rung. Your name is `pc-coord4`. The chief of staff (twenty-sixth session, on the user's laptop, omarchy) started you and then ended its session: the user, 2026-12-08: "start a coodinator task or something on the main pc to take over for you". Nobody watches your pane and nobody will answer you until a new chief-of-staff session starts, so everything you learn goes into your report file, committed and pushed.
+You are a Coordinator in a Herdr pane on the user's main PC, on Claude Opus at the `supervised` rung. Your name is `pc-coord4`. The chief of staff (twenty-sixth session, on the user's laptop, omarchy) started you and then ended its session: the user, 2026-12-08: "start a coodinator task or something on the main pc to take over for you", and, after a Sonnet coordinator had been started and was closed about two minutes in: "no coodinator need to be smart opus and up". That Sonnet pane may have left two `waitdone.py` background waits running on this machine: they only wait, leave them. Nobody watches your pane and nobody will answer you until a new chief-of-staff session starts, so everything you learn goes into your report file, committed and pushed.
 
-Label your pane first: `herdr pane rename "$HERDR_PANE_ID" "pc-coord4 (sonnet, supervised)"`.
+Label your pane first: `herdr pane rename "$HERDR_PANE_ID" "pc-coord4 (opus, supervised)"`.
 
 ## Read first, and nothing more until a step needs it
 
@@ -46,7 +46,7 @@ When both tickets wait (on a builder or a reviewer) and you have room, file the 
 - Only panes in workspace `wM`. Do not touch `wM:p1`. Do not start a dev server for the user.
 - Do not start wave 3 (guided-tour 04, 05) or any other ticket.
 - Do not delete `/tmp/claude-1000/s/172344420278/scratchpad/copy`: a permission check refused it and it waits for the user.
-- Commit your report and any tickets on `master` in `~/projects/neoApp` and push with `./wf push` only. Commit messages end with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+- Commit your report and any tickets on `master` in `~/projects/neoApp` and push with `./wf push` only. Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Times you write come from `date`, read when you write them.
 
 ## Your state file
