@@ -1,6 +1,6 @@
 You are the Builder for ticket 17 (branch connected-system-17, clean at `96ea3a3`). This answers your second `NEEDS builder cs17`. Stopping there was right.
 
-## Answered by the chief of staff (2026-12-07, about 21:35 EST; not the user)
+## Answered by the chief of staff (2026-12-07, between 21:20 and 21:31 EST; first written as "about 21:35", ahead of the clock; not the user)
 
 Yes: in `src/lib/scene/neoView.test.ts`, the test at lines 28 to 40, drop the `< 65` upper bound and keep `> 45` and `inFrame === false`. Rename the test so its title says what it now holds. Nothing else in that file changes.
 
