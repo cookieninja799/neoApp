@@ -69,4 +69,12 @@ Interventions: staffing 3 · guidance 1 · product 1 · reserved 2 · counted ye
 
 Finish line at the start of this session: clean streak 0 of 5; regression count 9 sessions. This session makes it 10. Classes: a step handed to the user (third session running: file one tooling ticket for it, per the card, in a tooling session); a record for the user gone stale.
 
+**Update, after the retro reported:**
+
+- The retro is on `master`: [wiki/retro-2026-12-07-fifteenth-cos-session.md](../wiki/retro-2026-12-07-fifteenth-cos-session.md). No need to run it again. The chief of staff has not read the page.
+- This session's transcript is `7f8d78d6-2ed4-4cc8-be7b-5048832ef98e.jsonl`, from the `/clear` at 19:59:37 EST, not the `1ac948a7` named above (left as written).
+- Its count, which stands over the line above: staffing 3, guidance 2, product 2 messages (one verdict), reserved 0, two with no bucket. It counts as guidance what this handoff counts as reserved.
+- Its three top candidates, as its writer reported them: a `./wf now` (third retro to name it; two times here were written 1 to 2 minutes ahead of the clock); a context warning at the crossing (it reports 150k passed at 20:10:22 and the hook speaking at 20:29:52; this session saw the hook's line at about 20:14); a rule, where the chief of staff reads it, for keeping the user's Obsidian checklist.
+- Not established by it: why the first `kill` was refused; whether a chief-of-staff edit of `.claude/settings.json` is in fact refused (none was tried).
+
 DONE chief-of-staff 2026-12-07c: workflow-tooling 18 landed, connected-system 16 landed and 15 cleaned up, six grants on the permissions page and the `./wf land` ask rules narrowed, the user's HUD verdict in the wiki, 19 held for it.
