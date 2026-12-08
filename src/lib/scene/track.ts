@@ -299,17 +299,50 @@ export interface CameraTrack {
 const ORIGIN: TrackVec3 = { x: 0, y: 0, z: 0 };
 const DEFAULT_NEO_DIRECTION: TrackVec3 = { x: 1, y: 0, z: 0 };
 
-// Unit weights (0.6^2 + 0.8^2 = 1) placing the camera beside the NEO and a little outward of it. The camera
-// looks at the NEO, so Earth (about straight inward of the NEO) sits acos(0.6) = 53 degrees off the look
-// axis: outside a 45 degree field of view, which is why the view draws an edge marker toward Earth.
-const NEO_STANDOFF_OUTWARD_WEIGHT = 0.6;
-const NEO_STANDOFF_SIDE_WEIGHT = 0.8;
+// Sun direction matching `SUN_DIRECTION` in `src/components/Scene/earthShaders.ts`
+// (kept as plain numbers here so `track.ts` stays free of component imports).
+const SUN_DIRECTION_RAW: TrackVec3 = { x: 16, y: 12, z: 26 };
+const SUN_DIRECTION_LEN = Math.hypot(
+  SUN_DIRECTION_RAW.x,
+  SUN_DIRECTION_RAW.y,
+  SUN_DIRECTION_RAW.z
+);
+const SUN_DIRECTION_UNIT: TrackVec3 = {
+  x: SUN_DIRECTION_RAW.x / SUN_DIRECTION_LEN,
+  y: SUN_DIRECTION_RAW.y / SUN_DIRECTION_LEN,
+  z: SUN_DIRECTION_RAW.z / SUN_DIRECTION_LEN,
+};
+
+// Stand-off directions 45 degrees off the sun (dot = sqrt(2)/2 ≈ 0.707 >= 0.5) on the two
+// horizontal sides of `SUN_DIRECTION_UNIT`. Both give a 3/4 lit face and a dark shadow side
+// (ticket 17). `NEO_STANDOFF_SUN_RIGHT` puts the sun on the upper-right of the frame (matching
+// Earth's day side); `NEO_STANDOFF_SUN_LEFT` is orthogonal to it (dot = 0) so whenever Earth
+// would sit near the look axis on one side (dot > 0.70), the other side keeps Earth >= 44
+// degrees off-axis (outside a 45 degree FOV).
+const SUN_HORIZ_LEN = Math.hypot(SUN_DIRECTION_UNIT.x, SUN_DIRECTION_UNIT.z);
+const SUN_HORIZONTAL_SIDE: TrackVec3 = {
+  x: -SUN_DIRECTION_UNIT.z / SUN_HORIZ_LEN,
+  y: 0,
+  z: SUN_DIRECTION_UNIT.x / SUN_HORIZ_LEN,
+};
+const STANDOFF_SUN_WEIGHT = Math.SQRT1_2;
+const STANDOFF_LATERAL_WEIGHT = Math.SQRT1_2;
+const NEO_STANDOFF_SUN_RIGHT: TrackVec3 = {
+  x: SUN_DIRECTION_UNIT.x * STANDOFF_SUN_WEIGHT + SUN_HORIZONTAL_SIDE.x * STANDOFF_LATERAL_WEIGHT,
+  y: SUN_DIRECTION_UNIT.y * STANDOFF_SUN_WEIGHT,
+  z: SUN_DIRECTION_UNIT.z * STANDOFF_SUN_WEIGHT + SUN_HORIZONTAL_SIDE.z * STANDOFF_LATERAL_WEIGHT,
+};
+const NEO_STANDOFF_SUN_LEFT: TrackVec3 = {
+  x: SUN_DIRECTION_UNIT.x * STANDOFF_SUN_WEIGHT - SUN_HORIZONTAL_SIDE.x * STANDOFF_LATERAL_WEIGHT,
+  y: SUN_DIRECTION_UNIT.y * STANDOFF_SUN_WEIGHT,
+  z: SUN_DIRECTION_UNIT.z * STANDOFF_SUN_WEIGHT - SUN_HORIZONTAL_SIDE.z * STANDOFF_LATERAL_WEIGHT,
+};
+const EARTH_IN_FRAME_DOT_LIMIT = 0.7;
 
 // Named internal sanitization and near/far framing factors.
 const DEFAULT_ASPECT_FALLBACK = 16 / 9;
 const MIN_CAMERA_FOV_DEG = 1;
 const MAX_CAMERA_FOV_DEG = 179;
-const POLE_ALIGNMENT_THRESHOLD = 0.99;
 
 const ON_TRACK_FAR_CAMERA_MULTIPLIER = 4;
 const ON_TRACK_FAR_SCENE_MARGIN = 1.1;
@@ -351,15 +384,14 @@ function normalizeVec3(v: TrackVec3 | undefined, fallback: TrackVec3): TrackVec3
   return { x: v.x / len, y: v.y / len, z: v.z / len };
 }
 
-function perpendicularUnit(dir: TrackVec3): TrackVec3 {
-  const ref: TrackVec3 =
-    Math.abs(dir.y) > POLE_ALIGNMENT_THRESHOLD
-      ? { x: 0, y: 0, z: 1 }
-      : { x: 0, y: 1, z: 0 };
-  const cx = dir.y * ref.z - dir.z * ref.y;
-  const cy = dir.z * ref.x - dir.x * ref.z;
-  const cz = dir.x * ref.y - dir.y * ref.x;
-  return normalizeVec3({ x: cx, y: cy, z: cz }, { x: 0, y: 0, z: 1 });
+function sunFacingStandOffDir(neoDir: TrackVec3): TrackVec3 {
+  const dotPrimary =
+    neoDir.x * NEO_STANDOFF_SUN_RIGHT.x +
+    neoDir.y * NEO_STANDOFF_SUN_RIGHT.y +
+    neoDir.z * NEO_STANDOFF_SUN_RIGHT.z;
+  return dotPrimary <= EARTH_IN_FRAME_DOT_LIMIT
+    ? NEO_STANDOFF_SUN_RIGHT
+    : NEO_STANDOFF_SUN_LEFT;
 }
 
 /**
@@ -471,7 +503,7 @@ function buildNeoViewStop(
   aspect: number
 ): NeoViewStop {
   const dir = normalizeVec3(neo.direction, DEFAULT_NEO_DIRECTION);
-  const side = perpendicularUnit(dir);
+  const standOffDir = sunFacingStandOffDir(dir);
   const standOff = DEFAULT_NEO_STANDOFF_RADII * neo.radius;
   const neoCenter: TrackVec3 = {
     x: dir.x * neo.distance,
@@ -480,15 +512,9 @@ function buildNeoViewStop(
   };
 
   const position: TrackVec3 = {
-    x:
-      dir.x * (neo.distance + standOff * NEO_STANDOFF_OUTWARD_WEIGHT) +
-      side.x * (standOff * NEO_STANDOFF_SIDE_WEIGHT),
-    y:
-      dir.y * (neo.distance + standOff * NEO_STANDOFF_OUTWARD_WEIGHT) +
-      side.y * (standOff * NEO_STANDOFF_SIDE_WEIGHT),
-    z:
-      dir.z * (neo.distance + standOff * NEO_STANDOFF_OUTWARD_WEIGHT) +
-      side.z * (standOff * NEO_STANDOFF_SIDE_WEIGHT),
+    x: neoCenter.x + standOffDir.x * standOff,
+    y: neoCenter.y + standOffDir.y * standOff,
+    z: neoCenter.z + standOffDir.z * standOff,
   };
 
   // A near plane clips by depth along the view axis, not by straight-line distance. The camera looks a little

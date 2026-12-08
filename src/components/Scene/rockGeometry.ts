@@ -39,8 +39,8 @@ const MICRO_AMP = 0.008;
 
 // Varied-size organic craters. Potentially hazardous rocks have fewer, larger, deeper craters.
 const CRATER_CONFIG = {
-  standard: { count: 12, minRadius: 0.18, radiusSpan: 0.2, minDepth: 0.05, depthSpan: 0.06 },
-  hazardous: { count: 9, minRadius: 0.22, radiusSpan: 0.2, minDepth: 0.075, depthSpan: 0.06 },
+  standard: { count: 18, minRadius: 0.14, radiusSpan: 0.14, minDepth: 0.055, depthSpan: 0.055 },
+  hazardous: { count: 14, minRadius: 0.18, radiusSpan: 0.14, minDepth: 0.08, depthSpan: 0.055 },
 } as const;
 
 // Height-based vertex color palettes (prototype C): cool stone vs warmer ochre-stone.
