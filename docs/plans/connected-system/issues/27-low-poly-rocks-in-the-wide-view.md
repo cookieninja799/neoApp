@@ -32,3 +32,4 @@ What is open, for triage:
 ## Comments
 
 - 2026-12-08 (filed by a records subagent for the twenty-second chief-of-staff session): `needs-triage`, not read by the user. Checked against guided-tour 02 to 06 and connected-system 20 to 26: none owns the wide view's NEO shape. Ticket 23 is about a pale line at a NEO view (a trail across the rock); ticket 09 built what this ticket would replace. Nothing was run.
+- 2026-12-08, 11:17 EST (the user, to the twenty-second chief-of-staff session): "i think the real art direction decsion become more clear after we finsih up the guided tour tickets and all the other gripes then itd be easier to lokcin a art direction". Recorded by a records subagent; boxes and Status unchanged. Reading (the chief of staff's, unconfirmed): this ticket waits for the art direction, which is decided after the guided-tour tickets and the other gripes. See [the art-direction page](../../../agents/wiki/art-direction-2026-12-08.md).

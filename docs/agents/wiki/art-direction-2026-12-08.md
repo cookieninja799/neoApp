@@ -70,3 +70,14 @@ The chief of staff asked: "2. Art direction before guided-tour 02 and 03, with o
 
 - Superseded 2026-12-08: the "after tour" order for the art-direction spec ([awwwards-audit-2026-12-08](awwwards-audit-2026-12-08.md), and "whether these words move it earlier was not asked" above, both left as written). The user's yes puts the art-direction work before guided-tour 02 and 03, with one throwaway prototype. Reading (the chief of staff's): guided-tour 01 has landed; 04 and 05 stay blocked by 02 and 03 as before, so they wait for the art direction too; connected-system 25 and guided-tour 07 are reshaped by it.
 - The clarification on the typing animation, the chief of staff's reading and not the user's words: typed lines are for in-the-moment narration, working like closed captions (the tour's steps, and the like). The rest of the UI need not adopt the terminal animation, and should not where it would make the app feel like a dashboard; the user doubts it would "if we use it right and in the right time". This narrows [guided-tour 07](../../plans/guided-tour/issues/07-typing-animation-for-the-tours-text.md) to captions and narration, and answers the dashboard worry in the Vision section above in part.
+
+## Reversed, 2026-12-08, 11:17 EST by omarchy's clock
+
+The user, about ten minutes after "yes to both":
+
+> "i think the real art direction decsion become more clear after we finsih up the guided tour tickets and all the other gripes then itd be easier to lokcin a art direction"
+
+- Superseded: the "before guided-tour 02 and 03, with one throwaway prototype" yes in the section above (left as written). The art direction is decided after the guided-tour tickets and the other gripes.
+- Reading (the chief of staff's, unconfirmed): "the other gripes" means the six in this page's ticket table (rock high and dark, pill labels, low-poly rocks in the wide view, light run in compressed view, the HUD, the tour's typed text); the tickets that need the direction (connected-system 25 and 27, guided-tour 07) wait for it; no spec, grilling brief or prototype is started until then.
+- What happened: an Opus builder (`proto-art`) was dispatched at the earlier yes on the branch `prototype-art-direction` (main PC, not pushed). The chief of staff stopped it. It ended at `713e4e3` with only a dials module and `PROTOTYPE-NOTES.md` (nothing mounted, no screenshots). The branch is kept for when the direction is decided. Its brief lived in `/tmp` only.
+- Dispatched about 11:15 to 11:20 EST on the main PC, all Opus, on the user's pause (Gemini): `gt02` (guided-tour 02, lane C), `gt03` (guided-tour 03, lane D), `wt19` (workflow-tooling 19, lane B).
