@@ -125,3 +125,19 @@ Interventions: staffing 2 · guidance 0 · product 0 · reserved 0 · counted ye
 - About 18:43 EST: "no coodinator need to be smart opus and up": the model of the coordinator was the chief of staff's to pick and it picked Sonnet from precedent. Written down in `permissions.md`, so the next call of that kind is ours.
 
 DONE chief-of-staff 2026-12-08f: `pc-coord4` (Opus) carries guided-tour 02 and 03 to ready to land on the main PC; the next session lands them from its report.
+
+## Update, twenty-seventh session (2026-12-08, about 18:50 to 19:00 EST)
+
+A short session: the user, driving, said `pc-coord4` was stuck on an approval prompt and asked for it, and the prompts still to come, to be fixed (their words are in [../permissions.md](../permissions.md)).
+
+- `pc-coord4` (`wM:pQ`, auto mode) was `blocked` on "Do you want to create rereview4-gt02-spec.md?" in `~/projects/neoApp/.git/briefs/`. Answered Yes three times over ssh (`herdr pane send-keys wM:pQ Enter`): the gt02 spec and standards briefs, then `rereview4-gt03-spec.md`.
+- `.claude/settings.json` changed at `9b056b3`: the `ask` on all of `.git/**` became an `ask` on its named parts (config, HEAD, index, hooks, refs, objects, …), and `.git/briefs/**` was allowed. Pulled on the main PC. The third prompt came after the pull anyway: either the running session had not reloaded its settings, or Claude Code asks for any write under `.git/` whatever the rules say. Not tested which.
+- So the coordinator was told, by a message in its pane, to write every new brief into its scratchpad `/tmp/claude-1000/s/943371707695/scratchpad/briefs/` on the main PC, pass that path to `./wf dispatch`, write nothing under `.git/` tonight, and say in its report file where the briefs are. It took the message (`working`).
+- Its report (`1d5b3dc`) mentions "a classifier refusal logged": not read by this session.
+- For the workflow: briefs under `.git/briefs/` block an unattended Claude session. Offer the user a gitignored brief folder outside `.git/`, as a workflow-tooling ticket.
+
+Interventions: staffing 1 · guidance 0 · product 0 · reserved 0 · counted yes
+
+- The user had to report a stuck coordinator. The brief location that prompts is the workflow's doing, not the user's.
+
+DONE chief-of-staff 2026-12-08f: `pc-coord4` unstuck and told to keep briefs out of `.git/`; the next session reads its report file first, as above.
