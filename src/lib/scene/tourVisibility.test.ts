@@ -7,6 +7,7 @@ import {
   labelShows,
   lingerHover,
   revealTargetAt,
+  tapTarget,
   rulerHoldsLine,
   tourVisibility,
 } from "@/lib/scene/tourVisibility";
@@ -23,7 +24,6 @@ describe("tourVisibility", () => {
     expect(v.showTourControls).toBe(true);
     expect(v.showIntroBlock).toBe(true);
     expect(v.showCompressedLabel).toBe(false);
-    expect(v.showRestartButton).toBe(false);
     expect(v.showSceneHud).toBe(false);
     expect(v.neoViewCardMode).toBe("hidden");
     expect(v.showNeoLabels).toBe(false);
@@ -46,7 +46,9 @@ describe("tourVisibility", () => {
     expect(beat2.showSceneHud).toBe(false);
     expect(beat2.showNeoLabels).toBe(true);
     expect(beat2.showArrivalLabels).toBe(false);
-    expect(beat2.showEarthLabel).toBe(true);
+    // Beat 2's caption names Earth (guided-tour 02): its own label would name it twice.
+    expect(beat2.showEarthLabel).toBe(false);
+    expect(labelShows(beat2, EARTH_TARGET)).toBe(false);
     expect(beat2.showRulerRingLabels).toBe(false);
 
     const beat3 = tourVisibility({
@@ -152,13 +154,15 @@ describe("tourVisibility in ended (free exploration)", () => {
     expect(labelShows(earth, EARTH_TARGET)).toBe(true);
     expect(labelShows(earth, "neo-a")).toBe(false);
 
-    // The pointer wins over focus when both name something: it is where the visitor looks.
+    // Keyboard focus wins over the pointer: focus never sits on nothing (fix round 1, T2).
     const both = tourVisibility({
       ...ENDED,
       phone: false,
       reveal: { hovered: "neo-a", focused: "neo-b" },
     });
-    expect(both.revealed).toBe("neo-a");
+    expect(both.revealed).toBe("neo-b");
+    const phoneBoth = tourVisibility({ ...ENDED, phone: true, reveal: { tapped: "neo-a", focused: "neo-b" } });
+    expect(phoneBoth.revealed).toBe("neo-b");
 
     // A tap stands in for hover only on a phone.
     const tapOnDesktop = tourVisibility({ ...ENDED, phone: false, reveal: { tapped: "neo-a" } });
@@ -191,7 +195,6 @@ describe("tourVisibility in ended (free exploration)", () => {
     const v = tourVisibility({ ...ENDED, phone: false });
     expect(v.showTourControls).toBe(false);
     expect(v.showIntroBlock).toBe(false);
-    expect(v.showRestartButton).toBe(false);
     expect(v.showSceneHud).toBe(true);
     expect(v.showDimLine).toBe(true);
     expect(v.neoViewCardMode).toBe("full");
@@ -315,6 +318,18 @@ describe("lingerHover: a pill stays while the pointer crosses to it", () => {
   it("moves at once to a new object", () => {
     const s = lingerHover(lingerHover(null, "neo-a", 0), "neo-b", 10);
     expect(s.target).toBe("neo-b");
+  });
+});
+
+describe("tapTarget: what a finished tap reveals on a phone", () => {
+  const markers = [{ id: "neo-a", x: 100, y: 100 }];
+  it("a tap on the Scene names what it is on; a tap anywhere else (the title card, a stop, More) hides the pill", () => {
+    expect(tapTarget({ onScene: true, at: { x: 101, y: 100 } }, markers, null)).toBe("neo-a");
+    expect(tapTarget({ onScene: true, at: { x: 300, y: 300 } }, markers, null)).toBeNull();
+    expect(tapTarget({ onScene: false, at: { x: 101, y: 100 } }, markers, null)).toBeNull();
+  });
+  it("a tap on a NEO's own pill keeps that NEO", () => {
+    expect(tapTarget({ onScene: false, at: { x: 0, y: 0 }, pill: "neo-a" }, markers, null)).toBe("neo-a");
   });
 });
 

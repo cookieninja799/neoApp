@@ -30,8 +30,9 @@ function inRuler(target: EventTarget | null): boolean {
  * The ruler's controls: Play and Pause, the rate presets, the clock. Any key,
  * press or wheel turn outside the controls stops the ruler and then acts on
  * its own meaning (spec Slice 10, rule 1); Space pauses and resumes it once it
- * has started. Under reduced motion there are no controls: nothing travels on
- * its own, and the ring labels and light times are simply shown in the Scene.
+ * has started. Under reduced motion there are no controls and nothing travels
+ * on its own; once the tour has ended the dim line offers no Light speed then,
+ * and the light times stay hidden at rest like every other label.
  */
 export function RulerHud() {
   const { reducedMotion } = useSceneTier();

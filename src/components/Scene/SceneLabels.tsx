@@ -29,6 +29,11 @@ import {
   EARTH_TARGET,
   lingerHover,
   revealTargetAt,
+  tapTarget,
+  labelShows,
+  type FinishedTap,
+  type RevealInput,
+  type TourVisibility,
   rulerHoldsLine,
   tourVisibility,
   type HoverLinger,
@@ -82,6 +87,8 @@ export const sceneLabelShared: {
    * tapped, decided by `tourVisibility` here each frame; `EarthPip` reads it for Earth.
    */
   revealed: RevealTarget | null;
+  /** This frame's visibility (with what is revealed): `EarthPip` asks it `labelShows`. */
+  visibility: TourVisibility | null;
 } = {
   earthLabelRect: null,
   arrivals: new Map(),
@@ -89,6 +96,7 @@ export const sceneLabelShared: {
   namedRects: [],
   earthDisc: null,
   revealed: null,
+  visibility: null,
 };
 
 /** A tap moves less than this and lasts less than `TAP_MAX_MS` (a drag turns the view). */
@@ -104,7 +112,7 @@ interface PointerState {
   /** A touch that may become a tap. */
   down: { x: number; y: number; t: number; id: number } | null;
   /** A tap not yet read by a frame. */
-  pendingTap: { x: number; y: number } | null;
+  pendingTap: FinishedTap | null;
   /** What the last tap was on (phone); null after a tap on empty space. */
   tapped: RevealTarget | null;
   /** The hovered object, kept a moment after the pointer leaves it (`lingerHover`). */
@@ -374,9 +382,10 @@ function createMoonLabel(host: HTMLElement): MoonLabel {
 }
 
 /**
- * Track the pointer over the Scene for hover (a mouse or pen) and taps (a finger), in the host's
- * CSS pixels. A press that moves or lasts is a drag, not a tap. A press on a pill never reaches
- * here (the pill stops it), so a tap on a pill opens its panel and keeps it revealed.
+ * Track the pointer for hover (a mouse or pen, over the Scene) and taps (a finger, anywhere on
+ * the page), in the host's CSS pixels. A press that moves or lasts is a drag, not a tap. A tap
+ * on the canvas is on the Scene; a tap on a NEO's pill keeps that NEO; a tap anywhere else (the
+ * title card, a stop, More) hides the pill (`tapTarget`).
  */
 function attachRevealPointer(host: HTMLElement, pointer: PointerState): () => void {
   const local = (event: PointerEvent) => {
@@ -401,41 +410,52 @@ function attachRevealPointer(host: HTMLElement, pointer: PointerState): () => vo
     pointer.down = null;
     const at = local(event);
     if (
-      Math.hypot(at.x - down.x, at.y - down.y) <= TAP_SLOP_PX &&
-      event.timeStamp - down.t <= TAP_MAX_MS
+      Math.hypot(at.x - down.x, at.y - down.y) > TAP_SLOP_PX ||
+      event.timeStamp - down.t > TAP_MAX_MS
     ) {
-      pointer.pendingTap = at;
+      return;
     }
+    const target = event.target instanceof Element ? event.target : null;
+    const pillId = target
+      ?.closest('[data-testid^="neo-label-"]')
+      ?.getAttribute("data-testid")
+      ?.slice("neo-label-".length);
+    pointer.pendingTap = {
+      onScene: target instanceof HTMLCanvasElement && host.contains(target),
+      at,
+      ...(pillId ? { pill: pillId } : {}),
+    };
   };
   const onCancel = () => {
     pointer.down = null;
   };
   host.addEventListener("pointermove", onMove);
   host.addEventListener("pointerleave", onLeave);
-  host.addEventListener("pointerdown", onDown);
-  host.addEventListener("pointerup", onUp);
-  host.addEventListener("pointercancel", onCancel);
+  // Taps are heard on the whole page (capture: before a control can stop them).
+  window.addEventListener("pointerdown", onDown, true);
+  window.addEventListener("pointerup", onUp, true);
+  window.addEventListener("pointercancel", onCancel, true);
   return () => {
     host.removeEventListener("pointermove", onMove);
     host.removeEventListener("pointerleave", onLeave);
-    host.removeEventListener("pointerdown", onDown);
-    host.removeEventListener("pointerup", onUp);
-    host.removeEventListener("pointercancel", onCancel);
+    window.removeEventListener("pointerdown", onDown, true);
+    window.removeEventListener("pointerup", onUp, true);
+    window.removeEventListener("pointercancel", onCancel, true);
   };
 }
 
 /**
- * Free exploration: what is hovered, focused and tapped this frame, and so which label shows
- * (`tourVisibility`'s `revealed`). Markers are this frame's screen points of every NEO on screen.
+ * Free exploration: what is hovered, keyboard-focused and tapped this frame (for
+ * `tourVisibility`'s `reveal`). Markers are this frame's screen points of every NEO on screen.
  */
 function readReveal(
   layer: LayerState,
   markers: readonly { id: string; x: number; y: number }[],
-): RevealTarget | null {
+): RevealInput {
   const { pointer } = layer;
   const earth = sceneLabelShared.earthDisc;
   if (pointer.pendingTap) {
-    pointer.tapped = revealTargetAt(pointer.pendingTap, markers, earth);
+    pointer.tapped = tapTarget(pointer.pendingTap, markers, earth);
     pointer.pendingTap = null;
   }
   pointer.linger = lingerHover(
@@ -445,24 +465,18 @@ function readReveal(
   );
   // Once the pointer has left the Scene, nothing lingers.
   const hovered = pointer.hoverAt || pointer.pillHover ? pointer.linger.target : null;
-  const tourState = tourController.getState();
-  return tourVisibility({
-    phase: tourState.phase,
-    beatId: tourState.beat?.id ?? null,
-    labelException: "none",
-    phone: layer.phone,
-    reveal: { hovered, focused: focusedTarget(layer), tapped: pointer.tapped },
-  }).revealed;
+  return { hovered, focused: focusedTarget(layer), tapped: pointer.tapped };
 }
 
 /**
  * What keyboard focus is on: a NEO's pill (its marker's button), or Earth while the line's Earth
- * stop has focus (Earth itself is not a control; the stop is its keyboard stand-in).
+ * stop has focus (Earth itself is not a control; the stop is its keyboard stand-in). Keyboard
+ * focus only (`:focus-visible`): a click or tap that leaves a button focused reveals nothing.
  */
 function focusedTarget(layer: LayerState): RevealTarget | null {
   if (typeof document === "undefined") return null;
   const active = document.activeElement;
-  if (!(active instanceof HTMLElement)) return null;
+  if (!(active instanceof HTMLElement) || !active.matches(":focus-visible")) return null;
   const label = layer.labels.find((l) => l.button === active);
   if (label) return label.neo.id;
   return active.closest(`[data-reveals="${EARTH_TARGET}"]`) ? EARTH_TARGET : null;
@@ -539,12 +553,14 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
   const { labels, moon, projected, world } = layer;
 
   const tourState = tourController.getState();
-  const vis = tourVisibility({
+  const visInput = {
     phase: tourState.phase,
     beatId: tourState.beat?.id ?? null,
     labelException: tourState.beat?.labelException ?? "none",
     lightRunActive: rulerHoldsLine(rulerController.getState()),
-  });
+  } as const;
+  let vis = tourVisibility(visInput);
+  sceneLabelShared.visibility = vis;
 
   const toScreen = (point: THREE.Vector3): { x: number; y: number } | null => {
     projected.copy(point).project(camera);
@@ -618,7 +634,11 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
       onScreen.set(label.neo.id, at);
       markers.push({ id: label.neo.id, ...at });
     }
-    const revealed = readReveal(layer, markers);
+    // The same visibility rule, now told what is hovered, focused and tapped; `EarthPip` reads it
+    // for Earth, and each pill below asks it (`labelShows`).
+    vis = tourVisibility({ ...visInput, phone: layer.phone, reveal: readReveal(layer, markers) });
+    sceneLabelShared.visibility = vis;
+    const revealed = vis.revealed;
     sceneLabelShared.revealed = revealed;
     revealedNeo = revealed !== null && revealed !== EARTH_TARGET ? revealed : null;
   } else {
@@ -649,7 +669,7 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
     if (!label.object) continue;
     label.object.getWorldPosition(world);
     const revealed = freeExploration
-      ? arrivalWanted || label.neo.id === revealedNeo
+      ? arrivalWanted || labelShows(vis, label.neo.id)
       : arrivalWanted ||
         showNeoLabel({ cameraDistance, neoDistance: world.length(), earthShare });
     if (!revealed) continue;
@@ -691,6 +711,23 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
   for (const label of labels) {
     const input = inputs.get(label.neo.id);
     const placement = layer.layout?.get(label.neo.id);
+    const at = onScreen.get(label.neo.id);
+    if (
+      freeExploration &&
+      at &&
+      label.neo.id === revealedNeo &&
+      (!input || !placement || !placement.shown || !label.anchor)
+    ) {
+      // The revealed NEO always shows, even where the layout would hide its label (a panel or a
+      // named label in the way): focus never sits on nothing. Beside its marker, kept on screen.
+      if (label.width === 0) measure(label.button, label);
+      label.button.classList.remove("sr-only");
+      const x = Math.min(Math.max(at.x + 10, 0), viewport.width - label.width);
+      const y = Math.min(Math.max(at.y - label.height / 2, 0), viewport.height - label.height);
+      label.button.style.transform = `translate(${x}px, ${y}px)`;
+      setShown(label.button, true);
+      continue;
+    }
     if (!input || !placement || !placement.shown || !label.anchor) {
       if (freeExploration && onScreen.has(label.neo.id)) {
         // Not revealed: read only by a screen reader, still in the tab order (focus reveals it).

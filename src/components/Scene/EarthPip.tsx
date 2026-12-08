@@ -8,7 +8,7 @@ import { EARTH_LABEL } from "@/lib/scene/copy.labels";
 import { showEarthLabel } from "@/lib/scene/labelLayout";
 import { sceneStore } from "@/lib/scene/sceneState";
 import { tourController } from "@/lib/scene/tourController";
-import { EARTH_TARGET } from "@/lib/scene/tourVisibility";
+import { EARTH_TARGET, labelShows } from "@/lib/scene/tourVisibility";
 import { EARTH_PIP_BELOW_PX, EARTH_PIP_PX, SCENE_COLORS } from "./constants";
 import { getRingTexture } from "./markerTextures";
 import { sceneLabelShared } from "./SceneLabels";
@@ -87,14 +87,15 @@ export function EarthPip() {
     // Earth's drawn disc (or its ring when under a pixel), for a pointer or a tap on Earth.
     sceneLabelShared.earthDisc =
       !inNeoView && onScreen ? { x, y, r: Math.max(earthPx / 2, EARTH_PIP_PX / 2) } : null;
-    // In free exploration Earth's label shows only while Earth is hovered, focused (through the
-    // line's Earth stop) or tapped (guided-tour 03), at any distance: asked for, it answers even
-    // where Earth fills the view. During the tour the distance rule holds and the page's CSS
-    // gates it.
+    // Whether Earth's label may show is the visibility rule's (`labelShows`, asked of the labels
+    // layer's visibility for this frame, with what is revealed). In free exploration that means
+    // only while Earth is hovered, keyboard-focused (through the line's Earth stop) or tapped
+    // (guided-tour 03), at any distance: asked for, it answers even where Earth fills the view.
+    // During the tour the distance rule holds too, and never in beat 2 (its caption names Earth).
     const freeExploration = tourController.getState().phase === "ended";
-    const wanted = freeExploration
-      ? sceneLabelShared.revealed === EARTH_TARGET
-      : underPixel || showEarthLabel(distance);
+    const vis = sceneLabelShared.visibility;
+    const allowed = vis ? labelShows(vis, EARTH_TARGET) : !freeExploration;
+    const wanted = allowed && (freeExploration || underPixel || showEarthLabel(distance));
     const show = wanted && !inNeoView && onScreen;
     if (!show) {
       label.classList.add("hidden");

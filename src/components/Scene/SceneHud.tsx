@@ -133,8 +133,8 @@ export default function SceneHud({
     return null;
   }
 
-  // While the NEO panel or the list holds the right edge (desktop), the line keeps to the left
-  // of it rather than running under it.
+  // While the NEO panel or the list holds the right edge (desktop), a NEO view's card keeps to
+  // the left of it rather than sitting under it. The line itself does not move.
   const besidePanel = sidePanelOpen && !phone ? "sm:right-[29rem]" : "";
 
   return (

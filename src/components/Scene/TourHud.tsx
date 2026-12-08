@@ -568,29 +568,23 @@ export function TourHud({
   const handleSkip = () => {
     controller.skip();
     if (typeof window !== "undefined") {
+      // Focus lands on something drawn: "Start the tour again" on the full line; More where the
+      // line is compact and that button is folded, out of sight, inside it.
       window.requestAnimationFrame(() => {
         const restartBtn = document.querySelector<HTMLElement>(
           '[data-testid="tour-restart"]',
         );
-        restartBtn?.focus();
+        if (restartBtn && restartBtn.getClientRects().length > 0) {
+          restartBtn.focus();
+          return;
+        }
+        document.querySelector<HTMLElement>('[data-testid="dim-line-more"]')?.focus();
       });
     }
   };
 
   const handleNext = () => {
     controller.stepForward("other");
-  };
-
-  const handleRestart = () => {
-    controller.restart();
-    if (typeof window !== "undefined") {
-      window.requestAnimationFrame(() => {
-        const skipBtn = document.querySelector<HTMLElement>(
-          '[data-testid="tour-skip"]',
-        );
-        skipBtn?.focus();
-      });
-    }
   };
 
   // Rows wrap: a size line is never cut (ticket item 4: the size as the NEO panel words it,
@@ -708,13 +702,11 @@ export function TourHud({
       {/* Skip and Next come FIRST in DOM order so Tab reaches them right after the title card. */}
       <TourControls
         showTourControls={visibility.showTourControls}
-        showRestartButton={visibility.showRestartButton}
         nextBright={nextBright}
         nextCue={nextCue}
         nextCueId={nextCueId}
         onSkip={handleSkip}
         onNext={handleNext}
-        onRestart={handleRestart}
       />
 
       {/* Visible compressed-view label whenever distances are drawn compressed during the tour. */}

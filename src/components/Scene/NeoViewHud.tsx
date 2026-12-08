@@ -44,6 +44,7 @@ import {
 } from "@/lib/scene/track";
 import { AT_POSITION_EPSILON } from "@/lib/scene/trackController";
 import { useSceneState } from "@/lib/scene/useSceneState";
+import { LINE_TEXT } from "./dimLineStyle";
 
 function isEditable(target: EventTarget | null): boolean {
   return (
@@ -151,7 +152,7 @@ export function NeoViewHud({
           onChange={(event) => {
             if (event.target.value) neoViewControl.enter(event.target.value);
           }}
-          className="min-h-11 w-full max-w-[10rem] cursor-pointer rounded bg-transparent px-1 text-[11px] text-slate-300 hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sky-300 sm:min-h-9 sm:w-auto [&>option]:bg-slate-950 [&>option]:text-slate-100"
+          className={`min-h-11 w-full max-w-[10rem] cursor-pointer rounded bg-transparent px-1 text-[11px] ${LINE_TEXT} hover:!text-white focus-visible:!text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sky-300 sm:min-h-9 sm:w-auto [&>option]:bg-slate-950 [&>option]:text-slate-100`}
         >
           <option value="">{NEO_PICKER_PLACEHOLDER}</option>
           {track.neoStops.map((s) => {

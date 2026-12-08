@@ -103,18 +103,16 @@ describe("TourHud", () => {
     expect(html).not.toContain('data-testid="tour-compressed-label"');
   });
 
-  it("wires real onClick handlers on Next, Skip, and Start the tour again buttons (B8)", () => {
+  it("wires real onClick handlers on Next and Skip (B8; Start the tour again is the dim line's, pressed in DimLine.test.tsx)", () => {
     const controller = makeController();
 
     const activeTree = TourControls({
       showTourControls: true,
-      showRestartButton: false,
       nextBright: true,
       nextCue: "Scroll or press Next",
       nextCueId: "cue-1",
       onSkip: () => controller.skip(),
       onNext: () => controller.stepForward("other"),
-      onRestart: () => controller.restart(),
     });
 
     const nextBtn = findByTestId(activeTree, "tour-next");
@@ -130,24 +128,6 @@ describe("TourHud", () => {
 
     (skipBtn!.props.onClick as () => void)();
     expect(controller.getState().phase).toBe("ended");
-
-    const endedTree = TourControls({
-      showTourControls: false,
-      showRestartButton: true,
-      nextBright: false,
-      nextCue: "Scroll or press Next",
-      nextCueId: "cue-1",
-      onSkip: () => controller.skip(),
-      onNext: () => controller.stepForward("other"),
-      onRestart: () => controller.restart(),
-    });
-    const restartBtn = findByTestId(endedTree, "tour-restart");
-    expect(restartBtn).not.toBeNull();
-    expect(typeof restartBtn!.props.onClick).toBe("function");
-
-    (restartBtn!.props.onClick as () => void)();
-    expect(controller.getState().beat?.id).toBe("intro");
-    expect(controller.getState().phase).toBe("waiting");
   });
 
   it("places Skip and Next buttons first in DOM/tab order before the NASA link and shows compressed label when compressed", () => {

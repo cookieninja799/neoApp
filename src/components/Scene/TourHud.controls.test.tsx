@@ -48,12 +48,19 @@ function renderControls(controller: TourController, phone = false): TourControls
 
 // Focus moves in a frame after the button removes itself: a window and a document that run the
 // frame at once and record what was focused.
+// `unseen` lists selectors whose element is in the page but not drawn (no client rects: inside a
+// closed fold).
 let focused: string[] = [];
+let unseen = new Set<string>();
 beforeEach(() => {
   focused = [];
+  unseen = new Set();
   vi.stubGlobal("window", { requestAnimationFrame: (cb: FrameRequestCallback) => cb(0) });
   vi.stubGlobal("document", {
-    querySelector: (selector: string) => ({ focus: () => focused.push(selector) }),
+    querySelector: (selector: string) => ({
+      focus: () => focused.push(selector),
+      getClientRects: () => (unseen.has(selector) ? [] : [{}]),
+    }),
   });
 });
 afterEach(() => {
@@ -78,20 +85,18 @@ describe("TourHud's own Next, Skip and Start the tour again", () => {
     expect(controller.getState().phase).toBe("ended");
     expect(focused).toEqual(['[data-testid="tour-restart"]']);
 
-    // Guided-tour 03: "Start the tour again" is now in the dim line (`DimLine`, same test id),
-    // not a separate button of the tour's; `DimLine.test.tsx` presses it.
+    // Guided-tour 03: "Start the tour again" is in the dim line (`DimLine`, same test id), not a
+    // button of the tour's; `DimLine.test.tsx` presses it and checks focus returns to Skip.
     const ended = renderControls(controller);
     expect(ended.showTourControls).toBe(false);
-    expect(ended.showRestartButton).toBe(false);
   });
 
-  it("Start the tour again returns to beat 1, waiting, and moves focus to Skip", () => {
-    const controller = makeController();
-    controller.skip();
-    renderControls(controller).onRestart();
-    expect(controller.getState().beat?.id).toBe("intro");
-    expect(controller.getState().phase).toBe("waiting");
-    expect(focused).toEqual(['[data-testid="tour-skip"]']);
+  it("where the line is compact, Skip moves focus to More, not to Start the tour again folded out of sight in it", () => {
+    const controller = makeController(true);
+    unseen.add('[data-testid="tour-restart"]');
+    renderControls(controller, true).onSkip();
+    expect(controller.getState().phase).toBe("ended");
+    expect(focused).toEqual(['[data-testid="dim-line-more"]']);
   });
 
   it("on a phone, Skip from beat 1 (no reduced motion) ends the tour with the layout still to settle", () => {

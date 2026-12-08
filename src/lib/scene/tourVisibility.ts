@@ -74,7 +74,6 @@ export interface TourVisibility {
   /** The visible compressed-view label, whenever distances are drawn compressed. */
   readonly showCompressedLabel: boolean;
   /** Ticket 01's separate "Start the tour again" button (it now lives in the dim line). */
-  readonly showRestartButton: boolean;
   /** The free-exploration HUD host (`SceneHud`). */
   readonly showSceneHud: boolean;
   /** The one dim line of controls on the bottom edge (free exploration). */
@@ -118,7 +117,8 @@ export interface TourVisibility {
 function revealedTarget(phone: boolean, reveal: RevealInput | undefined): RevealTarget | null {
   if (!reveal) return null;
   const pointer = phone ? reveal.tapped : reveal.hovered;
-  return pointer ?? reveal.focused ?? null;
+  // Keyboard focus wins: a focused object always shows (focus never sits on nothing).
+  return reveal.focused ?? pointer ?? null;
 }
 
 export function tourVisibility(input: TourVisibilityInput): TourVisibility {
@@ -129,7 +129,6 @@ export function tourVisibility(input: TourVisibilityInput): TourVisibility {
       showTourControls: false,
       showIntroBlock: false,
       showCompressedLabel: input.drawnCompressed === true,
-      showRestartButton: false,
       showSceneHud: true,
       showDimLine: true,
       showDistanceControl: canCompress,
@@ -157,7 +156,6 @@ export function tourVisibility(input: TourVisibilityInput): TourVisibility {
     showTourControls: true,
     showIntroBlock: input.beatId === "intro" && !drawnCompressed,
     showCompressedLabel: compressedActive,
-    showRestartButton: false,
     showSceneHud: false,
     showDimLine: false,
     showDistanceControl: false,
@@ -169,7 +167,8 @@ export function tourVisibility(input: TourVisibilityInput): TourVisibility {
     showArrivalLabels: input.labelException === "arrival-times",
     showMoonLabel: input.labelException === "earth-and-moon",
     showEarthLabel:
-      input.labelException === "earth-and-moon" || input.beatId === "pullback",
+      // Not during the pull-back: guided-tour 02's caption beside Earth names it there.
+      input.labelException === "earth-and-moon" && input.beatId !== "pullback",
     showRulerRingLabels: input.beatId === "light",
     labelsOnlyWhenRevealed: false,
     revealed: null,
@@ -247,6 +246,31 @@ export function revealTargetAt(
     return EARTH_TARGET;
   }
   return null;
+}
+
+/** A finished tap, anywhere on the page. */
+export interface FinishedTap {
+  /** On the Scene's drawing itself (the canvas), not on a control or a card over it. */
+  readonly onScene: boolean;
+  /** Where, in the Scene's CSS pixels. */
+  readonly at: ScreenPoint;
+  /** The NEO whose own pill was tapped, if one was. */
+  readonly pill?: string;
+}
+
+/**
+ * What a finished tap reveals on a phone: what it is on when it lands on the Scene; the NEO when
+ * it lands on that NEO's own pill; otherwise nothing, so any tap that is not on the revealed
+ * object (the title card, a stop, More, empty space) hides its pill.
+ */
+export function tapTarget(
+  tap: FinishedTap,
+  markers: readonly (ScreenPoint & { readonly id: string })[],
+  earthDisc: (ScreenPoint & { readonly r: number }) | null,
+): RevealTarget | null {
+  if (tap.pill !== undefined) return tap.pill;
+  if (!tap.onScene) return null;
+  return revealTargetAt(tap.at, markers, earthDisc);
 }
 
 /**

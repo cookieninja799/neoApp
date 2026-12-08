@@ -34,9 +34,13 @@ import { TERMS } from "@/lib/terms";
 import {
   DimLineBar,
   createDimLineActions,
+  focusAfterEscape,
+  nextFold,
   type DimLineBarProps,
   type DimLineFold,
 } from "@/components/Scene/DimLine";
+import { SCENE_COLORS } from "@/components/Scene/constants";
+import { LINE_TEXT, REST_HEX } from "@/components/Scene/dimLineStyle";
 import SceneHud from "@/components/Scene/SceneHud";
 import SceneLegend from "@/components/Scene/SceneLegend";
 import { ReadoutPanel } from "@/components/Scene/TrackReadout";
@@ -81,7 +85,8 @@ function props(over: Partial<DimLineBarProps> = {}): DimLineBarProps {
     track,
     trackPosition: today.trackPosition,
     offTrack: false,
-    phone: false,
+    compact: false,
+    touch: false,
     visibility: visibility(),
     fold: null,
     rulerActive: false,
@@ -118,7 +123,7 @@ function byTestId(over: Partial<DimLineBarProps>, testId: string) {
 }
 
 /**
- * The names of the controls on the line itself, in document order: not what a phone folds under
+ * The names of the controls on the line itself, in document order: not what the compact line folds under
  * More (cut at that fold).
  */
 function rowOrder(markup: string): string[] {
@@ -129,6 +134,19 @@ function rowOrder(markup: string): string[] {
     /<button[^>]*>([^<]*)<\/button>|data-testid="(slot-distance|slot-picker|slot-true-only-note)"/g;
   for (const m of row.matchAll(re)) names.push(m[1] ?? m[2]);
   return names;
+}
+
+/** WCAG 2 contrast ratio of two #rrggbb colors. */
+function contrast(a: string, b: string): number {
+  const luminance = (hex: string) => {
+    const [r, g, b2] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b2;
+  };
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
 }
 
 afterEach(() => {
@@ -182,11 +200,17 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
     expect(html()).toMatch(/<button[^>]*data-reveals="earth"[^>]*>Earth</);
   });
 
-  it("dims at rest and comes to full brightness on hover or focus; the fade in is off under reduced motion", () => {
+  it("is quiet at rest by color, still WCAG AA, and bright on hover, focus or an open fold; the fade in is off under reduced motion", () => {
     const row = html().match(/<div[^>]*data-testid="dim-line-row"[^>]*>/)![0];
-    expect(row).toContain("opacity-60");
-    expect(row).toContain("hover:opacity-100");
-    expect(row).toContain("focus-within:opacity-100");
+    // No opacity on the row: dimming by opacity took the text under 4.5:1.
+    expect(row).not.toMatch(/\bopacity-\d/);
+    expect(row).toContain("group/line");
+    expect(row).toContain('data-lit="false"');
+    expect(html({ fold: "key" })).toMatch(/data-testid="dim-line-row"[^>]*data-lit="true"|data-lit="true"[^>]*data-testid="dim-line-row"/);
+    expect(html({ rulerActive: true })).toContain('data-lit="true"');
+    for (const button of html().match(/<button[^>]*>/g) ?? []) expect(button).toContain(LINE_TEXT);
+    // The rest color against the Scene's background (`SCENE_COLORS.background`), at least 4.5:1.
+    expect(contrast(REST_HEX, SCENE_COLORS.background)).toBeGreaterThanOrEqual(4.5);
 
     const before = html({ appeared: false }).match(/<div[^>]*data-dim-line=""[^>]*>/)![0];
     expect(before).toContain("opacity-0");
@@ -244,8 +268,29 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
       expect(button.props["aria-expanded"]).toBe(false);
       (button.props.onClick as () => void)();
       expect(toggled.at(-1)).toBe(fold);
-      expect(byTestId({ ...over, fold }, testId).props["aria-expanded"]).toBe(true);
+      const open = byTestId({ ...over, fold }, testId);
+      expect(open.props["aria-expanded"]).toBe(true);
+      // aria-controls names a fold that is in the page.
+      const controls = open.props["aria-controls"] as string;
+      expect(html({ fold })).toContain(`id="${controls}"`);
     }
+    // Closed, the readout and Key folds are not in the page, and nothing points at them.
+    expect(byTestId({}, "dim-line-readout").props["aria-controls"]).toBeUndefined();
+    expect(byTestId({}, "dim-line-key").props["aria-controls"]).toBeUndefined();
+    // Light speed tells the truth while the light run holds its strip open.
+    expect(byTestId({ rulerActive: true }, "dim-line-light").props["aria-expanded"]).toBe(true);
+  });
+
+  it("focus always lands on something visible when a fold opens or closes", () => {
+    // Light speed inside More: More closes around it, the strip opens, focus moves into it.
+    expect(nextFold("more", "light", true)).toEqual({ fold: "light", focus: "dim-line-light-fold" });
+    expect(nextFold(null, "readout", false)).toEqual({ fold: "readout", focus: null });
+    expect(nextFold("key", "key", false)).toEqual({ fold: null, focus: null });
+    // Esc returns focus to the fold's button, or to More when that button is folded in it.
+    expect(focusAfterEscape("readout", false)).toBe("dim-line-readout");
+    expect(focusAfterEscape("light", false)).toBe("dim-line-light");
+    expect(focusAfterEscape("light", true)).toBe("dim-line-more");
+    expect(focusAfterEscape("more", true)).toBe("dim-line-more");
   });
 
   it("one tap away: the distance from Earth to your view and Closest today (Distance from Earth), each legend line (Key)", () => {
@@ -277,7 +322,7 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
     // A display class (`flex`) outranks the `hidden` attribute in the page's CSS: a closed fold
     // carries Tailwind's `hidden` class too, and no `flex`.
     for (const id of ["dim-line-light-fold", "dim-line-more-fold"]) {
-      const closedFold = html({ phone: true }).match(new RegExp(`<div[^>]*data-testid="${id}"[^>]*>`))?.[0] ?? "";
+      const closedFold = html({ compact: true }).match(new RegExp(`<div[^>]*data-testid="${id}"[^>]*>`))?.[0] ?? "";
       const classes = (closedFold.match(/class="([^"]*)"/)?.[1] ?? "").split(/\s+/);
       expect(classes).toContain("hidden");
       expect(classes).not.toContain("flex");
@@ -307,39 +352,70 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
     expect(names).toContain(RESTART_TOUR_LABEL);
   });
 
-  it("on a phone the stops stay and the rest folds under More, never shrinks; folded parts stay mounted", () => {
-    const closed = html({ phone: true });
+  it("the compact line (when the full line does not fit): the stops stay, wrap rather than overlap, and the rest is in More; folded parts stay mounted", () => {
+    const closed = html({ compact: true });
     expect(rowOrder(closed)).toEqual([...STOP_NAMES, MORE_LABEL]);
-    const closePass = html({ phone: true, track: closeTrack, trackPosition: 1 });
+    const closePass = html({ compact: true, track: closeTrack, trackPosition: 1 });
     expect(rowOrder(closePass)).toEqual([
       ...closeTrack.trackStops.map((stop) => stopDisplayName(stop.kind)),
       MORE_LABEL,
     ]);
+    // Each stop takes an equal share and a long name wraps onto a second line: never printed over
+    // its neighbor ("All of today's NEOsMore").
+    for (const stop of closePass.match(/<button[^>]*data-testid="stop-[^"]*"[^>]*>/g) ?? []) {
+      expect(stop).toContain("whitespace-normal");
+      expect(stop).toContain("min-w-0");
+      expect(stop).toContain("flex-1");
+    }
     expect(closed).toMatch(/hidden=""[^>]*>[\s\S]*data-testid="slot-distance"/);
-    // 44 px tap areas on the phone.
-    for (const button of closed.match(/<button[^>]*>/g) ?? []) {
+    // 44 px tap areas on the compact line and in More, whatever the screen.
+    const open = html({ compact: true, fold: "more" });
+    // The line's own buttons carry it; everything inside More (the readout's Closest today, the
+    // slider, the picker, the distance labels) gets it from the panel.
+    const row = open.split('data-testid="dim-line-more-fold"')[0];
+    for (const button of row.match(/<button[^>]*>/g) ?? []) expect(button).toContain("min-h-11");
+    expect(open).toMatch(/data-testid="dim-line-more-fold"[^>]*class="[^"]*\[&amp;_button\]:min-h-11/);
+    expect(open).toMatch(/data-testid="dim-line-more-fold"[^>]*class="[^"]*\[&amp;_input\[type=range\]\]:h-11/);
+    expect(open).toMatch(/data-testid="dim-line-more-fold"[^>]*class="[^"]*\[&amp;_label\]:min-h-11/);
+    expect(open).toMatch(/data-testid="dim-line-more-fold"[^>]*class="[^"]*\[&amp;_select\]:min-h-11/);
+    // On the full line a touch screen gets 44 px too.
+    for (const button of html({ touch: true }).match(/<button[^>]*>/g) ?? []) {
       expect(button).toContain("min-h-11");
     }
+  });
 
-    const open = html({ phone: true, fold: "more" });
+  it("one tap: on the compact line, More opens with the distance from Earth, Closest today and every legend line already shown", () => {
+    const open = html({ compact: true, fold: "more" });
     const more = open.match(/data-testid="dim-line-more-fold"[\s\S]*$/)?.[0] ?? "";
+    const numbers = cameraReadout(distanceAtTrackPosition(track, today.trackPosition));
+    // Tap 1 is More: these are in it, not behind a second button.
+    expect(more).toContain(READOUT_HEADING);
+    expect(more).toContain(numbers.kilometersText);
+    expect(more).toContain(numbers.lunarText);
+    expect(more).toContain(closestTodayLine(closest.name, closest.lunarDistances));
+    for (const line of [legendLineFor(0), TRAILS_LEGEND, MOON_ORBIT_LABEL, TERMS.potentiallyHazardous.label]) {
+      expect(more).toContain(line);
+    }
+    expect(more).not.toContain('data-testid="dim-line-readout"');
+    expect(more).not.toContain('data-testid="dim-line-key"');
+    // Then the controls.
     expect(more).toContain(LIGHT_SPEED_LABEL);
     expect(more).toContain('data-testid="slot-distance"');
     expect(more).toContain('data-testid="slot-picker"');
-    expect(more).toContain(READOUT_FOLD_LABEL);
-    expect(more).toContain(KEY_LABEL);
     expect(more).toContain(RESTART_TOUR_LABEL);
   });
 
-  it("every part the table puts on the line or behind one of its folds is there", () => {
-    for (const phone of [false, true]) {
-      const places = freeExplorationPlaces(phone);
-      const markup = [
-        html({ phone, fold: phone ? "more" : null }),
-        html({ phone, fold: "readout" }),
-        html({ phone, fold: "key" }),
-        html({ phone, fold: "light" }),
-      ].join("\n");
+  it("every part the table puts on the line or behind one tap is there, on both lines", () => {
+    for (const compact of [false, true]) {
+      const places = freeExplorationPlaces(compact);
+      const markup = compact
+        ? [html({ compact, fold: "more" }), html({ compact, fold: "light" })].join("\n")
+        : [
+            html({ compact }),
+            html({ compact, fold: "readout" }),
+            html({ compact, fold: "key" }),
+            html({ compact, fold: "light" }),
+          ].join("\n");
       const evidence: Record<(typeof MASTER_HUD_PARTS)[number], string | null> = {
         distanceFromEarth: READOUT_HEADING,
         lightLine: "Light from Earth takes",
@@ -362,7 +438,7 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
       for (const part of MASTER_HUD_PARTS) {
         const place = places[part];
         if (place !== "line" && place !== "line-fold") continue;
-        expect(markup, `${part} (phone=${phone})`).toContain(evidence[part]!);
+        expect(markup, `${part} (compact=${compact})`).toContain(evidence[part]!);
       }
     }
   });

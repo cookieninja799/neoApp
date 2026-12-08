@@ -104,7 +104,9 @@ describe("the Distances control shows what is drawn", () => {
     expect(describedBy).toBeTruthy();
     const noteStart = html.indexOf(`id="${describedBy}"`);
     expect(noteStart).toBeGreaterThan(-1);
-    expect(html.slice(noteStart, noteStart + 300)).toContain(TRUE_ONLY_CONTROL_NOTE);
+    // The element's own text, after its start tag (its class list is long).
+    const noteText = html.slice(html.indexOf(">", noteStart) + 1, html.indexOf("</", noteStart));
+    expect(noteText).toContain(TRUE_ONLY_CONTROL_NOTE);
   });
 });
 

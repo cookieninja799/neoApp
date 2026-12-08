@@ -1,5 +1,6 @@
 "use client";
 
+import { LINE_TEXT } from "./dimLineStyle";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   DISTANCE_CONTROL_COMPRESSED_LABEL,
@@ -139,7 +140,7 @@ export function DistanceModeControl() {
               ? "cursor-pointer text-sky-200 underline decoration-sky-500/70 underline-offset-4"
               : disabled
                 ? "cursor-default text-slate-500"
-                : "cursor-pointer text-slate-300 hover:text-white"
+                : `cursor-pointer ${LINE_TEXT} hover:!text-white`
           }`}
         >
           {label}
@@ -152,10 +153,10 @@ export function DistanceModeControl() {
     <fieldset
       data-testid="distance-mode-control"
       aria-describedby={hintId}
-      className="pointer-events-auto flex min-w-0 items-center gap-0.5 text-[11px] text-slate-300"
+      className="pointer-events-auto flex min-w-0 items-center gap-0.5 text-[11px]"
     >
       <legend className="sr-only">{DISTANCE_CONTROL_LABEL}</legend>
-      <span aria-hidden="true" className="px-1 text-slate-400">
+      <span aria-hidden="true" className={`px-1 ${LINE_TEXT}`}>
         {DISTANCE_CONTROL_LABEL}:
       </span>
       {option(0, DISTANCE_CONTROL_TRUE_LABEL)}
@@ -168,7 +169,7 @@ export function DistanceModeControl() {
         <span
           id={hintId}
           data-testid="distance-mode-note"
-          className="basis-full px-1 pb-0.5 text-center text-[11px] leading-tight text-slate-300 sm:basis-auto sm:pb-0"
+          className={`basis-full px-1 pb-0.5 text-center text-[11px] leading-tight ${LINE_TEXT} sm:basis-auto sm:pb-0`}
         >
           {TRUE_ONLY_CONTROL_NOTE}
         </span>
