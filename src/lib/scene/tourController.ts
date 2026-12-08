@@ -41,8 +41,15 @@ export interface TourController {
   panelOpened(): void;
   panelClosed(): void;
   visitorInput(): void;
-  /** True while a recent scroll step's stillness window is still open (absorbs trailing flick events). */
+  /**
+   * True while a recent scroll step's stillness window is still open (absorbs trailing flick events).
+   */
   consumeTrailingScroll(): boolean;
+  /**
+   * Record scroll activity from a passed-through scrollable element (e.g. beat 1's list)
+   * so momentum reaching the bottom of the list does not immediately step the tour.
+   */
+  noteScrollActivity(): void;
 }
 
 export function createTourController(
@@ -70,7 +77,11 @@ export function createTourController(
     for (const listener of [...listeners]) listener();
   }
 
-  /** Update elapsed timers without notifying React subscribers every animation frame. */
+  /**
+   * Update elapsed timers (`beatElapsedSec`, `autoStepElapsedSec`) without notifying
+   * React `subscribe` listeners every animation frame. Consumers that need continuous
+   * elapsed time (e.g. ticket 02 captions) should read `getState()` inside `useFrame`/rAF.
+   */
   function updateSilent(next: TourState): void {
     state = next;
   }
@@ -316,6 +327,10 @@ export function createTourController(
       }
       lastScrollMs = null;
       return false;
+    },
+
+    noteScrollActivity() {
+      lastScrollMs = now();
     },
   };
 }

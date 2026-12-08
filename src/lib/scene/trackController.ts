@@ -135,6 +135,7 @@ export function createTrackController(
     toStopId: string | null;
     remainingMs: number;
     pullback: boolean;
+    queued: typeof queuedAfterMotion;
   } | null = null;
   let queuedAfterMotion: {
     to: number;
@@ -331,8 +332,10 @@ export function createTrackController(
         toStopId: motion.toStopId,
         remainingMs,
         pullback: motion.pullback,
+        queued: queuedAfterMotion,
       };
       motion = null;
+      queuedAfterMotion = null;
       store.setPullbackActive(false);
     },
 
@@ -341,13 +344,21 @@ export function createTrackController(
       const resume = heldTourMove;
       heldTourMove = null;
       if (resume.remainingMs <= 0 || reducedMotion) {
+        const next = resume.queued;
         finish(stopPosition(resume.toStopId, resume.to));
+        if (next) {
+          startMove(next.to, next.toStopId, next.pullback, {
+            durationSec: next.durationSec,
+            tourOwned: next.tourOwned,
+          });
+        }
         return;
       }
       startMove(resume.to, resume.toStopId, resume.pullback, {
         durationSec: resume.remainingMs / 1000,
         tourOwned: true,
       });
+      queuedAfterMotion = resume.queued;
     },
 
     tick() {

@@ -1,18 +1,25 @@
-import React from "react";
+import React, { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { NeoDay } from "@/lib/neo/types";
 import { COMPRESSED_LEGEND } from "@/lib/scene/copy";
-import { registerNeos } from "@/lib/scene/neoViewControl";
+import { LUNAR_DISTANCE_GLOSS } from "@/lib/scene/copy.tour";
+import { NEO_VIEW_MOVE_SEC } from "@/lib/scene/neoView";
+import { createNeoViewControl, registerNeos } from "@/lib/scene/neoViewControl";
+import { createSceneStore } from "@/lib/scene/sceneState";
 import { mapNeosToSpace } from "@/lib/scene/space";
 import { FAR_DAY } from "@/lib/scene/space.fixtures";
-import { createCameraTrack } from "@/lib/scene/track";
+import { createCameraTrack, getTodayStop } from "@/lib/scene/track";
 import { toTrackInput } from "@/lib/scene/trackAdapter";
+import { createTrackController } from "@/lib/scene/trackController";
 import { createTourController, type TourController } from "@/lib/scene/tourController";
 import { planTour } from "@/lib/scene/tourPlan";
 import { NeoViewCard } from "@/components/Scene/NeoViewHud";
+import ScenePage from "@/components/Scene/SceneLoader";
 import {
+  TourControls,
   TourHud,
+  applyTourTransition,
   canScrollInDirection,
   classifyTouchSwipe,
   decideTourWheel,
@@ -37,8 +44,28 @@ function makeController(neos = FAR_DAY, phone = false): TourController {
   );
 }
 
+/** Recursively find a React element with a matching `data-testid` prop. */
+function findByTestId(
+  node: ReactNode,
+  testId: string,
+): ReactElement<Record<string, unknown>> | null {
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = findByTestId(child, testId);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (!isValidElement(node)) return null;
+  const props = node.props as Record<string, unknown>;
+  if (props["data-testid"] === testId) {
+    return node as ReactElement<Record<string, unknown>>;
+  }
+  return findByTestId(props.children as ReactNode, testId);
+}
+
 describe("TourHud", () => {
-  it("renders beat 1 with heading, description, real <ol> list (not buttons), sizes, Closest tag, exact glossary hazardous note, NASA link, and live region", () => {
+  it("renders beat 1 with heading, description, lunar-distance gloss, real <ol> list, sizes, Closest tag, glossary hazardous note, NASA link, and live region", () => {
     const controller = makeController();
     const html = renderToStaticMarkup(
       <TourHud day={DAY} controller={controller} overlayOpen={false} />,
@@ -46,6 +73,7 @@ describe("TourHud", () => {
 
     expect(html).toContain("What are NEOs?");
     expect(html).toContain("near-Earth object");
+    expect(html).toContain(LUNAR_DISTANCE_GLOSS);
 
     const listMatch = html.match(/<ol[^>]*>([\s\S]*?)<\/ol>/);
     expect(listMatch).not.toBeNull();
@@ -57,18 +85,65 @@ describe("TourHud", () => {
     expect(listBody).toContain("120–270 meters (estimated)");
     expect(listBody).toContain("NASA");
 
-    // Exact glossary wording for Potentially hazardous (B7).
     expect(html).toContain("It is not a danger on the day shown.");
     expect(html).toContain("More about NEOs");
     expect(html).toMatch(/https:\/\/[^"]*nasa\.gov/);
 
+    // Next has accessible name "Next" (not "Next Scroll or press Next").
+    expect(html).toContain('aria-label="Next"');
     expect(html).toContain('data-testid="tour-live-region"');
     expect(html).toContain('aria-live="polite"');
-    // Beat 1 is true proportion, so no compressed label.
     expect(html).not.toContain('data-testid="tour-compressed-label"');
   });
 
-  it("places Skip and Next buttons first in DOM/tab order before the NASA link; renders compressed label whenever distances are compressed", () => {
+  it("wires real onClick handlers on Next, Skip, and Start the tour again buttons (B8)", () => {
+    const controller = makeController();
+
+    const activeTree = TourControls({
+      showTourControls: true,
+      showRestartButton: false,
+      nextBright: true,
+      nextCue: "Scroll or press Next",
+      nextCueId: "cue-1",
+      onSkip: () => controller.skip(),
+      onNext: () => controller.stepForward("other"),
+      onRestart: () => controller.restart(),
+    });
+
+    const nextBtn = findByTestId(activeTree, "tour-next");
+    const skipBtn = findByTestId(activeTree, "tour-skip");
+    expect(nextBtn).not.toBeNull();
+    expect(skipBtn).not.toBeNull();
+    expect(typeof nextBtn!.props.onClick).toBe("function");
+    expect(typeof skipBtn!.props.onClick).toBe("function");
+
+    (nextBtn!.props.onClick as () => void)();
+    expect(controller.getState().beat?.id).toBe("pullback");
+    expect(controller.getState().phase).toBe("playing");
+
+    (skipBtn!.props.onClick as () => void)();
+    expect(controller.getState().phase).toBe("ended");
+
+    const endedTree = TourControls({
+      showTourControls: false,
+      showRestartButton: true,
+      nextBright: false,
+      nextCue: "Scroll or press Next",
+      nextCueId: "cue-1",
+      onSkip: () => controller.skip(),
+      onNext: () => controller.stepForward("other"),
+      onRestart: () => controller.restart(),
+    });
+    const restartBtn = findByTestId(endedTree, "tour-restart");
+    expect(restartBtn).not.toBeNull();
+    expect(typeof restartBtn!.props.onClick).toBe("function");
+
+    (restartBtn!.props.onClick as () => void)();
+    expect(controller.getState().beat?.id).toBe("intro");
+    expect(controller.getState().phase).toBe("waiting");
+  });
+
+  it("places Skip and Next buttons first in DOM/tab order before the NASA link and shows compressed label when compressed", () => {
     const controller = makeController();
     const html = renderToStaticMarkup(
       <TourHud day={DAY} controller={controller} overlayOpen={false} />,
@@ -82,23 +157,20 @@ describe("TourHud", () => {
     expect(linkIdx).toBeGreaterThan(nextIdx);
     expect(html).toContain("Scroll or press Next");
 
-    // Step to beat 2 (desktop far day is true proportion -> no compressed label).
-    controller.stepForward("other");
+    controller.stepForward("other"); // beat 2 (desktop far day -> true proportion)
     const beat2Html = renderToStaticMarkup(
       <TourHud day={DAY} controller={controller} overlayOpen={false} />,
     );
     expect(beat2Html).not.toContain("What are NEOs?");
     expect(beat2Html).not.toContain('data-testid="tour-compressed-label"');
 
-    // Step to beat 3 (desktop far day is compressed -> visible compressed label on screen, B3).
-    controller.stepForward("other");
+    controller.stepForward("other"); // beat 3 (desktop far day -> compressed)
     const beat3Html = renderToStaticMarkup(
       <TourHud day={DAY} controller={controller} overlayOpen={false} />,
     );
     expect(beat3Html).toContain('data-testid="tour-compressed-label"');
     expect(beat3Html).toContain(COMPRESSED_LEGEND);
 
-    // Skip ends tour and shows Start the tour again.
     controller.skip();
     const endedHtml = renderToStaticMarkup(
       <TourHud day={DAY} controller={controller} overlayOpen={false} />,
@@ -106,10 +178,9 @@ describe("TourHud", () => {
     expect(endedHtml).not.toContain('data-testid="tour-skip"');
     expect(endedHtml).not.toContain('data-testid="tour-compressed-label"');
     expect(endedHtml).toContain('data-testid="tour-restart"');
-    expect(endedHtml).toContain("Start the tour again");
   });
 
-  it("caps beat 1's list at 10 names on a phone, shows 'and N more', and labels compressed view on phone beat 2", () => {
+  it("caps beat 1's list at 10 names on a phone, shows gloss above Earth and 'and N more' below, and labels compressed view on phone beat 2", () => {
     const twelve = Array.from({ length: 12 }, (_, i) => ({
       ...FAR_DAY[0],
       id: `neo-${i + 1}`,
@@ -126,13 +197,14 @@ describe("TourHud", () => {
       />,
     );
 
+    expect(html).toContain('data-testid="tour-beat1-intro"');
+    expect(html).toContain(LUNAR_DISTANCE_GLOSS);
     const listMatch = html.match(/<ol[^>]*>([\s\S]*?)<\/ol>/);
     expect(listMatch).not.toBeNull();
     expect((listMatch![1].match(/<li\b/g) ?? []).length).toBe(10);
     expect(html).toContain("and 2 more");
     expect(html).toContain("Swipe up or tap Next");
 
-    // Phone beat 2 is compressed -> visible compressed label on screen.
     controller.stepForward("other");
     const phoneBeat2 = renderToStaticMarkup(
       <TourHud
@@ -158,6 +230,112 @@ describe("TourHud", () => {
 
     expect(html).not.toContain("<ol");
     expect(html).toContain("No NEOs have a Close approach on 2026-12-06.");
+  });
+});
+
+describe("applyTourTransition: Skip lands on free exploration without snapping layout (B1, B4, B8)", () => {
+  it("desktop Skip from compressed beat 3 eases distanceMode back to 0 and eases camera to Today", () => {
+    let clock = 1000;
+    const store = createSceneStore();
+    const track = createCameraTrack(toTrackInput(mapNeosToSpace(FAR_DAY), 1.6));
+    const trackCtrl = createTrackController(store, () => clock);
+    const neoCtrl = createNeoViewControl(store, trackCtrl);
+    trackCtrl.setTrack(track);
+    trackCtrl.open({ reducedMotion: false });
+    store.setDistanceMode(1); // compressed during beat 3
+
+    const tourCtrl = makeController(FAR_DAY, false);
+    tourCtrl.stepForward(); // beat 2
+    tourCtrl.stepForward(); // beat 3
+    tourCtrl.skip();
+
+    const plan = applyTourTransition({
+      tour: tourCtrl.getState(),
+      phone: false,
+      reducedMotion: false,
+      store,
+      trackCtrl,
+      neoCtrl,
+    });
+
+    // Does NOT snap distanceMode to 0 on the same frame (B4).
+    expect(store.getState().distanceMode).toBe(1);
+    expect(plan).toEqual({ targetMode: 0, delaySec: 0, active: true });
+
+    clock += 10_000;
+    trackCtrl.tick();
+    expect(store.getState().trackPosition).toBeCloseTo(getTodayStop(track).trackPosition, 9);
+    expect(store.getState().neoViewTarget).toBeNull();
+  });
+
+  it("phone Skip from beat 4 clears neoViewTarget, eases to Today, and delays compression until NeoViewLayer finishes (B1, B4)", () => {
+    let clock = 1000;
+    const store = createSceneStore();
+    const track = createCameraTrack(toTrackInput(mapNeosToSpace(FAR_DAY), 390 / 844));
+    const trackCtrl = createTrackController(store, () => clock);
+    const neoCtrl = createNeoViewControl(store, trackCtrl);
+    trackCtrl.setTrack(track);
+    trackCtrl.open({ reducedMotion: false });
+    neoCtrl.enter(FAR_DAY[0].id);
+    store.setDistanceMode(0);
+
+    const tourCtrl = makeController(FAR_DAY, true);
+    tourCtrl.skip();
+
+    const plan = applyTourTransition({
+      tour: tourCtrl.getState(),
+      phone: true,
+      reducedMotion: false,
+      store,
+      trackCtrl,
+      neoCtrl,
+    });
+
+    expect(store.getState().neoViewTarget).toBeNull();
+    // Must NOT snap distanceMode to 1 while NeoViewLayer is flying back from the rock (B1).
+    expect(store.getState().distanceMode).toBe(0);
+    expect(plan).toEqual({ targetMode: 1, delaySec: NEO_VIEW_MOVE_SEC, active: true });
+
+    clock += 10_000;
+    trackCtrl.tick();
+    expect(store.getState().trackPosition).toBeCloseTo(getTodayStop(track).trackPosition, 9);
+  });
+
+  it("reduced motion Skip cuts immediately to Today and free exploration's distanceMode", () => {
+    const store = createSceneStore();
+    const track = createCameraTrack(toTrackInput(mapNeosToSpace(FAR_DAY), 390 / 844));
+    const trackCtrl = createTrackController(store, () => 1000);
+    const neoCtrl = createNeoViewControl(store, trackCtrl);
+    trackCtrl.setTrack(track);
+    trackCtrl.setReducedMotion(true);
+    trackCtrl.open({ reducedMotion: true });
+
+    const tourCtrl = makeController(FAR_DAY, true);
+    tourCtrl.skip();
+
+    const plan = applyTourTransition({
+      tour: tourCtrl.getState(),
+      phone: true,
+      reducedMotion: true,
+      store,
+      trackCtrl,
+      neoCtrl,
+    });
+
+    expect(plan).toEqual({ targetMode: 1, delaySec: 0, active: false });
+    expect(store.getState().distanceMode).toBe(1);
+    expect(store.getState().trackPosition).toBeCloseTo(getTodayStop(track).trackPosition, 9);
+    expect(store.getState().neoViewTarget).toBeNull();
+  });
+});
+
+describe("SceneLoader CSS visibility selectors (B3, Standards 5)", () => {
+  it("hides EarthPip and ruler ring labels with !invisible (visibility: hidden), never !hidden (display: none)", () => {
+    const html = renderToStaticMarkup(<ScenePage result={{ ok: true, day: DAY }} />);
+    expect(html).toContain('[&amp;_[data-testid=&quot;earth-pip-label&quot;]]:!invisible');
+    expect(html).toContain('[&amp;_[data-testid^=&quot;ruler-ring-label-&quot;]]:!invisible');
+    expect(html).not.toContain('earth-pip-label&quot;]]:!hidden');
+    expect(html).not.toContain('ruler-ring-label-&quot;]]:!hidden');
   });
 });
 
@@ -234,7 +412,7 @@ describe("Tour wheel & swipe helpers (B5, B9)", () => {
     ).toEqual({ action: "step-forward" });
   });
 
-  it("absorbs pinch and trailing scroll events after a scroll-ended tour", () => {
+  it("absorbs pinch over canvas, passes ctrl+wheel over overlay, and absorbs trailing scroll after ended", () => {
     expect(
       decideTourWheel({
         phase: "playing",
@@ -245,6 +423,17 @@ describe("Tour wheel & swipe helpers (B5, B9)", () => {
         trailingScroll: false,
       }),
     ).toEqual({ action: "absorb" });
+
+    expect(
+      decideTourWheel({
+        phase: "held",
+        ctrlKey: true,
+        deltaY: 10,
+        overOverlay: true,
+        beat1CanScroll: false,
+        trailingScroll: false,
+      }),
+    ).toEqual({ action: "pass" });
 
     expect(
       decideTourWheel({

@@ -15,6 +15,7 @@ import {
 import { registerNeos } from "@/lib/scene/neoViewControl";
 import type { ClosestNeo } from "@/lib/scene/sceneState";
 import { tourVisibility } from "@/lib/scene/tourVisibility";
+import { useSceneState } from "@/lib/scene/useSceneState";
 import {
   reportSceneError,
   useSceneAvailability,
@@ -181,6 +182,8 @@ function SceneView({
 }) {
   const day = useDevFixtureDay(serverDay);
   const tour = useTourState();
+  const { distanceMode } = useSceneState();
+  const [exitTweening, setExitTweening] = useState(false);
   const [selectedNeo, setSelectedNeo] = useState<Neo | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const listButtonRef = useRef<HTMLButtonElement>(null);
@@ -344,16 +347,19 @@ function SceneView({
     labelException: tour.beat?.labelException ?? "none",
     layout: tour.beat?.layout,
     layoutLabeled: tour.beat?.layoutLabeled,
+    distanceMode,
   });
 
+  // Use visibility: hidden (`!invisible`) rather than display: none (`!hidden`) so EarthPip
+  // and RulerLayer keep non-zero layout measurements and stay centered once the tour ends (B3).
   return (
     <main
       aria-label="Today's NEOs 3D Scene"
       className={`relative h-dvh w-full overflow-hidden bg-[#050814] text-slate-100${
         !tourVis.showRulerRingLabels
-          ? ' [&_[data-testid^="ruler-ring-label-"]]:!hidden'
+          ? ' [&_[data-testid^="ruler-ring-label-"]]:!invisible'
           : ""
-      }${!tourVis.showEarthLabel ? ' [&_[data-testid="earth-pip-label"]]:!hidden' : ""}`}
+      }${!tourVis.showEarthLabel ? ' [&_[data-testid="earth-pip-label"]]:!invisible' : ""}`}
     >
       {/* Full-viewport 3D Scene */}
       <div className="absolute inset-0">
@@ -433,7 +439,11 @@ function SceneView({
       </div>
 
       {/* Guided tour HUD (mounted right after the header so Tab reaches Skip & Next right after the title card) */}
-      <TourHud day={day} overlayOpen={listOpen || selectedNeo !== null} />
+      <TourHud
+        day={day}
+        overlayOpen={listOpen || selectedNeo !== null}
+        onExitTweenChange={setExitTweening}
+      />
 
       {/* Keyboard- and screen-reader-reachable Today's NEOs list overlay */}
       {listOpen && (
@@ -486,6 +496,7 @@ function SceneView({
       <SceneHud
         escapeEnabled={!listOpen && !selectedNeo}
         sidePanelOpen={listOpen || selectedNeo !== null}
+        distanceModeReady={!exitTweening}
         onSelectClosest={handleSelectClosest}
       />
     </main>

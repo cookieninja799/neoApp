@@ -429,10 +429,24 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
   sceneLabelShared.namedRects = obstacles;
 
   if (!vis.showNeoLabels) {
-    for (const label of labels) hideNeoLabel(label);
+    const keepFocusableForEnter = tourState.beat?.id === "light";
+    for (const label of labels) {
+      if (keepFocusableForEnter) {
+        label.button.classList.remove("hidden", "flex");
+        label.button.classList.add("sr-only");
+        label.leader.classList.add("hidden");
+        sceneLabelShared.arrivals.get(label.neo.id)?.el.classList.add("hidden");
+      } else {
+        label.button.classList.remove("sr-only");
+        hideNeoLabel(label);
+      }
+    }
     sceneLabelShared.stackRects = [];
     layer.layout = undefined;
     return;
+  }
+  for (const label of labels) {
+    label.button.classList.remove("sr-only");
   }
 
   // Each NEO's anchor this frame, when its label (or its ruler line) shows.
@@ -441,7 +455,7 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
   for (const label of labels) {
     label.anchor = null;
     const arrival = sceneLabelShared.arrivals.get(label.neo.id);
-    const arrivalWanted = arrival?.wanted ?? false;
+    const arrivalWanted = vis.showArrivalLabels && (arrival?.wanted ?? false);
     if (!label.object || !label.object.parent) {
       label.object = scene.getObjectByName(`neo-${label.neo.id}`) ?? null;
     }
@@ -506,7 +520,7 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
     setShown(label.button, true);
 
     const arrival = sceneLabelShared.arrivals.get(label.neo.id);
-    if (arrival?.wanted) {
+    if (vis.showArrivalLabels && arrival?.wanted) {
       const arrivalWidth = measureArrival(arrival.el).width;
       const ax = rightAligned ? rect.x1 - arrivalWidth : rect.x0;
       const ay = rect.y0 + label.height + STACK_GAP_PX;
