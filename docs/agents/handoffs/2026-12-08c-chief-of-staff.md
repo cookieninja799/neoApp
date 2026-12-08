@@ -50,6 +50,8 @@ Interventions: staffing 2 · guidance 0 · product 0 · reserved 0 · counted ye
 - Not counted: "what are the 10 shells open?" and "how's the opus builder doing on gt01?" (questions); "yes take down 9 and 10, keep 7 and 8" and "delete the preview branch too" (answers to the chief of staff's own questions about cleanup).
 - "Any staffing or token calls I missed?" was asked in the session's closing message; not answered when this was written. Times are from memory of the session except where `date` is named; the retro's transcript times overrule them.
 
+- **Update, after the handoff was pushed:** the user, asked "Any staffing or token calls I missed?": "no calls missed". The count stands. The landing records for guided-tour 01 are on `master` at `fdcc8a2` (ticket Status and ticks on the fourth spec review's word, a new `docs/plans/guided-tour/RUNS.md`, trust-ladder lines, guided-tour ticket 06 `needs-triage` for the reviews' leftovers, the user's Obsidian checklist); that subagent's worktree and branch are removed. Guided-tour 02 and 03 are both `ready-for-agent` and unblocked and may run side by side; `./wf plan:next` printed "pick: none", so dispatch them by hand. The laptop's dev server on port 3000 served the tour's strings ("What are NEOs?", "Scroll or press Next") in its HTML after the pull; not looked at in a browser. The retro subagent was still running.
+
 Finish line at the start of this session: clean streak 0 of 5, regression count 2 sessions. After this one: streak 0, regression count 3 sessions. The class "a finished or stopped pane the chief's watch did not report" showed again.
 
 DONE chief-of-staff 2026-12-08c: guided-tour 01 is on master at b8743ff after an Opus takeover and two passing fourth reviews; no agent is running.
