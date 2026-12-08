@@ -1,0 +1,51 @@
+# 03: Free exploration as the HUD verdict asks: hidden names, one dim line, summoned numbers
+
+Parent spec: [../spec.md](../spec.md) ("Free exploration", "The HUD verdict, as part of the tour", beat 5, "Phone", the table "What else this spec reuses, overtakes or touches" rows 14, 16, 19 and scene-rebuild 18). Folds in connected-system 19 ("The hint fades once used, and controls show only where they apply"); see [../overtakes.md](../overtakes.md).
+
+## What to build
+
+The user, 2026-12-07 about 19:24 EST: "the HUD should just disappear honestly. It's so distracting. It's supposed to be like an art piece. If we have all of these cards here, it's just a dashboard and that's not what we want. [...] it needs to show up at the right time". About 20:27 EST, on the three-variant HUD prototype: "i thing the pill boxes that label the neos and earth need to be hidden till hovered the app is still too cluttered", "the summon is the right way to go about showing information about specific objects. The labels, the pill box labels, they need to go. They need to be hidden. It's distracting from the scene. And the controls, like the controls for summoned is not good. It needs to be more like the captioned one controls", and "the answer is not the one that's the easiest, it's the one that looks the best". At about 20:57 EST, of the tour's end: "you can use our controls or our control panel thing that we have, bar or whatever, or you can just click different Neos". At about 21:06 EST: "phone i leave to you for judgement call" (decided by the chief of staff: a tap shows a label).
+
+The audience is a visitor after the tour (or after Skip): the Scene should look like an art piece, with every true number one tap away.
+
+**What is true after ticket 01.** In `ended` the page shows `master`'s HUD as ticket 16 left it: the readout top left (heading, distance, light line, stretch line, "Closest today", Skip), the stops column at the right edge, the legend bottom left, the ruler and distance controls under the readout, the NEO view picker, the name pills always on (`SceneLabels.tsx`, ticket 14's layout), and ticket 01's "Start the tour again" button on the bottom edge. The visibility function's `ended` branch returns all of it.
+
+**Build:**
+
+- **Name pills hidden until wanted.** In free exploration the NEO name pills and Earth's label show only while the pointer is over the object or it has keyboard focus (desktop), and on a phone only after a tap on the object, hidden by a tap elsewhere. Ticket 14's label layout (no overlaps, priority, "+N nearby") is kept for whatever shows. The visibility function reports which object is revealed, so ticket 04 can show that NEO's light arrival time with its name (decided by the user at 21:18). Scene-rebuild 18's hover pill is the pattern; its phone rule is replaced by the tap.
+- **Summoned numbers.** A click, tap or Enter on a NEO's marker opens its NEO panel, as `master` does ("View from here", Miss distance, light time, Earth's apparent size, the term explanations). Every number a hidden card held stays one tap away (principle 3): the distance from Earth to the view, "Closest today" and the legend's lines are each in the panel, the accessible list, or one tap on the dim line. Name where each went in Comments.
+- **One dim line of controls on the bottom edge** (the HUD prototype's captioned variant, A): the stops (ticket 16's names: Earth, Moon's orbit, Closest NEO, All of today's NEOs), the light run, the distance control, the view from a NEO, Today's NEOs list (here or left in the title card's row where beat 1 points to it; not both), and "Start the tour again" (moved here from ticket 01's button). Dim at rest, full brightness on hover or focus; real buttons, reached by Tab; nothing over Earth's disc. It appears at the end of beat 5 (the hand-over), and that is when the tour has ended.
+- **Controls only where they apply** (connected-system 19's second half, folded in): the distance control shows at the overview stops, where true and compressed differ, and not at the Earth stop or a NEO view; the light run shows where it can run and not at a NEO view. The fact the control stood for stays on screen ("Earth and NEO views are always in true proportion", ticket 18's words). The compressed view is always labeled as compressed while it is drawn (principle 2), even with the legend folded. 19's hint fade has nothing to fade (its own no-op case; the tour's Next is a control, not a hint): say so.
+- **At a NEO view** the view's card stays as ticket 18 left it (ticket 05 changes it); the dim line shows beside it.
+
+**Strings a visitor reads:** the stop names as ticket 16 words them; the controls' names in the line (for example "Light speed", "Distances: true / compressed", "View from a NEO", "Today's NEOs list", "Start the tour again"); the compressed-view label as ticket 10 words it; the pills' text as ticket 14 words it. New strings in a new `src/lib/scene/copy.dimLine.ts` with its test, against ticket 01's banned-words list. Calm, American spelling.
+
+**Phone (390 by 844):** the line may fold (ticket 16's rule: stay, fold or drop, not shrink); its table in the code and in Comments, every part with its verdict and where its true number is one tap away; 44 px tap areas; a tap on a NEO or on Earth shows its label, a tap elsewhere hides it; nothing covers Earth's disc at the opening.
+
+**Reduced motion:** the line appears without a fade at the end of beat 5; pills show and hide without a fade.
+
+**Blocked by:** 01.
+
+**Stops at:** None.
+
+**Where:** local (desktop-2o35kmv). Needs a browser at both sizes, a person's eye, and the HUD prototype, which was served from the main PC.
+
+**Removes:** The readout card, the stops column and the always-on legend in free exploration; the always-on name pills; the NEO view picker beside the title card; ticket 01's separate "Start the tour again" button; connected-system 19's work (folded here). Name in Comments where each true number went.
+
+**Size:** M to L.
+
+**Status:** ready-for-agent
+
+Builder: the Assignment's `claude` `opus` builder row (the user: "the one that looks the best"; a larger ticket).
+
+Files you own: `src/lib/scene/tourVisibility.ts` and its test (the `ended` branch and the revealed object; not the tour branch's rules except where a test shows they must change); `SceneLabels.tsx` (when a label shows; not its layout); a new `src/components/Scene/DimLine.tsx` and its test; `SceneHud.tsx` (free exploration's layout); `TrackReadout.tsx`, `SceneLegend.tsx` and their tests; `RulerHud.tsx` and `DistanceModeControl.tsx` (where they sit and when they show; not what they do); `NeoViewHud.tsx` (the picker only, not the card: ticket 05's); `TourHud.tsx` ("Start the tour again" only); `readout.ts` if a reading moves; `copy.dimLine.ts` and its test; `EarthPip.tsx` (Earth's label showing on hover, focus or tap, only). Do not edit `TourCaptions.tsx`, `tourCaptions.ts` or `trackController.ts` (ticket 02's this wave), `tourPlan.ts`, `tourController.ts`, `labelLayout.ts`, `track.ts`, `RulerLayer.tsx`, `NeoViewLayer.tsx` or the canvas.
+
+- [ ] Tests first, seen failing: `tourVisibility.test.ts` for `ended` (on desktop a NEO's or Earth's pill shows only while hovered or focused; on a phone only after a tap on that object, hidden by a tap elsewhere; the revealed object is reported; every HUD part `master` has is reachable; the distance control shows at the overview stops and not at the Earth stop or a NEO view; the light run not at a NEO view; the compressed label shows whenever the compressed view is drawn); `DimLine.test.tsx` (its controls are buttons in the stated order, reached by Tab, "Start the tour again" restarts the tour at beat 1, the stops move the camera, the line is absent while the tour runs and present once it has ended); a test that the distance from Earth to the view, "Closest today" and each legend line are reachable in one tap; `copy.dimLine.test.ts`.
+- [ ] Seen beside the prototype's screenshots of the HUD prototype's captioned variant (branch `prototype-hud` at `3d1fd5d`, its screenshots in its prototype folder; not on the laptop, find it on the main PC and name where), as a visitor: the same quiet line, and the Scene as clear. If that branch cannot be found, stop and say so in Comments, then judge against prototype A's calmer HUD, `docs/research/2026-12-07-prototype-against-build/shots/full-proto-a-1280_02-t15.png` (`prototype-scale` at `5b93cef`; the check's row 1 "holds in part": A shows about 5 to 6 surfaces against `master`'s 8, not 3 to 4; row 7 "wrong": A's pills overlap, not to copy). The before: `full-master-open-1280_02-t15.png` and `full-master-390_02-t15.png` (`master` at `7bc5a46`), and the user's own screenshot `docs/research/2026-12-06-tora-apps-visual-clutter/user-desktop-overlays-2026-12-06-2149.png`. The summoned card: prototype `src/components/Scene/SceneLoader.tsx` line 471 on `prototype-scale` (the check's row 11: it is there, not in `VariantA.tsx`), `full-proto-a-neo-1280_01-neo-view.png`.
+- [ ] Runtime check, on both fixture days at 1280 by 800 and 390 by 844: the end of the tour (the line appearing), the Earth stop, all of Today's NEOs, a NEO view; hover and Tab on a NEO and on Earth (pill shows, then hides); on the phone a tap on a NEO and a tap elsewhere; each control in the line used once; no two HUD parts overlap and nothing touches Earth's disc at the opening; on the phone the HUD's height at Today measured. Reduced motion once per size. The builder says what was not seen.
+- [ ] Keyboard and screen reader: the line's controls by Tab, a focused NEO shows its pill, every hidden number reachable; how you checked.
+- [ ] `./wf check` passes.
+
+## Comments
+
+- 2026-12-07: cut by a researcher for the chief of staff from the spec after the user's 21:18 answer. Not run in a browser. Ticket 16's and 19's Comments line "Not adopted (the user's pick, 2026-12-06): [...] hiding a label's distance until hover [...] Do not re-propose them" is overtaken by the user's 2026-12-07 verdict, as the spec's "Contradictions" section says. The HUD prototype was not on this machine when this was cut, so what its captioned variant's line held is taken from the HUD wiki page.
