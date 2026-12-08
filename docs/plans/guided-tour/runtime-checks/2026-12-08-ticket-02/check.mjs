@@ -78,9 +78,13 @@ const r = (x, d = 2) => (typeof x === "number" ? Number(x.toFixed(d)) : x);
 const NEAR_PX = 40;
 /** No frame of a camera move covers more than this share of the whole move (a cut covers all). */
 const MAX_FRAME_SHARE = 0.25;
+/** The picture counts as drawn compressed when a NEO is drawn more than this share from its true place. */
+const COMPRESSED_SHARE = 0.02;
 
 const SIZES = {
   desktop: { viewport: { width: 1280, height: 800 } },
+  "1024x768": { viewport: { width: 1024, height: 768 } },
+  "800x600": { viewport: { width: 800, height: 600 } },
   phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 },
 };
 
@@ -158,7 +162,27 @@ async function installReader(page) {
       }
       let closestStop = null;
       for (const stop of s.track.neoStops) if (!closestStop || stop.neoDistance < closestStop.neoDistance) closestStop = stop;
-      const neo = closestStop ? proj(closestStop.neoCenter.x, closestStop.neoCenter.y, closestStop.neoCenter.z) : null;
+      // Each NEO where it is drawn (its object in the scene), and how far that is from where it
+      // truly is: the drawn picture is compressed when the two differ.
+      const drawnAt = (stop) => {
+        const obj = g.scene.getObjectByName(`neo-${stop.neoId}`);
+        if (!obj) return null;
+        return obj.getWorldPosition(cam.position.clone());
+      };
+      let compression = 0;
+      const others = [];
+      let neo = null;
+      for (const stop of s.track.neoStops) {
+        const at = drawnAt(stop);
+        if (!at) continue;
+        const c = stop.neoCenter;
+        const len = Math.hypot(c.x, c.y, c.z);
+        if (len > 0) compression = Math.max(compression, Math.hypot(at.x - c.x, at.y - c.y, at.z - c.z) / len);
+        const p = proj(at.x, at.y, at.z);
+        if (!p.front) continue;
+        if (stop === closestStop) neo = p;
+        else others.push(p);
+      }
       const caps = [];
       for (const el of document.querySelectorAll('[data-testid^="tour-caption-"]')) {
         const cs = getComputedStyle(el);
@@ -166,9 +190,13 @@ async function installReader(page) {
         const rect = [rc.left, rc.top, rc.right, rc.bottom];
         const id = el.dataset.testid.replace("tour-caption-", "");
         let thingDist = null;
+        let otherDist = null;
         if (id === "earth") thingDist = Math.max(0, rectToPoint(rect, earth) - discR);
         else if (id === "moon") thingDist = ring.length ? Math.min(...ring.map((p) => rectToPoint(rect, p))) : null;
-        else if (id === "today" && neo) thingDist = rectToPoint(rect, neo);
+        else if (id === "today" && neo) {
+          thingDist = rectToPoint(rect, neo);
+          otherDist = others.length ? Math.min(...others.map((p) => rectToPoint(rect, p))) : null;
+        }
         caps.push({
           id,
           shown: el.dataset.shown === "true",
@@ -178,6 +206,7 @@ async function installReader(page) {
           rect,
           text: el.textContent,
           thingDist,
+          otherDist,
         });
       }
       const box = (el) => (el ? (() => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; })() : null);
@@ -189,6 +218,8 @@ async function installReader(page) {
         u: s.trackPosition,
         dist,
         discR,
+        compression,
+        azimuth: Math.atan2(cam.position.x, cam.position.z),
         earth: { x: earth.x, y: earth.y },
         w,
         h,
@@ -243,6 +274,43 @@ async function shot(page, name) {
   await page.screenshot({ path: path.join(SHOTS, `${name}.png`) });
   return `${name}.png`;
 }
+/**
+ * The end of beat 2 shot on the real clock, on a page of its own, by the same steps as a driven
+ * section (the drag, drag-before, replay and size sections' screenshots hung on the driven clock,
+ * 30 s each, at the beat's end and 2 s after it). Returns the shot's name and what it shows.
+ */
+async function realEndShot(size, fixture, name, { dragBefore = false, dragDuring = false } = {}) {
+  const { ctx, page } = await openPage({ size, fixture });
+  const realDrag = async () => {
+    await page.mouse.move(850, 600);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i += 1) {
+      await page.mouse.move(850 + i * 30, 600);
+      await page.waitForTimeout(30);
+    }
+    await page.mouse.up();
+  };
+  try {
+    if (dragBefore) {
+      await waitState(page, (s) => s.beat === "intro" && s.phase === "waiting");
+      await realDrag();
+      await page.waitForTimeout(1500);
+    }
+    await pressNext(page);
+    if (dragDuring) {
+      await waitState(page, (s) => s.beat === "pullback");
+      await page.waitForTimeout(3000);
+      await realDrag();
+    }
+    await waitState(page, (s) => s.beat === "pullback" && s.phase === "waiting", 60_000);
+    await page.waitForTimeout(2500);
+    const f = await readFrame(page);
+    const seen = f.caps.filter((c) => c.shown).map((c) => `${c.id} ${c.placement}${c.thingDist !== null && c.placement === "beside" ? ` ${r(c.thingDist, 1)} px from its thing` : ""}`).join(", ");
+    return `${await shot(page, name)} (real clock; azimuth ${r(f.azimuth, 2)} rad; ${seen || "no caption"})`;
+  } finally {
+    await ctx.close();
+  }
+}
 /** Next, pressed without Playwright's actionability waits (they need animation frames). */
 async function pressNext(page) {
   await page.evaluate(() => document.querySelector('[data-testid="tour-next"]').click());
@@ -250,7 +318,7 @@ async function pressNext(page) {
 /** Pause the page's clock now; `step(ms)` then moves it on and fires one frame. */
 async function pauseClock(page) {
   const at = await page.evaluate(() => Date.now());
-  await page.clock.pauseAt(at + 20);
+  await page.clock.pauseAt(at + 1000);
 }
 async function step(page, ms) {
   await page.clock.fastForward(ms);
@@ -283,17 +351,24 @@ const shownIds = (frame) => frame.caps.filter((c) => c.shown).map((c) => c.id);
  * `beside`, within NEAR_PX of it); on a phone on the bottom edge above Skip and Next. Never over
  * Earth's disc, never off screen. Returns the problems found.
  */
-function placementProblems(frame, size) {
+function placementProblems(frame, size, { allowBottomEdge = false, caps = visible(frame) } = {}) {
   const problems = [];
-  for (const c of visible(frame)) {
+  for (const c of caps) {
     if (rectHitsCircle(c.rect, frame.earth.x, frame.earth.y, frame.discR)) problems.push(`${c.id} over Earth's disc`);
     if (c.rect[0] < 0 || c.rect[2] > frame.w || c.rect[1] < 0 || c.rect[3] > frame.h) problems.push(`${c.id} off screen`);
+    const onBottomEdge = () => {
+      if (!frame.skipRect || c.rect[3] > frame.skipRect[1]) problems.push(`${c.id} not above Skip`);
+    };
     if (size === "phone") {
       if (c.placement !== "bottom-edge") problems.push(`${c.id} placement ${c.placement}`);
-      if (!frame.skipRect || c.rect[3] > frame.skipRect[1]) problems.push(`${c.id} not above Skip`);
+      onBottomEdge();
+    } else if (allowBottomEdge && c.placement === "bottom-edge") {
+      onBottomEdge();
     } else {
       if (c.placement !== "beside") problems.push(`${c.id} placement ${c.placement}`);
       if (c.thingDist === null || c.thingDist > NEAR_PX) problems.push(`${c.id} ${r(c.thingDist, 0)} px from its thing (${c.shown ? "shown" : "fading out"}, opacity ${r(c.opacity)}, u ${r(frame.u, 3)})`);
+      // Beside its own NEO, not another: nearer its marker than any other NEO's.
+      if (c.otherDist !== null && c.thingDist !== null && c.otherDist <= c.thingDist) problems.push(`${c.id} nearer another NEO (${r(c.otherDist, 0)} px) than its own (${r(c.thingDist, 0)} px)`);
     }
   }
   return problems;
@@ -370,19 +445,25 @@ async function mainSection(size, fixture) {
       const kms = numeric.map(kmOf);
       const falls = kms.slice(1).filter((v, i) => v < kms[i] - 1e-6).length;
       check(sec, "the distance counts up, never falling from one frame to the next", falls === 0 && new Set(numeric).size >= 5, `${new Set(numeric).size} distinct, ${falls} falls`);
+      const leftOfSkip = (s) => s.lineRect && s.skipRect && s.lineRect[2] <= s.skipRect[0] && Math.abs((s.lineRect[1] + s.lineRect[3]) / 2 - (s.skipRect[1] + s.skipRect[3]) / 2) < 6;
+      const off = beat2.filter((s) => !leftOfSkip(s));
       const s = beat2[beat2.length - 1];
-      check(sec, "the distance line sits on the bottom edge just left of Skip", s.lineRect && s.skipRect && s.lineRect[2] <= s.skipRect[0] && Math.abs((s.lineRect[1] + s.lineRect[3]) / 2 - (s.skipRect[1] + s.skipRect[3]) / 2) < 6, `line ${s.lineRect?.map((v) => r(v, 0))} skip ${s.skipRect?.map((v) => r(v, 0))}`);
+      check(sec, "in every frame the distance line sits on the bottom edge just left of Skip, on Skip's row", off.length === 0, `${off.length} of ${beat2.length} frames off; last: line ${s.lineRect?.map((v) => r(v, 0))} skip ${s.skipRect?.map((v) => r(v, 0))}`);
     } else {
       const withLine = beat2.filter((x) => x.lineRect);
       const saysCompressed = beat2.filter((x) => x.amount && /compressed/i.test(x.amount));
       check(sec, "the distance line never says \"compressed\" (the Scene's label says it)", saysCompressed.length === 0, `${saysCompressed.length} frames`);
-      check(sec, "while it shows, it counts in km and is one row above Skip and Next", withLine.length > 0 && withLine.every((x) => /km/.test(x.amount) && x.lineRect[3] - x.lineRect[1] <= 20 && x.lineRect[3] <= x.skipRect[1] && x.lineRect[0] >= 0 && x.lineRect[2] <= x.w), `${withLine.length} frames with the line (heights ${[...new Set(withLine.map((x) => r(x.lineRect[3] - x.lineRect[1], 0)))].join(",")} px), then none while compressed: ${beat2.length - withLine.length} frames`);
+      check(sec, "while it shows, it counts in km and is one row above Skip and Next", withLine.length > 0 && withLine.every((x) => /km/.test(x.amount) && x.lineRect[3] - x.lineRect[1] <= 20 && x.lineRect[3] <= x.skipRect[1] && x.lineRect[0] >= 0 && x.lineRect[2] <= x.w), `${withLine.length} frames with the line (heights ${[...new Set(withLine.map((x) => r(x.lineRect[3] - x.lineRect[1], 0)))].join(",")} px)`);
+      // Compression measured from the picture: each NEO's drawn place against its true place.
+      const compressed = beat2.filter((x) => x.compression > COMPRESSED_SHARE);
+      const lineWhileCompressed = compressed.filter((x) => x.lineRect);
+      check(sec, `no distance line in any frame where the picture is drawn compressed (a NEO drawn more than ${COMPRESSED_SHARE * 100}% from its true place)`, compressed.length > 0 && lineWhileCompressed.length === 0, `${compressed.length} compressed frames, ${lineWhileCompressed.length} with the line; the most a NEO was moved in a frame with the line: ${r(Math.max(0, ...withLine.map((x) => x.compression)) * 100, 2)}%`);
     }
 
     const live = (await page.evaluate(() => window.__live)).filter((x) => x.t >= t0);
     const said = live.map((x) => x.text).filter((text) => text.length > 0);
     const dupes = said.filter((text, i) => said.indexOf(text) !== i);
-    check(sec, "the live region says each caption once", said.length === 3 && dupes.length === 0, said.map((s) => `"${s}"`).join(" | "));
+    check(sec, "the live region gets three non-empty texts, one per caption, none repeated", said.length === 3 && dupes.length === 0, said.map((s) => `"${s}"`).join(" | "));
   } finally {
     await ctx.close();
   }
@@ -539,33 +620,150 @@ async function backSection(size, fixture) {
 }
 
 // ---------------------------------------------------------------------------
-// drag: a drag during the beat sends the closest NEO's caption to the bottom edge
+// drag: a drag turns the Scene, and it stays turned. Whenever the drag was (during this beat,
+// before it, or before a replay), each caption is beside the thing it names (its data-placement
+// "beside", within NEAR_PX of the thing as drawn, and the closest NEO's nearer its own marker than
+// any other) or on the bottom edge above Skip and Next (its data-placement "bottom-edge").
 // ---------------------------------------------------------------------------
+
+/** Drag across the Scene (right of Earth, clear of every panel in beats 1 and 2), turning it, on the driven clock. */
+async function dragScene(page) {
+  await page.mouse.move(850, 600);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i += 1) {
+    await page.mouse.move(850 + i * 30, 600);
+    await step(page, 16);
+  }
+  await page.mouse.up();
+}
+
+/**
+ * Every shown caption in these frames against the rule (read by data-shown: on the driven clock a
+ * frame is read before its real-time fade has run). Returns the checks' details.
+ */
+function ruleOverFrames(sec, frames, what) {
+  const problems = new Map();
+  const kinds = { beside: 0, "bottom-edge": 0 };
+  let farthest = 0;
+  let todayFrames = 0;
+  for (const x of frames) {
+    const caps = x.caps.filter((c) => c.shown && c.drawn);
+    for (const c of caps) {
+      if (c.placement in kinds) kinds[c.placement] += 1;
+      if (c.placement === "beside" && c.thingDist !== null) farthest = Math.max(farthest, c.thingDist);
+      if (c.id === "today") todayFrames += 1;
+    }
+    for (const p of placementProblems(x, "desktop", { allowBottomEdge: true, caps })) problems.set(p, (problems.get(p) ?? 0) + 1);
+  }
+  check(
+    sec,
+    `${what}: in every frame each caption is beside the thing it names (data-placement "beside", within ${NEAR_PX} px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc`,
+    problems.size === 0 && todayFrames > 0,
+    problems.size ? [...problems].map(([k, v]) => `${k} ×${v}`).join("; ") : `${frames.length} frames, ${todayFrames} with the closest NEO's caption; beside ${kinds.beside}, bottom edge ${kinds["bottom-edge"]}; farthest beside ${r(farthest, 1)} px`,
+  );
+}
+
+function turned(sec, frame) {
+  check(sec, "the Scene stays turned (camera azimuth away from the track's)", Math.abs(frame.azimuth) > 0.2, `azimuth ${r(frame.azimuth, 3)} rad`);
+}
+
 async function dragSection(fixture) {
   const sec = `drag desktop ${fixture}`;
   const { ctx, page } = await openPage({ size: "desktop", fixture, clock: true });
   try {
     await pauseClock(page);
     await pressNext(page);
-    await driveFrames(page, 250, 12);
-    // Drag across the Scene (left of Earth, clear of every panel), turning it.
-    await page.mouse.move(250, 600);
-    await page.mouse.down();
-    for (let i = 1; i <= 10; i += 1) {
-      await page.mouse.move(250 + i * 30, 600);
-      await step(page, 16);
-    }
-    await page.mouse.up();
+    const before = await driveFrames(page, 250, 12);
+    await dragScene(page);
     const frames = await driveFrames(page, 250, 80, (x) => x.beat === "pullback" && x.phase === "waiting");
+    ruleOverFrames(sec, [...before, ...frames], "a drag at 3 s");
     await settle(page);
     const end = await readFrame(page);
+    turned(sec, end);
     const today = end.caps.find((c) => c.id === "today");
-    check(sec, "after the drag the closest NEO's caption shows on the bottom edge, above Skip and Next", today?.shown && today.placement === "bottom-edge" && end.skipRect && today.rect[3] <= end.skipRect[1] && !rectHitsCircle(today.rect, end.earth.x, end.earth.y, end.discR), `shown ${today?.shown}, placement ${today?.placement}, rect ${today?.rect.map((v) => r(v, 0))}`);
-    // Read by data-shown: on the driven clock a frame is read before its real-time fade has run.
+    check(sec, "at the end the closest NEO's caption is shown", today?.shown === true, `placement ${today?.placement}, rect ${today?.rect.map((v) => r(v, 0))}`);
     const moonCaps = frames.map((x) => x.caps.find((c) => c.id === "moon" && c.shown)).filter(Boolean);
-    const moonOff = moonCaps.filter((c) => c.placement !== "beside" || c.thingDist === null || c.thingDist > NEAR_PX);
-    check(sec, `the Moon's caption after the drag is still beside the ring (within ${NEAR_PX} px, measured)`, moonCaps.length > 0 && moonOff.length === 0, `${moonCaps.length} frames; farthest ${r(Math.max(...moonCaps.map((c) => c.thingDist ?? Infinity)), 1)} px; ${moonOff.length} off`);
-    info(sec, `shot: ${await shot(page, `gt02-desktop-${fixture}-after-drag-end`)}; beat ${end.beat} ${end.phase}, u ${r(end.u, 4)}`);
+    check(sec, "the Moon's caption after the drag keeps one kind of place", new Set(moonCaps.map((c) => c.placement)).size === 1, [...new Set(moonCaps.map((c) => c.placement))].join(","));
+    info(sec, `shot: ${await realEndShot("desktop", fixture, `gt02-desktop-${fixture}-after-drag-end`, { dragDuring: true })}; beat ${end.beat} ${end.phase}, u ${r(end.u, 4)}; closest NEO's caption ${today?.placement}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+async function dragBeforeSection(fixture) {
+  const sec = `drag-before desktop ${fixture}`;
+  const { ctx, page } = await openPage({ size: "desktop", fixture, clock: true });
+  try {
+    await pauseClock(page);
+    // A drag during beat 1, then Next.
+    const settled = await driveFrames(page, 100, 100, (x) => x.beat === "intro" && x.phase === "waiting");
+    await dragScene(page);
+    await driveFrames(page, 100, 10);
+    const b = await readFrame(page);
+    check(sec, "the drag was in beat 1, and turned the Scene", b.beat === "intro" && Math.abs(b.azimuth) > 0.2, `beat ${b.beat} ${b.phase} (waiting after ${settled.length} frames), azimuth ${r(b.azimuth, 3)} rad`);
+    await pressNext(page);
+    const frames = await driveFrames(page, 250, 80, (x) => x.beat === "pullback" && x.phase === "waiting");
+    ruleOverFrames(sec, frames, "beat 2 after a drag in beat 1");
+    await settle(page);
+    const end = await readFrame(page);
+    turned(sec, end);
+    const today = end.caps.find((c) => c.id === "today");
+    check(sec, "at the end the closest NEO's caption is shown", today?.shown === true, `placement ${today?.placement}, ${r(today?.thingDist, 1)} px from its marker`);
+    info(sec, `shot: ${await realEndShot("desktop", fixture, `gt02-desktop-${fixture}-drag-before-end`, { dragBefore: true })}; closest NEO's caption ${today?.placement}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+async function replaySection(fixture) {
+  const sec = `replay desktop ${fixture}`;
+  const { ctx, page } = await openPage({ size: "desktop", fixture, clock: true });
+  try {
+    await pauseClock(page);
+    await pressNext(page);
+    await driveFrames(page, 250, 12);
+    await dragScene(page);
+    await driveFrames(page, 250, 80, (x) => x.beat === "pullback" && x.phase === "waiting");
+    await pressNext(page);
+    await driveFrames(page, 100, 100, (x) => x.beat === "light" && x.phase === "waiting");
+    await page.keyboard.press("ArrowUp");
+    const frames = await driveFrames(page, 100, 150);
+    check(sec, "ArrowUp at beat 3 replays beat 2", frames[0]?.beat === "pullback", `first frame beat ${frames[0]?.beat}`);
+    ruleOverFrames(sec, frames, "the replay after a drag");
+    await settle(page);
+    const end = await readFrame(page);
+    turned(sec, end);
+    const today = end.caps.find((c) => c.id === "today");
+    check(sec, "at the end of the replay the closest NEO's caption is shown", today?.shown === true, `placement ${today?.placement}, ${r(today?.thingDist, 1)} px from its marker`);
+    info(sec, `no shot (the replay is not repeated on the real clock); closest NEO's caption ${today?.placement}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// sizes: the in-between window sizes, where the Moon's caption had jumped to the bottom edge and back
+// ---------------------------------------------------------------------------
+async function sizeSection(size, fixture) {
+  const sec = `size ${size} ${fixture}`;
+  const { ctx, page } = await openPage({ size, fixture, clock: true });
+  try {
+    await pauseClock(page);
+    await pressNext(page);
+    const frames = await driveFrames(page, 250, 80, (x) => x.beat === "pullback" && x.phase === "waiting");
+    ruleOverFrames(sec, frames, "the whole beat, unturned");
+    for (const id of ["moon", "today"]) {
+      const seq = [];
+      for (const x of frames) {
+        const c = x.caps.find((k) => k.id === id && k.shown);
+        if (c && seq[seq.length - 1] !== c.placement) seq.push(c.placement);
+      }
+      check(sec, `the ${id === "moon" ? "Moon's" : "closest NEO's"} caption keeps one kind of place while it shows (250 ms frames)`, seq.length === 1, seq.join(" → ") || "never shown");
+    }
+    let moonShot = false;
+    for (const x of frames) if (x.caps.some((c) => c.id === "moon" && c.shown)) moonShot = true;
+    await settle(page);
+    info(sec, `shot: ${await realEndShot(size, fixture, `gt02-${size}-${fixture}-end`)}${moonShot ? "" : "; the Moon's caption never showed"}`);
   } finally {
     await ctx.close();
   }
@@ -619,9 +817,11 @@ try {
       if (want("back")) await backSection(size, fixture);
     }
   }
-  if (want("drag")) {
-    await dragSection("far");
-    await dragSection("close");
+  for (const fixture of ["far", "close"]) {
+    if (want("drag")) await dragSection(fixture);
+    if (want("drag-before")) await dragBeforeSection(fixture);
+    if (want("replay")) await replaySection(fixture);
+    for (const size of ["1024x768", "800x600"]) if (want("size")) await sizeSection(size, fixture);
   }
   if (want("reduced")) {
     await reducedSection("desktop");

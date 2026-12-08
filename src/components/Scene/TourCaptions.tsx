@@ -10,6 +10,7 @@ import {
   pullbackDistanceLine,
   pullbackHasStarted,
   pullbackStillLines,
+  type CameraView,
   type PullbackCaption,
   type PullbackCaptionId,
   type PullbackDistanceLine,
@@ -19,6 +20,7 @@ import {
   type TourController,
 } from "@/lib/scene/tourController";
 import { useTourState } from "@/lib/scene/useTourState";
+import { readSceneCameraView } from "./sceneCameraView";
 import { usePhoneLayout, useTitleCardBottom } from "./SceneHud";
 
 /** The drawn layout counts as compressed above this share (as the tour's compressed label does). */
@@ -27,8 +29,11 @@ const DRAWN_COMPRESSED_THRESHOLD = 0.01;
 const DISTANCE_LINE_GAP_PX = 12;
 /** Between the title card and the highest a caption may sit. */
 const TITLE_CARD_GAP_PX = 8;
-/** A pointer moved this far over the Scene with a button down is a drag (it turns the Scene). */
-const DRAG_THRESHOLD_PX = 6;
+/**
+ * How long the captions follow the camera on every frame after the visitor's last input: past
+ * OrbitControls' damping and the elevation's settling (`CAMERA_ELEVATION_SETTLE_SEC`).
+ */
+const VIEW_FOLLOW_MS = 3000;
 
 function readDrawnCompressed(store: SceneStore): boolean {
   const s = store.getState();
@@ -229,36 +234,44 @@ export function TourCaptions({
   if (atEarth && startedSeq !== tour.stepSeq) setStartedSeq(tour.stepSeq);
   const started = atEarth || startedSeq === tour.stepSeq;
 
-  // A drag over the Scene during this beat turns it: from then on the closest NEO's caption
-  // can no longer be placed by its marker, and goes on the bottom edge for the rest of the beat.
-  const [draggedSeq, setDraggedSeq] = useState<number | null>(null);
-  const dragged = draggedSeq === tour.stepSeq;
-  const stepSeq = tour.stepSeq;
+  // Which way the camera looks, read from the camera itself: a drag turns it and it stays turned,
+  // whether the drag was in this beat, before it, or in an earlier play of it. The closest NEO's
+  // caption is placed by where its marker is drawn from there. Read when the beat starts, on every
+  // move of the track, and on every frame for a while after the visitor's last pointer, wheel or
+  // key input (a drag, and the camera's damping and settling after it).
+  const [view, setView] = useState<CameraView | null>(null);
+  const readView = inBeat2 && !still && !phone && track !== null;
   useEffect(() => {
-    if (!inBeat2 || still) return;
-    let start: { x: number; y: number } | null = null;
-    const onDown = (e: PointerEvent) => {
-      start = e.target instanceof HTMLCanvasElement ? { x: e.clientX, y: e.clientY } : null;
+    if (!readView || !track) return;
+    const read = () => {
+      const next = readSceneCameraView(track, store.getState().trackPosition);
+      setView((prev) =>
+        prev === next ||
+        (prev && next && prev.azimuth === next.azimuth && prev.elevationOffset === next.elevationOffset)
+          ? prev
+          : next,
+      );
     };
-    const onMove = (e: PointerEvent) => {
-      if (!start || e.buttons === 0) return;
-      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) >= DRAG_THRESHOLD_PX) {
-        setDraggedSeq(stepSeq);
-        start = null;
-      }
+    let frame = 0;
+    let until = 0;
+    const tick = () => {
+      read();
+      frame = performance.now() < until ? requestAnimationFrame(tick) : 0;
     };
-    const onUp = () => {
-      start = null;
+    const follow = () => {
+      until = performance.now() + VIEW_FOLLOW_MS;
+      if (!frame) frame = requestAnimationFrame(tick);
     };
-    window.addEventListener("pointerdown", onDown, true);
-    window.addEventListener("pointermove", onMove, true);
-    window.addEventListener("pointerup", onUp, true);
+    read();
+    const unsubscribe = store.subscribe(read);
+    const inputs = ["pointerdown", "pointermove", "pointerup", "wheel", "keydown"] as const;
+    for (const type of inputs) window.addEventListener(type, follow, { capture: true, passive: true });
     return () => {
-      window.removeEventListener("pointerdown", onDown, true);
-      window.removeEventListener("pointermove", onMove, true);
-      window.removeEventListener("pointerup", onUp, true);
+      unsubscribe();
+      for (const type of inputs) window.removeEventListener(type, follow, { capture: true });
+      cancelAnimationFrame(frame);
     };
-  }, [inBeat2, still, stepSeq]);
+  }, [readView, track, store]);
 
   const words = useMemo(
     () => (track ? pullbackStillLines(track, closest) : []),
@@ -291,7 +304,7 @@ export function TourCaptions({
           viewport,
           size,
           safeTopPx: titleBottom + TITLE_CARD_GAP_PX,
-          dragged,
+          view,
         });
         // The attribute says where it went: beside its thing, the bottom edge, or nowhere.
         el.dataset.placement = placement.kind;
