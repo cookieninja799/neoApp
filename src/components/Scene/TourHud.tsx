@@ -3,10 +3,12 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { formatEmptyDaySentence } from "@/lib/neo/format";
 import type { NeoDay } from "@/lib/neo/types";
+import { COMPRESSED_LEGEND } from "@/lib/scene/copy";
 import {
   BEAT1_DESCRIPTION,
   BEAT1_HEADING,
   BEAT1_LIST_LABEL,
+  BEAT1_SCROLL_MORE_CUE,
   MORE_ABOUT_NEOS_LABEL,
   MORE_ABOUT_NEOS_URL,
   NEXT_CUE_DESKTOP,
@@ -20,6 +22,7 @@ import {
   formatBeat1NeoLine,
   formatMoreNeosLine,
 } from "@/lib/scene/copy.tour";
+import { stepDistanceMode } from "@/lib/scene/distanceMode";
 import { neoViewControl } from "@/lib/scene/neoViewControl";
 import { sceneStore } from "@/lib/scene/sceneState";
 import { compareNeosByMissDistanceThenId } from "@/lib/scene/space";
@@ -36,35 +39,88 @@ import { useSceneState } from "@/lib/scene/useSceneState";
 import { useSceneTier } from "@/lib/scene/useSceneTier";
 import { SCENE_COLORS } from "./constants";
 import { NeoViewHud } from "./NeoViewHud";
+import {
+  OWN_SPACE_SELECTOR,
+  isEditable,
+  usePhoneLayout as useSharedPhoneLayout,
+  useTitleCardBottom,
+} from "./SceneHud";
 import { TourCaptions } from "./TourCaptions";
 
 const PHONE_BEAT1_MAX_NEOS = 10;
-const SWIPE_THRESHOLD_PX = 24;
-const SWIPE_VERTICAL_RATIO = 1.2;
-const TITLE_CARD_SELECTOR = "[data-title-card]";
-const TITLE_CARD_FALLBACK_BOTTOM = 96;
-const PHONE_LAYOUT_QUERY = "(max-width: 639.98px)";
-const OWN_SPACE_SELECTOR =
-  'button, a[href], summary, select, textarea, input:not([type="range"]), [role="button"], [contenteditable="true"]';
+export const SWIPE_THRESHOLD_PX = 24;
+export const SWIPE_VERTICAL_RATIO = 1.2;
 const MODIFIER_ONLY_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
 
-function isEditable(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable ||
-      target instanceof HTMLTextAreaElement ||
-      target instanceof HTMLSelectElement ||
-      (target instanceof HTMLInputElement && target.type !== "range"))
-  );
+/** Pure helper: true when a scrollable container has room to scroll in `deltaY`'s direction. */
+export function canScrollInDirection(
+  metrics: {
+    readonly scrollTop: number;
+    readonly scrollHeight: number;
+    readonly clientHeight: number;
+  },
+  deltaY: number,
+): boolean {
+  if (metrics.scrollHeight <= metrics.clientHeight + 1) return false;
+  if (deltaY > 0) {
+    return metrics.scrollTop + metrics.clientHeight < metrics.scrollHeight - 1;
+  }
+  if (deltaY < 0) {
+    return metrics.scrollTop > 1;
+  }
+  return false;
 }
 
-/** Button callbacks for Next, Skip, and Start the tour again (exported for tests). */
-export function createTourButtonHandlers(controller: TourController) {
-  return {
-    onNext: () => controller.stepForward("other"),
-    onSkip: () => controller.skip(),
-    onRestart: () => controller.restart(),
-  };
+/** Pure helper: classify a one-finger touch delta as a vertical tour swipe or camera drag. */
+export function classifyTouchSwipe(
+  dx: number,
+  dy: number,
+): "forward" | "back" | "drag" | "none" {
+  if (Math.hypot(dx, dy) < SWIPE_THRESHOLD_PX) return "none";
+  if (Math.abs(dy) > Math.abs(dx) * SWIPE_VERTICAL_RATIO) {
+    return dy < 0 ? "forward" : "back";
+  }
+  return "drag";
+}
+
+export interface WheelDecision {
+  readonly action: "pass" | "absorb" | "step-forward" | "step-back";
+}
+
+/**
+ * Pure wheel decision for the tour's capture listener:
+ * - In `ended`: absorb only trailing flick events right after a scroll-ended tour, else pass to Track.
+ * - In `held`: pass when over `[data-tour-overlay]` (so open panels/lists scroll), else absorb so
+ *   the Track behind the panel never moves.
+ * - While running: absorb pinch (ctrl+wheel); pass when over an overflowing beat-1 block that can
+ *   still scroll in `deltaY`'s direction; otherwise step the tour.
+ */
+export function decideTourWheel(input: {
+  readonly phase: TourState["phase"];
+  readonly ctrlKey: boolean;
+  readonly deltaY: number;
+  readonly overOverlay: boolean;
+  readonly beat1CanScroll: boolean;
+  readonly trailingScroll: boolean;
+}): WheelDecision {
+  if (input.phase === "ended") {
+    return { action: input.trailingScroll ? "absorb" : "pass" };
+  }
+  if (input.ctrlKey) {
+    return { action: "absorb" };
+  }
+  if (input.phase === "held") {
+    return { action: input.overOverlay ? "pass" : "absorb" };
+  }
+  if (input.beat1CanScroll) {
+    return { action: "pass" };
+  }
+  if (tourInputOwner(input.phase, "wheel") === "tour") {
+    if (input.deltaY > 0) return { action: "step-forward" };
+    if (input.deltaY < 0) return { action: "step-back" };
+    return { action: "absorb" };
+  }
+  return { action: "absorb" };
 }
 
 export function useTourState(
@@ -75,50 +131,6 @@ export function useTourState(
     () => controller.getState(),
     () => controller.getState(),
   );
-}
-
-function subscribePhoneLayout(listener: () => void): () => void {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return () => {};
-  }
-  const mql = window.matchMedia(PHONE_LAYOUT_QUERY);
-  mql.addEventListener("change", listener);
-  return () => mql.removeEventListener("change", listener);
-}
-
-function readPhoneLayout(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia(PHONE_LAYOUT_QUERY).matches
-  );
-}
-
-function usePhoneLayout(forcePhone?: boolean): boolean {
-  const matched = useSyncExternalStore(
-    subscribePhoneLayout,
-    readPhoneLayout,
-    () => false,
-  );
-  return forcePhone ?? matched;
-}
-
-function useTitleCardBottom(): number {
-  const [bottom, setBottom] = useState(TITLE_CARD_FALLBACK_BOTTOM);
-  useEffect(() => {
-    const card = document.querySelector(TITLE_CARD_SELECTOR);
-    if (!card) return;
-    const read = () => setBottom(Math.ceil(card.getBoundingClientRect().bottom));
-    read();
-    const observer = new ResizeObserver(read);
-    observer.observe(card);
-    window.addEventListener("resize", read);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", read);
-    };
-  }, []);
-  return bottom;
 }
 
 export interface TourHudProps {
@@ -134,12 +146,14 @@ export interface TourHudProps {
 /**
  * The guided tour's host (ticket 01):
  * - keeps the tour plan in sync with today's NEOs, tier, reduced motion, and viewport;
- * - drives the tour clock (beat timers and the one 5-second auto-step on page load);
+ * - drives the tour clock (timed beats, 5-second auto-step once Earth is ready, and smooth
+ *   distance-mode tweening between true and compressed layouts);
  * - owns scroll, vertical touch swipe, Space, arrows, Page Up/Down, and Esc while running;
  * - renders Skip and Next on the bottom edge (first in tab order after the title card),
- *   beat 1's "What are NEOs?" block beside Earth (under Earth on a phone), the polite live
- *   region, `TourCaptions` (ticket 02), beat 4's caption-only NEO card, and "Start the tour
- *   again" once the tour has ended.
+ *   a visible compressed-view label whenever distances are compressed, beat 1's "What are NEOs?"
+ *   block beside Earth (under Earth on a phone, scrollable with a visible cue), the polite live
+ *   region, `TourCaptions` (ticket 02), beat 4's tour-mode NEO card, and "Start the tour again"
+ *   once the tour has ended.
  */
 export function TourHud({
   day,
@@ -148,10 +162,29 @@ export function TourHud({
   forcePhone,
 }: TourHudProps) {
   const tier = useSceneTier();
-  const phone = usePhoneLayout(forcePhone);
+  const matchedPhone = useSharedPhoneLayout();
+  const phone = forcePhone ?? matchedPhone;
   const titleBottom = useTitleCardBottom();
   const tour = useTourState(controller);
   const { track } = useSceneState();
+  const trackReadyRef = useRef(track !== null);
+  useEffect(() => {
+    trackReadyRef.current = track !== null;
+  }, [track]);
+
+  const overlayOpenRef = useRef(overlayOpen);
+  useEffect(() => {
+    overlayOpenRef.current = overlayOpen;
+  }, [overlayOpen]);
+
+  const reducedMotionRef = useRef(tier.reducedMotion);
+  useEffect(() => {
+    reducedMotionRef.current = tier.reducedMotion;
+  }, [tier.reducedMotion]);
+
+  // Target distanceMode (0 true, 1 compressed) tweened smoothly in the rAF loop so beats never snap.
+  const targetDistanceModeRef = useRef<0 | 1 | null>(null);
+
   const [viewport, setViewport] = useState(() => ({
     width: typeof window !== "undefined" ? window.innerWidth : 1280,
     height: typeof window !== "undefined" ? window.innerHeight : 800,
@@ -189,7 +222,40 @@ export function TourHud({
     prevOverlayRef.current = overlayOpen;
   }, [controller, overlayOpen]);
 
-  // Drive the tour's clock (timed beats + the one 5-second auto-step from beat 1).
+  // Announce beat 1 via a live-region mutation after mount so screen readers speak it once.
+  const [liveMessage, setLiveMessage] = useState("");
+  useEffect(() => {
+    if (tour.beat?.id === "intro") {
+      const id = window.setTimeout(() => {
+        setLiveMessage(`${BEAT1_HEADING} ${BEAT1_DESCRIPTION}`);
+      }, 0);
+      return () => window.clearTimeout(id);
+    }
+    const id = window.setTimeout(() => setLiveMessage(""), 0);
+    return () => window.clearTimeout(id);
+  }, [tour.beat?.id]);
+
+  // Track whether beat 1's block has overflowing content below the fold so we show a clear cue.
+  const beat1Ref = useRef<HTMLElement>(null);
+  const [beat1CanScrollDown, setBeat1CanScrollDown] = useState(false);
+  const showingBeat1 = tour.phase !== "ended" && tour.beat?.id === "intro";
+  useEffect(() => {
+    const el = beat1Ref.current;
+    if (!showingBeat1 || !el) return;
+    const check = () => {
+      setBeat1CanScrollDown(canScrollInDirection(el, 1));
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    el.addEventListener("scroll", check, { passive: true });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("scroll", check);
+    };
+  }, [showingBeat1, day.neos.length, phone, viewport.height]);
+
+  // Drive the tour's clock (timed beats, 5s auto-step once Earth is ready, and distanceMode tween).
   useEffect(() => {
     if (tour.phase === "ended" || tour.phase === "held") return;
     let frame = 0;
@@ -203,7 +269,19 @@ export function TourHud({
       } else {
         if (last !== null) {
           const deltaSec = (now - last) / 1000;
-          controller.tick(deltaSec, { pageVisible: true });
+          if (trackReadyRef.current) {
+            controller.tick(deltaSec, { pageVisible: true });
+          }
+          const targetMode = targetDistanceModeRef.current;
+          if (targetMode !== null) {
+            const currentMode = sceneStore.getState().distanceMode;
+            if (currentMode !== targetMode) {
+              const nextMode = stepDistanceMode(currentMode, targetMode, deltaSec, {
+                reducedMotion: reducedMotionRef.current,
+              });
+              sceneStore.setDistanceMode(nextMode);
+            }
+          }
         }
         last = now;
       }
@@ -222,20 +300,27 @@ export function TourHud({
   useEffect(() => {
     if (!track) return;
     if (tour.stepSeq === appliedSeqRef.current) return;
-    // Initial load at beat 1 (stepSeq === 0): TrackLayer's `open()` already placed camera at Earth.
     if (tour.stepSeq === 0 && tour.beat?.id === "intro") {
       appliedSeqRef.current = 0;
+      targetDistanceModeRef.current = 0;
       return;
     }
     appliedSeqRef.current = tour.stepSeq;
 
-    const defaultMode = phone || tier.phone ? 1 : 0;
+    const defaultMode: 0 | 1 = phone || tier.phone ? 1 : 0;
     const overviewStopId = tour.hasNeos ? "today" : "moon";
+    const setTargetMode = (mode: 0 | 1) => {
+      targetDistanceModeRef.current = mode;
+      if (reducedMotionRef.current) {
+        sceneStore.setDistanceMode(mode);
+      }
+    };
 
     if (tour.phase === "ended") {
       if (sceneStore.getState().neoViewTarget !== null) {
         sceneStore.setNeoViewTarget(null);
       }
+      targetDistanceModeRef.current = null;
       sceneStore.setDistanceMode(defaultMode);
       sceneController.easeToStop(overviewStopId);
       return;
@@ -249,7 +334,7 @@ export function TourHud({
         if (sceneStore.getState().neoViewTarget !== null) {
           sceneStore.setNeoViewTarget(null);
         }
-        sceneStore.setDistanceMode(0);
+        setTargetMode(0);
         sceneController.easeToStop("earth", { tourOwned: true });
         break;
       }
@@ -257,14 +342,7 @@ export function TourHud({
         if (sceneStore.getState().neoViewTarget !== null) {
           sceneStore.setNeoViewTarget(null);
         }
-        sceneStore.setDistanceMode(beat.layout === "compressed" ? 1 : 0);
-        const earthStop = track.trackStops.find((s) => s.kind === "earth");
-        if (
-          earthStop &&
-          sceneStore.getState().trackPosition > earthStop.trackPosition + 0.05
-        ) {
-          sceneController.setPosition(earthStop.trackPosition);
-        }
+        setTargetMode(beat.layout === "compressed" ? 1 : 0);
         sceneController.pullback({
           durationSec: beat.durationSec > 0 ? beat.durationSec : undefined,
           stopId:
@@ -272,6 +350,7 @@ export function TourHud({
               ? beat.cameraTarget.stopKind
               : overviewStopId,
           tourOwned: true,
+          fromEarth: true,
         });
         break;
       }
@@ -279,7 +358,7 @@ export function TourHud({
         if (sceneStore.getState().neoViewTarget !== null) {
           sceneStore.setNeoViewTarget(null);
         }
-        sceneStore.setDistanceMode(beat.layout === "compressed" ? 1 : 0);
+        setTargetMode(beat.layout === "compressed" ? 1 : 0);
         sceneController.easeToStop(
           beat.cameraTarget.kind === "stop"
             ? beat.cameraTarget.stopKind
@@ -289,7 +368,7 @@ export function TourHud({
         break;
       }
       case "rock": {
-        sceneStore.setDistanceMode(0);
+        setTargetMode(0);
         if (beat.cameraTarget.kind === "neo") {
           neoViewControl.enter(beat.cameraTarget.neoId);
         }
@@ -299,14 +378,15 @@ export function TourHud({
         if (sceneStore.getState().neoViewTarget !== null) {
           sceneStore.setNeoViewTarget(null);
         }
-        sceneStore.setDistanceMode(defaultMode);
+        setTargetMode(defaultMode);
         sceneController.easeToStop(overviewStopId, { tourOwned: true });
         break;
       }
     }
   }, [controller, phone, tier.phone, tour.beat, tour.hasNeos, tour.phase, tour.stepSeq, track]);
 
-  // Input listeners while the tour is running (capture phase on window so TrackLayer/SceneHud stay untouched).
+  // Register window capture listeners ONCE on mount (strictly before dynamic SceneCanvas/NeoViewLayer),
+  // using stopImmediatePropagation so trailing flick events never cut NeoViewLayer's flight to beat 4.
   useEffect(() => {
     const touches = new Map<number, { startX: number; startY: number; x: number; y: number }>();
     let activeSwipePointer: number | null = null;
@@ -319,15 +399,18 @@ export function TourHud({
       const phase = controller.getState().phase;
       if (phase === "ended") return;
 
-      // Any key (Tab included) cancels the first step by itself.
       controller.visitorInput();
 
       if (event.key === "Tab") return;
 
       if (event.key === "Escape") {
-        if (tourInputOwner(phase, "key-escape", { overlayOpen }) === "tour") {
+        if (
+          tourInputOwner(phase, "key-escape", {
+            overlayOpen: overlayOpenRef.current,
+          }) === "tour"
+        ) {
           event.preventDefault();
-          event.stopPropagation();
+          event.stopImmediatePropagation();
           controller.skip();
         }
         return;
@@ -337,14 +420,14 @@ export function TourHud({
 
       if (event.key === "[" || event.key === "]") {
         if (tourInputOwner(phase, "key-bracket") === "none") {
-          event.stopPropagation();
+          event.stopImmediatePropagation();
         }
         return;
       }
 
       if (event.key === "Home" || event.key === "End") {
         if (tourInputOwner(phase, "key-home-end") === "none") {
-          event.stopPropagation();
+          event.stopImmediatePropagation();
         }
         return;
       }
@@ -358,7 +441,7 @@ export function TourHud({
         }
         if (tourInputOwner(phase, "key-space") === "tour") {
           event.preventDefault();
-          event.stopPropagation();
+          event.stopImmediatePropagation();
           controller.stepForward("other");
         }
         return;
@@ -367,7 +450,7 @@ export function TourHud({
       if (event.key === "ArrowDown" || event.key === "ArrowRight") {
         if (tourInputOwner(phase, "key-arrow") === "tour") {
           event.preventDefault();
-          event.stopPropagation();
+          event.stopImmediatePropagation();
           controller.stepForward("other");
         }
         return;
@@ -376,7 +459,7 @@ export function TourHud({
       if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
         if (tourInputOwner(phase, "key-arrow") === "tour") {
           event.preventDefault();
-          event.stopPropagation();
+          event.stopImmediatePropagation();
           controller.stepBack("other");
         }
         return;
@@ -385,7 +468,7 @@ export function TourHud({
       if (event.key === "PageDown") {
         if (tourInputOwner(phase, "key-page") === "tour") {
           event.preventDefault();
-          event.stopPropagation();
+          event.stopImmediatePropagation();
           controller.stepForward("other");
         }
         return;
@@ -394,7 +477,7 @@ export function TourHud({
       if (event.key === "PageUp") {
         if (tourInputOwner(phase, "key-page") === "tour") {
           event.preventDefault();
-          event.stopPropagation();
+          event.stopImmediatePropagation();
           controller.stepBack("other");
         }
       }
@@ -402,28 +485,34 @@ export function TourHud({
 
     const onWheel = (event: WheelEvent) => {
       const phase = controller.getState().phase;
-      if (phase === "ended") return;
-      controller.visitorInput();
+      const target = event.target instanceof Element ? event.target : null;
+      const overOverlay = target?.closest("[data-tour-overlay]") !== null;
+      const beat1El = target?.closest('[data-testid="tour-beat1"]') as HTMLElement | null;
+      const beat1CanScroll = beat1El ? canScrollInDirection(beat1El, event.deltaY) : false;
+      const trailingScroll =
+        phase === "ended" ? controller.consumeTrailingScroll() : false;
 
-      // Pinch (ctrl + wheel) does nothing during the tour.
-      if (event.ctrlKey) {
-        if (tourInputOwner(phase, "pinch") === "none") {
-          event.preventDefault();
-          event.stopPropagation();
-        }
-        return;
+      if (phase !== "ended") {
+        controller.visitorInput();
       }
 
-      if (phase === "held") return;
+      const decision = decideTourWheel({
+        phase,
+        ctrlKey: event.ctrlKey,
+        deltaY: event.deltaY,
+        overOverlay,
+        beat1CanScroll,
+        trailingScroll,
+      });
 
-      if (tourInputOwner(phase, "wheel") === "tour") {
-        event.preventDefault();
-        event.stopPropagation();
-        if (event.deltaY > 0) {
-          controller.stepForward("scroll");
-        } else if (event.deltaY < 0) {
-          controller.stepBack("scroll");
-        }
+      if (decision.action === "pass") return;
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (decision.action === "step-forward") {
+        controller.stepForward("scroll");
+      } else if (decision.action === "step-back") {
+        controller.stepBack("scroll");
       }
     };
 
@@ -440,13 +529,19 @@ export function TourHud({
           y: event.clientY,
         });
         if (touches.size >= 2) {
-          // Pinch does nothing during the tour: keep TrackLayer from seeing it.
           activeSwipePointer = null;
           swipeConsumed = false;
-          event.stopPropagation();
+          event.stopImmediatePropagation();
         } else if (phase !== "held") {
-          activeSwipePointer = event.pointerId;
-          swipeConsumed = false;
+          // Let native touch scrolling work inside an overflowing beat 1 block.
+          const target = event.target instanceof Element ? event.target : null;
+          const beat1El = target?.closest('[data-testid="tour-beat1"]') as HTMLElement | null;
+          const beat1Overflows =
+            beat1El !== null && beat1El.scrollHeight > beat1El.clientHeight + 1;
+          if (!beat1Overflows) {
+            activeSwipePointer = event.pointerId;
+            swipeConsumed = false;
+          }
         }
       }
     };
@@ -461,29 +556,25 @@ export function TourHud({
       entry.y = event.clientY;
 
       if (touches.size >= 2) {
-        event.stopPropagation();
+        event.stopImmediatePropagation();
         return;
       }
 
       if (activeSwipePointer !== event.pointerId) return;
-      const dx = entry.x - entry.startX;
-      const dy = entry.y - entry.startY;
-      if (Math.hypot(dx, dy) < SWIPE_THRESHOLD_PX) return;
-
-      // Cutter reading: mostly vertical one-finger touch is a swipe and steps the tour;
-      // mostly horizontal turns the camera.
-      if (Math.abs(dy) > Math.abs(dx) * SWIPE_VERTICAL_RATIO) {
-        event.stopPropagation();
-        if (!swipeConsumed && tourInputOwner(phase, "swipe") === "tour") {
-          swipeConsumed = true;
-          if (dy < 0) {
-            controller.stepForward("scroll");
-          } else {
-            controller.stepBack("scroll");
-          }
-        }
-      } else {
+      const kind = classifyTouchSwipe(entry.x - entry.startX, entry.y - entry.startY);
+      if (kind === "none") return;
+      if (kind === "drag") {
         activeSwipePointer = null;
+        return;
+      }
+      event.stopImmediatePropagation();
+      if (!swipeConsumed && tourInputOwner(phase, "swipe") === "tour") {
+        swipeConsumed = true;
+        if (kind === "forward") {
+          controller.stepForward("scroll");
+        } else {
+          controller.stepBack("scroll");
+        }
       }
     };
 
@@ -511,12 +602,14 @@ export function TourHud({
       window.removeEventListener("pointerup", onPointerEnd, true);
       window.removeEventListener("pointercancel", onPointerEnd, true);
     };
-  }, [controller, overlayOpen]);
+  }, [controller]);
 
   const visibility = tourVisibility({
     phase: tour.phase,
     beatId: tour.beat?.id ?? null,
     labelException: tour.beat?.labelException ?? "none",
+    layout: tour.beat?.layout,
+    layoutLabeled: tour.beat?.layoutLabeled,
   });
 
   const sortedNeos = useMemo(
@@ -535,11 +628,8 @@ export function TourHud({
     : beat1Lines;
   const remainingCount = beat1Lines.length - visibleLines.length;
   const hasHazardous = sortedNeos.some((neo) => neo.isPotentiallyHazardous);
-  const handlers = createTourButtonHandlers(controller);
   const nextCue = phone ? NEXT_CUE_PHONE : NEXT_CUE_DESKTOP;
   const nextBright = tour.phase === "waiting";
-  const liveMessage =
-    tour.beat?.id === "intro" ? `${BEAT1_HEADING} ${BEAT1_DESCRIPTION}` : "";
 
   return (
     <div
@@ -548,7 +638,7 @@ export function TourHud({
       data-tour-beat={tour.beat?.id ?? "ended"}
       aria-label={TOUR_REGION_LABEL}
     >
-      {/* Polite live region: reads beat 1's text once when shown. */}
+      {/* Polite live region: mutates after mount so screen readers announce beat 1 once. */}
       <div
         role="status"
         aria-live="polite"
@@ -570,7 +660,7 @@ export function TourHud({
             type="button"
             data-testid="tour-skip"
             data-skip=""
-            onClick={handlers.onSkip}
+            onClick={() => controller.skip()}
             className="pointer-events-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-600/80 bg-slate-950/85 px-4 py-2 text-xs font-medium text-slate-200 backdrop-blur-md transition-colors hover:border-slate-400 hover:bg-slate-900 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:text-sm"
           >
             {SKIP_LABEL}
@@ -579,7 +669,7 @@ export function TourHud({
             type="button"
             data-testid="tour-next"
             data-next-state={nextBright ? "ready" : "playing"}
-            onClick={handlers.onNext}
+            onClick={() => controller.stepForward("other")}
             className={`pointer-events-auto inline-flex min-h-11 min-w-11 items-center gap-2 rounded-lg border px-4 py-2 text-xs font-medium backdrop-blur-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:text-sm ${
               nextBright
                 ? "border-sky-400/85 bg-sky-950/90 text-sky-50 hover:border-sky-300 hover:bg-sky-900/90"
@@ -594,16 +684,32 @@ export function TourHud({
         </div>
       )}
 
+      {/* Visible compressed-view label whenever distances are compressed during the tour (Vision principle 2). */}
+      {visibility.showCompressedLabel && (
+        <p
+          role="status"
+          data-testid="tour-compressed-label"
+          style={{ top: `${titleBottom + 8}px` }}
+          className="pointer-events-none fixed left-3 z-20 inline-flex items-center gap-1.5 rounded-md border border-slate-700/80 bg-slate-950/85 px-2.5 py-1 text-xs font-medium text-slate-200 backdrop-blur-md sm:left-4"
+        >
+          <span>{COMPRESSED_LEGEND}</span>
+          <span className="rounded border border-slate-600 bg-slate-900 px-1 py-px text-[10px] font-medium uppercase tracking-wide text-slate-200">
+            drawn
+          </span>
+        </p>
+      )}
+
       {/* Beat 1: "What are NEOs?" beside Earth on desktop, under Earth's disc on a phone. */}
       {visibility.showIntroBlock && (
         <section
+          ref={beat1Ref}
           aria-labelledby="tour-beat1-heading"
           data-testid="tour-beat1"
           style={phone ? undefined : { top: `${titleBottom + 12}px` }}
           className={
             phone
-              ? "pointer-events-auto fixed inset-x-3 bottom-[4.25rem] z-10 max-h-[12rem] overflow-y-auto rounded-lg border border-slate-700/80 bg-slate-950/88 px-3.5 py-2.5 text-slate-100 backdrop-blur-md"
-              : "pointer-events-auto fixed left-4 z-10 max-h-[calc(100dvh-10rem)] w-[16.5rem] overflow-y-auto rounded-lg border border-slate-700/80 bg-slate-950/88 px-3.5 py-3 text-slate-100 backdrop-blur-md"
+              ? "pointer-events-auto fixed inset-x-3 bottom-[4.25rem] z-10 max-h-[12.25rem] overflow-y-auto overscroll-contain rounded-lg border border-slate-700/80 bg-slate-950/88 px-3 py-2 text-slate-100 backdrop-blur-md"
+              : "pointer-events-auto fixed left-4 z-10 max-h-[calc(100dvh-10rem)] w-[16.5rem] overflow-y-auto overscroll-contain rounded-lg border border-slate-700/80 bg-slate-950/88 px-3.5 py-3 text-slate-100 backdrop-blur-md"
           }
         >
           <h2
@@ -617,11 +723,11 @@ export function TourHud({
           </p>
 
           {visibleLines.length === 0 ? (
-            <p className="mt-2.5 border-t border-slate-800 pt-2 text-xs text-slate-200">
+            <p className="mt-2 border-t border-slate-800 pt-2 text-xs text-slate-200">
               {formatEmptyDaySentence(day.date)}
             </p>
           ) : (
-            <div className="mt-2.5 border-t border-slate-800 pt-2">
+            <div className="mt-2 border-t border-slate-800 pt-2">
               <ol
                 aria-label={BEAT1_LIST_LABEL}
                 className="space-y-1.5 text-xs leading-snug text-slate-100"
@@ -687,7 +793,7 @@ export function TourHud({
             </div>
           )}
 
-          <div className="mt-2.5 border-t border-slate-800 pt-2">
+          <div className="mt-2 border-t border-slate-800 pt-2">
             <a
               href={MORE_ABOUT_NEOS_URL}
               target="_blank"
@@ -697,13 +803,23 @@ export function TourHud({
               {MORE_ABOUT_NEOS_LABEL}
             </a>
           </div>
+
+          {beat1CanScrollDown && (
+            <div
+              aria-hidden="true"
+              data-testid="tour-beat1-scroll-cue"
+              className="sticky -bottom-2 -mx-3 mt-1 border-t border-slate-800/80 bg-slate-950/95 px-3 py-1 text-center text-[11px] font-medium text-sky-200 sm:-bottom-3 sm:-mx-3.5"
+            >
+              {BEAT1_SCROLL_MORE_CUE} ↓
+            </div>
+          )}
         </section>
       )}
 
-      {/* Beat 4's caption-only NEO card while the tour runs. */}
-      {visibility.neoViewCardMode === "tour-caption" && (
+      {/* Beat 4's tour-mode NEO card (keeps caption, rock name/closest, and drawn lines; hides the 4 controls). */}
+      {visibility.neoViewCardMode === "tour" && (
         <div className="pointer-events-none fixed inset-x-3 bottom-[4.5rem] z-10 flex justify-center sm:inset-x-4 sm:bottom-[5rem]">
-          <NeoViewHud tourCaptionOnly />
+          <NeoViewHud tourMode />
         </div>
       )}
 
@@ -716,7 +832,7 @@ export function TourHud({
           <button
             type="button"
             data-testid="tour-restart"
-            onClick={handlers.onRestart}
+            onClick={() => controller.restart()}
             className="pointer-events-auto inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-950/85 px-3.5 py-2 text-xs font-medium text-slate-200 backdrop-blur-md transition-colors hover:border-slate-500 hover:bg-slate-900 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
           >
             {RESTART_TOUR_LABEL}

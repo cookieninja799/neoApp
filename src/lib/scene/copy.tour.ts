@@ -29,13 +29,22 @@ export const TOUR_BANNED_PATTERNS: readonly RegExp[] = [
   /\bimpact\b/i,
 ];
 
-function stripPotentiallyHazardous(text: string): string {
-  return text.replace(/potentially hazardous/gi, "");
+const APPROVED_GLOSSARY_PHRASES: readonly RegExp[] = [
+  /it is not a danger on the day shown\.?/gi,
+  /potentially hazardous/gi,
+];
+
+function stripApprovedPhrases(text: string): string {
+  let cleaned = text;
+  for (const phrase of APPROVED_GLOSSARY_PHRASES) {
+    cleaned = cleaned.replace(phrase, "");
+  }
+  return cleaned;
 }
 
 /** True when `text` contains any banned alarm word or impact claim. */
 export function hasTourBannedWord(text: string): boolean {
-  const cleaned = stripPotentiallyHazardous(text);
+  const cleaned = stripApprovedPhrases(text);
   return TOUR_BANNED_PATTERNS.some((pattern) => pattern.test(cleaned));
 }
 
@@ -47,7 +56,9 @@ export const BEAT1_DESCRIPTION =
 export const BEAT1_LIST_LABEL = "Today's NEOs";
 
 export const POTENTIALLY_HAZARDOUS_NOTE =
-  "Potentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's over the long term. It describes the orbit, not an immediate concern on the day shown.";
+  "Potentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown.";
+
+export const BEAT1_SCROLL_MORE_CUE = "Scroll for more";
 
 export const MORE_ABOUT_NEOS_LABEL = "More about NEOs";
 export const MORE_ABOUT_NEOS_URL = TERMS.neo.url;

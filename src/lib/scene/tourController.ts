@@ -41,6 +41,8 @@ export interface TourController {
   panelOpened(): void;
   panelClosed(): void;
   visitorInput(): void;
+  /** True while a recent scroll step's stillness window is still open (absorbs trailing flick events). */
+  consumeTrailingScroll(): boolean;
 }
 
 export function createTourController(
@@ -66,6 +68,11 @@ export function createTourController(
   function emit(next: TourState): void {
     state = next;
     for (const listener of [...listeners]) listener();
+  }
+
+  /** Update elapsed timers without notifying React subscribers every animation frame. */
+  function updateSilent(next: TourState): void {
+    state = next;
   }
 
   function enterBeat(index: number, keepAutoStep = false): void {
@@ -202,7 +209,7 @@ export function createTourController(
           if (nextAutoElapsed >= AUTO_STEP_DELAY_SEC) {
             enterBeat(1);
           } else {
-            emit({ ...state, autoStepElapsedSec: nextAutoElapsed });
+            updateSilent({ ...state, autoStepElapsedSec: nextAutoElapsed });
           }
         }
         return;
@@ -230,7 +237,7 @@ export function createTourController(
           });
         }
       } else {
-        emit({ ...state, beatElapsedSec: nextElapsed });
+        updateSilent({ ...state, beatElapsedSec: nextElapsed });
       }
     },
 
@@ -298,6 +305,17 @@ export function createTourController(
     visitorInput() {
       if (!state.autoStepArmed) return;
       emit({ ...state, autoStepArmed: false });
+    },
+
+    consumeTrailingScroll() {
+      if (lastScrollMs === null) return false;
+      const t = now();
+      if (t - lastScrollMs < SCROLL_DEBOUNCE_SEC * 1000) {
+        lastScrollMs = t;
+        return true;
+      }
+      lastScrollMs = null;
+      return false;
     },
   };
 }

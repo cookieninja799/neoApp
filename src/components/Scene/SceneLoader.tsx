@@ -14,6 +14,7 @@ import {
 } from "@/lib/scene/copy.tour";
 import { registerNeos } from "@/lib/scene/neoViewControl";
 import type { ClosestNeo } from "@/lib/scene/sceneState";
+import { tourVisibility } from "@/lib/scene/tourVisibility";
 import {
   reportSceneError,
   useSceneAvailability,
@@ -140,14 +141,27 @@ function useDevFixtureDay(day: NeoDay): NeoDay {
         cancelled = true;
       };
     }
-    if (which !== "far" && which !== "close") return;
+    if (which !== "far" && which !== "close" && which !== "busy") return;
     void import("@/lib/scene/space.fixtures").then((mod) => {
       if (!cancelled) {
+        const neos =
+          which === "close"
+            ? [...mod.CLOSE_PASS_DAY]
+            : which === "busy"
+              ? Array.from({ length: 12 }, (_, i) => ({
+                  ...mod.FAR_DAY[i % mod.FAR_DAY.length],
+                  id: `fx-busy-${i + 1}`,
+                  name: `(fixture busy ${i + 1})`,
+                  missDistanceLunar: 12 + i * 9,
+                  missDistanceKm: Math.round((12 + i * 9) * 384_400),
+                  isPotentiallyHazardous: i === 1,
+                }))
+              : [...mod.FAR_DAY];
         setOverride({
           date: "2026-12-06",
           source: "live",
           droppedCount: 0,
-          neos: [...(which === "far" ? mod.FAR_DAY : mod.CLOSE_PASS_DAY)],
+          neos,
         });
       }
     });
@@ -324,15 +338,22 @@ function SceneView({
     );
   }
 
-  const hideRulerRingLabels =
-    tour.phase !== "ended" && tour.beat?.id !== "light";
+  const tourVis = tourVisibility({
+    phase: tour.phase,
+    beatId: tour.beat?.id ?? null,
+    labelException: tour.beat?.labelException ?? "none",
+    layout: tour.beat?.layout,
+    layoutLabeled: tour.beat?.layoutLabeled,
+  });
 
   return (
     <main
       aria-label="Today's NEOs 3D Scene"
       className={`relative h-dvh w-full overflow-hidden bg-[#050814] text-slate-100${
-        hideRulerRingLabels ? ' [&_[data-testid^="ruler-ring-label-"]]:!hidden' : ""
-      }`}
+        !tourVis.showRulerRingLabels
+          ? ' [&_[data-testid^="ruler-ring-label-"]]:!hidden'
+          : ""
+      }${!tourVis.showEarthLabel ? ' [&_[data-testid="earth-pip-label"]]:!hidden' : ""}`}
     >
       {/* Full-viewport 3D Scene */}
       <div className="absolute inset-0">
@@ -418,6 +439,7 @@ function SceneView({
       {listOpen && (
         <div
           id="accessible-neo-list-drawer"
+          data-tour-overlay=""
           role="region"
           aria-label="Today's NEOs list"
           className="absolute inset-x-3 bottom-32 top-16 z-20 flex flex-col overflow-hidden rounded-lg border border-slate-700 bg-slate-950/95 shadow-2xl backdrop-blur-md sm:inset-x-auto sm:bottom-24 sm:right-4 sm:top-16 sm:w-[28rem]"
@@ -452,11 +474,13 @@ function SceneView({
 
       {/* Selected NEO true-numbers panel (bottom sheet on phones, side panel on desktop) */}
       {selectedNeo && !listOpen && (
-        <NeoPanel
-          key={selectedNeo.id}
-          neo={selectedNeo}
-          onClose={handleClosePanel}
-        />
+        <div data-tour-overlay="">
+          <NeoPanel
+            key={selectedNeo.id}
+            neo={selectedNeo}
+            onClose={handleClosePanel}
+          />
+        </div>
       )}
 
       <SceneHud

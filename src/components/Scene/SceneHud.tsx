@@ -62,12 +62,12 @@ export interface SceneHudProps {
  */
 
 // A focused control keeps Space for itself (a button, a link, a field).
-const OWN_SPACE_SELECTOR =
+export const OWN_SPACE_SELECTOR =
   'button, a[href], summary, select, textarea, input:not([type="range"]), [role="button"], [contenteditable="true"]';
 
 const MODIFIER_ONLY_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
 
-function isEditable(target: EventTarget | null): boolean {
+export function isEditable(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
     (target.isContentEditable ||
@@ -100,8 +100,6 @@ export default function SceneHud({
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (MODIFIER_ONLY_KEYS.has(event.key)) return;
       const tourPhase = tourController.getState().phase;
-      if (tourPhase !== "ended") return;
-
       const target = event.target;
       // Enter or Space on Skip is Skip's own click: stopping the move first would
       // hide the button before its click lands (as a press on it already is).
@@ -134,6 +132,7 @@ export default function SceneHud({
           sceneController.escape();
           return;
         default:
+          if (tourPhase !== "ended") return;
           sceneController.interrupt();
       }
     };
@@ -277,7 +276,7 @@ function readPhoneLayout(): boolean {
   );
 }
 
-function usePhoneLayout(): boolean {
+export function usePhoneLayout(): boolean {
   return useSyncExternalStore(subscribePhoneLayout, readPhoneLayout, () => false);
 }
 
@@ -285,7 +284,7 @@ function usePhoneLayout(): boolean {
 const TITLE_CARD_SELECTOR = "[data-title-card]";
 const TITLE_CARD_FALLBACK_BOTTOM = 96;
 
-function useTitleCardBottom(): number {
+export function useTitleCardBottom(): number {
   const [bottom, setBottom] = useState(TITLE_CARD_FALLBACK_BOTTOM);
   useEffect(() => {
     const card = document.querySelector(TITLE_CARD_SELECTOR);

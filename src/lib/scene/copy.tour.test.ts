@@ -47,12 +47,14 @@ describe("TOUR_BANNED_PATTERNS and hasTourBannedWord", () => {
     }
   });
 
-  it("allows NASA's exact classification phrase 'Potentially hazardous'", () => {
+  it("allows NASA's exact classification phrase 'Potentially hazardous' and the glossary's exact sentence", () => {
     expect(
       hasTourBannedWord(
-        "Potentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's over the long term.",
+        "Potentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown.",
       ),
     ).toBe(false);
+    // Standalone "danger" outside that exact glossary sentence is still banned.
+    expect(hasTourBannedWord("This object is a danger today.")).toBe(true);
   });
 });
 
@@ -71,6 +73,8 @@ describe("copy.tour constants", () => {
     expect(RESTART_TOUR_LABEL).toBe("Start the tour again");
     expect(POTENTIALLY_HAZARDOUS_NOTE).toMatch(/Potentially hazardous/);
     expect(POTENTIALLY_HAZARDOUS_NOTE).toMatch(/NASA/);
+    expect(POTENTIALLY_HAZARDOUS_NOTE).toMatch(/size threshold/);
+    expect(POTENTIALLY_HAZARDOUS_NOTE).toMatch(/It is not a danger on the day shown\./);
   });
 
   it("exports only non-empty, calm, American-spelled strings with no banned words", () => {

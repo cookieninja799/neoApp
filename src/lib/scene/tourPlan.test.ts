@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CLOSE_PASS_DAY, FAR_DAY } from "@/lib/scene/space.fixtures";
 import {
+  LIGHT_BEAT_DURATION_SEC,
+  LIGHT_MOON_ONLY_DURATION_SEC,
   MOON_ORBIT_MIN_RADIUS_PX,
   PULLBACK_DURATION_SEC,
   planTour,
@@ -104,11 +106,13 @@ describe("planTour", () => {
     ]);
     expect(plan.beats[1].cameraTarget).toEqual({ kind: "stop", stopKind: "moon" });
     expect(plan.beats[2].cameraTarget).toEqual({ kind: "stop", stopKind: "moon" });
+    expect(plan.beats[2].durationSec).toBe(LIGHT_MOON_ONLY_DURATION_SEC);
     expect(plan.beats[2].layout).toBe("true");
   });
 
   it("applies the 40 px Moon-orbit rule for beat 3's layout", () => {
     expect(MOON_ORBIT_MIN_RADIUS_PX).toBe(40);
+    expect(LIGHT_BEAT_DURATION_SEC).toBe(12);
     // Far day at desktop: Moon's orbit is ~2.6 px radius -> compressed, labeled.
     const far = planTour({
       neos: FAR_DAY,
@@ -119,6 +123,18 @@ describe("planTour", () => {
     const farLight = far.beats.find((b) => b.id === "light")!;
     expect(farLight.layout).toBe("compressed");
     expect(farLight.layoutLabeled).toBe(true);
+    expect(farLight.durationSec).toBe(LIGHT_BEAT_DURATION_SEC);
+
+    // CLOSE_PASS_DAY (max 8.2 LD) at 1280x800: Moon's orbit is ~39.2 px (< 40 px) -> compressed, labeled.
+    const closeDesktop = planTour({
+      neos: CLOSE_PASS_DAY,
+      phone: false,
+      reducedMotion: false,
+      viewport: DESKTOP,
+    });
+    const closeDesktopLight = closeDesktop.beats.find((b) => b.id === "light")!;
+    expect(closeDesktopLight.layout).toBe("compressed");
+    expect(closeDesktopLight.layoutLabeled).toBe(true);
 
     // Close-pass day on a taller viewport (Moon's orbit > 40 px) -> true proportion.
     const closeTall = planTour({
@@ -155,20 +171,45 @@ describe("planTour", () => {
   });
 
   it("reads nothing stored and always starts at beat 1 (intro)", () => {
-    const plan1 = planTour({
-      neos: FAR_DAY,
-      phone: false,
-      reducedMotion: false,
-      viewport: DESKTOP,
+    const throwingStorage = {
+      getItem: () => {
+        throw new Error("storage must not be read");
+      },
+      setItem: () => {
+        throw new Error("storage must not be written");
+      },
+    };
+    const origSession = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+    const origLocal = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    Object.defineProperty(globalThis, "sessionStorage", {
+      value: throwingStorage,
+      configurable: true,
     });
-    const plan2 = planTour({
-      neos: FAR_DAY,
-      phone: false,
-      reducedMotion: false,
-      viewport: DESKTOP,
+    Object.defineProperty(globalThis, "localStorage", {
+      value: throwingStorage,
+      configurable: true,
     });
-    expect(plan1.beats[0].id).toBe("intro");
-    expect(plan2.beats[0].id).toBe("intro");
-    expect(plan1.beats).toEqual(plan2.beats);
+    try {
+      const plan1 = planTour({
+        neos: FAR_DAY,
+        phone: false,
+        reducedMotion: false,
+        viewport: DESKTOP,
+      });
+      const plan2 = planTour({
+        neos: FAR_DAY,
+        phone: false,
+        reducedMotion: false,
+        viewport: DESKTOP,
+      });
+      expect(plan1.beats[0].id).toBe("intro");
+      expect(plan2.beats[0].id).toBe("intro");
+      expect(plan1.beats).toEqual(plan2.beats);
+    } finally {
+      if (origSession) Object.defineProperty(globalThis, "sessionStorage", origSession);
+      else delete (globalThis as Record<string, unknown>).sessionStorage;
+      if (origLocal) Object.defineProperty(globalThis, "localStorage", origLocal);
+      else delete (globalThis as Record<string, unknown>).localStorage;
+    }
   });
 });
