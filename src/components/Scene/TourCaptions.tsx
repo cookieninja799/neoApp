@@ -1,10 +1,9 @@
 "use client";
 
-import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { effectiveLayout } from "@/lib/scene/compressedFit";
 import { sceneStore as sharedSceneStore, type SceneStore } from "@/lib/scene/sceneState";
 import {
-  bottomEdgeBox,
   liveCaptionText,
   placePullbackCaption,
   pullbackCaptionAt,
@@ -28,6 +27,8 @@ const DRAWN_COMPRESSED_THRESHOLD = 0.01;
 const DISTANCE_LINE_GAP_PX = 12;
 /** Between the title card and the highest a caption may sit. */
 const TITLE_CARD_GAP_PX = 8;
+/** A pointer moved this far over the Scene with a button down is a drag (it turns the Scene). */
+const DRAG_THRESHOLD_PX = 6;
 
 function readDrawnCompressed(store: SceneStore): boolean {
   const s = store.getState();
@@ -131,14 +132,20 @@ export function TourCaptionsView({
       data-testid="tour-distance-line"
       className={
         phone
-          ? "pointer-events-none flex flex-col items-center text-center leading-tight"
+          ? "pointer-events-none flex max-w-full items-baseline justify-center gap-1.5 whitespace-nowrap leading-tight"
           : "pointer-events-none fixed bottom-4 right-[calc(50%+9.75rem)] z-20 flex h-11 flex-col items-end justify-center leading-tight"
       }
     >
-      <span id={headingId} className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+      <span
+        id={headingId}
+        className={`${phone ? "text-[9px]" : "text-[10px] tracking-wide"} font-medium uppercase text-slate-400`}
+      >
         {distance.heading}
       </span>
-      <span data-testid="tour-distance-amount" className="text-xs tabular-nums text-slate-200">
+      <span
+        data-testid="tour-distance-amount"
+        className={`${phone ? "text-[11px]" : "text-xs"} tabular-nums text-slate-200`}
+      >
         {distance.amount}
       </span>
     </div>
@@ -218,9 +225,40 @@ export function TourCaptions({
 
   // A replay from farther out first eases back to Earth: no caption until it is there.
   const [startedSeq, setStartedSeq] = useState<number | null>(null);
-  const atEarth = inBeat2 && track !== null && pullbackHasStarted(false, track, u);
+  const atEarth = inBeat2 && track !== null && pullbackHasStarted(track, u);
   if (atEarth && startedSeq !== tour.stepSeq) setStartedSeq(tour.stepSeq);
   const started = atEarth || startedSeq === tour.stepSeq;
+
+  // A drag over the Scene during this beat turns it: from then on the closest NEO's caption
+  // can no longer be placed by its marker, and goes on the bottom edge for the rest of the beat.
+  const [draggedSeq, setDraggedSeq] = useState<number | null>(null);
+  const dragged = draggedSeq === tour.stepSeq;
+  const stepSeq = tour.stepSeq;
+  useEffect(() => {
+    if (!inBeat2 || still) return;
+    let start: { x: number; y: number } | null = null;
+    const onDown = (e: PointerEvent) => {
+      start = e.target instanceof HTMLCanvasElement ? { x: e.clientX, y: e.clientY } : null;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!start || e.buttons === 0) return;
+      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) >= DRAG_THRESHOLD_PX) {
+        setDraggedSeq(stepSeq);
+        start = null;
+      }
+    };
+    const onUp = () => {
+      start = null;
+    };
+    window.addEventListener("pointerdown", onDown, true);
+    window.addEventListener("pointermove", onMove, true);
+    window.addEventListener("pointerup", onUp, true);
+    return () => {
+      window.removeEventListener("pointerdown", onDown, true);
+      window.removeEventListener("pointermove", onMove, true);
+      window.removeEventListener("pointerup", onUp, true);
+    };
+  }, [inBeat2, still, stepSeq]);
 
   const words = useMemo(
     () => (track ? pullbackStillLines(track, closest) : []),
@@ -237,28 +275,32 @@ export function TourCaptions({
   const distance =
     inBeat2 && track && Number.isFinite(u) ? pullbackDistanceLine(track, u, drawnCompressed) : null;
 
-  // Place the caption on screen beside its thing, from its measured size, before paint. A caption
-  // fading out keeps the place it had.
+  // Place each caption on screen beside its thing, from its measured size, before paint. A
+  // caption fading out is placed too, so it stays with its thing as the camera moves on.
   const slots = useRef(new Map<PullbackCaptionId, HTMLParagraphElement>());
   const distanceEl = useRef<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
     const viewport = { width: window.innerWidth, height: window.innerHeight };
-    if (!phone && !still && track && current) {
-      const el = slots.current.get(current.id);
-      if (el) {
+    if (!phone && !still && track && inBeat2) {
+      for (const [id, el] of slots.current) {
         const size = { width: el.offsetWidth, height: el.offsetHeight };
         const placement = placePullbackCaption({
-          id: current.id,
+          id,
           track,
           u,
           viewport,
           size,
-          phone,
           safeTopPx: titleBottom + TITLE_CARD_GAP_PX,
+          dragged,
         });
-        const box = placement.kind === "beside" ? placement.box : bottomEdgeBox(viewport, size);
-        el.style.transform = `translate(${Math.round(box.x0)}px, ${Math.round(box.y0)}px)`;
+        // The attribute says where it went: beside its thing, the bottom edge, or nowhere.
+        el.dataset.placement = placement.kind;
         el.dataset.side = placement.kind === "beside" ? placement.side : "";
+        el.style.visibility = placement.kind === "hidden" ? "hidden" : "";
+        if (placement.kind !== "hidden") {
+          const { box } = placement;
+          el.style.transform = `translate(${Math.round(box.x0)}px, ${Math.round(box.y0)}px)`;
+        }
       }
     }
     // The distance line ends just left of Skip, whatever Skip and Next measure.

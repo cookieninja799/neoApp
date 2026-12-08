@@ -7,7 +7,6 @@ import { FAR_DAY } from "@/lib/scene/space.fixtures";
 import { createCameraTrack } from "@/lib/scene/track";
 import { toTrackInput } from "@/lib/scene/trackAdapter";
 import {
-  bottomEdgeBox,
   liveCaptionText,
   pullbackDistanceLine,
   pullbackStillLines,
@@ -100,6 +99,19 @@ describe("TourCaptionsView", () => {
     expect(html).not.toContain('data-placement="beside"');
   });
 
+  it("keeps the phone's distance line to one row: heading and number side by side", () => {
+    const html = render({ phone: true });
+    const line = html.match(/<div[^>]*data-testid="tour-distance-line"[^>]*>/)![0];
+    expect(line).not.toContain("flex-col");
+    expect(line).toContain("whitespace-nowrap");
+  });
+
+  it("draws no distance line when there is none (the picture drawn compressed)", () => {
+    const html = render({ phone: true, distance: null });
+    expect(html).not.toContain("tour-distance-line");
+    expect(html).not.toContain("Distances compressed");
+  });
+
   it("under reduced motion shows the three still lines at once, with no fade", () => {
     const html = render({
       still: true,
@@ -126,13 +138,5 @@ describe("TourCaptions (the host)", () => {
     const html = renderToStaticMarkup(<TourCaptions />);
     expect(liveRegions(html)).toEqual([""]);
     expect(html).not.toContain("tour-caption-");
-  });
-});
-
-describe("bottomEdgeBox", () => {
-  it("centers a desktop caption that has no clear place beside its thing just above Skip and Next", () => {
-    const box = bottomEdgeBox({ width: 1280, height: 800 }, { width: 240, height: 40 });
-    expect((box.x0 + box.x1) / 2).toBeCloseTo(640, 6);
-    expect(box.y1).toBeLessThanOrEqual(800 - 60);
   });
 });

@@ -1,106 +1,132 @@
 PASS [main desktop far] beat 1 at the Earth stop before the step | beat intro u 0.01
 PASS [main desktop far] Next starts beat 2
-INFO [main desktop far] shots: gt02-desktop-far-t1.png at 3.11 s, gt02-desktop-far-t4.png at 14.38 s, gt02-desktop-far-t8.png at 20.89 s, gt02-desktop-far-t12.png at 28.43 s, gt02-desktop-far-end.png
 PASS [main desktop far] the beat ends still at all of Today's NEOs | u 1 today 1
-PASS [main desktop far] the pull-back takes 12 s (within one frame) | 12.02 s; frames 127, longest gap 2813 ms
-PASS [main desktop far] never two captions on screen at once (opacity > 0.05) | 0 of 127 frames
+PASS [main desktop far] the pull-back takes 12 s, to within the frame gap before its arrival | 12.45 s; gap before arrival 0.77 s; frames 26
+PASS [main desktop far] never two captions on screen at once (opacity > 0.05) | 0 of 26 frames
 PASS [main desktop far] captions in order Earth, the Moon's orbit, the closest NEO, each once | earth,moon,today
-INFO [main desktop far] shown at 1 s: earth, 4 s: none, 8 s: moon, 12 s: today
-PASS [main desktop far] the closest NEO's caption holds at the end | Closest today: (fixture far 1), 105 lunar distancesNASA
-PASS [main desktop far] the Earth caption is the first, on the beat's first frames | frame 0 at 2.23 s; frame 0 at 2.23 s, frame 1 at 3.11 s
-PASS [main desktop far] no caption over Earth's disc, in any frame | 0 caption-frames
-PASS [main desktop far] every caption inside the viewport | 0
-PASS [main desktop far] captions placed beside things | 0
-PASS [main desktop far] the distance line shows through the beat and changes | 15 distinct; first "19,606 km · 0.05 lunar distances", last "143 million km · 372 lunar distances"
-PASS [main desktop far] the distance counts up in km and lunar distances | 0 falls
+PASS [main desktop far] the closest NEO's caption holds at the end, reading "Closest today: (fixture far 1), 105 lunar distances" and its NASA tag | Closest today: (fixture far 1), 105 lunar distancesNASA
+PASS [main desktop far] the Earth caption is the first, on the beat's first three frames | frame 0 at 0.93 s
+PASS [main desktop far] in every frame each caption is placed beside its thing (data-placement and within 40 px of it, measured), on screen, never over Earth's disc | farthest 14.7 px
+PASS [main desktop far] the distance line shows in every frame of the beat, in km and lunar distances | 26 of 26; first "19,472 km · 0.05 lunar distances", last "143 million km · 372 lunar distances"
+PASS [main desktop far] the distance counts up, never falling from one frame to the next | 25 distinct, 0 falls
 PASS [main desktop far] the distance line sits on the bottom edge just left of Skip | line 283,740,499,784 skip 512,740,576,784
 PASS [main desktop far] the live region says each caption once | "Earth, 12,742 km across (NASA)" | "The Moon's orbit: 384,400 km, 1 lunar distance (NASA, worked from NASA's Miss distance)" | "Closest today: (fixture far 1), 105 lunar distances (NASA)"
+PASS [moments desktop far] at 1 s the Earth caption is on screen | earth
+PASS [moments desktop far] at 12 s the closest NEO's caption is on screen | today
+PASS [moments desktop far] the end: still at all of Today's NEOs, waiting | u 1; today
+PASS [moments desktop far] the Moon's caption was shot on the first frame it showed
+INFO [moments desktop far] shots: gt02-desktop-far-t1.png at 1 s: earth; gt02-desktop-far-t4.png at 4 s: earth; gt02-desktop-far-moon-caption.png at 5.5 s: moon; gt02-desktop-far-t8.png at 8 s: moon; gt02-desktop-far-t12.png at 12 s: today; gt02-desktop-far-end.png at 14 s: today
+PASS [moments desktop far] in each shot one caption at most, placed as the size's rule says | 0
+PASS [step desktop far] the Moon's caption is on screen mid-flight when Next is pressed | beat pullback playing, u 0.426, moon opacity 1
+PASS [step desktop far] on beat 3's first frame no caption is shown | beat light; shown none
+PASS [step desktop far] no caption on any later frame
+PASS [step desktop far] no cut: in 50 ms frames, no frame covers more than 25% of the move to Today | largest frame 4.3% of 0.574 in track position; 80 frames; ends u 1
+INFO [step desktop far] shot after the step: not taken (the screenshot hung on the driven clock in beat 3)
+PASS [back desktop far] ArrowUp at beat 3 steps back to beat 2 | first frame beat pullback
+PASS [back desktop far] no caption on the way back to Earth | 6 frames on the way, u 0.992 0.938 0.791 0.505 0.219 0.072
+PASS [back desktop far] the camera went back to Earth | min u 0.0103 earth 0.0103
+PASS [back desktop far] the replay shows Earth, the Moon's orbit, then the closest NEO, and ends at Today | earth,moon,today; u 1
 PASS [main desktop close] beat 1 at the Earth stop before the step | beat intro u 0.015
 PASS [main desktop close] Next starts beat 2
-INFO [main desktop close] shots: gt02-desktop-close-t1.png at 1.06 s, gt02-desktop-close-t4.png at 10.47 s, gt02-desktop-close-t8.png at 16.71 s, gt02-desktop-close-t12.png at 24.8 s, gt02-desktop-close-end.png
 PASS [main desktop close] the beat ends still at all of Today's NEOs | u 1 today 1
-PASS [main desktop close] the pull-back takes 12 s (within one frame) | 12.38 s; frames 127, longest gap 1978 ms
-PASS [main desktop close] never two captions on screen at once (opacity > 0.05) | 0 of 127 frames
+PASS [main desktop close] the pull-back takes 12 s, to within the frame gap before its arrival | 12.19 s; gap before arrival 0.46 s; frames 23
+PASS [main desktop close] never two captions on screen at once (opacity > 0.05) | 0 of 23 frames
 PASS [main desktop close] captions in order Earth, the Moon's orbit, the closest NEO, each once | earth,moon,today
-INFO [main desktop close] shown at 1 s: earth, 4 s: earth, 8 s: moon, 12 s: today
-PASS [main desktop close] the closest NEO's caption holds at the end | Closest today: (fixture close 1), 0.3 lunar distancesNASA
-PASS [main desktop close] the Earth caption is the first, on the beat's first frames | frame 0 at 1.05 s; frame 0 at 1.05 s, frame 1 at 1.06 s
-PASS [main desktop close] no caption over Earth's disc, in any frame | 0 caption-frames
-PASS [main desktop close] every caption inside the viewport | 0
-PASS [main desktop close] captions placed beside things | 0
-PASS [main desktop close] the distance line shows through the beat and changes | 26 distinct; first "19,287 km · 0.05 lunar distances", last "9.5 million km · 24.6 lunar distances"
-PASS [main desktop close] the distance counts up in km and lunar distances | 0 falls
+PASS [main desktop close] the closest NEO's caption holds at the end, reading "Closest today: (fixture close 1), 0.3 lunar distances" and its NASA tag | Closest today: (fixture close 1), 0.3 lunar distancesNASA
+PASS [main desktop close] the Earth caption is the first, on the beat's first three frames | frame 0 at 0.74 s
+PASS [main desktop close] in every frame each caption is placed beside its thing (data-placement and within 40 px of it, measured), on screen, never over Earth's disc | farthest 31.8 px
+PASS [main desktop close] the distance line shows in every frame of the beat, in km and lunar distances | 23 of 23; first "19,286 km · 0.05 lunar distances", last "9.5 million km · 24.6 lunar distances"
+PASS [main desktop close] the distance counts up, never falling from one frame to the next | 22 distinct, 0 falls
 PASS [main desktop close] the distance line sits on the bottom edge just left of Skip | line 283,740,499,784 skip 512,740,576,784
 PASS [main desktop close] the live region says each caption once | "Earth, 12,742 km across (NASA)" | "The Moon's orbit: 384,400 km, 1 lunar distance (NASA, worked from NASA's Miss distance)" | "Closest today: (fixture close 1), 0.3 lunar distances (NASA)"
+PASS [moments desktop close] at 1 s the Earth caption is on screen | earth
+PASS [moments desktop close] at 12 s the closest NEO's caption is on screen | today
+PASS [moments desktop close] the end: still at all of Today's NEOs, waiting | u 1; today
+PASS [moments desktop close] the Moon's caption was shot on the first frame it showed
+INFO [moments desktop close] shots: gt02-desktop-close-t1.png at 1 s: earth; gt02-desktop-close-t4.png at 4 s: earth; gt02-desktop-close-moon-caption.png at 6.75 s: moon; gt02-desktop-close-t8.png at 8 s: moon; gt02-desktop-close-t12.png at 12 s: today; gt02-desktop-close-end.png at 14 s: today
+PASS [moments desktop close] in each shot one caption at most, placed as the size's rule says | 0
+PASS [step desktop close] the Moon's caption is on screen mid-flight when Next is pressed | beat pullback playing, u 0.623, moon opacity 1
+PASS [step desktop close] on beat 3's first frame no caption is shown | beat light; shown none
+PASS [step desktop close] no caption on any later frame
+PASS [step desktop close] no cut: in 50 ms frames, no frame covers more than 25% of the move to Today | largest frame 6.5% of 0.377 in track position; 80 frames; ends u 1
+INFO [step desktop close] shot after the step: not taken (the screenshot hung on the driven clock in beat 3)
+PASS [back desktop close] ArrowUp at beat 3 steps back to beat 2 | first frame beat pullback
+PASS [back desktop close] no caption on the way back to Earth | 6 frames on the way, u 0.992 0.938 0.792 0.507 0.223 0.076
+PASS [back desktop close] the camera went back to Earth | min u 0.0148 earth 0.0148
+PASS [back desktop close] the replay shows Earth, the Moon's orbit, then the closest NEO, and ends at Today | earth,moon,today; u 1
 PASS [main phone far] beat 1 at the Earth stop before the step | beat intro u 0.089
 PASS [main phone far] Next starts beat 2
-INFO [main phone far] shots: gt02-phone-far-t1.png at 1.02 s, gt02-phone-far-t4.png at 4.02 s, gt02-phone-far-t8.png at 8.03 s, gt02-phone-far-t12.png at 12.04 s, gt02-phone-far-end.png
 PASS [main phone far] the beat ends still at all of Today's NEOs | u 1 today 1
-PASS [main phone far] the pull-back takes 12 s (within one frame) | 11.96 s; frames 495, longest gap 248 ms
-PASS [main phone far] never two captions on screen at once (opacity > 0.05) | 0 of 495 frames
+PASS [main phone far] the pull-back takes 12 s, to within the frame gap before its arrival | 11.93 s; gap before arrival 0.02 s; frames 417
+PASS [main phone far] never two captions on screen at once (opacity > 0.05) | 0 of 417 frames
 PASS [main phone far] captions in order Earth, the Moon's orbit, the closest NEO, each once | earth,moon,today
-INFO [main phone far] shown at 1 s: earth, 4 s: earth, 8 s: moon, 12 s: today
-PASS [main phone far] the closest NEO's caption holds at the end | Closest today: (fixture far 1), 105 lunar distancesNASA
-PASS [main phone far] the Earth caption is the first, on the beat's first frames | frame 0 at 0.04 s; frame 0 at 0.04 s, frame 1 at 0.05 s
-PASS [main phone far] no caption over Earth's disc, in any frame | 0 caption-frames
-PASS [main phone far] every caption inside the viewport | 0
-PASS [main phone far] captions on the bottom edge, above Skip and Next | 0
-PASS [main phone far] the distance line shows through the beat and changes | 50 distinct; first "41,608 km · 0.11 lunar distances", last "Distances compressed · rings: Earth at the center, the Moon's orbit"
-INFO [main phone far] phone distance line: 49 frames in km, 446 saying compressed
-PASS [main phone far] the distance line sits above Skip and Next | line 12,732,378,776 skip 69,788,129,832
+PASS [main phone far] the closest NEO's caption holds at the end, reading "Closest today: (fixture far 1), 105 lunar distances" and its NASA tag | Closest today: (fixture far 1), 105 lunar distancesNASA
+PASS [main phone far] the Earth caption is the first, on the beat's first three frames | frame 0 at 0.02 s
+PASS [main phone far] in every frame each caption is on the bottom edge above Skip and Next, on screen, never over Earth's disc | 0
+PASS [main phone far] the distance line never says "compressed" (the Scene's label says it) | 0 frames
+PASS [main phone far] while it shows, it counts in km and is one row above Skip and Next | 35 frames with the line (heights 14 px), then none while compressed: 382 frames
 PASS [main phone far] the live region says each caption once | "Earth, 12,742 km across (NASA)" | "The Moon's orbit: 384,400 km, 1 lunar distance (NASA, worked from NASA's Miss distance)" | "Closest today: (fixture far 1), 105 lunar distances (NASA)"
+PASS [moments phone far] at 1 s the Earth caption is on screen | earth
+PASS [moments phone far] at 12 s the closest NEO's caption is on screen | today
+PASS [moments phone far] the end: still at all of Today's NEOs, waiting | u 1; today
+PASS [moments phone far] the Moon's caption was shot on the first frame it showed
+INFO [moments phone far] shots: gt02-phone-far-t1.png at 1 s: earth; gt02-phone-far-t4.png at 4 s: earth; gt02-phone-far-moon-caption.png at 5.5 s: moon; gt02-phone-far-t8.png at 8 s: moon; gt02-phone-far-t12.png at 12 s: today; gt02-phone-far-end.png at 14 s: today
+PASS [moments phone far] in each shot one caption at most, placed as the size's rule says | 0
+PASS [step phone far] the Moon's caption is on screen mid-flight when Next is pressed | beat pullback playing, u 0.472, moon opacity 1
+PASS [step phone far] on beat 3's first frame no caption is shown | beat light; shown none
+PASS [step phone far] no caption on any later frame
+PASS [step phone far] no cut: in 50 ms frames, no frame covers more than 25% of the move to Today | largest frame 4.6% of 0.528 in track position; 80 frames; ends u 1
+INFO [step phone far] shot: gt02-phone-far-after-step.png
+PASS [back phone far] ArrowUp at beat 3 steps back to beat 2 | first frame beat pullback
+PASS [back phone far] no caption on the way back to Earth | 6 frames on the way, u 0.993 0.943 0.808 0.545 0.281 0.146
+PASS [back phone far] the camera went back to Earth | min u 0.089 earth 0.089
+PASS [back phone far] the replay shows Earth, the Moon's orbit, then the closest NEO, and ends at Today | earth,moon,today; u 1
 PASS [main phone close] beat 1 at the Earth stop before the step | beat intro u 0.123
 PASS [main phone close] Next starts beat 2
-INFO [main phone close] shots: gt02-phone-close-t1.png at 1.01 s, gt02-phone-close-t4.png at 4.02 s, gt02-phone-close-t8.png at 8.01 s, gt02-phone-close-t12.png at 12.04 s, gt02-phone-close-end.png
 PASS [main phone close] the beat ends still at all of Today's NEOs | u 1 today 1
-PASS [main phone close] the pull-back takes 12 s (within one frame) | 11.94 s; frames 500, longest gap 124 ms
-PASS [main phone close] never two captions on screen at once (opacity > 0.05) | 0 of 500 frames
+PASS [main phone close] the pull-back takes 12 s, to within the frame gap before its arrival | 11.94 s; gap before arrival 0.03 s; frames 446
+PASS [main phone close] never two captions on screen at once (opacity > 0.05) | 0 of 446 frames
 PASS [main phone close] captions in order Earth, the Moon's orbit, the closest NEO, each once | earth,moon,today
-INFO [main phone close] shown at 1 s: earth, 4 s: earth, 8 s: moon, 12 s: today
-PASS [main phone close] the closest NEO's caption holds at the end | Closest today: (fixture close 1), 0.3 lunar distancesNASA
-PASS [main phone close] the Earth caption is the first, on the beat's first frames | frame 0 at 0.04 s; frame 0 at 0.04 s, frame 1 at 0.05 s
-PASS [main phone close] no caption over Earth's disc, in any frame | 0 caption-frames
-PASS [main phone close] every caption inside the viewport | 0
-PASS [main phone close] captions on the bottom edge, above Skip and Next | 0
-PASS [main phone close] the distance line shows through the beat and changes | 44 distinct; first "41,608 km · 0.11 lunar distances", last "Distances compressed · rings: Earth at the center, the Moon's orbit"
-INFO [main phone close] phone distance line: 43 frames in km, 457 saying compressed
-PASS [main phone close] the distance line sits above Skip and Next | line 12,732,378,776 skip 69,788,129,832
+PASS [main phone close] the closest NEO's caption holds at the end, reading "Closest today: (fixture close 1), 0.3 lunar distances" and its NASA tag | Closest today: (fixture close 1), 0.3 lunar distancesNASA
+PASS [main phone close] the Earth caption is the first, on the beat's first three frames | frame 0 at 0.02 s
+PASS [main phone close] in every frame each caption is on the bottom edge above Skip and Next, on screen, never over Earth's disc | 0
+PASS [main phone close] the distance line never says "compressed" (the Scene's label says it) | 0 frames
+PASS [main phone close] while it shows, it counts in km and is one row above Skip and Next | 45 frames with the line (heights 14 px), then none while compressed: 401 frames
 PASS [main phone close] the live region says each caption once | "Earth, 12,742 km across (NASA)" | "The Moon's orbit: 384,400 km, 1 lunar distance (NASA, worked from NASA's Miss distance)" | "Closest today: (fixture close 1), 0.3 lunar distances (NASA)"
-INFO [step desktop far] shots: gt02-desktop-far-moon-caption.png, gt02-desktop-far-step-during-t0.4.png, gt02-desktop-far-step-during-end.png
-PASS [step desktop far] a caption was on screen when the step came | today
-PASS [step desktop far] the caption goes once beat 3 starts | 0 ms
-PASS [step desktop far] no caption after that
-INFO [step desktop far] log-distance rate per s around the step: at the step 6.161, max in ±1.5 s 8.325; frames 12
-PASS [step desktop far] beat 3 settles at Today with no cut (camera moved through frames) | u 1
-INFO [step desktop close] shots: gt02-desktop-close-moon-caption.png, gt02-desktop-close-step-during-t0.4.png, gt02-desktop-close-step-during-end.png
-PASS [step desktop close] a caption was on screen when the step came | today
-PASS [step desktop close] the caption goes once beat 3 starts | 0 ms
-PASS [step desktop close] no caption after that
-INFO [step desktop close] log-distance rate per s around the step: at the step 5.027, max in ±1.5 s 6.293; frames 13
-PASS [step desktop close] beat 3 settles at Today with no cut (camera moved through frames) | u 1
-PASS [back desktop far] ArrowUp at beat 3 steps back to beat 2
-INFO [back desktop far] shot: gt02-desktop-far-back-replay-t0.8.png; replay finished: yes, u 0.9589
-PASS [back desktop far] no caption on the way back to Earth | 2 frames on the way, u 0.875 0.126; 0 with a caption; script saw Earth 48 ms after the frame did
-PASS [back desktop far] the camera went back to Earth | min u 0.0103 earth 0.0103
-PASS [back desktop far] the replay shows Earth, the Moon's orbit, then the closest NEO | earth,moon,today
-PASS [back phone far] ArrowUp at beat 3 steps back to beat 2
-INFO [back phone far] shot: gt02-phone-far-back-replay-t0.8.png; replay finished: yes, u 0.9918
-PASS [back phone far] no caption on the way back to Earth | 21 frames on the way, u 1 0.999 0.998 0.992 0.982 0.952 0.927 0.889 0.824 0.742 0.663 0.51 0.37 0.317 0.213 0.185 0.162 0.142 0.128 0.11 0.104; 0 with a caption; script saw Earth 17 ms after the frame did
-PASS [back phone far] the camera went back to Earth | min u 0.089 earth 0.089
-PASS [back phone far] the replay shows Earth, the Moon's orbit, then the closest NEO | earth,moon,today
+PASS [moments phone close] at 1 s the Earth caption is on screen | earth
+PASS [moments phone close] at 12 s the closest NEO's caption is on screen | today
+PASS [moments phone close] the end: still at all of Today's NEOs, waiting | u 1; today
+PASS [moments phone close] the Moon's caption was shot on the first frame it showed
+INFO [moments phone close] shots: gt02-phone-close-t1.png at 1 s: earth; gt02-phone-close-t4.png at 4 s: earth; gt02-phone-close-moon-caption.png at 6.75 s: moon; gt02-phone-close-t8.png at 8 s: moon; gt02-phone-close-t12.png at 12 s: today; gt02-phone-close-end.png at 14 s: today
+PASS [moments phone close] in each shot one caption at most, placed as the size's rule says | 0
+PASS [step phone close] the Moon's caption is on screen mid-flight when Next is pressed | beat pullback playing, u 0.664, moon opacity 1
+PASS [step phone close] on beat 3's first frame no caption is shown | beat light; shown none
+PASS [step phone close] no caption on any later frame
+PASS [step phone close] no cut: in 50 ms frames, no frame covers more than 25% of the move to Today | largest frame 7.2% of 0.336 in track position; 80 frames; ends u 1
+INFO [step phone close] shot: gt02-phone-close-after-step.png
+PASS [back phone close] ArrowUp at beat 3 steps back to beat 2 | first frame beat pullback
+PASS [back phone close] no caption on the way back to Earth | 6 frames on the way, u 0.993 0.945 0.815 0.562 0.308 0.178
+PASS [back phone close] the camera went back to Earth | min u 0.1235 earth 0.1235
+PASS [back phone close] the replay shows Earth, the Moon's orbit, then the closest NEO, and ends at Today | earth,moon,today; u 1
+PASS [drag desktop far] after the drag the closest NEO's caption shows on the bottom edge, above Skip and Next | shown true, placement bottom-edge, rect 512,682,768,732
+PASS [drag desktop far] the Moon's caption after the drag is still beside the ring (within 40 px, measured) | 14 frames; farthest 14.8 px; 0 off
+INFO [drag desktop far] shot: gt02-desktop-far-after-drag-end.png; beat pullback waiting, u 1
+PASS [drag desktop close] after the drag the closest NEO's caption shows on the bottom edge, above Skip and Next | shown true, placement bottom-edge, rect 512,682,768,732
+PASS [drag desktop close] the Moon's caption after the drag is still beside the ring (within 40 px, measured) | 9 frames; farthest 14 px; 0 off
+INFO [drag desktop close] shot: gt02-desktop-close-after-drag-end.png; beat pullback waiting, u 1
 INFO [reduced desktop far] shot: gt02-desktop-far-reduced-beat2.png
 PASS [reduced desktop far] the step cuts to all of Today's NEOs
 PASS [reduced desktop far] Earth, Moon and the closest NEO's captions shown as still lines | earth,moon,today
 PASS [reduced desktop far] nothing fades in
-PASS [reduced desktop far] the distance line at that view, still | 143 million km · 372 lunar distances
+PASS [reduced desktop far] the distance line at that view, the same in every frame | 143 million km · 372 lunar distances
 PASS [reduced desktop far] the still lines are read once, together | "Earth, 12,742 km across (NASA) The Moon's orbit: 384,400 km, 1 lunar distance (NASA, worked from NASA's Miss distance) Closest today: (fixture far 1), 105 lunar distances (NASA)"
 PASS [reduced desktop far] the still lines sit above Skip and Next
 INFO [reduced phone far] shot: gt02-phone-far-reduced-beat2.png
 PASS [reduced phone far] the step cuts to all of Today's NEOs
 PASS [reduced phone far] Earth, Moon and the closest NEO's captions shown as still lines | earth,moon,today
 PASS [reduced phone far] nothing fades in
-PASS [reduced phone far] the distance line at that view, still | Distances compressed · rings: Earth at the center, the Moon's orbit
+PASS [reduced phone far] no distance line: the picture is drawn compressed there (the Scene's label says so)
 PASS [reduced phone far] the still lines are read once, together | "Earth, 12,742 km across (NASA) The Moon's orbit: 384,400 km, 1 lunar distance (NASA, worked from NASA's Miss distance) Closest today: (fixture far 1), 105 lunar distances (NASA)"
 PASS [reduced phone far] the still lines sit above Skip and Next
 PASS [page] no page errors
-TOTAL 87 passed, 0 failed, 326 s
+TOTAL 119 passed, 0 failed, 613 s
