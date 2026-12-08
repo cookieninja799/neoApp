@@ -73,7 +73,6 @@ export interface TourVisibility {
   readonly showIntroBlock: boolean;
   /** The visible compressed-view label, whenever distances are drawn compressed. */
   readonly showCompressedLabel: boolean;
-  /** Ticket 01's separate "Start the tour again" button (it now lives in the dim line). */
   /** The free-exploration HUD host (`SceneHud`). */
   readonly showSceneHud: boolean;
   /** The one dim line of controls on the bottom edge (free exploration). */
@@ -107,9 +106,9 @@ export interface TourVisibility {
   /** Labels show only for `revealed` (free exploration), not for a beat's subject. */
   readonly labelsOnlyWhenRevealed: boolean;
   /**
-   * The object whose label shows now in free exploration: the hovered one, else the focused one
-   * (desktop); the tapped one, else the focused one (phone). Ticket 04 shows that NEO's light
-   * arrival time with its name.
+   * The object whose label shows now in free exploration: the keyboard-focused one, else the
+   * hovered one (desktop) or the tapped one (phone); focus wins so it never sits on nothing.
+   * Ticket 04 shows that NEO's light arrival time with its name.
    */
   readonly revealed: RevealTarget | null;
 }
@@ -256,19 +255,25 @@ export interface FinishedTap {
   readonly at: ScreenPoint;
   /** The NEO whose own pill was tapped, if one was. */
   readonly pill?: string;
+  /** The NEO whose panel (or the panel's backdrop, which closes it) the tap was in, if any. */
+  readonly panelOf?: string;
 }
 
 /**
  * What a finished tap reveals on a phone: what it is on when it lands on the Scene; the NEO when
- * it lands on that NEO's own pill; otherwise nothing, so any tap that is not on the revealed
- * object (the title card, a stop, More, empty space) hides its pill.
+ * it lands on that NEO's own pill; `current` kept when the tap is in that NEO's own panel or its
+ * backdrop (the tap on the marker opened the panel over the pill: closing it leaves the name
+ * seen; decided by the chief of staff, fix round 2); otherwise nothing, so any tap that is not on
+ * the revealed object (the title card, a stop, More, empty space) hides its pill.
  */
 export function tapTarget(
   tap: FinishedTap,
   markers: readonly (ScreenPoint & { readonly id: string })[],
   earthDisc: (ScreenPoint & { readonly r: number }) | null,
+  current: RevealTarget | null = null,
 ): RevealTarget | null {
   if (tap.pill !== undefined) return tap.pill;
+  if (tap.panelOf !== undefined && tap.panelOf === current) return current;
   if (!tap.onScene) return null;
   return revealTargetAt(tap.at, markers, earthDisc);
 }
@@ -303,15 +308,16 @@ export type MasterHudPart = (typeof MASTER_HUD_PARTS)[number];
  * Where a part is now, one tap at most from the Scene at rest:
  * - `line`: on the dim line itself.
  * - `line-fold`: behind one button on the line (Distance from Earth, Key, Light speed, or on a
- *   phone More), shown above the line.
+ *   compact line More), shown above the line.
  * - `card`: the NEO view's card, at a NEO view (ticket 18's, unchanged).
  * - `panel`: a NEO's panel, summoned by a click, tap or Enter on its marker.
  * - `list`: Today's NEOs list, from its button in the title card's row.
  */
 export type HudPlace = "line" | "line-fold" | "card" | "panel" | "list";
 
-export function freeExplorationPlaces(phone: boolean): Record<MasterHudPart, HudPlace> {
-  const lineOrFold: HudPlace = phone ? "line-fold" : "line";
+/** `compact`: the line is compact (it does not fit in full; `DimLine` measures it). */
+export function freeExplorationPlaces(compact: boolean): Record<MasterHudPart, HudPlace> {
+  const lineOrFold: HudPlace = compact ? "line-fold" : "line";
   return {
     // Under "Distance from Earth": the readout, whole.
     distanceFromEarth: "line-fold",

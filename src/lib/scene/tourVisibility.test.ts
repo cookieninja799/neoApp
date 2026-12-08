@@ -328,6 +328,15 @@ describe("tapTarget: what a finished tap reveals on a phone", () => {
     expect(tapTarget({ onScene: true, at: { x: 300, y: 300 } }, markers, null)).toBeNull();
     expect(tapTarget({ onScene: false, at: { x: 101, y: 100 } }, markers, null)).toBeNull();
   });
+  it("a tap in that NEO's own panel or its backdrop (closing it) keeps the NEO's pill; another NEO's panel does not", () => {
+    // The tap on the marker opens the panel over the pill; closing it must leave the name seen.
+    const close = { onScene: false, at: { x: 0, y: 0 }, panelOf: "neo-a" };
+    expect(tapTarget(close, markers, null, "neo-a")).toBe("neo-a");
+    expect(tapTarget(close, markers, null, "neo-b")).toBeNull();
+    expect(tapTarget(close, markers, null, null)).toBeNull();
+    // The next tap elsewhere hides it.
+    expect(tapTarget({ onScene: true, at: { x: 300, y: 300 } }, markers, null, "neo-a")).toBeNull();
+  });
   it("a tap on a NEO's own pill keeps that NEO", () => {
     expect(tapTarget({ onScene: false, at: { x: 0, y: 0 }, pill: "neo-a" }, markers, null)).toBe("neo-a");
   });

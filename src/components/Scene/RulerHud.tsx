@@ -107,7 +107,7 @@ export function RulerHud() {
             else if (ruler.status === "paused") rulerController.toggle();
             else rulerController.play();
           }}
-          className="min-h-11 rounded border border-sky-400 bg-sky-950 px-3 py-1 font-medium text-sky-100 hover:bg-sky-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:min-h-9"
+          className="min-h-11 rounded border border-sky-400 bg-sky-950 px-3 py-1 font-medium text-sky-100 hover:bg-sky-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
         >
           {running ? PAUSE_LABEL : PLAY_LABEL}
         </button>
@@ -124,7 +124,7 @@ export function RulerHud() {
                 aria-label={isDay ? `${rateLabel(rate)}, ${DAY_PACE_NOTE}` : rateLabel(rate)}
                 title={isDay ? DAY_PACE_NOTE : undefined}
                 onClick={() => rulerController.setMultiple(rate)}
-                className={`min-h-11 min-w-11 rounded border px-2.5 py-1 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:min-h-9 ${
+                className={`min-h-11 min-w-11 rounded border px-2.5 py-1 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
                   selected
                     ? "border-sky-400 bg-sky-950 text-sky-100"
                     : "border-slate-600 bg-slate-900 text-slate-100 hover:bg-slate-800"

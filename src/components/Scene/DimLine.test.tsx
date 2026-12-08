@@ -34,7 +34,12 @@ import { TERMS } from "@/lib/terms";
 import {
   DimLineBar,
   createDimLineActions,
+  DIM_LINE_ACTIONS,
+  INITIAL_FIT,
+  fitKey,
   focusAfterEscape,
+  isCompact,
+  measureFit,
   nextFold,
   type DimLineBarProps,
   type DimLineFold,
@@ -209,6 +214,16 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
     expect(html({ fold: "key" })).toMatch(/data-testid="dim-line-row"[^>]*data-lit="true"|data-lit="true"[^>]*data-testid="dim-line-row"/);
     expect(html({ rulerActive: true })).toContain('data-lit="true"');
     for (const button of html().match(/<button[^>]*>/g) ?? []) expect(button).toContain(LINE_TEXT);
+    // Every word reads the rest color from one variable, which the line sets from REST_HEX: the
+    // color tested here is the color that ships.
+    expect(LINE_TEXT).toContain("text-[color:var(--dim-line-rest)]");
+    expect(LINE_TEXT).not.toMatch(/#[0-9a-f]{3,6}/i);
+    const wrapper = html().match(/<div[^>]*data-dim-line=""[^>]*>/)![0];
+    expect(wrapper).toContain(`--dim-line-rest:${REST_HEX}`);
+    // Bright on hover, on focus anywhere in the line, and while a fold is open.
+    expect(LINE_TEXT).toContain("group-hover/line:text-slate-200");
+    expect(LINE_TEXT).toContain("group-focus-within/line:text-slate-200");
+    expect(LINE_TEXT).toContain("group-data-[lit=true]/line:text-slate-200");
     // The rest color against the Scene's background (`SCENE_COLORS.background`), at least 4.5:1.
     expect(contrast(REST_HEX, SCENE_COLORS.background)).toBeGreaterThanOrEqual(4.5);
 
@@ -279,6 +294,76 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
     expect(byTestId({}, "dim-line-key").props["aria-controls"]).toBeUndefined();
     // Light speed tells the truth while the light run holds its strip open.
     expect(byTestId({ rulerActive: true }, "dim-line-light").props["aria-expanded"]).toBe(true);
+  });
+
+  it("the measured width decides, both ways, whenever the content or the window changes", () => {
+    // The reviewers' case (far day at 1024 px): the line is 990 px at Today and 1086 px at the
+    // Earth stop, where the true-proportion note takes the distance control's place.
+    const today = fitKey({ stops: 3, lightRun: true, distanceControl: true, trueOnlyNote: false, picker: true, touch: false });
+    const earthStop = fitKey({ stops: 3, lightRun: true, distanceControl: false, trueOnlyNote: true, picker: true, touch: false });
+    expect(today).not.toBe(earthStop);
+    let fit = INITIAL_FIT;
+    // Never measured: tried in full, then measured.
+    expect(isCompact(fit, today)).toBe(false);
+    fit = measureFit(fit, { room: 1000 });
+    fit = measureFit(fit, { key: today, fullWidth: 990 });
+    expect(isCompact(fit, today)).toBe(false);
+    // At the Earth stop: a new content, tried in full, does not fit, folds.
+    expect(isCompact(fit, earthStop)).toBe(false);
+    fit = measureFit(fit, { key: earthStop, fullWidth: 1086 });
+    expect(isCompact(fit, earthStop)).toBe(true);
+    // Back at Today: Today's own width decides, not the Earth stop's.
+    expect(isCompact(fit, today)).toBe(false);
+
+    // Mounted at a phone's width: compact once measured; widened (or the phone turned), full.
+    let phone = measureFit(INITIAL_FIT, { room: 366 });
+    phone = measureFit(phone, { key: today, fullWidth: 990 });
+    expect(isCompact(phone, today)).toBe(true);
+    phone = measureFit(phone, { room: 1240 });
+    expect(isCompact(phone, today)).toBe(false);
+    phone = measureFit(phone, { room: 800 });
+    expect(isCompact(phone, today)).toBe(true);
+    // Nothing changes when nothing moved (no re-render loop).
+    expect(measureFit(phone, { room: 800 })).toBe(phone);
+    expect(measureFit(phone, { key: today, fullWidth: 990.2 })).toBe(phone);
+  });
+
+  it("one panel above the line at a time: while the light run holds its strip, another fold takes the spot and Light speed says so", () => {
+    for (const [over, fold] of [
+      [{ fold: "key" as const }, "dim-line-key-fold"],
+      [{ fold: "readout" as const }, "dim-line-readout-fold"],
+      [{ compact: true, fold: "more" as const }, "dim-line-more-fold"],
+    ] as const) {
+      const markup = html({ rulerActive: true, ...over });
+      expect(markup).toMatch(new RegExp(`data-testid="${fold}"`));
+      const strip = markup.match(/<div[^>]*data-testid="dim-line-light-fold"[^>]*>/)![0];
+      expect(strip).toContain('hidden=""');
+      const light = byTestId({ rulerActive: true, ...over }, "dim-line-light");
+      expect(light.props["aria-expanded"]).toBe(false);
+    }
+    // With nothing else open, the strip shows and Light speed is expanded.
+    expect(byTestId({ rulerActive: true }, "dim-line-light").props["aria-expanded"]).toBe(true);
+  });
+
+  it("Start the tour again's real action restarts the tour and moves focus to Skip", () => {
+    tourController.skip();
+    const asked: string[] = [];
+    const focused: string[] = [];
+    vi.stubGlobal("window", { requestAnimationFrame: (cb: FrameRequestCallback) => cb(0) });
+    vi.stubGlobal("document", {
+      querySelector: (selector: string) => {
+        asked.push(selector);
+        return { matches: () => true, focus: () => focused.push(selector) };
+      },
+    });
+    try {
+      DIM_LINE_ACTIONS.restart();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(tourController.getState().phase).toBe("waiting");
+    expect(asked).toEqual(['[data-testid="tour-skip"]']);
+    expect(focused).toEqual(['[data-testid="tour-skip"]']);
   });
 
   it("focus always lands on something visible when a fold opens or closes", () => {
@@ -378,6 +463,8 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
     expect(open).toMatch(/data-testid="dim-line-more-fold"[^>]*class="[^"]*\[&amp;_input\[type=range\]\]:h-11/);
     expect(open).toMatch(/data-testid="dim-line-more-fold"[^>]*class="[^"]*\[&amp;_label\]:min-h-11/);
     expect(open).toMatch(/data-testid="dim-line-more-fold"[^>]*class="[^"]*\[&amp;_select\]:min-h-11/);
+    // "True" and "Compressed" are labels: 44 px wide too.
+    expect(open).toMatch(/data-testid="dim-line-more-fold"[^>]*class="[^"]*\[&amp;_label\]:min-w-11/);
     // On the full line a touch screen gets 44 px too.
     for (const button of html({ touch: true }).match(/<button[^>]*>/g) ?? []) {
       expect(button).toContain("min-h-11");

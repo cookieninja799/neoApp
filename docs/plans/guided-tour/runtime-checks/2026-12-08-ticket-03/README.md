@@ -19,14 +19,30 @@ revealing Earth; More's one tap showing the numbers; the compressed view's shot 
 markers in frame. The opacity-based "dim at rest" check is replaced by `data-lit` and the
 computed color.
 
-## Runs, in order, all on the final code
+## Fix round 2 (on `0477e7b`'s re-reviews): one full run on the final code
+
+`output.txt` is that run, every section in one go: 451 passed, 1 failed. New in round 2:
+`width-1150-*` and `resize` (390 → 1280 → 390 px); each width section returns to Today after
+the Earth stop and checks the line's layout comes back; on the phone every NEO on screen is
+tapped and its panel closed (by its close button or its backdrop, alternating) with the pill
+checked as seen (the element on top at its center is the pill); 44 px checks on the light strip
+and on every control in More (wide as well as tall); the Key pressed while the light strip is
+held; focus after "View from a NEO…"; every stop step waits on the camera's track position.
+
+The failure: `phone far` "fx-far-3: … its panel closed by its close button, the pill is seen,
+not covered": seen false, the pill drawn 18 by 6 px (its padding and border only: its text had
+no size) with the canvas on top at its center. The same step failed once in a shakedown run and
+passed in a rerun of that section alone (52 passed, 0 failed; not kept, a partial run). Not
+explained; open. Every other NEO on both phone days passed it.
+
+## Round 1's runs (their output files are replaced by the run above)
 
 - `output.txt`: every section. 323 passed, 1 failed: `desktop far` "the compressed view's shot
   has NEO markers on screen" (0). The check pressed Compressed right after the light run, which
   starts at Earth and carries the camera out with the light (`rulerController.ts`); the camera
   was at u 0.411, between Earth and the Moon's orbit, where no NEO is in frame in any view. The
   check now returns to Today first (logged: camera position and every NEO's projection).
-- `output-desktop-far-desktop-close.txt`: both desktop sections again with that check
+- (round 1) `output-desktop-far-desktop-close.txt`, since removed: both desktop sections again with that check
   corrected, no code change between. 120 passed, 0 failed. The far day's compressed view has
   three NEOs in frame (the fourth projects below the frame: the compressed fit's framing).
 

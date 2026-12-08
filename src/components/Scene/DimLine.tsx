@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+import { type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { effectiveLayout } from "@/lib/scene/compressedFit";
 import {
   DIM_LINE_LABEL,
@@ -26,7 +27,7 @@ import { useSceneState } from "@/lib/scene/useSceneState";
 import { useSceneTier } from "@/lib/scene/useSceneTier";
 import { useTourState } from "@/lib/scene/useTourState";
 import { DistanceModeControl } from "./DistanceModeControl";
-import { LINE_TEXT } from "./dimLineStyle";
+import { LINE_TEXT, REST_STYLE } from "./dimLineStyle";
 import { NeoViewHud } from "./NeoViewHud";
 import { RulerHud } from "./RulerHud";
 import SceneLegend from "./SceneLegend";
@@ -166,7 +167,9 @@ export function DimLineBar({
   const fade = reducedMotion
     ? ""
     : `transition-opacity duration-700 ${appeared ? "opacity-100" : "opacity-0"}`;
-  const rulerShown = fold === "light" || rulerActive;
+  // One panel above the line at a time: while another fold is open the light run's strip gives
+  // way (the run goes on; its clock is back when that fold closes), and Light speed says so.
+  const rulerShown = fold === "light" || (rulerActive && fold === null);
 
   const toggle = (which: "light" | "readout" | "key", label: string, expanded: boolean) => (
     <button
@@ -266,7 +269,7 @@ export function DimLineBar({
         id="dim-line-more-fold"
         data-testid="dim-line-more-fold"
         hidden={!moreOpen}
-        className={`absolute bottom-full right-0 mb-2 max-h-[70vh] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto whitespace-normal ${moreOpen ? "flex" : "hidden"} flex-col items-stretch gap-1.5 rounded-lg border border-slate-700/80 bg-slate-950/95 p-2 backdrop-blur-md [text-shadow:none] [&_button]:min-h-11 [&_label]:min-h-11 [&_select]:min-h-11 [&_input[type=range]]:h-11`}
+        className={`absolute bottom-full right-0 mb-2 max-h-[70vh] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto whitespace-normal ${moreOpen ? "flex" : "hidden"} flex-col items-stretch gap-1.5 rounded-lg border border-slate-700/80 bg-slate-950/95 p-2 backdrop-blur-md [text-shadow:none] [&_button]:min-h-11 [&_label]:min-h-11 [&_label]:min-w-11 [&_select]:min-h-11 [&_input[type=range]]:h-11`}
       >
         {moreOpen && (
           <div data-testid="dim-line-more-numbers" className="flex flex-col gap-1.5">
@@ -324,6 +327,7 @@ export function DimLineBar({
       data-dim-line=""
       data-testid="dim-line"
       data-layout={compact ? "compact" : "full"}
+      style={REST_STYLE}
       className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-3 pb-1.5 sm:px-4 ${fade}`}
     >
       <nav aria-label={DIM_LINE_LABEL} className={compact ? "w-full" : ""}>
@@ -381,11 +385,17 @@ export function focusAfterEscape(fold: DimLineFold, compact: boolean): string {
   return FOLD_BUTTON[fold];
 }
 
-/** Focus a test id, or the first button, select or input inside it, on the next frame. */
-function focusSoon(testId: string): void {
+/**
+ * Focus a test id, or the first button, select or input inside it, on the next frame; when it is
+ * not in the page yet, try again for up to `frames` frames (a card that mounts with the change).
+ */
+function focusSoon(testId: string, frames = 1): void {
   window.requestAnimationFrame(() => {
     const el = document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
-    if (!el) return;
+    if (!el) {
+      if (frames > 1) focusSoon(testId, frames - 1);
+      return;
+    }
     const target = el.matches("button, select, input")
       ? el
       : el.querySelector<HTMLElement>("button, select, input");
@@ -398,11 +408,61 @@ function focusSkipNextFrame(): void {
   focusSoon("tour-skip");
 }
 
-const ACTIONS = createDimLineActions({
+/** The line's real actions (the tests press these too). */
+export const DIM_LINE_ACTIONS = createDimLineActions({
   tour: tourController,
   track: sceneController,
   focusSkip: focusSkipNextFrame,
 });
+
+/** What the line's full width depends on: which controls it holds (not where the camera is). */
+export function fitKey(content: {
+  readonly stops: number;
+  readonly lightRun: boolean;
+  readonly distanceControl: boolean;
+  readonly trueOnlyNote: boolean;
+  readonly picker: boolean;
+  readonly touch: boolean;
+}): string {
+  const flag = (b: boolean) => (b ? "1" : "0");
+  return `${content.stops}|${flag(content.lightRun)}${flag(content.distanceControl)}${flag(
+    content.trueOnlyNote,
+  )}${flag(content.picker)}${flag(content.touch)}`;
+}
+
+/**
+ * What the line knows about fitting: the room it has, and the full line's measured width for
+ * each content it has shown in full (`fitKey`). Measured whenever the window or the content
+ * changes, so it decides both ways: a content's own width, not the widest seen.
+ */
+export interface LineFit {
+  readonly room: number;
+  readonly needed: Readonly<Record<string, number>>;
+}
+
+export const INITIAL_FIT: LineFit = { room: Number.POSITIVE_INFINITY, needed: {} };
+
+/** A new measurement: the room, or a content's full width. The same object when nothing moved. */
+export function measureFit(
+  fit: LineFit,
+  event: { readonly room: number } | { readonly key: string; readonly fullWidth: number },
+): LineFit {
+  if ("room" in event) {
+    return Math.abs(event.room - fit.room) <= 0.5 ? fit : { ...fit, room: event.room };
+  }
+  const before = fit.needed[event.key];
+  if (before !== undefined && Math.abs(before - event.fullWidth) <= 0.5) return fit;
+  return { ...fit, needed: { ...fit.needed, [event.key]: event.fullWidth } };
+}
+
+/**
+ * Compact when this content's full width is known and more than the room. Never measured, it is
+ * drawn in full once to be measured (before the frame is painted; see `DimLine`).
+ */
+export function isCompact(fit: LineFit, key: string): boolean {
+  const need = fit.needed[key];
+  return need !== undefined && need > fit.room + 0.5;
+}
 
 /** Room the line has: the wrapper's width less its padding. */
 function availableWidth(wrapper: HTMLElement): number {
@@ -424,11 +484,39 @@ export function DimLine({
   const ruler = useRulerState();
   const [fold, setFold] = useState<DimLineFold | null>(null);
   const [appeared, setAppeared] = useState(false);
-  // Whether the full line fits, by measuring it (a phone starts compact; nothing is assumed
-  // about other widths). `needed` is the full line's width when it last did not fit.
-  const [compact, setCompact] = useState(phone);
-  const needed = useRef(phone ? Number.POSITIVE_INFINITY : 0);
   const rowRef = useRef<HTMLDivElement>(null);
+  // Whether focus is somewhere in the line (kept when the focused control is hidden under it).
+  const focusInLine = useRef(false);
+
+  const inNeoView = neoViewTarget !== null;
+  const canCompress = track
+    ? effectiveLayout(track, trackPosition, 1, neoViewTarget) > 0
+    : false;
+  const visibility = tourVisibility({
+    phase: tour.phase,
+    beatId: tour.beat?.id ?? null,
+    labelException: "none",
+    phone,
+    canCompress,
+    inNeoView,
+    reducedMotion,
+  });
+  // The Distances control sets the layout when it mounts, so it waits until the tour's end has
+  // settled the layout (ticket 01's rule; see `SceneHud.tour.test.tsx`).
+  const distanceControlReady = !tour.layoutSettling;
+
+  // Whether the full line fits, by measuring it: each content's own full width against the room
+  // now (`LineFit`), so the line folds and unfolds as the window or its content changes.
+  const key = fitKey({
+    stops: track?.trackStops.length ?? 0,
+    lightRun: visibility.showLightRun,
+    distanceControl: visibility.showDistanceControl && distanceControlReady,
+    trueOnlyNote: visibility.showTrueOnlyNote,
+    picker: visibility.showNeoPicker,
+    touch: phone,
+  });
+  const [fit, setFit] = useState(INITIAL_FIT);
+  const compact = isCompact(fit, key);
 
   // The line fades in when the tour has ended (none under reduced motion).
   useEffect(() => {
@@ -436,44 +524,79 @@ export function DimLine({
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
-  useEffect(() => {
+  // Measure the room, and the full line whenever it is drawn in full. The observer reports
+  // before the frame is painted, and `flushSync` folds the line in that same frame, so a content
+  // tried in full that does not fit is never seen overflowing. A new content (a new `key`)
+  // observes afresh, which measures it at once.
+  useLayoutEffect(() => {
     const row = rowRef.current;
     const wrapper = row?.closest<HTMLElement>("[data-dim-line]");
     if (!row || !wrapper || typeof ResizeObserver === "undefined") return;
-    // A control that had focus may fold out of sight (or More may go): focus moves to More, or to
-    // the line's first control, so it never sits on nothing.
-    const keepFocusDrawn = (nowCompact: boolean) => {
-      if (!row.contains(document.activeElement)) return;
-      window.requestAnimationFrame(() => {
-        const active = document.activeElement;
-        if (active instanceof HTMLElement && row.contains(active) && active.getClientRects().length > 0) {
-          return;
-        }
-        const next = nowCompact
-          ? row.querySelector<HTMLElement>(`[data-testid="${FOLD_BUTTON.more}"]`)
-          : row.querySelector<HTMLElement>("button");
-        next?.focus();
-      });
-    };
     const measure = () => {
       const room = availableWidth(wrapper);
-      if (!compact) {
-        const full = row.getBoundingClientRect().width;
-        if (full > room + 0.5) {
-          needed.current = full;
-          keepFocusDrawn(true);
-          setCompact(true);
-        }
-      } else if (room >= needed.current) {
-        keepFocusDrawn(false);
-        setCompact(false);
-      }
+      const full = wrapper.getAttribute("data-layout") === "full";
+      const fullWidth = row.getBoundingClientRect().width;
+      flushSync(() =>
+        setFit((prev) => {
+          const withRoom = measureFit(prev, { room });
+          return full ? measureFit(withRoom, { key, fullWidth }) : withRoom;
+        }),
+      );
     };
     const observer = new ResizeObserver(measure);
     observer.observe(row);
     observer.observe(wrapper);
     return () => observer.disconnect();
-  }, [compact]);
+  }, [key]);
+
+  // Where focus is: in the line, or not. A control hidden while focused (folded into More, or
+  // More gone) loses focus with no new target; that still counts as in the line.
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const onIn = () => {
+      focusInLine.current = true;
+    };
+    const onOut = (event: FocusEvent) => {
+      const to = event.relatedTarget;
+      if (to instanceof Node && !row.contains(to)) focusInLine.current = false;
+    };
+    // A press elsewhere (the Scene, which takes no focus) moves the visitor out of the line.
+    const onPress = (event: PointerEvent) => {
+      if (!(event.target instanceof Node && row.contains(event.target))) focusInLine.current = false;
+    };
+    row.addEventListener("focusin", onIn);
+    row.addEventListener("focusout", onOut);
+    window.addEventListener("pointerdown", onPress, true);
+    return () => {
+      row.removeEventListener("focusin", onIn);
+      row.removeEventListener("focusout", onOut);
+      window.removeEventListener("pointerdown", onPress, true);
+    };
+  }, []);
+
+  // Focus never sits on nothing. When the line folds or unfolds, focus that was in it and is no
+  // longer on anything drawn moves to More, or to the line's first control. When a NEO view
+  // opens (the picker, which was focused, is gone; on the compact line More closed around it),
+  // it moves to the view's card.
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row || !focusInLine.current) return;
+    window.requestAnimationFrame(() => {
+      const active = document.activeElement;
+      const drawn =
+        active instanceof HTMLElement && active !== document.body && active.getClientRects().length > 0;
+      if (drawn) return;
+      if (inNeoView) {
+        focusSoon("neo-view-hud", 10);
+        return;
+      }
+      const next = compact
+        ? row.querySelector<HTMLElement>(`[data-testid="${FOLD_BUTTON.more}"]`)
+        : row.querySelector<HTMLElement>("button");
+      next?.focus();
+    });
+  }, [compact, inNeoView]);
 
   // Esc closes an open fold (and is then not also a move along the track), returning focus to
   // its button; a press outside the line closes it too.
@@ -498,7 +621,6 @@ export function DimLine({
     };
   }, [fold, compact]);
 
-  const inNeoView = neoViewTarget !== null;
   // Entering or leaving a NEO view (chosen from the picker, often inside More) closes an open
   // fold, so it never covers the view's card. (React's "adjust state when a prop changes"
   // pattern, during render, not in an effect.)
@@ -507,21 +629,6 @@ export function DimLine({
     setFoldsViewState(inNeoView);
     setFold(null);
   }
-  const canCompress = track
-    ? effectiveLayout(track, trackPosition, 1, neoViewTarget) > 0
-    : false;
-  const visibility = tourVisibility({
-    phase: tour.phase,
-    beatId: tour.beat?.id ?? null,
-    labelException: "none",
-    phone,
-    canCompress,
-    inNeoView,
-    reducedMotion,
-  });
-  // The Distances control sets the layout when it mounts, so it waits until the tour's end has
-  // settled the layout (ticket 01's rule; see `SceneHud.tour.test.tsx`).
-  const distanceControlReady = !tour.layoutSettling;
 
   return (
     <DimLineBar
@@ -541,8 +648,8 @@ export function DimLine({
         setFold(next.fold);
         if (next.focus) focusSoon(next.focus);
       }}
-      onGoToStop={ACTIONS.goToStop}
-      onRestart={ACTIONS.restart}
+      onGoToStop={DIM_LINE_ACTIONS.goToStop}
+      onRestart={DIM_LINE_ACTIONS.restart}
       slots={{
         distance: distanceControlReady && <DistanceModeControl />,
         trueOnlyNote: (

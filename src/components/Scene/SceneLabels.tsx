@@ -82,11 +82,6 @@ export const sceneLabelShared: {
   namedRects: readonly LabelRect[];
   /** Earth's drawn disc on screen this frame (`EarthPip`), for a pointer or a tap on Earth. */
   earthDisc: { x: number; y: number; r: number } | null;
-  /**
-   * The object whose label shows in free exploration (guided-tour 03): hovered, focused or
-   * tapped, decided by `tourVisibility` here each frame; `EarthPip` reads it for Earth.
-   */
-  revealed: RevealTarget | null;
   /** This frame's visibility (with what is revealed): `EarthPip` asks it `labelShows`. */
   visibility: TourVisibility | null;
 } = {
@@ -95,7 +90,6 @@ export const sceneLabelShared: {
   stackRects: [],
   namedRects: [],
   earthDisc: null,
-  revealed: null,
   visibility: null,
 };
 
@@ -420,10 +414,14 @@ function attachRevealPointer(host: HTMLElement, pointer: PointerState): () => vo
       ?.closest('[data-testid^="neo-label-"]')
       ?.getAttribute("data-testid")
       ?.slice("neo-label-".length);
+    const panelOf = target
+      ?.closest('[data-testid="neo-panel"], [data-testid="neo-panel-backdrop"]')
+      ?.getAttribute("data-neo-id");
     pointer.pendingTap = {
       onScene: target instanceof HTMLCanvasElement && host.contains(target),
       at,
       ...(pillId ? { pill: pillId } : {}),
+      ...(panelOf ? { panelOf } : {}),
     };
   };
   const onCancel = () => {
@@ -455,7 +453,7 @@ function readReveal(
   const { pointer } = layer;
   const earth = sceneLabelShared.earthDisc;
   if (pointer.pendingTap) {
-    pointer.tapped = tapTarget(pointer.pendingTap, markers, earth);
+    pointer.tapped = tapTarget(pointer.pendingTap, markers, earth, pointer.tapped);
     pointer.pendingTap = null;
   }
   pointer.linger = lingerHover(
@@ -572,7 +570,6 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
   };
 
   if (sceneStore.getState().neoViewTarget !== null) {
-    sceneLabelShared.revealed = null;
     if (moon) setShown(moon.el, false);
     sceneLabelShared.stackRects = [];
     sceneLabelShared.namedRects = [];
@@ -639,10 +636,8 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
     vis = tourVisibility({ ...visInput, phone: layer.phone, reveal: readReveal(layer, markers) });
     sceneLabelShared.visibility = vis;
     const revealed = vis.revealed;
-    sceneLabelShared.revealed = revealed;
     revealedNeo = revealed !== null && revealed !== EARTH_TARGET ? revealed : null;
   } else {
-    sceneLabelShared.revealed = null;
     if (!vis.showNeoLabels) {
       // The tour hides the pills, not the markers: each marker on screen stays reachable by Tab
       // and Enter at every beat, and shows its pill while focused.
@@ -719,12 +714,15 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
       (!input || !placement || !placement.shown || !label.anchor)
     ) {
       // The revealed NEO always shows, even where the layout would hide its label (a panel or a
-      // named label in the way): focus never sits on nothing. Beside its marker, kept on screen.
+      // named label in the way): focus never sits on nothing. Beside its marker as the tour's
+      // focused pill is (`focusedPillOrigin`: flips left at the right edge), with no leader or
+      // arrival line from an earlier placement left behind.
+      label.leader.classList.add("hidden");
+      sceneLabelShared.arrivals.get(label.neo.id)?.el.classList.add("hidden");
       if (label.width === 0) measure(label.button, label);
       label.button.classList.remove("sr-only");
-      const x = Math.min(Math.max(at.x + 10, 0), viewport.width - label.width);
-      const y = Math.min(Math.max(at.y - label.height / 2, 0), viewport.height - label.height);
-      label.button.style.transform = `translate(${x}px, ${y}px)`;
+      const origin = focusedPillOrigin(at, label, viewport);
+      label.button.style.transform = `translate(${origin.x}px, ${origin.y}px)`;
       setShown(label.button, true);
       continue;
     }

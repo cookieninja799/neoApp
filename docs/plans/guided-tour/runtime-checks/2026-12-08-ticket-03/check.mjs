@@ -66,8 +66,10 @@ function info(section, text) {
 const SIZES = {
   desktop: { viewport: { width: 1280, height: 800 } },
   phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 },
+  w390: { viewport: { width: 390, height: 844 } },
   w800: { viewport: { width: 800, height: 800 } },
   w1024: { viewport: { width: 1024, height: 768 } },
+  w1150: { viewport: { width: 1150, height: 800 } },
 };
 
 const browser = await chromium.launch({
@@ -392,6 +394,35 @@ async function focusState(page) {
   });
 }
 
+/** Every drawn control inside `selector` under 44 px tall (or, for a button or label, wide). */
+async function smallTapAreas(page, selector) {
+  return page.evaluate((sel) => {
+    const root = document.querySelector(sel);
+    if (!root) return [{ t: `${sel} not in the page`, h: 0, w: 0 }];
+    return [...root.querySelectorAll("button, label, select, input[type=range]")]
+      .filter((c) => c.getClientRects().length > 0 && !c.closest(".sr-only") && !c.classList.contains("sr-only"))
+      .map((c) => {
+        const r = c.getBoundingClientRect();
+        const wide = c.matches("button, label");
+        return { t: (c.getAttribute("data-testid") ?? c.textContent.trim()).slice(0, 24), h: Math.round(r.height), w: Math.round(r.width), small: r.height < 43.5 || (wide && r.width < 43.5) };
+      })
+      .filter((c) => c.small)
+      .map(({ t, h, w }) => ({ t, h, w }));
+  }, selector);
+}
+
+/**
+ * Press a stop and wait until the camera is there (its track position, not a fixed time: the
+ * move can start a frame or two after the press at 2 frames a second), then until it is still.
+ */
+async function goToStop(page, S, stop, press = clickTestId) {
+  await press(page, `stop-${stop}`);
+  const u = await page.evaluate((id) => window.__tour.getScene().track.trackStops.find((x) => x.id === id).trackPosition, stop);
+  await until(page, () => st(page), (s) => Math.abs(s.u - u) < 0.01, 45_000);
+  const s = await settle(page, S, `stop ${stop}`);
+  return { s, u };
+}
+
 async function clickTestId(page, id) {
   await page.click(`[data-testid="${id}"]`);
 }
@@ -594,13 +625,21 @@ for (const fixture of ["far", "close"]) {
       check(S, "the light run pauses, and its strip stays with the clock", /Run|Resume|Play/i.test(paused) && (await page.isVisible('[data-testid="ruler-clock"]')), paused);
       const expanded = await page.getAttribute('[data-testid="dim-line-light"]', "aria-expanded");
       check(S, "Light speed says it is expanded while its strip shows", expanded === "true", `aria-expanded ${expanded}`);
+      // One panel above the line at a time. Key pressed while the strip is held: the press also
+      // stops the light run (spec Slice 10, rule 1: any press outside the ruler), so the Key shows
+      // alone; the rule for a strip still held is in DimLine.test.tsx ("one panel above the line").
+      await clickTestId(page, "dim-line-key");
+      await page.waitForTimeout(400);
+      const both = await hudBoxes(page);
+      const lightNow = await page.getAttribute('[data-testid="dim-line-light"]', "aria-expanded");
+      check(S, "Key pressed while the light strip is held: the Key alone above the line, Light speed collapsed", Boolean(both.keyFold) && !both.lightFold && lightNow === "false" && overlaps(both).length === 0, `key ${Boolean(both.keyFold)} strip ${Boolean(both.lightFold)} light aria-expanded ${lightNow} ${overlaps(both).join(", ")}`);
+      await clickTestId(page, "dim-line-key");
       await page.mouse.click(5, 400);
       await page.waitForTimeout(300);
 
       // Distances, at Today: the light run above carried the camera out from Earth (it starts
       // there), and the compressed view between Earth and the Moon's orbit has no NEO in frame.
-      await clickTestId(page, "stop-today");
-      await settle(page, S, "Today, before Compressed");
+      await goToStop(page, S, "today");
       const compressedLabel = await page.$('[data-testid="distance-mode-compressed"]');
       if (compressedLabel) {
         await page.click('label[for="' + (await compressedLabel.getAttribute("id")) + '"]');
@@ -632,8 +671,7 @@ for (const fixture of ["far", "close"]) {
       }
 
       // Stops: Earth stop (distance control gives way to its note).
-      await clickTestId(page, "stop-earth");
-      await settle(page, S, "the Earth stop");
+      await goToStop(page, S, "earth");
       const atEarth = await page.evaluate(() => ({
         control: !document.querySelector('[data-testid="distance-mode-control"]')?.closest("[hidden]") && Boolean(document.querySelector('[data-testid="distance-mode-control"]')),
         note: document.querySelector('[data-testid="dim-line-true-only-note"]')?.textContent ?? null,
@@ -652,16 +690,17 @@ for (const fixture of ["far", "close"]) {
       info(S, `shot ${await shot(page, `desktop-${fixture}-10-earth-stop`)}`);
       for (const stop of ["moon", "nearest", "today"]) {
         if (!(await page.$(`[data-testid="stop-${stop}"]`))) continue;
-        await clickTestId(page, `stop-${stop}`);
-        const s = await settle(page, S, `stop ${stop}`);
-        const u = await page.evaluate((id) => window.__tour.getScene().track.trackStops.find((x) => x.id === id).trackPosition, stop);
+        const { s, u } = await goToStop(page, S, stop);
         check(S, `stop ${stop} moves the camera there`, Math.abs(s.u - u) < 0.01, `u ${s.u.toFixed(3)} vs ${u.toFixed(3)}`);
       }
 
-      // View from a NEO.
+      // View from a NEO, chosen by keyboard: focus moves to the view's card.
+      await page.focus('[data-testid="neo-picker"]');
       await page.selectOption('[data-testid="neo-picker"]', { index: 1 });
       const v = await settle(page, S, "a NEO view");
       check(S, "View from a NEO enters a NEO view", v.view !== null, `view ${v.view}`);
+      const viewFocus = await until(page, () => page.evaluate(() => { const a = document.activeElement; return { id: a?.getAttribute("data-testid"), inCard: Boolean(a?.closest('[data-testid="neo-view-hud"]')) }; }), (f) => f.inCard, 5000);
+      check(S, "after choosing a NEO, focus is in the view's card", viewFocus.inCard, JSON.stringify(viewFocus));
       const lv = await lineState(page);
       check(S, "at a NEO view: no light run and no picker in the line", !lv.buttons.includes("Light speed") && !lv.buttons.includes("neo-picker"), lv.buttons.join(" · "));
       const vb = await hudBoxes(page);
@@ -672,8 +711,7 @@ for (const fixture of ["far", "close"]) {
       await settle(page, S, "back to Earth");
 
       // Click a NEO: its panel (numbers summoned).
-      await clickTestId(page, "stop-today");
-      await settle(page, S, "Today again");
+      await goToStop(page, S, "today");
       const m2 = (await markers(page)).find((p) => p.y > 120 && p.y < 720);
       if (m2) {
         await page.mouse.click(m2.x, m2.y);
@@ -724,42 +762,55 @@ for (const fixture of ["far", "close"]) {
       check(S, "every button on the line has a 44 px tap area", tapAreas.every((b) => b.h >= 44 && b.w >= 44), JSON.stringify(tapAreas));
       info(S, `shot ${await shot(page, `phone-${fixture}-1-today-at-rest`)}`);
 
-      // A tap on a NEO, then a tap elsewhere.
-      const ms = await markers(page);
-      const m = ms.find((p) => p.y < 700 && p.y > 120);
-      if (check(S, "a NEO marker is on screen to tap", Boolean(m))) {
-        await page.touchscreen.tap(m.x, m.y);
-        const shown = await until(page, () => visiblePills(page), sameAs(m.id));
-        check(S, "a tap on a NEO shows its pill, and only its", sameAs(m.id)(shown), `tapped ${m.id}; visible ${shown.join(", ")}`);
-        const panel = await until(page, () => page.isVisible('[data-testid="neo-panel"]'), Boolean, 2000);
-        info(S, `the tap also opened: ${panel ? "the NEO panel (as on master: a tap on a marker opens it)" : "nothing"}`);
-        info(S, `shot ${await shot(page, `phone-${fixture}-2-neo-tapped`)}`);
-        // A tap where the title card is (off the Scene, above the panel's sheet) hides the pill.
-        // With the panel open something may lie over the card; record what the tap lands on.
-        const tc = await page.locator("[data-title-card]").boundingBox();
-        const landsOn = await page.evaluate(({ x, y }) => {
-          const el = document.elementFromPoint(x, y);
-          return el ? `${el.tagName.toLowerCase()}${el.getAttribute("data-testid") ? `[${el.getAttribute("data-testid")}]` : ""}${el.closest("[data-title-card]") ? " (in the title card)" : ""}` : "nothing";
-        }, { x: tc.x + 20, y: tc.y + 12 });
-        await page.touchscreen.tap(tc.x + 20, tc.y + 12);
-        const afterTitle = await until(page, () => visiblePills(page), none);
-        check(S, "a tap where the title card is (panel open) hides the NEO's pill", none(afterTitle), `the tap landed on ${landsOn}; visible ${afterTitle.join(", ") || "none"}`);
-        if (await page.isVisible('[data-testid="neo-panel"]')) {
-          await page.tap('[data-testid="neo-panel-close"]');
-          await until(page, () => page.isVisible('[data-testid="neo-panel"]'), (v) => !v);
+      // A tap on a NEO shows its pill and opens its panel over it; closing the panel (its close
+      // button, or its backdrop) leaves the pill seen, not covered; the next tap elsewhere hides
+      // it. Every NEO on screen, alternating the two ways to close.
+      const pillSeen = (id) =>
+        page.evaluate((nid) => {
+          const b = document.querySelector(`[data-testid="neo-label-${nid}"]`);
+          if (!b || b.classList.contains("sr-only")) return false;
+          const r = b.getBoundingClientRect();
+          if (r.width < 2) return false;
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return Boolean(hit && (hit === b || b.contains(hit)));
+        }, id);
+      const ms = (await markers(page)).filter((p) => p.y < 760 && p.y > 120);
+      if (check(S, "NEO markers on screen to tap", ms.length > 0, ms.map((p) => p.id).join(", "))) {
+        for (const [i, m] of ms.entries()) {
+          const how = i % 2 === 0 ? "its close button" : "its backdrop";
+          await page.touchscreen.tap(m.x, m.y);
+          const shown = await until(page, () => visiblePills(page), sameAs(m.id));
+          const panel = await until(page, () => page.isVisible('[data-testid="neo-panel"]'), Boolean, 3000);
+          if (i === 0) info(S, `shot ${await shot(page, `phone-${fixture}-2-neo-tapped`)}`);
+          let landsOn = "no panel opened";
+          if (panel) {
+            if (how === "its close button") {
+              landsOn = "neo-panel-close";
+              await page.tap('[data-testid="neo-panel-close"]');
+            } else {
+              // Above the sheet, where the title card is drawn: the backdrop lies over it.
+              const tc = await page.locator("[data-title-card]").boundingBox();
+              landsOn = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.getAttribute("data-testid") ?? "?", { x: tc.x + 20, y: tc.y + 12 });
+              await page.touchscreen.tap(tc.x + 20, tc.y + 12);
+            }
+            await until(page, () => page.isVisible('[data-testid="neo-panel"]'), (v) => !v);
+          }
+          const seen = await until(page, () => pillSeen(m.id), Boolean, 5000);
+          const covered = seen
+            ? ""
+            : await page.evaluate((nid) => {
+                const b = document.querySelector(`[data-testid="neo-label-${nid}"]`);
+                if (!b) return "no pill";
+                const r = b.getBoundingClientRect();
+                const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                return `pill at ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} classes "${b.className.slice(0, 60)}"; on top: ${hit ? hit.tagName.toLowerCase() + (hit.getAttribute("data-testid") ? `[${hit.getAttribute("data-testid")}]` : "") : "nothing"}`;
+              }, m.id);
+          check(S, `${m.id}: a tap shows its pill (only its); its panel closed by ${how}, the pill is seen, not covered`, sameAs(m.id)(shown) && panel && seen, `visible after the tap: ${shown.join(", ")}; panel ${panel}; closed by a tap on ${landsOn}; seen ${seen} ${covered}`);
+          if (i === 0) info(S, `shot ${await shot(page, `phone-${fixture}-3-pill-seen-after-close`)}`);
+          await page.touchscreen.tap(30, 300);
+          const after = await until(page, () => visiblePills(page), none);
+          check(S, `${m.id}: the next tap elsewhere hides it`, none(after), after.join(", "));
         }
-        await page.touchscreen.tap(m.x, m.y);
-        await until(page, () => visiblePills(page), sameAs(m.id));
-        if (await page.isVisible('[data-testid="neo-panel"]')) {
-          await page.tap('[data-testid="neo-panel-close"]');
-          await until(page, () => page.isVisible('[data-testid="neo-panel"]'), (v) => !v);
-        }
-        const afterClose = await until(page, () => visiblePills(page), none);
-        check(S, "a tap on the panel's close button (not on the NEO) hides the pill too", none(afterClose), afterClose.join(", "));
-        await page.touchscreen.tap(30, 300);
-        const after = await until(page, () => visiblePills(page), none);
-        check(S, "a tap on empty space leaves no pill", none(after), after.join(", "));
-        info(S, `shot ${await shot(page, `phone-${fixture}-3-tapped-elsewhere`)}`);
       }
       // A tap on Earth, then a tap on each thing off the Scene: a stop, More, the title card.
       const e = await earthPoint(page);
@@ -792,13 +843,8 @@ for (const fixture of ["far", "close"]) {
       check(S, "More then holds Light speed, Distances, View from a NEO, Start the tour again", /Light speed/.test(more) && /Distances/.test(more) && /Start the tour again/.test(more) && (await page.isVisible('[data-testid="neo-picker"]')));
       const mb = await hudBoxes(page);
       check(S, "More fits the phone (both edges and the top) and overlaps nothing", mb.moreFold && mb.moreFold.x0 >= 0 && mb.moreFold.x1 <= 390 && mb.moreFold.y0 >= 0 && overlaps(mb).length === 0, `${JSON.stringify(mb.moreFold)} ${overlaps(mb).join(", ")}`);
-      const moreTaps = await page.evaluate(() =>
-        [...document.querySelectorAll('[data-testid="dim-line-more-fold"] button, [data-testid="dim-line-more-fold"] select, [data-testid="dim-line-more-fold"] label, [data-testid="dim-line-more-fold"] input[type=range]')]
-          .filter((b) => b.getClientRects().length > 0)
-          .map((b) => ({ t: (b.getAttribute("data-testid") ?? b.textContent.trim()).slice(0, 24), h: Math.round(b.getBoundingClientRect().height) }))
-          .filter((b) => b.h < 44),
-      );
-      check(S, "every control in More has a 44 px tap area", moreTaps.length === 0, JSON.stringify(moreTaps));
+      const moreTaps = await smallTapAreas(page, '[data-testid="dim-line-more-fold"]');
+      check(S, "every control in More has a 44 px tap area (tall, and buttons and labels wide)", moreTaps.length === 0, JSON.stringify(moreTaps));
       info(S, `shot ${await shot(page, `phone-${fixture}-4-more-numbers-one-tap`)}`);
       await page.evaluate(() => document.querySelector('[data-testid="dim-line-more-fold"]').scrollTo(0, 10_000));
       info(S, `shot ${await shot(page, `phone-${fixture}-5-more-controls`)}`);
@@ -813,13 +859,14 @@ for (const fixture of ["far", "close"]) {
       check(S, "Light speed in More opens the strip, closes More, and moves focus into the strip", ls.strip && ls.moreOpen === "false" && lightFocus.inLightFold && lightFocus.drawn, `${JSON.stringify(ls)} focus ${JSON.stringify(lightFocus)}`);
       const lb = await hudBoxes(page);
       check(S, "the light strip fits the phone and overlaps nothing", lb.lightFold && lb.lightFold.x0 >= 0 && lb.lightFold.x1 <= 390 && overlaps(lb).length === 0, `${JSON.stringify(lb.lightFold)} ${overlaps(lb).join(", ")}`);
+      const stripTaps = await smallTapAreas(page, '[data-testid="dim-line-light-fold"]');
+      check(S, "the light strip's buttons are 44 px", stripTaps.length === 0, JSON.stringify(stripTaps));
       info(S, `shot ${await shot(page, `phone-${fixture}-5a-light-strip`)}`);
       await page.touchscreen.tap(30, 300);
       await page.waitForTimeout(300);
 
       // The Earth stop: the line and its note clear of Earth's disc.
-      await page.tap('[data-testid="stop-earth"]');
-      await settle(page, S, "the Earth stop");
+      await goToStop(page, S, "earth", (pg, id) => pg.tap(`[data-testid="${id}"]`));
       await page.waitForTimeout(800);
       check(S, "a tap on the Earth stop (focus left on it) does not show Earth's label", !(await earthLabelShown(page)), JSON.stringify(await focusState(page)));
       await checkLineText(page, S, "at the Earth stop, with the note");
@@ -829,14 +876,16 @@ for (const fixture of ["far", "close"]) {
       check(S, "at the Earth stop nothing touches Earth's disc", touching.length === 0, `disc r ${disc.r.toFixed(0)} at ${disc.x.toFixed(0)},${disc.y.toFixed(0)}; touching: ${touching.join(", ") || "none"}`);
       check(S, "at the Earth stop no two HUD parts overlap", overlaps(eb).length === 0, overlaps(eb).join(", "));
       info(S, `shot ${await shot(page, `phone-${fixture}-5b-earth-stop`)}`);
-      await page.tap('[data-testid="stop-today"]');
-      await settle(page, S, "Today again");
+      await goToStop(page, S, "today", (pg, id) => pg.tap(`[data-testid="${id}"]`));
 
       // A NEO view.
       await page.tap('[data-testid="dim-line-more"]');
+      await page.focus('[data-testid="neo-picker"]');
       await page.selectOption('[data-testid="neo-picker"]', { index: 1 });
       const v = await settle(page, S, "a NEO view");
       check(S, "View from a NEO enters a NEO view", v.view !== null);
+      const viewFocus = await until(page, () => page.evaluate(() => { const a = document.activeElement; return { id: a?.getAttribute("data-testid"), inCard: Boolean(a?.closest('[data-testid="neo-view-hud"]')) }; }), (f) => f.inCard, 5000);
+      check(S, "after choosing a NEO in More, focus is in the view's card (More closed around the picker)", viewFocus.inCard, JSON.stringify(viewFocus));
       const vb = await hudBoxes(page);
       check(S, "at a NEO view: no two HUD parts overlap", overlaps(vb).length === 0, overlaps(vb).join(", "));
       info(S, `shot ${await shot(page, `phone-${fixture}-6-neo-view`)}`);
@@ -848,7 +897,7 @@ for (const fixture of ["far", "close"]) {
 
 // Between the phone and the wide desktop: the line folds by whether it fits (S2), never off an
 // edge, never two words on top of each other.
-for (const width of [800, 1024]) {
+for (const width of [800, 1024, 1150]) {
   for (const fixture of ["far", "close"]) {
     SECTIONS[`width-${width}-${fixture}`] = async () => {
       const S = `${width} px ${fixture}`;
@@ -868,6 +917,10 @@ for (const width of [800, 1024]) {
         const boxes = await hudBoxes(page);
         check(S, "no two HUD parts overlap at Today", overlaps(boxes).length === 0, overlaps(boxes).join(", "));
         info(S, `shot ${await shot(page, `w${width}-${fixture}-1-today-at-rest`)}`);
+        // The reviewers' cases: the full line fits here at Today (far 990 px, close 1075 px).
+        if ((width === 1024 && fixture === "far") || (width === 1150 && fixture === "close")) {
+          check(S, "the full line fits at Today here", l.layout === "full", l.layout);
+        }
         if (l.layout === "compact") {
           const taps = await page.evaluate(() =>
             [...document.querySelectorAll('[data-testid="dim-line-row"] button')]
@@ -883,9 +936,18 @@ for (const width of [800, 1024]) {
           const mb = await hudBoxes(page);
           check(S, "More fits the screen and overlaps nothing", mb.moreFold && mb.moreFold.x0 >= 0 && mb.moreFold.x1 <= width && mb.moreFold.y0 >= 0 && overlaps(mb).length === 0, `${JSON.stringify(mb.moreFold)} ${overlaps(mb).join(", ")}`);
           info(S, `shot ${await shot(page, `w${width}-${fixture}-2-more`)}`);
+          const moreSmall = await smallTapAreas(page, '[data-testid="dim-line-more-fold"]');
+          check(S, "every control in More is 44 px tall (and buttons and labels 44 px wide)", moreSmall.length === 0, JSON.stringify(moreSmall));
           await page.keyboard.press("Escape");
           const back = await until(page, () => focusState(page), (f) => f.id === "dim-line-more");
           check(S, "Esc closes More and returns focus to it", back.id === "dim-line-more" && back.drawn, JSON.stringify(back));
+          // Light speed from More: the strip's buttons are 44 px too.
+          await clickTestId(page, "dim-line-more");
+          await clickTestId(page, "dim-line-light");
+          await until(page, () => page.isVisible('[data-testid="ruler-play"]'));
+          const stripSmall = await smallTapAreas(page, '[data-testid="dim-line-light-fold"]');
+          check(S, "the light strip's buttons are 44 px", stripSmall.length === 0, JSON.stringify(stripSmall));
+          await page.mouse.click(5, 400);
         } else {
           for (const [button, fold] of [
             ["dim-line-readout", "readoutFold"],
@@ -897,22 +959,59 @@ for (const width of [800, 1024]) {
             const fb = await hudBoxes(page);
             check(S, `${button.replace("dim-line-", "")}: its fold fits the screen and overlaps nothing`, fb[fold] && fb[fold].x0 >= 0 && fb[fold].x1 <= width && overlaps(fb).length === 0, `${JSON.stringify(fb[fold])} ${overlaps(fb).join(", ")}`);
             if (button === "dim-line-readout") info(S, `shot ${await shot(page, `w${width}-${fixture}-2-readout`)}`);
+            if (button === "dim-line-light") {
+              const stripSmall = await smallTapAreas(page, '[data-testid="dim-line-light-fold"]');
+              check(S, "the light strip's buttons are 44 px", stripSmall.length === 0, JSON.stringify(stripSmall));
+            }
             await clickTestId(page, button);
             await page.waitForTimeout(300);
           }
         }
         // The Earth stop: the note in place of the distance control.
         await page.mouse.click(5, 400);
-        await clickTestId(page, "stop-earth");
-        await settle(page, S, "the Earth stop");
+        await goToStop(page, S, "earth");
         await checkLineText(page, S, "at the Earth stop, with the note");
+        const atEarth = await lineState(page);
+        info(S, `the line's layout at the Earth stop: ${atEarth.layout}`);
         info(S, `shot ${await shot(page, `w${width}-${fixture}-3-earth-stop`)}`);
+        // Back at Today the line takes Today's own layout again (the note's extra width at the
+        // Earth stop is not remembered for Today).
+        await goToStop(page, S, "today");
+        const again = await until(page, () => lineState(page), (x) => x.layout === l.layout, 5000);
+        check(S, `back at Today the line is ${l.layout} again, as when it first came to rest there`, again.layout === l.layout, `at rest ${l.layout}; at the Earth stop ${atEarth.layout}; back at Today ${again.layout}`);
+        await checkLineText(page, S, "back at Today");
+        info(S, `shot ${await shot(page, `w${width}-${fixture}-4-today-again`)}`);
       } finally {
         await ctx.close();
       }
     };
   }
 }
+
+// The window widened from a phone's width (a phone turned, a window dragged wider), and narrowed
+// again: the measured width decides both ways.
+SECTIONS["resize"] = async () => {
+  const S = "resize 390 → 1280 → 390";
+  const { ctx, page } = await openPage({ size: "w390", fixture: "far" });
+  try {
+    await page.click('[data-testid="tour-skip"]');
+    await page.waitForFunction(() => window.__tour.getTour().phase === "ended", null, { timeout: 20_000 });
+    await settle(page, S, "rest at Today");
+    const narrow = await until(page, () => lineState(page), (x) => x.layout === "compact");
+    check(S, "at 390 px the line is compact", narrow.layout === "compact", narrow.layout);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const wide = await until(page, () => lineState(page), (x) => x.layout === "full", 10_000);
+    check(S, "widened to 1280 px, the full line comes back", wide.layout === "full", wide.layout);
+    await checkLineText(page, S, "at 1280 px");
+    info(S, `shot ${await shot(page, "resize-1-widened")}`);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const again = await until(page, () => lineState(page), (x) => x.layout === "compact", 10_000);
+    check(S, "narrowed to 390 px again, it folds again", again.layout === "compact", again.layout);
+    await checkLineText(page, S, "back at 390 px");
+  } finally {
+    await ctx.close();
+  }
+};
 
 for (const size of ["desktop", "phone"]) {
   SECTIONS[`reduced-${size}`] = async () => {

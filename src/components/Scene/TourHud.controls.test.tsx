@@ -86,7 +86,8 @@ describe("TourHud's own Next, Skip and Start the tour again", () => {
     expect(focused).toEqual(['[data-testid="tour-restart"]']);
 
     // Guided-tour 03: "Start the tour again" is in the dim line (`DimLine`, same test id), not a
-    // button of the tour's; `DimLine.test.tsx` presses it and checks focus returns to Skip.
+    // button of the tour's. `DimLine.test.tsx` ("Start the tour again's real action …") runs the
+    // line's real restart action and checks it restarts the tour and focuses Skip.
     const ended = renderControls(controller);
     expect(ended.showTourControls).toBe(false);
   });

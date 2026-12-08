@@ -169,6 +169,7 @@ export default function NeoPanel({
       <div
         aria-hidden="true"
         data-testid="neo-panel-backdrop"
+        data-neo-id={neo.id}
         onClick={onClose}
         className="fixed inset-0 z-20 bg-slate-950/45 sm:hidden"
       />
@@ -179,6 +180,7 @@ export default function NeoPanel({
         aria-modal="false"
         aria-labelledby={headingId}
         data-testid="neo-panel"
+        data-neo-id={neo.id}
         className="fixed inset-x-0 bottom-0 z-30 flex max-h-[78dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-700/90 bg-slate-950/95 text-slate-100 shadow-2xl backdrop-blur-md sm:absolute sm:inset-x-auto sm:bottom-24 sm:right-4 sm:top-16 sm:max-h-none sm:w-[26rem] sm:rounded-xl sm:border"
       >
         {/* Decorative bottom-sheet handle on phones */}
