@@ -55,4 +55,20 @@ Finish line at the start of this session: clean streak 0 of 5, regression count 
 
 - Update, after the retro reported (2026-12-08): the finish-line score is clean streak 1 of 5, regression count 0 (no intervention; the spread is 1 calendar day of 3). Corrections to this page: `gt02`'s fix round was sent at 12:25:21 (not 12:27) and `gt03`'s at 12:37:01 (not 12:36); the 176k hook line printed at 12:36:32 (150k was crossed at 12:12:12); the user was not told of the memory stop in chat, only here; and "Any staffing or token calls I missed?" was never asked in a message, so no count is awaiting the user. Wake-ups on panes with no done line: six, not ten. Retro: [retro-2026-12-08-twentythird-cos-session](../wiki/retro-2026-12-08-twentythird-cos-session.md).
 
-NEEDS chief-of-staff 2026-12-08e: `gt02` and `gt03` are on fix round 1 on the main PC with no wait running; their Sonnet re-reviews are the next session's first dispatch.
+- **Update, 13:51 EST by omarchy's clock, just before the user cleared the session.** Everything above about "fix round 1 running" and "re-reviews are the next dispatch" is overtaken (left as written):
+  - Both builders finished fix round 1: `gt02` at `a0071e8` (done line 13:14 EST; 681 tests, runtime 119 of 119 by its report; an untracked `shots-try/` folder left in its worktree because its `rm -rf` was denied), `gt03` at `0477e7b` (done line about 13:15 EST; 625 tests, runtime 323 and 1, then two desktop sections rerun 120 and 0 after a change to the check's sequence). Both builder panes are open and idle.
+  - Four Sonnet re-reviews were dispatched, each in the builder's worktree, briefs in `~/projects/neoApp/.git/briefs/rereview-gt0N-{spec,standards}.md`:
+
+    | Agent | Pane | Transcript (main PC, `~/.claude/projects/-home-cookieninja-projects-neoApp-guided-tour-0N/`) | State at 13:51 |
+    |---|---|---|---|
+    | `gt03-spec2` | `wM:pE` | `9289f517-b2e6-4fc9-a4c4-65291085120a.jsonl` | working |
+    | `gt03-std2` | `wM:pF` | `c44fe9ff-2b09-4f57-b9c9-42672e54487f.jsonl` | `DONE standards-review gt03: 6 findings; T1 to T7 fixed` (the 6 not read) |
+    | `gt02-spec2` | `wM:pG` | `5fcc439a-cd23-4450-9cb9-5edded7bcc34.jsonl` | working |
+    | `gt02-std2` | `wM:pH` | `e0aac885-2513-4209-a4fe-73c7570f6b73.jsonl` | `DONE standards-review rereview-gt02-standards: 3 findings (a drag before beat 2 misplaces "Closest today"; the above-Skip unit guard was lost; one nit), earlier findings 1, 2 and 4 fixed` |
+
+  - Next: read the four reports from the transcripts (`jq` for `assistant` text, last message), close each reviewer pane at its done line, then per ticket: land if nothing blocks, or send fix round 2 to the same builder (`./wf dispatch --resume <name> builder <brief> --model opus`). Neither standards re-review's new findings were judged by this session.
+  - **The user's next ask, 13:50 EST: "lets get ready to clear then we'll to the dev server stuff next cos".** The next session starts with the dev server: `next dev` on port 3000 on omarchy has been stopped since about 12:12 EST (low memory; see above). What "the dev server stuff" covers beyond restarting it was not said: ask if it is not plain from the user's first message. Check `free -m` before starting it.
+  - The retro's bullet above says the user was not told of the memory stop in chat: they were, in a chat message at about 12:14 EST, and again at 13:45.
+  - Interventions, final: staffing 0 · guidance 0 · product 0 · reserved 0. The user's two later messages ("whats happening again", and the one quoted above) are a status question and the user's own choice of what to do next. "Any staffing or token calls I missed?" was asked in chat at about 12:50 EST and not answered.
+
+NEEDS chief-of-staff 2026-12-08e: the dev server on omarchy first, on the user's word; then read four re-review reports on the main PC (two done with findings, two still running at 13:51) and land or send fix round 2 for guided-tour 02 and 03.
