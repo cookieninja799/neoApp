@@ -29,6 +29,8 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 - [prototype-gap-list-2026-12-06](prototype-gap-list-2026-12-06.md): 2026-12-06, the user called the dev build "a small regression" against the prototypes; what the prototype had that master lacked (names in the Scene, labels, a bigger opening Earth, a rising camera, an uncluttered readout) and the candidate tickets.
 
+- [hud-at-the-right-moment-2026-12-07](hud-at-the-right-moment-2026-12-07.md): 2026-12-07, the user's "not satisfied" verdict on a preview of tickets 15, 16 and 17 together: the light run, looking around from a rock, and a HUD that should disappear and show up at the right time; the tickets each touches and how it sits with the Vision.
+
 ## Carried over
 - [carried-over-lessons](carried-over-lessons.md): 2026-12-06, lessons from the repo this workflow was proven in. Leads to check here, not rules.
 
