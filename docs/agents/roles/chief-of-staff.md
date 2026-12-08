@@ -62,6 +62,7 @@ Starts and watches agents (Herdr, subagents), edits and commits docs, runs the r
 
 - `chief-of-staff`: `.agents/skills/chief-of-staff/SKILL.md` (the user starts the session with it).
 - `handoff`, `triage`, `retro`, `to-spec`, `to-tickets`, `grilling`, `wizard`, `domain-modeling`, `prototype`, `writing-for-agents` (each `.agents/skills/<name>/SKILL.md`).
+- `awwwards`: `.agents/skills/awwwards/NEOAPP.md` first. The chief of staff may have the whole app audited against it, in a pane, without asking (the user, 2026-12-08: "chief of staff can run the skill over the whole project"; [permissions.md](../permissions.md)).
 - Don't grill the user inside a chief-of-staff session. When a question needs grilling, write it up as a pointer in the handoff or a ticket, and the user runs `/grill-with-docs` in its own session. `grilling` stays for stress-testing a plan in a subagent.
 
 ## Who can fill it

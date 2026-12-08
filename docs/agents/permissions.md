@@ -25,6 +25,8 @@ Only the user's quoted words grant anything. Where a line says "reading", that p
 
   Reading: for 1, "confirmed" means `git cherry` or `git log master..<branch>` shows nothing left. For 4, a pane with unsent text, an open card or a working agent is not idle; another repo's workspace stays untouched.
 
+- **The awwwards skill.** The user, 2026-12-08 (nineteenth chief-of-staff session), asked which roles should use the skill installed that night at `.agents/skills/awwwards/`: "builders and spec reviewers should use it". Then: "and chief of staff can run the skill over the whole project". Reading: a chief of staff may start an audit of the whole app against the skill (its "Reviewing an existing site" procedure, read through `NEOAPP.md`) without asking, and file what it finds as `needs-triage` tickets. A change to the app still goes through a ticket; a new dependency is still the user's.
+
 ## Found by the 2026-12-07 sweep
 
 Said by the user on 2026-12-06 and found again by a researcher (`docs/research/2026-12-07-standing-permissions/findings.md` on the branch `research-permissions`). Each quote was checked against the source named, by a second model. The times are as the source gives them. The user has not been asked whether each still stands.
