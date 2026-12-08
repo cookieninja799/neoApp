@@ -43,6 +43,8 @@ This overtakes the first three lines of "Open when this was written".
 - Phone labels: "i leave to you for judgement call". Decided by the chief of staff at 21:06 EST: during the tour the label of the object a beat is about shows by itself; in free exploration a tap on an object shows its label and a tap elsewhere hides it.
 - Not asked: how scroll advancing the tour sits with the wheel zooming in free exploration; the wheel at a NEO view.
 
+At about 21:08 EST the user asked "hmm what would be better here then if not scroll to progress?". The chief of staff recommended keeping scroll, as steps and not as a scrub: one scroll or swipe moves to the next beat, which then plays at its own pace; a "Next" cue, the arrow keys and space do the same; Skip is always visible; the tour owns scroll until it ends or is skipped, then scroll zooms. The user, at about 21:10 EST: "ok recs are good then". This overtakes the first half of the "Not asked" line above. Ruled out with it: scroll that scrubs the animation, a Next button alone, a tour that plays with no input.
+
 ## What it changed
 
 - The next spec is the tour, not a list of separate gap tickets: the audit's rows and the HUD tickets become parts of it.
