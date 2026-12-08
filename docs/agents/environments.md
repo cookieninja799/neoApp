@@ -28,6 +28,8 @@ How to run this project for real and look at it (a dev server and a browser, a d
 
 As of 2026-12-06 `GET /` answers 200 and `npm run build` passes (`SceneCanvas` is loaded in the browser only, via `src/components/Scene/SceneLoader.tsx`: importing WebGL / Three.js on the server throws `window is not defined`). The Runtime check role stays `planned` until the user gives it a row in the Assignment.
 
+**Audit tool (2026-12-08):** `chrome-devtools-axi` 0.1.46, which the `awwwards` skill's audit page uses, is installed outside the repo on omarchy and on the main PC, pinned, with install scripts off: `~/.local/share/chrome-devtools-axi/node_modules/.bin/chrome-devtools-axi` (call it by that path). It has not been run on either machine. It needs a Chrome to drive: omarchy has `/usr/bin/chromium`; on the main PC no `chromium`, `chromium-browser` or `google-chrome` is on the WSL PATH, so the first agent to use it there finds which browser it can drive (the builders' headless browser, if it accepts one) and writes it here. It probably fetches `chrome-devtools-mcp` on first use (not confirmed).
+
 ## Run windows
 
 A scheduled routine and a local session must not push at the same moment. The windows in which `./wf push` and `./wf land` refuse are `runSchedule` in `.agents/workflow/config.json`; with no schedule there, they never refuse for time. Read a refusal with `./wf push --dry-run`. While a routine run is active, keep pushes small (docs, findings, tooling). App code goes through tickets.
