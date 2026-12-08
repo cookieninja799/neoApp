@@ -23,6 +23,8 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 - [agy-builder-pause-2026-12-06](agy-builder-pause-2026-12-06.md): 2026-12-06 19:09 EST, the user paused Antigravity (Neon) builders to save quota, first for two hours, then "keep neon paused" with no end time; builders on Claude Sonnet and Opus, Hydrogen kept for reviews. Un-paused by the user at 21:30 EST after the 5-hour usage reset.
 
+- [gemini-pause-2026-12-08](gemini-pause-2026-12-08.md): 2026-12-08, the user paused Gemini for about five days (to about 2026-12-13), Neon work to Opus and Hydrogen work to Sonnet; why the Assignment was not edited (no pause field, a Sonnet row cannot review an Opus build under the loader) and that `./wf balance` and `./wf dispatch` can still steer to Gemini.
+
 - [approval-cards-are-the-users](approval-cards-are-the-users.md): 2026-12-06, the user's yes that a chief of staff does not press an approval or trust card for them, even on their yes.
 
 - [opus-builders-for-larger-tickets](opus-builders-for-larger-tickets.md): 2026-12-06, the user's standing pick of the Opus builder row for larger tickets after a Sonnet-built readout read "Closer than Earth"; what "larger" was read to mean, and why running builders were not swapped. At 21:32 EST the user added that larger tickets may go to Neon when the Claude pool is loaded, as the staffer's judgment call. On 2026-12-07 at 19:39 EST the user said the intent was an even split of builds between Opus and Neon, and that the Opus-by-default reading had skewed the load to Claude; that reading is overtaken.
