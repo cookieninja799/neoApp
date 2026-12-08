@@ -28,3 +28,5 @@ What to build: `./wf wait <name> [--save <file>] [--close] [--timeout <ms>]` (`w
 - [ ] `./wf help` lists `wait`; `./wf check` passes; `./wf selftest` passes.
 
 ## Comments
+
+- 2026-12-08, twentieth chief-of-staff session: the class "a user nudge on an agent the chief of staff's watch did not report" has now shown in three counted sessions (the eighth, the sixteenth and the twentieth, by [the twentieth retro](../../../agents/wiki/retro-2026-12-08-twentieth-cos-session.md)), which by the chief-of-staff card calls for one tooling ticket: this one. Add to it: return (a distinct exit code) when the pane's last lines show a stopped harness ("API Error", "Resend your message"); match a done line wrapped after its colon (join the lines); and for an agy pane do not trust `herdr agent wait`, which returned while background tasks still ran. Left for the routine or a session the user names as a tooling session.
