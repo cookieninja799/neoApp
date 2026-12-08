@@ -1,0 +1,7 @@
+You are the Builder for ticket 17 (branch connected-system-17). Fix round 4. Your round 3 shots, opened by the coordinator: brightness and warmth now pass, and the four Today ruler shots pass. Only the craters fail. Then stop.
+
+In all four *-hazardous PNGs at most 1 whole crater can be counted (the one bottom-centre or bottom-right). What your README calls the mid-left, upper-left and mid-right craters are soft dark blotches with no rim; the other features sit on the silhouette edge.
+
+Bar, on desktop and phone, close and far day: at least 3 craters that anyone would call craters at normal size. Each one is wholly inside the rock's outline, on the camera-facing lit side, with a rim you can see (a light edge and a shadowed edge, from the shape of the surface and the light, not a painted dark spot). Bigger and deeper than now is fine. Check the cause before tuning numbers: if the mesh is too coarse to hold a rim, or the shading is flat across a crater, fix that. Keep median luminance at 60 or more and the rock warmer than a non-hazardous one. Do not change the ruler or its shots.
+
+Retake the four hazardous shots (and any other rock shot your change alters), crop each rock and look at it, and count only what a stranger would count. The README claims only what each PNG shows. If you cannot reach the bar, say so and say why instead of claiming it. `./wf check` must pass. Commit on the branch; do not push, merge or land. Stop at your done line. One shell command per call.
