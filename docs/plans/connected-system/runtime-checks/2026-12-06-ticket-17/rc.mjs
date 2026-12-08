@@ -86,7 +86,10 @@ async function ensureTrueDistances(page) {
   if ((await trueInput.count()) > 0) {
     const checked = await trueInput.isChecked();
     if (!checked) {
-      await page.locator('label', { hasText: /^True$/ }).click();
+      await page.evaluate(() => {
+        const el = document.querySelector('[data-testid="distance-mode-true"]');
+        if (el instanceof HTMLElement) el.click();
+      });
       await page.waitForTimeout(1400);
     }
   }
@@ -174,6 +177,13 @@ async function measureRockLuminance(page, neoId, pngPath) {
   );
 }
 
+async function domClick(page, selector) {
+  await page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (el instanceof HTMLElement) el.click();
+  }, selector);
+}
+
 const scenarios = {
   async neo(browser) {
     // Capture Earth opening frame on desktop once for lit-side reference.
@@ -243,21 +253,15 @@ const scenarios = {
         await ensureTrueDistances(page);
 
         // Select 20x rate if available
-        const rate20 = page.locator('[data-testid="ruler-rate-20"]');
-        if ((await rate20.count()) > 0) {
-          await rate20.click();
-          await page.waitForTimeout(200);
-        }
+        await domClick(page, '[data-testid="ruler-rate-20"]');
+        await page.waitForTimeout(200);
 
         // Mid-travel frame: jump to Moon stop, run at 20x, pause with pulse engaged
-        const moonStop = page.getByRole('button', { name: 'Moon', exact: true });
-        if ((await moonStop.count()) > 0) {
-          await moonStop.click({ force: true });
-          await page.waitForTimeout(1600);
-        }
-        await page.locator('[data-testid="ruler-play"]').click();
+        await domClick(page, '[data-testid="stop-moon"]');
+        await page.waitForTimeout(1600);
+        await domClick(page, '[data-testid="ruler-play"]');
         await page.waitForTimeout(fixture === 'close' ? 220 : 1100);
-        await page.locator('[data-testid="ruler-play"]').click(); // pause with pulse still engaged
+        await domClick(page, '[data-testid="ruler-play"]'); // pause with pulse still engaged
         await page.waitForTimeout(200);
         await page.screenshot({ path: `${OUT}/${vw}-${fixture}-ruler-mid.png` });
         const midInfo = await page.evaluate(() => {
@@ -269,10 +273,7 @@ const scenarios = {
         log(vw, fixture, 'ruler-mid:', JSON.stringify(midInfo));
 
         // Real Today stop frame: click Today (NO ArrowLeft; slider at 1000/1000; readout says Today).
-        await page.evaluate(() => {
-          const btn = document.querySelector('[data-testid="stop-today"]');
-          if (btn instanceof HTMLElement) btn.click();
-        });
+        await domClick(page, '[data-testid="stop-today"]');
         await page.waitForTimeout(2200);
         await page.screenshot({ path: `${OUT}/${vw}-${fixture}-ruler-today.png` });
         const todayInfo = await page.evaluate(() => {
@@ -287,7 +288,7 @@ const scenarios = {
           };
         });
         // Verify what happens when Play is clicked at Today (rulerController resets trackPosition to 0).
-        await page.locator('[data-testid="ruler-play"]').click();
+        await domClick(page, '[data-testid="ruler-play"]');
         await page.waitForTimeout(150);
         const afterPlayAtToday = await page.evaluate(() => ({
           sliderVal: document.querySelector('[data-testid="track-slider"]')?.value,
