@@ -1,6 +1,16 @@
 # pc-coord3 report, 2026-12-07
 
-Nothing lands without the user's yes. **No ticket is ready to land yet.**
+Nothing lands without the user's yes. **15 is ready to land. 16 and 17 are not yet.**
+
+## State (19:16 EST by `date`, newer than the hand-over below)
+
+| Ticket | Branch tip | State |
+|---|---|---|
+| 15 | `ffaf5cd` | **Ready to land.** Both reviews and the review of `ffaf5cd` pass (`review-cs15-fix-findings.md`). `track.test.ts` seen failing on `master` (14 of 38); builder reports `./wf check` green, 459 tests. Newer `master` commits touch only handoff files. Shots looked at. |
+| 16 | `b7d5d8f` | Fix round 1 sent (`fix-cs16-1.md`), with the rebase. Next: review the fix commit, check its shots. |
+| 17 | `ae04b86` | Round 3 shots: brightness (72 to 86) and warmth pass, the four Today shots pass, **craters fail** (at most 1 countable). Fix round 4 sent (`fix-cs17-4.md`). Next: shots, Claude reviews, baseline, rebase. |
+
+Also seen in 17's round 3 phone shots: the legend panel covers the stop buttons, including Today (look again once 16 is in the same tree).
 
 ## HAND-OVER (18:42 EST by `date`): context past 150k, a fresh coordinator takes over
 
