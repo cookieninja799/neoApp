@@ -38,6 +38,8 @@ Tickets 01 to 03 were cut first (wave 1, 2026-12-06: the parts the spec marked f
 | 19 | [The hint fades once used, and controls show only where they apply](issues/19-hint-fade-and-controls-where-they-apply.md) | 16 | wontfix |
 | 20 | [A drag at a NEO view orbits the rock](issues/20-neo-view-drag-orbits-the-rock.md) | 17 | ready-for-agent |
 | 21 | [A second look at what the build lost from the prototype](issues/21-second-look-at-what-the-build-lost.md) | - | ready-for-agent |
+| 22 | [The rock may pop into view on the last frame of the move to a NEO view](issues/22-rock-pops-into-view-at-the-end-of-the-move.md) | guided-tour 05 | needs-triage |
+| 23 | [A pale line is drawn across or out of the rock at a NEO view](issues/23-pale-line-across-the-rock-at-a-neo-view.md) | 17 | needs-triage |
 
 Numbers 01 to 11 below and in the companion files are these tickets' numbers (the spec first called them P01 to P11).
 
