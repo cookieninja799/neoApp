@@ -42,7 +42,6 @@ import {
   type TrackVec3,
 } from "@/lib/scene/track";
 import { buildRockGeometry } from "@/components/Scene/rockGeometry";
-import { SUN_DIRECTION } from "@/components/Scene/earthShaders";
 import { mapNeosToSpace } from "@/lib/scene/space";
 import { CLOSE_PASS_DAY, FAR_DAY } from "@/lib/scene/space.fixtures";
 import { toTrackInput } from "@/lib/scene/trackAdapter";
@@ -1057,32 +1056,6 @@ describe("the rock is in frame at a NEO view", () => {
           const outside =
             Math.abs(earth.centerX) > 1 || Math.abs(earth.centerY) > 1 || !earth.allInFront;
           expect(outside, `${dayLabel} ${stop.id} earth outside frame`).toBe(true);
-        }
-      }
-    }
-  });
-
-  it("places the NEO-view camera on the rock's sun-facing side (dot >= 0.5 with SUN_DIRECTION) for every fixture NEO (ticket 17)", () => {
-    const sunDir = normalize({
-      x: SUN_DIRECTION[0],
-      y: SUN_DIRECTION[1],
-      z: SUN_DIRECTION[2],
-    });
-    for (const { label: dayLabel, day } of DAYS) {
-      for (const { label: viewportLabel, aspect } of VIEWPORTS) {
-        const track = createCameraTrack(toTrackInput(mapNeosToSpace(day), aspect));
-        for (const stop of track.neoStops) {
-          const rockToCamera = normalize(sub(stop.pose.position, stop.neoCenter));
-          const cosAngle = dot(sunDir, rockToCamera);
-          expect(
-            cosAngle,
-            `${dayLabel} ${viewportLabel} ${stop.id} dot(sun, rockToCam)`
-          ).toBeGreaterThanOrEqual(0.5);
-          // Not head-on full-moon lighting: keep a dark shadow side visible.
-          expect(
-            cosAngle,
-            `${dayLabel} ${viewportLabel} ${stop.id} keeps a dark side`
-          ).toBeLessThan(0.95);
         }
       }
     }

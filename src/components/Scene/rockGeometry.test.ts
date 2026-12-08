@@ -77,28 +77,30 @@ describe("buildRockGeometry", () => {
       for (const hazardous of [false, true]) {
         for (const phone of [false, true]) {
           const array = positionsOf(id, { hazardous, phone });
+          let minLength = Infinity;
+          let maxLength = -Infinity;
           for (let i = 0; i < array.length; i += 3) {
             const length = Math.hypot(array[i], array[i + 1], array[i + 2]);
-            expect(length).toBeGreaterThanOrEqual(ROCK_RADIUS_MIN - 1e-6);
-            expect(length).toBeLessThanOrEqual(ROCK_RADIUS_MAX + 1e-6);
+            if (length < minLength) minLength = length;
+            if (length > maxLength) maxLength = length;
           }
+          expect(minLength).toBeGreaterThanOrEqual(ROCK_RADIUS_MIN - 1e-6);
+          expect(maxLength).toBeLessThanOrEqual(ROCK_RADIUS_MAX + 1e-6);
         }
       }
     }
   });
 
-  it("has fewer faces at the phone tier, for both silhouettes", () => {
-    for (const hazardous of [false, true]) {
-      const phone = rockFaceCount({ hazardous, phone: true });
-      const desktop = rockFaceCount({ hazardous, phone: false });
-      expect(phone).toBeLessThan(desktop);
-      const { geometry } = buildRock("3542519", { hazardous, phone: true });
-      const builtFaces = geometry.index
-        ? geometry.index.count / 3
-        : geometry.attributes.position.count / 3;
-      geometry.dispose();
-      expect(builtFaces).toBe(phone);
-    }
+  it("has fewer faces at the phone tier", () => {
+    const phone = rockFaceCount({ phone: true });
+    const desktop = rockFaceCount({ phone: false });
+    expect(phone).toBeLessThan(desktop);
+    const { geometry } = buildRock("3542519", { phone: true });
+    const builtFaces = geometry.index
+      ? geometry.index.count / 3
+      : geometry.attributes.position.count / 3;
+    geometry.dispose();
+    expect(builtFaces).toBe(phone);
   });
 
   it("carves crater bowls inward relative to their surrounding rims on a built rock", () => {

@@ -11,16 +11,17 @@
  */
 import * as THREE from "three";
 import { createSeededPrng, type SceneDirection } from "@/lib/scene/space";
+import { NEO_VIEW_ROCK_REACH } from "@/lib/scene/track";
 
 /** Every vertex sits at least this far from the center, in true radii. */
 export const ROCK_RADIUS_MIN = 0.6;
 /** Every vertex sits at most this far from the center, in true radii. */
 export const ROCK_RADIUS_MAX = 1.3;
 /**
- * Float32-safe upper clamp inside ROCK_RADIUS_MAX so every rock also respects
- * ticket 18's NEO_VIEW_ROCK_REACH (1.25) card-clearance bound.
+ * Float32-safe upper clamp just inside NEO_VIEW_ROCK_REACH (and ROCK_RADIUS_MAX)
+ * so every rock respects ticket 18's card-clearance bound after Float32 rounding.
  */
-const ROCK_VIEW_REACH_CLAMP = 1.249;
+const ROCK_VIEW_REACH_CLAMP = NEO_VIEW_ROCK_REACH - 1e-3;
 
 /** Crater rim extends this many crater radii from the center. */
 export const CRATER_RIM_OUTER_RATIO = 1.25;
@@ -159,13 +160,17 @@ export function generateCraters(
   return craters;
 }
 
-/**
- * Build a welded, indexed geodesic unit sphere from IcosahedronGeometry.
- * Every shared corner becomes one vertex index, giving a closed watertight
- * manifold with smooth normals and no poles or UV seam.
- */
-function buildGeodesicSphere(phone: boolean): THREE.BufferGeometry {
-  const detail = phone ? GEODESIC_DETAIL.phone : GEODESIC_DETAIL.desktop;
+interface GeodesicTemplate {
+  readonly positions: Float32Array;
+  readonly indices: Uint32Array;
+}
+
+const geodesicTemplateCache = new Map<number, GeodesicTemplate>();
+
+function getGeodesicTemplate(detail: number): GeodesicTemplate {
+  const cached = geodesicTemplateCache.get(detail);
+  if (cached) return cached;
+
   const raw = new THREE.IcosahedronGeometry(1, detail);
   const rawPos = raw.attributes.position;
 
@@ -188,20 +193,35 @@ function buildGeodesicSphere(phone: boolean): THREE.BufferGeometry {
   }
   raw.dispose();
 
+  const template: GeodesicTemplate = {
+    positions: new Float32Array(uniquePositions),
+    indices,
+  };
+  geodesicTemplateCache.set(detail, template);
+  return template;
+}
+
+/**
+ * Build a welded, indexed geodesic unit sphere from IcosahedronGeometry.
+ * Every shared corner becomes one vertex index, giving a closed watertight
+ * manifold with smooth normals and no poles or UV seam. Reuses the cached
+ * unit template per detail tier so welding happens at most once per tier.
+ */
+function buildGeodesicSphere(phone: boolean): THREE.BufferGeometry {
+  const detail = phone ? GEODESIC_DETAIL.phone : GEODESIC_DETAIL.desktop;
+  const template = getGeodesicTemplate(detail);
+
   const geo = new THREE.BufferGeometry();
   geo.setAttribute(
     "position",
-    new THREE.BufferAttribute(new Float32Array(uniquePositions), 3),
+    new THREE.BufferAttribute(new Float32Array(template.positions), 3),
   );
-  geo.setIndex(new THREE.BufferAttribute(indices, 1));
+  geo.setIndex(new THREE.BufferAttribute(template.indices, 1));
   return geo;
 }
 
 /** Triangles in the rock for a tier. */
-export function rockFaceCount(options: {
-  hazardous?: boolean;
-  phone: boolean;
-}): number {
+export function rockFaceCount(options: { phone: boolean }): number {
   const detail = options.phone ? GEODESIC_DETAIL.phone : GEODESIC_DETAIL.desktop;
   return 20 * (detail + 1) * (detail + 1);
 }

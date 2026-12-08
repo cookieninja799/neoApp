@@ -25,16 +25,14 @@ function distance(a: TrackVec3, b: TrackVec3): number {
 }
 
 describe("earthDirectionFromPose", () => {
-  // Ticket 07's `< 65` upper bound was dropped on 2026-12-07 (overtaken by the user's yes to
-  // reversing 07 so the guided tour's rock beat will bring Earth into frame; ticket 17 places the
-  // camera on the sun-facing side while keeping Earth out of frame and the edge marker working).
-  it("puts Earth more than 45 degrees off the look axis and outside the frame at every NEO view, on both fixture days and both viewports", () => {
+  it("puts Earth about 53 degrees (45 to 65 once the camera tilts to lift the rock) off the look axis at every NEO view, outside the frame, on both fixture days and both viewports", () => {
     for (const day of [FAR_DAY, CLOSE_PASS_DAY]) {
       for (const aspect of [DESKTOP, PHONE]) {
         const track = createCameraTrack(toTrackInput(mapNeosToSpace(day), aspect));
         for (const stop of track.neoStops) {
           const earth = earthDirectionFromPose(stop.pose, DEFAULT_CAMERA_FOV_DEG, aspect);
           expect(earth.degreesOffAxis, stop.id).toBeGreaterThan(45);
+          expect(earth.degreesOffAxis, stop.id).toBeLessThan(65);
           expect(earth.inFrame, stop.id).toBe(false);
         }
       }

@@ -59,9 +59,8 @@ async function open(browser, viewName, fixture, extra = {}) {
 
 async function toToday(page) {
   const skip = page.locator('[data-testid="skip-opening"]');
-  if (await skip.isVisible({ timeout: 4000 }).catch(() => false)) {
-    await skip.click();
-  }
+  await skip.waitFor({ state: 'visible', timeout: 5000 });
+  await skip.click();
   await page.waitForTimeout(800);
 }
 
@@ -94,7 +93,7 @@ async function readLights(page) {
   });
 }
 
-async function measureRockLuminance(page, neoId, pngPath, cropOutPath = null) {
+async function measureRockLuminance(page, neoId, pngPath) {
   const box = await page.evaluate((id) => {
     const s = window.__scene?.get();
     const body = s?.scene.getObjectByName('neo-body-' + id);
@@ -123,7 +122,7 @@ async function measureRockLuminance(page, neoId, pngPath, cropOutPath = null) {
   if (!box) return null;
   const b64 = fs.readFileSync(pngPath).toString('base64');
   const res = await page.evaluate(
-    async ({ dataUrl, rect, makeCrop }) => {
+    async ({ dataUrl, rect }) => {
       const img = new Image();
       img.src = dataUrl;
       await img.decode();
@@ -150,37 +149,19 @@ async function measureRockLuminance(page, neoId, pngPath, cropOutPath = null) {
           sumB += b;
         }
       }
-      if (lums.length === 0) return { pixels: 0, medianLum: 0, p90Lum: 0, warmth: 0, cropB64: null };
+      if (lums.length === 0) return { pixels: 0, medianLum: 0, p90Lum: 0, warmth: 0 };
       lums.sort((a, b) => a - b);
       const median = lums[Math.floor(lums.length / 2)];
       const p90 = lums[Math.floor(lums.length * 0.9)];
-      let cropB64 = null;
-      if (makeCrop) {
-        const pad = 24;
-        const cx0 = Math.max(0, x0 - pad);
-        const cy0 = Math.max(0, y0 - pad);
-        const cw = Math.min(img.width - cx0, w + pad * 2);
-        const ch = Math.min(img.height - cy0, h + pad * 2);
-        const crop = document.createElement('canvas');
-        crop.width = cw;
-        crop.height = ch;
-        crop.getContext('2d').drawImage(img, cx0, cy0, cw, ch, 0, 0, cw, ch);
-        cropB64 = crop.toDataURL('image/png').replace(/^data:image\/png;base64,/, '');
-      }
       return {
         pixels: lums.length,
         medianLum: Number(median.toFixed(1)),
         p90Lum: Number(p90.toFixed(1)),
         warmth: Number(((sumR - sumB) / lums.length).toFixed(1)),
-        cropB64,
       };
     },
-    { dataUrl: 'data:image/png;base64,' + b64, rect: box, makeCrop: Boolean(cropOutPath) },
+    { dataUrl: 'data:image/png;base64,' + b64, rect: box },
   );
-  if (cropOutPath && res.cropB64) {
-    fs.writeFileSync(cropOutPath, Buffer.from(res.cropB64, 'base64'));
-  }
-  delete res.cropB64;
   return res;
 }
 
@@ -205,12 +186,7 @@ const scenarios = {
         await page.waitForTimeout(3800);
         const nearPath = `${OUT}/${vw}-${fixture}-nearest.png`;
         await page.screenshot({ path: nearPath });
-        const nearLum = await measureRockLuminance(
-          page,
-          FIRST[fixture],
-          nearPath,
-          `/tmp/cs17-crop-${vw}-${fixture}-nearest.png`,
-        );
+        const nearLum = await measureRockLuminance(page, FIRST[fixture], nearPath);
         log(vw, fixture, 'nearest:', JSON.stringify({ lights: await readLights(page), lum: nearLum }));
 
         // Leave NEO view via real Back to Earth button, then pick Potentially hazardous NEO
@@ -226,12 +202,7 @@ const scenarios = {
         await page.waitForTimeout(3800);
         const hazPath = `${OUT}/${vw}-${fixture}-hazardous.png`;
         await page.screenshot({ path: hazPath });
-        const hazLum = await measureRockLuminance(
-          page,
-          HAZ[fixture],
-          hazPath,
-          `/tmp/cs17-crop-${vw}-${fixture}-hazardous.png`,
-        );
+        const hazLum = await measureRockLuminance(page, HAZ[fixture], hazPath);
         log(vw, fixture, 'hazardous:', JSON.stringify({ lum: hazLum, errors }));
         await ctx.close();
       }
