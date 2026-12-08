@@ -82,4 +82,9 @@ Look at the opening and Today again together: 16 was shot with the old, smaller 
 ## Models that ran
 - Coordinator: claude sonnet. Builders: agy `gemini-4-neon-medium` (17), claude `opus` (15, 16). Reviews: agy `gemini-4-hydrogen-medium` (15, 16). Checks of panes and shots: haiku and sonnet subagents.
 
-DONE coordinator pc-coord3: nothing landed and none ready yet; 15 needs a review of `ffaf5cd`, 16 a fix round, 17 its round 3 shots checked and reviewed; hand-over above.
+## Later models and friction (this context)
+- 17 fix rounds 4 and 5 on agy `gemini-4-neon-medium`; 16 fix rounds on claude `opus`; reviews of 15's and 16's fix commits on agy `gemini-4-hydrogen-medium`; checks on haiku and sonnet subagents.
+- `./wf land connected-system-15` refused once: "origin/master moved while the check ran"; the second run landed.
+- The `cs16-fix` reviewer's pane showed `./wf preflight` failing earlier in its run (seen by a subagent; cause not checked).
+
+DONE coordinator pc-coord3: 15 landed at `afc4807`, 16 ready to land at `d40f046`, 17 paused at `35c58a2`; the 15 worktree waits for the chief to stop the 3015 server.
