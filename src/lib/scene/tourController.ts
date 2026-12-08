@@ -47,8 +47,9 @@ export interface TourController {
   subscribe(listener: () => void): () => void;
   setPlan(nextPlan: TourPlan): void;
   tick(deltaSec: number, options?: { readonly pageVisible?: boolean }): void;
-  stepForward(source?: StepSource): void;
-  stepBack(source?: StepSource): void;
+  /** `atMs`: a scroll input's own time on this clock (the event's `timeStamp`), when known. */
+  stepForward(source?: StepSource, atMs?: number): void;
+  stepBack(source?: StepSource, atMs?: number): void;
   skip(options?: SkipOptions): void;
   restart(): void;
   /** The HUD's report that the layout has reached free exploration's; ends `layoutSettling`. */
@@ -159,8 +160,9 @@ export function createTourController(
     });
   }
 
-  function allowScrollStep(): boolean {
-    const t = now();
+  /** A flick is timed by when its events were made, so a slow frame does not split it. */
+  function allowScrollStep(atMs?: number): boolean {
+    const t = atMs !== undefined && Number.isFinite(atMs) ? atMs : now();
     if (
       lastScrollMs !== null &&
       t - lastScrollMs < SCROLL_DEBOUNCE_SEC * 1000
@@ -272,21 +274,21 @@ export function createTourController(
       }
     },
 
-    stepForward(source = "other") {
+    stepForward(source = "other", atMs) {
       if (state.autoStepArmed) {
         state = { ...state, autoStepArmed: false };
       }
       if (state.phase === "ended" || state.phase === "held") return;
-      if (source === "scroll" && !allowScrollStep()) return;
+      if (source === "scroll" && !allowScrollStep(atMs)) return;
       enterBeat(state.beatIndex + 1);
     },
 
-    stepBack(source = "other") {
+    stepBack(source = "other", atMs) {
       if (state.autoStepArmed) {
         state = { ...state, autoStepArmed: false };
       }
       if (state.phase === "ended" || state.phase === "held") return;
-      if (source === "scroll" && !allowScrollStep()) return;
+      if (source === "scroll" && !allowScrollStep(atMs)) return;
       if (state.beatIndex <= 0) return;
       enterBeat(state.beatIndex - 1);
     },

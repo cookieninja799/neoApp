@@ -65,6 +65,18 @@ describe("tourController basics", () => {
     expect(controller.getState().beat?.id).toBe("light");
   });
 
+  it("times a scroll step by the input's own time when given, not by when it is handled", () => {
+    controller.stepForward("scroll", 1000);
+    expect(controller.getState().beat?.id).toBe("pullback");
+    // Handled 600 ms later (a stalled frame), but made 16 ms after the first: the same flick.
+    clockMs += 600;
+    controller.stepForward("scroll", 1016);
+    expect(controller.getState().beat?.id).toBe("pullback");
+    // Made after the stillness window: the next step.
+    controller.stepForward("scroll", 1016 + SCROLL_DEBOUNCE_SEC * 1000 + 10);
+    expect(controller.getState().beat?.id).toBe("light");
+  });
+
   it("moves on at once when stepForward arrives during a playing beat", () => {
     controller.stepForward();
     expect(controller.getState().beat?.id).toBe("pullback");

@@ -332,7 +332,11 @@ export function TourHud({
   useEffect(() => {
     if (process.env.NODE_ENV === "production") return;
     const w = window as unknown as { __tour?: unknown };
-    w.__tour = { getTour: controller.getState, getScene: sceneStore.getState };
+    w.__tour = {
+      getTour: controller.getState,
+      getScene: sceneStore.getState,
+      subscribe: controller.subscribe,
+    };
     return () => {
       delete w.__tour;
     };

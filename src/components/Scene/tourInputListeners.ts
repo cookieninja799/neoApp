@@ -140,6 +140,8 @@ export interface WheelEventLike {
   readonly deltaY: number;
   readonly deltaMode?: number;
   readonly ctrlKey: boolean;
+  /** When the event was made (`Event.timeStamp`, on `performance.now()`'s clock). */
+  readonly timeStamp?: number;
   readonly target: unknown;
   preventDefault(): void;
   stopImmediatePropagation(): void;
@@ -150,6 +152,8 @@ export interface PointerEventLike {
   readonly pointerType: string;
   readonly clientX: number;
   readonly clientY: number;
+  /** When the event was made (`Event.timeStamp`). */
+  readonly timeStamp?: number;
   readonly target: unknown;
   stopImmediatePropagation(): void;
 }
@@ -286,9 +290,9 @@ export function createTourInputHandlers(deps: TourInputDeps): TourInputHandlers 
       scrollBox.scrollTop += wheelPixels(event, scrollBox.clientHeight);
       controller.noteScrollActivity();
     } else if (decision.action === "step-forward") {
-      controller.stepForward("scroll");
+      controller.stepForward("scroll", event.timeStamp);
     } else if (decision.action === "step-back") {
-      controller.stepBack("scroll");
+      controller.stepBack("scroll", event.timeStamp);
     }
   };
 
@@ -345,8 +349,8 @@ export function createTourInputHandlers(deps: TourInputDeps): TourInputHandlers 
     event.stopImmediatePropagation();
     if (!swipeConsumed && tourInputOwner(phase, "swipe") === "tour") {
       swipeConsumed = true;
-      if (kind === "forward") controller.stepForward("scroll");
-      else controller.stepBack("scroll");
+      if (kind === "forward") controller.stepForward("scroll", event.timeStamp);
+      else controller.stepBack("scroll", event.timeStamp);
     }
   };
 

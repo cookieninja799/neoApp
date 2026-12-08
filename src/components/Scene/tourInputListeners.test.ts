@@ -41,7 +41,9 @@ function domEvent(type: string, fields: Record<string, unknown>): Event {
   return event;
 }
 const key = (k: string) => domEvent("keydown", { key: k, metaKey: false, ctrlKey: false, altKey: false });
-const wheelEvent = (deltaY: number) => domEvent("wheel", { deltaY, deltaMode: 0, ctrlKey: false });
+/** A wheel event made now, on the test's clock (a browser stamps `timeStamp` when it makes it). */
+const wheelEvent = (deltaY: number) =>
+  domEvent("wheel", { deltaY, deltaMode: 0, ctrlKey: false, timeStamp: clockMs });
 
 /** A plain event object for calling a handler directly, with an element as its target. */
 function plainWheel(deltaY: number, target: unknown): WheelEventLike & { prevented: boolean } {
@@ -146,6 +148,26 @@ describe("the tour's window listeners, wired (attachTourInput)", () => {
     for (let i = 0; i < 50; i += 1) {
       win.dispatchEvent(wheelEvent(100 - i * 2));
       clockMs += 16;
+    }
+    expect(controller.getState().beat?.id).toBe("rock");
+  });
+
+  it("a flick stays one step when a slow frame delays its handling: each wheel event is timed by when it was made", () => {
+    const win = new EventTarget();
+    attachTourInput(win, deps());
+    controller.stepForward();
+    controller.stepForward();
+    expect(controller.getState().beat?.id).toBe("light");
+    // The flick's events are made every 16 ms; beat 4's first frame stalls the page for 600 ms,
+    // so the events made meanwhile are handled late, back to back.
+    const madeAt = (i: number) => 5000 + i * 16;
+    clockMs = madeAt(0);
+    win.dispatchEvent(domEvent("wheel", { deltaY: 100, deltaMode: 0, ctrlKey: false, timeStamp: madeAt(0) }));
+    expect(controller.getState().beat?.id).toBe("rock");
+    clockMs = madeAt(0) + 600;
+    for (let i = 1; i < 40; i += 1) {
+      win.dispatchEvent(domEvent("wheel", { deltaY: 100 - i * 2, deltaMode: 0, ctrlKey: false, timeStamp: madeAt(i) }));
+      clockMs += 1;
     }
     expect(controller.getState().beat?.id).toBe("rock");
   });
