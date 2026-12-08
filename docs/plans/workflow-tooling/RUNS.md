@@ -52,3 +52,9 @@ Models: builder agy `gemini-4-neon-medium` (rung `standard`), two fix rounds. Re
 **Merge danger.** Not a one-way door: `git revert` undoes it. Blast radius: dispatch can now refuse a start with status `balance`, and the command is new; no product code.
 
 Left open: the baseline check above. Known gaps stay as the ticket lists them: headless reviewers and subagents are not counted, panes on the other machine are not counted, and the count is by model weight, not tokens.
+
+## 2026-12-08: workflow-tooling 19, landed
+
+Ticket 19 (a `pausedUntil` date on an Assignment row, a same-provider review while every other provider's review rows are paused or out of usage, `--dry-run` for dispatch, `pausedUntil: "2026-12-13"` on the Gemini rows, a Sonnet researcher row at `trial`) landed on `master` at about 11:26 EST as `721a0b7`, built as `57105d7` on `workflow-tooling-19`. Landed by the twenty-second chief-of-staff session with `./wf land workflow-tooling-19` on the main PC; `./wf check` green at landing (602 tests, build). The first `./wf land` was refused for an empty `node_modules` in the main clone; `npm ci` fixed it. Not a one-way door.
+
+Models: builder claude `opus` (Herdr pane `wt19`, main PC; the Assignment's `opus` builder row, picked by name during the Gemini pause). Review: one claude `sonnet` subagent started by hand by the chief of staff on the user's yes, both axes, verdict PASS with zero blocking findings (no review row could review an Opus build until this ticket landed). Not run: a real dispatch of an agent (the review used `--dry-run` only). `./wf selftest` is red on the main PC on `master` itself; filed as workflow-tooling 20.
