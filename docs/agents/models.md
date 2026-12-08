@@ -28,6 +28,18 @@ A fix commit is reviewed: when a fix round commits code after a build's reviews,
 
 A chief of staff's own general-purpose subagents default to the cheaper model of its harness; another model needs a reason from the subagent's purpose. This covers a fork too, which runs on the chief of staff's own model with its whole context: the retro and handoff go to a cheap subagent with pointers, or the chief of staff writes them itself.
 
+## Pausing a row
+
+When the user pauses a provider or a model, its rows get `pausedUntil` (a date, `YYYY-MM-DD`). The rows stay in place.
+
+- **The date.** It is a calendar date read in the machine's local time zone. The row is paused through the end of the day before it and runs again on the date itself: `"pausedUntil": "2026-12-13"` means paused to the end of 2026-12-12. The loader refuses a value that is not a real date.
+- **Dispatch.** `./wf dispatch` skips a paused row when it picks a role's default and takes the next row that is not paused, in order. A paused row named with `--row` or `--model` is refused with its date (exit 2, nothing made). The row listing in a refusal and in `./wf dispatch --help` marks a paused row `(paused until <date>)`. `--dry-run` shows the row dispatch would pick and starts nothing.
+- **Balance.** `./wf balance` and dispatch's balance check never suggest a paused row, and the next-start line tests the first row that is not paused. A pane started before the pause still counts toward its provider's load.
+- **The builder during a pause.** The default builder becomes the next row in order that is not paused, which can be a `chiefMayPick` row rather than the strongest one. To build on a `userPick` row, the chief of staff names it with `--model`. The rows are not reordered for a pause.
+- **Out of usage** is still the words "out of usage" in a row's `when` text, not a field. Dispatch and balance treat it like a pause for the rule below and for alternatives.
+- **A review from the builder's own provider.** A review row may list its own provider in `reviews` only with `"sameProviderWhenOthersPaused": true`; the loader refuses it otherwise. Dispatch checks it when `--builder-provider` names the row's own provider: the review is refused unless the row carries the marker and every row of that review role from another provider is paused or out of usage. When it is allowed, dispatch prints `dispatch: same-provider review: <model> reviews a build from its own provider (<provider>) because ...`, naming the paused rows with their date and the rows out of usage, and puts the same in `sameProviderReview` in its JSON for the handoff to log. Balance never suggests a same-provider review.
+- **Ending a pause.** Nothing has to change on the date. Remove `pausedUntil` from the rows afterwards, and the marker once no pause needs it.
+
 ## Swapping a model (the swap checklist)
 
 Trials and the user's yes before a swap follow [workflow.md](workflow.md), "Decided".

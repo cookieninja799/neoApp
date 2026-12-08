@@ -22,7 +22,7 @@ export const COMMANDS = {
   push: ['push.mjs', 'rebase, check and push the current branch (--dry-run, --force-window)'],
   pull: ['pull.mjs', 'fast-forward the current branch from the remote'],
   land: ['land.mjs', 'land <branch> on the trunk (--dry-run, --continue, --force-window)'],
-  dispatch: ['dispatch.mjs', 'start an agent session on a ticket'],
+  dispatch: ['dispatch.mjs', 'start an agent session on a ticket (skips paused rows; --dry-run shows the pick)'],
   balance: ['balance.mjs', 'show running agent load by provider and whether to steer elsewhere'],
   baseline: ['baseline.mjs', 'run a command in a throwaway worktree of the trunk'],
   usage: ['usage.mjs', 'report agent usage'],

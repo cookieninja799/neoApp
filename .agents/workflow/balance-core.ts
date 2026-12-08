@@ -2,6 +2,7 @@
 // Written in erasable TypeScript only, so Node runs it directly without a build step.
 
 import { isReviewRole, modelProvider, rowModel, type Provider, type RoleRow } from './assignment.ts';
+import { isOutOfUsage, isPausedOn, localDate } from './row-state.ts';
 
 export const DEFAULT_MAX_SHARE = 0.6;
 export const DEFAULT_MIN_AGENTS = 3;
@@ -64,6 +65,8 @@ export interface DecideBalanceParams {
   loadWeights?: Record<string, number>;
   thresholds?: Partial<BalanceThresholds>;
   builderProvider?: Provider;
+  /** Today's local date (`YYYY-MM-DD`), for `pausedUntil`; defaults to the machine's clock. */
+  today?: string;
 }
 
 function formatPct(value: number): string {
@@ -234,19 +237,22 @@ export function computeBalance(agents: readonly AgentPane[]): BalanceSummary {
 
 /**
  * Pure check for whether an Assignment row may take work as a lighter-provider alternative:
- * never `human`/`cursor`, never `userPick`, never a row whose `when` says it is out of usage,
- * and for a review role its `reviews` list must include `builderProvider`.
+ * never `human`/`cursor`, never `userPick`, never a row paused today (`pausedUntil`), never a row whose `when` says
+ * it is out of usage, and for a review role its `reviews` list must include `builderProvider` and the row must be
+ * from another provider (a same-provider review is dispatch's call, made only when named; models.md, "Pausing a row").
  */
 export function rowMayTakeWork(
   row: RoleRow,
   role: string,
-  options: { builderProvider?: Provider } = {},
+  options: { builderProvider?: Provider; today?: string } = {},
 ): boolean {
   if (row.harness === 'human' || row.harness === 'cursor') return false;
   if (row.userPick === true) return false;
-  if (row.when !== undefined && /\bout of usage\b/i.test(row.when)) return false;
+  if (isPausedOn(row.pausedUntil, options.today ?? localDate())) return false;
+  if (isOutOfUsage(row.when)) return false;
   if (isReviewRole(role)) {
     if (options.builderProvider === undefined) return false;
+    if (providerForAgent(row.harness, rowModel(row)) === options.builderProvider) return false;
     return Boolean(row.reviews?.includes(options.builderProvider));
   }
   return true;
@@ -299,7 +305,7 @@ export function decideBalance(params: DecideBalanceParams): BalanceDecision {
   const alternatives: { index: number; model: string; provider: Provider; providerWeight: number }[] = [];
   params.roleRows.forEach((row, index) => {
     if (index === params.selectedRowIndex) return;
-    if (!rowMayTakeWork(row, params.role, { builderProvider: params.builderProvider })) return;
+    if (!rowMayTakeWork(row, params.role, { builderProvider: params.builderProvider, today: params.today })) return;
     const model = rowModel(row);
     const provider = providerForAgent(row.harness, model);
     if (!provider || provider === selectedProvider) return;
@@ -347,15 +353,20 @@ export interface RoleGuidance {
   suggestedModel?: string;
 }
 
-/** Computes per-role next-start guidance for `./wf balance`. */
-export function roleBalanceGuidance(
-  agents: readonly AgentPane[],
-  options: {
-    roles: Record<string, readonly RoleRow[]>;
-    loadWeights?: Record<string, number>;
-    thresholds?: Partial<BalanceThresholds>;
-  },
-): RoleGuidance[] {
+export interface BalanceReportOptions {
+  roles: Record<string, readonly RoleRow[]>;
+  loadWeights?: Record<string, number>;
+  thresholds?: Partial<BalanceThresholds>;
+  /** Today's local date (`YYYY-MM-DD`), for `pausedUntil`; defaults to the machine's clock. */
+  today?: string;
+}
+
+/**
+ * Computes per-role next-start guidance for `./wf balance`. A role's default is its first row not paused today,
+ * as `./wf dispatch` picks it; the note names the paused rows skipped to reach it.
+ */
+export function roleBalanceGuidance(agents: readonly AgentPane[], options: BalanceReportOptions): RoleGuidance[] {
+  const today = options.today ?? localDate();
   const guidance: RoleGuidance[] = [];
   for (const [role, rows] of Object.entries(options.roles)) {
     if (role === 'chief-of-staff' || rows.length === 0) continue;
@@ -373,13 +384,24 @@ export function roleBalanceGuidance(
       });
       continue;
     }
+    const firstLive = rows.findIndex((row) => !isPausedOn(row.pausedUntil, today));
+    if (firstLive < 0) {
+      const dates = [...new Set(rows.map((row) => row.pausedUntil))].join(', ');
+      guidance.push({ role, steerElsewhere: false, note: `every row paused (until ${dates})` });
+      continue;
+    }
+    const skipped = rows
+      .slice(0, firstLive)
+      .map((row, i) => `row ${i} paused until ${row.pausedUntil}`)
+      .join(', ');
     const decision = decideBalance({
       agents,
       role,
-      selectedRowIndex: 0,
+      selectedRowIndex: firstLive,
       roleRows: rows,
       loadWeights: options.loadWeights,
       thresholds: options.thresholds,
+      today,
     });
     if (decision.action === 'refuse') {
       guidance.push({
@@ -390,11 +412,11 @@ export function roleBalanceGuidance(
         suggestedModel: decision.suggestedModel,
       });
     } else {
-      const defaultModel = rowModel(rows[0]);
+      const defaultModel = rowModel(rows[firstLive]);
       guidance.push({
         role,
         steerElsewhere: false,
-        note: `ok on default (${defaultModel})`,
+        note: `ok on default (${defaultModel}${skipped ? `; ${skipped}` : ''})`,
       });
     }
   }
@@ -402,14 +424,7 @@ export function roleBalanceGuidance(
 }
 
 /** Human-readable report for `./wf balance`. */
-export function formatBalanceReport(
-  agents: readonly AgentPane[],
-  options: {
-    roles: Record<string, readonly RoleRow[]>;
-    loadWeights?: Record<string, number>;
-    thresholds?: Partial<BalanceThresholds>;
-  },
-): string {
+export function formatBalanceReport(agents: readonly AgentPane[], options: BalanceReportOptions): string {
   const summary = computeBalance(agents);
   const thresholds = resolveBalanceThresholds(options.thresholds);
   const lines: string[] = [];

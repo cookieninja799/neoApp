@@ -1,5 +1,5 @@
 {
-  "$comment": "The Assignment: which harness, model and effort fill each role, per context, plus per-machine settings. The rules for using it are in models.md (beside this file), including the swap checklist. Each role is a card in docs/agents/roles/<role>.md. A role's first row is its default; any further row says `when` it applies. Effort `default` means the harness's own default. An agy (Antigravity) row's effort is its model slug's suffix: dispatch passes the slug only, and the loader refuses a row where the two disagree. A grok (Grok Build) row uses a bare model slug plus a separate `effort` field. Every local row carries a `rung` (trial, supervised, standard, trusted); routine rows carry none. A local standards-review or spec-review row carries `reviews` (the builder providers it may review: anthropic, google, xai, openai); the loader refuses a list that contains the row's own provider. A local builder row on the chief of staff's provider carries `userPick: true`, or `chiefMayPick: true` when it is a different model than the chief of staff's own. Loader: .agents/workflow/assignment.ts. These rows and rungs were carried over from the repo this workflow was proven in: the user confirms or changes them here (wiki/trust-ladder.md).",
+  "$comment": "The Assignment: which harness, model and effort fill each role, per context, plus per-machine settings. The rules for using it are in models.md (beside this file), including the swap checklist. Each role is a card in docs/agents/roles/<role>.md. A role's first row is its default; any further row says `when` it applies. Effort `default` means the harness's own default. An agy (Antigravity) row's effort is its model slug's suffix: dispatch passes the slug only, and the loader refuses a row where the two disagree. A grok (Grok Build) row uses a bare model slug plus a separate `effort` field. Every local row carries a `rung` (trial, supervised, standard, trusted); routine rows carry none. A local standards-review or spec-review row carries `reviews` (the builder providers it may review: anthropic, google, xai, openai); the loader refuses a list that contains the row's own provider unless the row carries `sameProviderWhenOthersPaused: true` (it may then review its own provider's build only while every other provider's row of its review role is paused or out of usage). A row with `pausedUntil` (YYYY-MM-DD, the machine's local date) is paused through the day before that date: dispatch skips it as a default and refuses it by name, and balance never suggests it (models.md, \"Pausing a row\"). A local builder row on the chief of staff's provider carries `userPick: true`, or `chiefMayPick: true` when it is a different model than the chief of staff's own. Loader: .agents/workflow/assignment.ts. These rows and rungs were carried over from the repo this workflow was proven in: the user confirms or changes them here (wiki/trust-ladder.md).",
   "families": [
     "opus",
     "sonnet",
@@ -84,6 +84,7 @@
           "model": "gemini-4-neon-medium",
           "effort": "medium",
           "rung": "supervised",
+          "pausedUntil": "2026-12-13",
           "when": "the user starts the chief of staff in Antigravity",
           "note": "At supervised it dispatches, files tickets and starts reviews, lands only with the user's yes, and never edits the Assignment or any rung."
         }
@@ -94,6 +95,7 @@
           "model": "gemini-4-neon-medium",
           "effort": "medium",
           "rung": "standard",
+          "pausedUntil": "2026-12-13",
           "note": "The default builder under a Claude chief of staff, so builds and reviews sit on different providers. An Antigravity agent in a Herdr pane, started by ./wf dispatch with the profile .agents/agy-settings.json."
         },
         {
@@ -118,6 +120,7 @@
           "model": "gemini-4-neon-low",
           "effort": "low",
           "rung": "supervised",
+          "pausedUntil": "2026-12-13",
           "when": "small, well-specified tickets, to save quota",
           "note": "One rung below its medium sibling (the lower-effort sibling rule)."
         },
@@ -150,10 +153,12 @@
           "effort": "default",
           "rung": "trusted",
           "reviews": [
+            "anthropic",
             "google",
             "xai",
             "openai"
           ],
+          "sameProviderWhenOthersPaused": true,
           "when": "a more complicated review, or a one-way door (which gets at least this), of a build from another provider"
         },
         {
@@ -161,6 +166,7 @@
           "model": "gemini-4-hydrogen-low",
           "effort": "low",
           "rung": "supervised",
+          "pausedUntil": "2026-12-13",
           "reviews": [
             "anthropic",
             "xai",
@@ -174,6 +180,7 @@
           "model": "gemini-4-hydrogen-medium",
           "effort": "medium",
           "rung": "supervised",
+          "pausedUntil": "2026-12-13",
           "reviews": [
             "anthropic",
             "xai",
@@ -215,10 +222,12 @@
           "effort": "default",
           "rung": "trusted",
           "reviews": [
+            "anthropic",
             "google",
             "xai",
             "openai"
           ],
+          "sameProviderWhenOthersPaused": true,
           "when": "a more complicated review, or a one-way door (which gets at least this), of a build from another provider"
         },
         {
@@ -226,6 +235,7 @@
           "model": "gemini-4-hydrogen-low",
           "effort": "low",
           "rung": "supervised",
+          "pausedUntil": "2026-12-13",
           "reviews": [
             "anthropic",
             "xai",
@@ -239,6 +249,7 @@
           "model": "gemini-4-hydrogen-medium",
           "effort": "medium",
           "rung": "supervised",
+          "pausedUntil": "2026-12-13",
           "reviews": [
             "anthropic",
             "xai",
@@ -274,7 +285,16 @@
           "model": "gemini-4-hydrogen-medium",
           "effort": "medium",
           "rung": "trial",
+          "pausedUntil": "2026-12-13",
           "when": "research in a Herdr pane (an audit, a comparison of builds, a rendered-page pass) while Anthropic carries more of the running agents than Google; added on the user's yes of 2026-12-07 to take research load off Claude (wiki/provider-balance-2026-12-07.md)",
+          "note": "Trial: the chief of staff reads its findings file against the sources before relying on it. Writes one file in docs/research/."
+        },
+        {
+          "harness": "claude",
+          "model": "sonnet",
+          "effort": "default",
+          "rung": "trial",
+          "when": "research in a Herdr pane that would go to the Hydrogen researcher row while Gemini is paused (until 2026-12-13); added on the user's \"yes to both\" of 2026-12-08 (wiki/gemini-pause-2026-12-08.md)",
           "note": "Trial: the chief of staff reads its findings file against the sources before relying on it. Writes one file in docs/research/."
         },
         {

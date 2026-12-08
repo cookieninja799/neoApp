@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import type { Provider, RoleRow, Rung } from './assignment.ts';
 import type { AgentPane, BalanceDecision, BalanceThresholds, DecideBalanceParams } from './balance-core.ts';
 import type { CapacityDecision, CapacitySnapshot, CapacityThresholds } from './capacity-check.ts';
+import { isOutOfUsage, isPausedOn, localDate, modelProvider } from './row-state.ts';
 import { ROLES_DIR, TRUNK, WORKSPACE_LABEL } from './settings.mjs';
 
 export type Role = 'builder' | 'runtime-check' | 'standards-review' | 'spec-review' | 'researcher';
@@ -30,26 +31,114 @@ export interface RoleConfig {
   when?: string;
   /** The Assignment row's trust-ladder `rung`, when rated (absent on a Cursor row). */
   rung?: Rung;
+  /** The row's `pausedUntil` (a local `YYYY-MM-DD`): dispatch skips or refuses the row before that day. */
+  pausedUntil?: string;
+  /** A review row's `reviews` (the builder providers it may review). */
+  reviews?: Provider[];
+  /** A review row that may review its own provider's build while every other provider's row of its role is paused or out of usage. */
+  sameProviderWhenOthersPaused?: boolean;
 }
 
-function formatRoleRows(rows: readonly RoleConfig[]): string {
+/** A role's rows, one line each, marking a row paused on `today` with its date. */
+export function formatRoleRows(rows: readonly RoleConfig[], today?: string): string {
   return rows
     .map(
       (r, i) =>
-        `  [${i}] ${r.kind} ${r.model}${r.effort && r.effort !== 'default' ? ` (${r.effort})` : ''}${r.when !== undefined ? ` (when: ${r.when})` : ' (default)'}`,
+        `  [${i}] ${r.kind} ${r.model}${r.effort && r.effort !== 'default' ? ` (${r.effort})` : ''}${r.when !== undefined ? ` (when: ${r.when})` : ' (default)'}${today !== undefined && isPausedOn(r.pausedUntil, today) ? ` (paused until ${r.pausedUntil})` : ''}`,
     )
     .join('\n');
 }
 
+/** A same-provider review dispatch allowed because every other provider's row of the role is paused or out of usage. */
+export interface SameProviderReview {
+  provider: Provider;
+  pausedRows: { row: number; model: string; pausedUntil: string }[];
+  outOfUsageRows: { row: number; model: string }[];
+  /** The line dispatch prints (after `dispatch: `) and a handoff can log. */
+  message: string;
+}
+
+export interface RowSelection {
+  /** The row's 0-based index among the role's rows. */
+  index: number;
+  row: RoleConfig;
+  /** Present when the pick is a review of a build from the reviewer's own provider. */
+  sameProviderReview?: SameProviderReview;
+}
+
+export interface RowSelectionContext {
+  /** Today's local date (`YYYY-MM-DD`); defaults to the machine's clock. */
+  today?: string;
+  /** For a review role: the builder's provider, so a review from that same provider is checked. */
+  builderProvider?: Provider;
+}
+
+function isReviewRoleName(role: Role): boolean {
+  return role === 'standards-review' || role === 'spec-review';
+}
+
+/**
+ * A review of a `builderProvider` build on a row from that same provider. Refused unless the row is marked
+ * `sameProviderWhenOthersPaused` and every row of the role from another provider is paused today or out of usage.
+ */
+function checkSameProviderReview(
+  role: Role,
+  rows: readonly RoleConfig[],
+  index: number,
+  builderProvider: Provider,
+  today: string,
+): SameProviderReview {
+  const row = rows[index];
+  if (row.sameProviderWhenOthersPaused !== true) {
+    throw new Error(
+      `refused: ${row.model} is ${builderProvider}, the builder's provider, and its row is not marked "sameProviderWhenOthersPaused" (a review comes from another provider). Rows of ${role}:\n${formatRoleRows(rows, today)}`,
+    );
+  }
+  const pausedRows: SameProviderReview['pausedRows'] = [];
+  const outOfUsageRows: SameProviderReview['outOfUsageRows'] = [];
+  const live: string[] = [];
+  rows.forEach((other, i) => {
+    const provider = modelProvider(other.model);
+    if (provider === undefined || provider === builderProvider) return;
+    if (isPausedOn(other.pausedUntil, today)) {
+      pausedRows.push({ row: i, model: other.model, pausedUntil: other.pausedUntil as string });
+    } else if (isOutOfUsage(other.when)) {
+      outOfUsageRows.push({ row: i, model: other.model });
+    } else {
+      live.push(`[${i}] ${other.model}`);
+    }
+  });
+  if (live.length > 0) {
+    throw new Error(
+      `refused: ${row.model} may review a build from its own provider (${builderProvider}) only while every other provider's ${role} row is paused or out of usage; live: ${live.join(', ')}. Pick one of those rows.`,
+    );
+  }
+  const parts = [
+    ...(pausedRows.length > 0
+      ? [`paused: ${pausedRows.map((p) => `[${p.row}] ${p.model} until ${p.pausedUntil}`).join(', ')}`]
+      : []),
+    ...(outOfUsageRows.length > 0 ? [`out of usage: ${outOfUsageRows.map((o) => `[${o.row}] ${o.model}`).join(', ')}`] : []),
+  ];
+  return {
+    provider: builderProvider,
+    pausedRows,
+    outOfUsageRows,
+    message: `same-provider review: ${row.model} reviews a build from its own provider (${builderProvider}) because every other provider's ${role} row is paused or out of usage (${parts.join('; ')})`,
+  };
+}
+
 /**
  * Picks one row of a role from the Assignment's rows for it: `--row <n>` (0-based), `--model <slug>` (unique match),
- * or row 0 by default. Errors with the role's row list on an unknown index, unknown slug, or ambiguous slug.
+ * or by default the first row not paused today. Errors with the role's row list on an unknown index, unknown slug,
+ * ambiguous slug, a paused row named by `--row`/`--model`, every row paused, or a same-provider review it may not do.
  */
-export function selectRoleRow(
+export function selectRoleRowDetail(
   role: Role,
   roleEntry: RoleConfig | readonly RoleConfig[] | undefined,
   selector: { row?: number; model?: string } = {},
-): RoleConfig {
+  context: RowSelectionContext = {},
+): RowSelection {
+  const today = context.today ?? localDate();
   const rows: readonly RoleConfig[] =
     roleEntry === undefined ? [] : Array.isArray(roleEntry) ? roleEntry : [roleEntry as RoleConfig];
   if (rows.length === 0) {
@@ -59,29 +148,39 @@ export function selectRoleRow(
     throw new Error('cannot combine --row and --model');
   }
 
-  let selected: RoleConfig;
+  let index: number;
   if (selector.row !== undefined) {
     if (!Number.isInteger(selector.row) || selector.row < 0 || selector.row >= rows.length) {
       throw new Error(
-        `unknown row ${selector.row} for role "${role}" (has ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}):\n${formatRoleRows(rows)}`,
+        `unknown row ${selector.row} for role "${role}" (has ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}):\n${formatRoleRows(rows, today)}`,
       );
     }
-    selected = rows[selector.row];
+    index = selector.row;
   } else if (selector.model !== undefined) {
-    const matches = rows.filter((r) => r.model === selector.model);
+    const matches = rows.flatMap((r, i) => (r.model === selector.model ? [i] : []));
     if (matches.length === 0) {
       throw new Error(
-        `no row for role "${role}" matches model "${selector.model}". Available rows:\n${formatRoleRows(rows)}`,
+        `no row for role "${role}" matches model "${selector.model}". Available rows:\n${formatRoleRows(rows, today)}`,
       );
     }
     if (matches.length > 1) {
       throw new Error(
-        `model "${selector.model}" matches ${matches.length} rows for role "${role}"; pick one with --row <n>:\n${formatRoleRows(rows)}`,
+        `model "${selector.model}" matches ${matches.length} rows for role "${role}"; pick one with --row <n>:\n${formatRoleRows(rows, today)}`,
       );
     }
-    selected = matches[0];
+    index = matches[0];
   } else {
-    selected = rows[0];
+    index = rows.findIndex((r) => !isPausedOn(r.pausedUntil, today));
+    if (index < 0) {
+      throw new Error(`every row of role "${role}" is paused:\n${formatRoleRows(rows, today)}`);
+    }
+  }
+
+  const selected = rows[index];
+  if (isPausedOn(selected.pausedUntil, today)) {
+    throw new Error(
+      `row [${index}] ${selected.kind} ${selected.model} of role "${role}" is paused until ${selected.pausedUntil} (it runs again on that day); pick another row:\n${formatRoleRows(rows, today)}`,
+    );
   }
 
   if (selected.kind === 'human') {
@@ -92,7 +191,36 @@ export function selectRoleRow(
       `cannot dispatch a cursor row (${selected.model}): \`agent\` and \`cursor-agent\` now start Grok CLI (grok channel). Move the row to harness "grok", or switch back with \`cursor-agent update --channel cursor\`.`,
     );
   }
-  return selected;
+  const selection: RowSelection = { index, row: selected };
+  if (
+    isReviewRoleName(role) &&
+    context.builderProvider !== undefined &&
+    modelProvider(selected.model) === context.builderProvider
+  ) {
+    selection.sameProviderReview = checkSameProviderReview(role, rows, index, context.builderProvider, today);
+  }
+  return selection;
+}
+
+/** `selectRoleRowDetail`'s row alone. */
+export function selectRoleRow(
+  role: Role,
+  roleEntry: RoleConfig | readonly RoleConfig[] | undefined,
+  selector: { row?: number; model?: string } = {},
+  context: RowSelectionContext = {},
+): RoleConfig {
+  return selectRoleRowDetail(role, roleEntry, selector, context).row;
+}
+
+/** Every dispatchable role's rows, for `./wf dispatch --help`, paused rows marked as of `today`. */
+export function formatAssignmentRows(roles: Partial<Record<Role, readonly RoleConfig[]>>, today: string): string {
+  const lines = [`Rows in the Assignment (local context) as of ${today}:`];
+  for (const role of ROLE_NAMES) {
+    const rows = roles[role];
+    if (rows === undefined || rows.length === 0) continue;
+    lines.push(`${role}:`, formatRoleRows(rows, today));
+  }
+  return lines.join('\n');
 }
 
 /**
@@ -319,20 +447,26 @@ export interface ParsedDispatchArgs {
   balanceOk?: string;
   /** Builder's provider for a review dispatch (`anthropic`, `google`, `xai`, `openai`), used by the balance check. */
   builderProvider?: Provider;
+  /** Pick the row and check it (pause, same-provider review), print it, and start nothing. */
+  dryRun?: boolean;
 }
 
 export const DISPATCH_USAGE =
-  'Usage: ./wf dispatch <role> <name> <brief-file> [--cwd <dir> | --worktree <branch>] [--row <n> | --model <slug>] [--lane <A|B|...>] [--workspace <id|label>] [--force] [--balance-ok <reason>] [--builder-provider <provider>] | --resume <name> <role> <brief-file> [--row <n> | --model <slug>] | --check <name> | --help';
+  'Usage: ./wf dispatch <role> <name> <brief-file> [--cwd <dir> | --worktree <branch>] [--row <n> | --model <slug>] [--lane <A|B|...>] [--workspace <id|label>] [--force] [--balance-ok <reason>] [--builder-provider <provider>] [--dry-run] | --resume <name> <role> <brief-file> [--row <n> | --model <slug>] | --check <name> | --help';
 
 /**
  * Flag contract for `./wf dispatch --help`: the flags, refusals and exits the command actually implements.
+ * Given the Assignment's rows, it also lists them, marking the ones paused today.
  */
-export function dispatchHelp(): string {
+export function dispatchHelp(listing?: { roles: Partial<Record<Role, readonly RoleConfig[]>>; today: string }): string {
+  const tail = listing ? ['', formatAssignmentRows(listing.roles, listing.today)] : [];
   return [
     DISPATCH_USAGE,
     '',
     `Roles: ${ROLE_NAMES.join(', ')}. The role card is read from ${ROLES_DIR}/<role>.md.`,
-    'Start the Assignment\'s local row for <role> (its first row, unless --row or --model) in a labeled Herdr pane.',
+    'Start the Assignment\'s local row for <role> (its first row not paused, unless --row or --model) in a labeled Herdr pane.',
+    'A row with pausedUntil (YYYY-MM-DD, local time) is paused through the day before that date: the default skips it,',
+    'and --row or --model naming it is refused with the date (exit 2, nothing made).',
     'The JSON on stdout names that row\'s when and, when the row has one, its rung.',
     'Dispatch sets the pane label (ticket or agent, role, model, rung). It does not answer approval cards, and closes a pane only for a claude row stopped at Claude Code\'s trust dialog in a worktree it made.',
     '',
@@ -355,6 +489,11 @@ export function dispatchHelp(): string {
     '                  Bypass a provider-balance refusal and record <reason> in the JSON output.',
     '--builder-provider <provider>',
     '                  For a review role, name the builder\'s provider (anthropic, google, xai, openai) so balance knows which review rows may take the work.',
+    '                  A review row from that same provider is refused (exit 2) unless it is marked sameProviderWhenOthersPaused',
+    '                  and every other provider\'s row of that review role is paused or out of usage; then dispatch prints',
+    '                  "same-provider review: ..." and puts sameProviderReview in its JSON.',
+    '--dry-run         Pick and check the row (pause, same-provider review), print status dry-run JSON and exit 0.',
+    '                  Starts nothing; capacity, workspace and balance are not checked.',
     '--resume <name>   Prompt an agent that is already running. Reuses its pane. No --lane.',
     '--check <name>    Read that agent\'s pane and print JSON. status limit exits 1 and includes resetsIn when the screen states a duration; status clear exits 0. A lookup or read failure exits 2. No other arguments.',
     '--help            Print this and exit 0. Not a start.',
@@ -367,6 +506,7 @@ export function dispatchHelp(): string {
     'A pane still on "Trusting workspace…" past the machine timeout comes back trust_stuck.',
     'trust and trust_stuck print paneTail (the pane\'s last lines). Any directory this run did not create, and every --resume, returns trust for the user to answer.',
     'A claude row that meets Claude Code\'s trust dialog gets no key. It comes back trust with paneTail; in a worktree this run made, dispatch also closes the pane and removes the worktree and its branch (a later dispatch makes them again), elsewhere the pane stays for --resume.',
+    ...tail,
   ].join('\n');
 }
 
@@ -425,6 +565,7 @@ export function parseDispatchArgs(argv: string[]): ParsedDispatchArgs | Dispatch
   let force = false;
   let balanceOk: string | undefined;
   let builderProvider: Provider | undefined;
+  let dryRun = false;
   const positional: string[] = [];
 
   const takeValue = (index: number, flag: string, what: string): string => {
@@ -469,6 +610,8 @@ export function parseDispatchArgs(argv: string[]): ParsedDispatchArgs | Dispatch
         throw new Error(`--builder-provider must be one of anthropic, google, xai, openai (got "${raw}")`);
       }
       builderProvider = raw as Provider;
+    } else if (arg === '--dry-run') {
+      dryRun = true;
     } else if (arg.startsWith('--')) {
       throw new Error(`unknown flag: ${arg}. ${DISPATCH_USAGE}`);
     } else {
@@ -497,7 +640,8 @@ export function parseDispatchArgs(argv: string[]): ParsedDispatchArgs | Dispatch
       workspace !== undefined ||
       force ||
       balanceOk !== undefined ||
-      builderProvider !== undefined;
+      builderProvider !== undefined ||
+      dryRun;
     if (extras) {
       throw new Error(`--check ${checkName} only reads that agent's pane; it takes no other arguments. ${DISPATCH_USAGE}`);
     }
@@ -552,6 +696,7 @@ export function parseDispatchArgs(argv: string[]): ParsedDispatchArgs | Dispatch
   if (force) parsed.force = true;
   if (balanceOk !== undefined) parsed.balanceOk = balanceOk;
   if (builderProvider !== undefined) parsed.builderProvider = builderProvider;
+  if (dryRun) parsed.dryRun = true;
   return parsed;
 }
 
@@ -639,6 +784,8 @@ export interface DispatchEnv {
   balanceThresholds?: Partial<BalanceThresholds>;
   /** Pure provider-balance decision function (dispatch.mjs passes `decideBalance` from balance-core.ts). */
   decideBalance?: (params: DecideBalanceParams) => BalanceDecision;
+  /** Today's local date (`YYYY-MM-DD`), for a row's `pausedUntil`; defaults to `now` (or the clock) in local time. */
+  today?: string;
 }
 
 /** Exclusive-create storage for the trust slot. Content is an opaque string (JSON of a SlotRecord). */
@@ -711,7 +858,8 @@ export interface DispatchResult {
     | 'balance'
     | 'unconfirmed'
     | 'agent_not_found'
-    | 'error';
+    | 'error'
+    | 'dry-run';
   /** Absent on `busy` and `capacity`, which refuse before making a pane. */
   paneId?: string;
   agent: string;
@@ -736,6 +884,12 @@ export interface DispatchResult {
   resetsIn?: string;
   /** The reason passed with `--balance-ok`, when a provider-balance refusal was overridden. */
   balanceOk?: string;
+  /** On `dry-run`: the selected row's 0-based index among the role's rows. */
+  row?: number;
+  /** On `dry-run`: the selected row's harness. */
+  harness?: string;
+  /** Present when this is a review of a build from the reviewer's own provider, allowed while the others are paused. */
+  sameProviderReview?: SameProviderReview;
 }
 
 function parseResultList(stdout: string, key: string): Record<string, unknown>[] {
@@ -1351,7 +1505,39 @@ async function acquireTrustSlot(
 }
 
 export async function dispatch(args: ParsedDispatchArgs, env: DispatchEnv): Promise<DispatchResult> {
-  const roleConfig = selectRoleRow(args.role, env.roles[args.role], { row: args.row, model: args.model });
+  const today = env.today ?? localDate(new Date(env.now?.() ?? Date.now()));
+  const selection = selectRoleRowDetail(
+    args.role,
+    env.roles[args.role],
+    { row: args.row, model: args.model },
+    { today, builderProvider: args.builderProvider },
+  );
+  const sameProvider = selection.sameProviderReview;
+  if (sameProvider) env.log?.(`dispatch: ${sameProvider.message}`);
+  if (args.dryRun) {
+    const roleConfig = selection.row;
+    const result: DispatchResult = {
+      status: 'dry-run',
+      agent: args.name,
+      role: args.role,
+      row: selection.index,
+      harness: roleConfig.kind,
+      model: roleConfig.model,
+      label: paneLabel(args.name, args.role, roleConfig.model, roleConfig.rung),
+      message: 'nothing started: capacity, workspace and balance were not checked',
+    };
+    if (roleConfig.rung !== undefined) result.rung = roleConfig.rung;
+    if (roleConfig.when !== undefined) result.when = roleConfig.when;
+    if (sameProvider) result.sameProviderReview = sameProvider;
+    return result;
+  }
+  const result = await startSelected(args, { ...env, today }, selection);
+  if (sameProvider) result.sameProviderReview = sameProvider;
+  return result;
+}
+
+async function startSelected(args: ParsedDispatchArgs, env: DispatchEnv, selection: RowSelection): Promise<DispatchResult> {
+  const roleConfig = selection.row;
   const label = paneLabel(args.name, args.role, roleConfig.model, roleConfig.rung);
   let targetCwd: string | undefined;
   let worktreePath: string | undefined;
@@ -1443,13 +1629,9 @@ export async function dispatch(args: ParsedDispatchArgs, env: DispatchEnv): Prom
           );
           return null;
         }
-        const selectedRowIndex =
-          args.row !== undefined
-            ? args.row
-            : args.model !== undefined
-              ? roleRows.findIndex((r) => (r.fallback?.inUse ? r.fallback.model : r.model) === args.model)
-              : 0;
-        if (selectedRowIndex < 0) return null;
+        // The balance rows are the same Assignment rows, in the same order, as the ones dispatch selected from.
+        const selectedRowIndex = selection.index;
+        if (selectedRowIndex >= roleRows.length) return null;
         const agents = await env.readBalanceAgents(workspaceId);
         const decision = env.decideBalance({
           agents,
@@ -1459,6 +1641,7 @@ export async function dispatch(args: ParsedDispatchArgs, env: DispatchEnv): Prom
           loadWeights: env.balanceLoadWeights,
           thresholds: env.balanceThresholds,
           builderProvider: args.builderProvider,
+          today: env.today,
         });
         if (decision.action !== 'refuse') return null;
         if (args.balanceOk !== undefined) {

@@ -19,6 +19,10 @@
 // Each role's harness and model come from the Assignment (docs/agents/assignment.json, context `local`), and the
 // trust timeouts from its section for this machine (the machine key is the host's name; ASSIGNMENT_MACHINE
 // overrides). A machine with no section there gets the defaults and a WARN line.
+// A row with `pausedUntil` is paused before that local date: the default skips it and --row/--model refuses it (exit 2).
+// A review of a build from the row's own provider (--builder-provider) is refused unless the row is marked
+// sameProviderWhenOthersPaused and every other provider's row of the role is paused or out of usage.
+// `--dry-run` picks and checks the row, prints it as JSON (status dry-run) and starts nothing.
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -47,7 +51,11 @@ import {
   selectRoleRow,
 } from './dispatch-core.ts';
 import { repoRoot as findRepoRoot } from './repo-root.mjs';
+import { localDate } from './row-state.ts';
 import { BALANCE, machineKey } from './settings.mjs';
+
+// A row's pausedUntil is read against today's date in this machine's local time zone.
+const today = localDate(new Date());
 
 let parsed;
 try {
@@ -58,7 +66,14 @@ try {
 }
 
 if (parsed.help) {
-  console.log(dispatchHelp());
+  // The help also lists the Assignment's rows with the paused ones marked; without a readable Assignment, the flags alone.
+  let listing;
+  try {
+    listing = { roles: dispatchRoleRows(loadAssignment(assignmentPath(findRepoRoot()))), today };
+  } catch (error) {
+    console.error(`dispatch: the row listing is left out: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  console.log(dispatchHelp(listing));
   process.exit(0);
 }
 
@@ -93,7 +108,10 @@ let machineCapacity;
 try {
   assignment = loadAssignment(assignmentPath(repoRoot));
   roles = dispatchRoleRows(assignment);
-  selectedRole = selectRoleRow(parsed.role, roles[parsed.role], parsed);
+  selectedRole = selectRoleRow(parsed.role, roles[parsed.role], parsed, {
+    today,
+    builderProvider: parsed.builderProvider,
+  });
   const machine = process.env.ASSIGNMENT_MACHINE || machineKey(os.hostname());
   const settings = machineSettings(assignment, machine);
   if (!settings) {
@@ -125,7 +143,7 @@ const slot = createFileTrustSlotStore(path.join(commonDir, 'dispatch-trust-slot.
 // written beside it per worktree so two dispatches do not overwrite each other.
 let agySettingsPath;
 let agySettingsFor;
-if (selectedRole.kind === 'agy' && !parsed.resume) {
+if (selectedRole.kind === 'agy' && !parsed.resume && !parsed.dryRun) {
   try {
     const profile = fs.readFileSync(path.join(repoRoot, AGY_SETTINGS_FILE), 'utf8');
     const resolved = resolveAgySettings(profile, os.homedir());
@@ -196,6 +214,7 @@ try {
       balanceLoadWeights: assignment.loadWeights,
       balanceThresholds: BALANCE,
       decideBalance,
+      today,
       log: (message) => console.error(message),
     },
   );
@@ -204,7 +223,7 @@ try {
     console.error(`dispatch: ${result.status}: pane ${result.paneId} shows now:`);
     for (const line of result.paneTail) console.error(`  | ${line}`);
   }
-  process.exit(result.status === 'prompted' || result.status === 'trust' ? 0 : 1);
+  process.exit(result.status === 'prompted' || result.status === 'trust' || result.status === 'dry-run' ? 0 : 1);
 } catch (error) {
   console.error(`dispatch: ${error instanceof Error ? error.message : String(error)}`);
   process.exit(1);

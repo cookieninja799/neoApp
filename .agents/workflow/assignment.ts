@@ -8,6 +8,9 @@ import path from 'node:path';
 
 import { ASSIGNMENT_FILE } from './settings.mjs';
 import type { Role, RoleConfig } from './dispatch-core.ts';
+import { isCalendarDate, modelProvider } from './row-state.ts';
+
+export { modelProvider };
 
 export const HARNESSES = ['claude', 'cursor', 'codex', 'agy', 'grok', 'hermes', 'human'] as const;
 export type Harness = (typeof HARNESSES)[number];
@@ -50,6 +53,13 @@ export interface RoleRow {
   userPick?: boolean;
   /** The chief of staff may pick this same-provider builder without the user. The loader refuses it on a row whose model is the chief of staff's own. */
   chiefMayPick?: boolean;
+  /** A local `YYYY-MM-DD` date: the row is paused through the day before it and runs again on it (models.md, "Pausing a row"). */
+  pausedUntil?: string;
+  /**
+   * A review row whose `reviews` holds its own provider: it may review that provider's build only while every other
+   * provider's row of its review role is paused or out of usage. The loader refuses an own-provider `reviews` entry without it.
+   */
+  sameProviderWhenOthersPaused?: boolean;
 }
 
 export interface MachineSettings {
@@ -144,15 +154,6 @@ function rowNeedsRung(context: string, harness: Harness): boolean {
   return context === 'local' && harness !== 'cursor';
 }
 
-// `opus` / `sonnet` / `haiku` are the Claude family names the Assignment already uses; the prefixed slugs are the other families.
-export function modelProvider(model: string): Provider | undefined {
-  if (model === 'opus' || model === 'sonnet' || model === 'haiku' || model.startsWith('claude-')) return 'anthropic';
-  if (model.startsWith('gemini-')) return 'google';
-  if (model.startsWith('grok-')) return 'xai';
-  if (model.startsWith('gpt-') || /^o[134](?:-.*)?$/.test(model) || /^codex(?:-.*)?$/.test(model)) return 'openai';
-  return undefined;
-}
-
 function requireProvider(model: string, where: string): Provider {
   const provider = modelProvider(model);
   if (!provider) throw new Error(`${where}: unknown model provider for "${model}" (${PROVIDER_SLUGS})`);
@@ -183,10 +184,14 @@ function checkLocalProviderRules(roles: Record<string, RoleRow[]>): void {
     rows.forEach((row, i) => {
       const where = `contexts.local.${role}[${i}]`;
       const provider = requireProvider(row.model, where);
-      if (isReviewRole(role) && row.reviews?.includes(provider)) {
+      const ownProvider = row.reviews?.includes(provider) === true;
+      if (isReviewRole(role) && ownProvider && row.sameProviderWhenOthersPaused !== true) {
         throw new Error(
-          `${where}: "reviews" includes its own provider "${provider}" (a reviewer comes from a different provider than the builder)`,
+          `${where}: "reviews" includes its own provider "${provider}" (a reviewer comes from a different provider than the builder); only a row marked "sameProviderWhenOthersPaused": true may list it, for reviews while the other providers' rows are paused`,
         );
+      }
+      if (row.sameProviderWhenOthersPaused === true && !ownProvider) {
+        throw new Error(`${where}: "sameProviderWhenOthersPaused" is set but "reviews" leaves out its own provider "${provider}"`);
       }
     });
   }
@@ -243,6 +248,23 @@ function parseRow(raw: unknown, where: string, needsWhen: boolean, context: stri
   if (o.chiefMayPick !== undefined) {
     if (typeof o.chiefMayPick !== 'boolean') throw new Error(`${where}: "chiefMayPick" must be true or false`);
     row.chiefMayPick = o.chiefMayPick;
+  }
+  if (o.pausedUntil !== undefined) {
+    if (!isCalendarDate(o.pausedUntil)) {
+      throw new Error(
+        `${where}: "pausedUntil" must be a date written YYYY-MM-DD, the local day the row runs again (got ${JSON.stringify(o.pausedUntil)})`,
+      );
+    }
+    row.pausedUntil = o.pausedUntil;
+  }
+  if (o.sameProviderWhenOthersPaused !== undefined) {
+    if (typeof o.sameProviderWhenOthersPaused !== 'boolean') {
+      throw new Error(`${where}: "sameProviderWhenOthersPaused" must be true or false`);
+    }
+    if (!isReviewRole(role)) {
+      throw new Error(`${where}: "sameProviderWhenOthersPaused" is for a standards-review or spec-review row`);
+    }
+    row.sameProviderWhenOthersPaused = o.sameProviderWhenOthersPaused;
   }
   const reviews = parseReviews(o, where, context === 'local' && isReviewRole(role));
   if (reviews !== undefined) row.reviews = reviews;
@@ -402,6 +424,11 @@ export function dispatchRoleRows(assignment: Assignment): Partial<Record<Role, R
       ...(row.harness === 'grok' ? { effort: row.effort } : {}),
       ...(row.when !== undefined ? { when: row.when } : {}),
       ...(row.rung !== undefined ? { rung: row.rung } : {}),
+      ...(row.pausedUntil !== undefined ? { pausedUntil: row.pausedUntil } : {}),
+      ...(row.reviews !== undefined ? { reviews: row.reviews } : {}),
+      ...(row.sameProviderWhenOthersPaused !== undefined
+        ? { sameProviderWhenOthersPaused: row.sameProviderWhenOthersPaused }
+        : {}),
     }));
   }
   return out;
