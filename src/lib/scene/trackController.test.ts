@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { mapNeosToSpace } from "@/lib/scene/space";
-import { FAR_DAY } from "@/lib/scene/space.fixtures";
+import { CLOSE_PASS_DAY, FAR_DAY } from "@/lib/scene/space.fixtures";
 import {
   DEFAULT_PULLBACK_DURATION_SEC,
   createCameraTrack,
@@ -83,6 +83,55 @@ describe("the opening (guided-tour 01)", () => {
     controller.resumeTourMove();
     advance(9000);
     expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+  });
+
+  it("plays a default pull-back in at most 6 seconds when no duration is passed", () => {
+    controller.open({ reducedMotion: false });
+    controller.pullback();
+    advance(2000);
+    expect(store.getState().pullbackActive).toBe(true);
+    advance(DEFAULT_PULLBACK_DURATION_SEC * 1000);
+    expect(store.getState().pullbackActive).toBe(false);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+  });
+
+  it("replaying beat 2 from Today eases smoothly to Earth then pulls back (no hard cut)", () => {
+    controller.open({ reducedMotion: false });
+    controller.setPosition(todayU());
+    controller.pullback({ durationSec: 12, tourOwned: true, fromEarth: true });
+    // Still at Today on the starting frame (no jump to Earth).
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+    // Halfway back to Earth.
+    advance(400);
+    expect(store.getState().trackPosition).toBeLessThan(todayU());
+    expect(store.getState().trackPosition).toBeGreaterThan(earthU());
+    // Reaches Earth, then starts pulling back to Today over 12 seconds.
+    advance(500);
+    expect(store.getState().trackPosition).toBeCloseTo(earthU(), 4);
+    advance(6000);
+    expect(store.getState().trackPosition).toBeGreaterThan(earthU());
+    expect(store.getState().trackPosition).toBeLessThan(todayU());
+    advance(6500);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+  });
+
+  it("easeToStop('today') lands on Today even on a one-NEO close day where 'today' merged into 'moon'", () => {
+    const oneCloseNeo = [CLOSE_PASS_DAY[0]]; // 0.3 LD -> 'today' merges into 'moon'
+    const closeTrack = createCameraTrack(toTrackInput(mapNeosToSpace(oneCloseNeo), 1.6));
+    expect(closeTrack.trackStops.some((s) => s.id === "today")).toBe(false);
+
+    const s = createSceneStore();
+    let t = 1000;
+    const c = createTrackController(s, () => t);
+    c.setTrack(closeTrack);
+    c.open({ reducedMotion: false });
+    const startU = s.getState().trackPosition;
+    c.easeToStop("today");
+    t += DEFAULT_PULLBACK_DURATION_SEC * 1000;
+    c.tick();
+    expect(s.getState().trackPosition).toBeGreaterThan(startU);
+    expect(s.getState().trackPosition).toBeCloseTo(getTodayStop(closeTrack).trackPosition, 9);
+    expect(s.getState().neoViewTarget).toBeNull();
   });
 
   it("reduced motion opens on Earth, still; nothing starts on its own", () => {

@@ -96,9 +96,9 @@ function describeNeo(stop: NeoViewStop) {
  * into the nearest NEO's view; the track's own `[` and `]` handler never sees those keys then.
  */
 export function NeoViewHud({
-  tourCaptionOnly = false,
+  tourMode = false,
 }: {
-  tourCaptionOnly?: boolean;
+  tourMode?: boolean;
 } = {}) {
   const { track, neoViewTarget } = useSceneState();
   const pickerId = useId();
@@ -136,7 +136,7 @@ export function NeoViewHud({
   const stop = track.neoStops.find((s) => s.neoId === neoViewTarget);
 
   if (!stop) {
-    if (tourCaptionOnly) return null;
+    if (tourMode) return null;
     return (
       <div className="pointer-events-auto self-stretch">
         <label htmlFor={pickerId} className="sr-only">
@@ -165,25 +165,8 @@ export function NeoViewHud({
     );
   }
 
-  if (tourCaptionOnly) {
-    const info = describeNeo(stop);
-    return (
-      <section
-        aria-label={VIEW_REGION_LABEL}
-        data-testid="neo-view-hud"
-        className="pointer-events-auto max-w-2xl rounded-lg border border-slate-700/80 bg-slate-950/90 px-4 py-2.5 text-slate-100 backdrop-blur-md"
-      >
-        <div aria-label={VIEW_CAPTION_LABEL} role="group" aria-live="polite">
-          <p
-            data-testid="neo-view-caption"
-            className="text-xs leading-snug text-slate-50 sm:text-sm"
-          >
-            {viewFromNeoSentence(info.lunar, info.kilometers, info.moonRatio)}
-            {info.known && <Tag kind="NASA" />}
-          </p>
-        </div>
-      </section>
-    );
+  if (tourMode) {
+    return <NeoViewCard track={track} stop={stop} tourMode />;
   }
 
   return (
@@ -218,15 +201,19 @@ export function NeoViewCard({
   track,
   stop,
   initialOpen = false,
+  tourMode = false,
 }: {
   track: CameraTrack;
   stop: NeoViewStop;
   initialOpen?: boolean;
+  /** Beat 4 of the guided tour: keeps caption, name/closest, and drawn lines; hides the 4 controls. */
+  tourMode?: boolean;
 }) {
   const foldId = useId();
   const [open, setOpen] = useState(initialOpen);
   const info = describeNeo(stop);
   const index = track.neoStops.indexOf(stop);
+  const isClosest = index === 0;
   const earth = earthDirectionFromPose(stop.pose, track.fovDeg, track.aspect);
   const earthSentence = earth.inFrame
     ? earthOnScreenSentence(earth.degreesOffAxis)
@@ -242,7 +229,11 @@ export function NeoViewCard({
             "--neo-card-h-desktop": `${NEO_VIEW_CARD_BUDGET_PX.desktop.cardHeight}px`,
           } as CSSProperties
         }
-        className="pointer-events-auto h-[var(--neo-card-h-phone)] w-full max-w-2xl overflow-y-auto rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-[11px] text-slate-100 backdrop-blur-md sm:h-[var(--neo-card-h-desktop)] sm:px-4 sm:py-2 sm:text-xs"
+        className={`pointer-events-auto w-full max-w-2xl overflow-y-auto rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-[11px] text-slate-100 backdrop-blur-md sm:px-4 sm:py-2 sm:text-xs ${
+          tourMode
+            ? "max-h-[var(--neo-card-h-phone)] sm:max-h-[var(--neo-card-h-desktop)]"
+            : "h-[var(--neo-card-h-phone)] sm:h-[var(--neo-card-h-desktop)]"
+        }`}
       >
         {/* Opened, the text comes first: the card has a fixed height, so text placed after the
             facts would open below the visible area, behind the buttons. Here it shows at once
@@ -278,6 +269,11 @@ export function NeoViewCard({
           className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 border-t border-slate-800 pt-1 leading-snug text-slate-100"
         >
           <span className="font-medium text-slate-50">{info.name}</span>
+          {tourMode && isClosest && (
+            <span className="rounded bg-sky-500/20 px-1 py-px text-[10px] font-medium uppercase tracking-wider text-sky-200">
+              Closest
+            </span>
+          )}
           <span>
             {MISS_DISTANCE_LABEL}: {missDistanceValue(info.kilometers)}
             {info.known && <Tag kind="NASA" />}
@@ -298,49 +294,51 @@ export function NeoViewCard({
         </p>
 
         {/* Stays at the card's bottom edge while the card's text scrolls under it, so the toggle
-            that closes it and the step buttons are never scrolled out of sight. */}
-        <div
-          data-testid="neo-view-buttons"
-          className="sticky -bottom-1.5 -mb-1.5 flex flex-wrap gap-1.5 bg-slate-950 pb-1.5 pt-1 sm:-bottom-2 sm:-mb-2 sm:pb-2"
-        >
-          <button
-            type="button"
-            data-testid="neo-view-toggle"
-            aria-expanded={open}
-            aria-controls={open ? foldId : undefined}
-            onClick={() => setOpen((value) => !value)}
-            className={BUTTON_CLASS.replace("sm:min-h-8", "sm:min-h-11")}
+            that closes it and the step buttons are never scrolled out of sight. Hidden in beat 4. */}
+        {!tourMode && (
+          <div
+            data-testid="neo-view-buttons"
+            className="sticky -bottom-1.5 -mb-1.5 flex flex-wrap gap-1.5 bg-slate-950 pb-1.5 pt-1 sm:-bottom-2 sm:-mb-2 sm:pb-2"
           >
-            {WHAT_IS_DRAWN_LABEL}
-          </button>
-          <button
-            type="button"
-            data-testid="neo-view-prev"
-            disabled={index <= 0}
-            onClick={() => neoViewControl.step("prev")}
-            className={BUTTON_CLASS}
-          >
-            {PREVIOUS_NEO_LABEL}
-          </button>
-          <button
-            type="button"
-            data-testid="neo-view-next"
-            disabled={index >= track.neoStops.length - 1}
-            onClick={() => neoViewControl.step("next")}
-            className={BUTTON_CLASS}
-          >
-            {NEXT_NEO_LABEL}
-          </button>
-          <button
-            type="button"
-            data-testid="neo-view-back"
-            title={BACK_TO_EARTH_DESCRIPTION}
-            onClick={() => neoViewControl.backToEarth()}
-            className={`${BUTTON_CLASS} hidden sm:inline-flex`}
-          >
-            {BACK_TO_EARTH_LABEL}
-          </button>
-        </div>
+            <button
+              type="button"
+              data-testid="neo-view-toggle"
+              aria-expanded={open}
+              aria-controls={open ? foldId : undefined}
+              onClick={() => setOpen((value) => !value)}
+              className={BUTTON_CLASS.replace("sm:min-h-8", "sm:min-h-11")}
+            >
+              {WHAT_IS_DRAWN_LABEL}
+            </button>
+            <button
+              type="button"
+              data-testid="neo-view-prev"
+              disabled={index <= 0}
+              onClick={() => neoViewControl.step("prev")}
+              className={BUTTON_CLASS}
+            >
+              {PREVIOUS_NEO_LABEL}
+            </button>
+            <button
+              type="button"
+              data-testid="neo-view-next"
+              disabled={index >= track.neoStops.length - 1}
+              onClick={() => neoViewControl.step("next")}
+              className={BUTTON_CLASS}
+            >
+              {NEXT_NEO_LABEL}
+            </button>
+            <button
+              type="button"
+              data-testid="neo-view-back"
+              title={BACK_TO_EARTH_DESCRIPTION}
+              onClick={() => neoViewControl.backToEarth()}
+              className={`${BUTTON_CLASS} hidden sm:inline-flex`}
+            >
+              {BACK_TO_EARTH_LABEL}
+            </button>
+          </div>
+        )}
         <p className="sr-only">{NEO_VIEW_KEYS_HINT}</p>
       </section>
   );

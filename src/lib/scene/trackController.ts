@@ -91,6 +91,8 @@ export interface PullbackOptions {
   readonly durationSec?: number;
   readonly stopId?: string;
   readonly tourOwned?: boolean;
+  /** When true and currently past Earth, ease smoothly to Earth first before pulling back. */
+  readonly fromEarth?: boolean;
 }
 
 export interface TrackController {
@@ -134,6 +136,13 @@ export function createTrackController(
     remainingMs: number;
     pullback: boolean;
   } | null = null;
+  let queuedAfterMotion: {
+    to: number;
+    toStopId: string | null;
+    durationSec?: number;
+    pullback: boolean;
+    tourOwned: boolean;
+  } | null = null;
 
   const track = (): CameraTrack | null => store.getState().track;
   const position = (): number => store.getState().trackPosition;
@@ -147,6 +156,7 @@ export function createTrackController(
   function finish(to: number): void {
     motion = null;
     heldTourMove = null;
+    queuedAfterMotion = null;
     store.setTrackPosition(to);
     store.setPullbackActive(false);
   }
@@ -158,6 +168,7 @@ export function createTrackController(
     options?: { readonly durationSec?: number; readonly tourOwned?: boolean },
   ): void {
     heldTourMove = null;
+    queuedAfterMotion = null;
     const from = position();
     const span = Math.abs(to - from);
     if (reducedMotion || span < 1e-9) {
@@ -265,12 +276,33 @@ export function createTrackController(
     pullback(options) {
       paused = null;
       heldTourMove = null;
+      queuedAfterMotion = null;
       const t = track();
       if (!t || t.trackStops.length === 0) return;
       const target =
         options?.stopId !== undefined
           ? (t.trackStops.find((s) => s.id === options.stopId) ?? getTodayStop(t))
           : getTodayStop(t);
+      const earth = earthStop();
+      if (
+        options?.fromEarth &&
+        !reducedMotion &&
+        earth &&
+        position() > earth.trackPosition + AT_POSITION_EPSILON
+      ) {
+        startMove(earth.trackPosition, earth.id, true, {
+          durationSec: MIN_MOVE_SEC * 2,
+          tourOwned: options.tourOwned,
+        });
+        queuedAfterMotion = {
+          to: target.trackPosition,
+          toStopId: target.id,
+          durationSec: options.durationSec,
+          pullback: true,
+          tourOwned: options.tourOwned ?? false,
+        };
+        return;
+      }
       startMove(target.trackPosition, target.id, true, {
         durationSec: options?.durationSec,
         tourOwned: options?.tourOwned,
@@ -280,7 +312,12 @@ export function createTrackController(
     easeToStop(stopId, options) {
       paused = null;
       heldTourMove = null;
-      const stop = track()?.trackStops.find((s) => s.id === stopId);
+      queuedAfterMotion = null;
+      const t = track();
+      if (!t || t.trackStops.length === 0) return;
+      const stop =
+        t.trackStops.find((s) => s.id === stopId) ??
+        (stopId === "today" ? getTodayStop(t) : undefined);
       if (!stop) return;
       startMove(stop.trackPosition, stop.id, false, options);
     },
@@ -318,7 +355,14 @@ export function createTrackController(
       const to = stopPosition(motion.toStopId, motion.to);
       const t = (now() - motion.startMs) / motion.durationMs;
       if (t >= 1) {
+        const next = queuedAfterMotion;
         finish(to);
+        if (next) {
+          startMove(next.to, next.toStopId, next.pullback, {
+            durationSec: next.durationSec,
+            tourOwned: next.tourOwned,
+          });
+        }
         return;
       }
       store.setTrackPosition(interpolateTrackPosition(motion.from, to, t));
