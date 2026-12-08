@@ -23,7 +23,7 @@ Cut 2026-12-07 by a researcher for the chief of staff, after the user's 21:18 an
 
 | # | Ticket | Blocked by | Status |
 |---|---|---|---|
-| 01 | [The tour's frame and beat 1: what are NEOs?](issues/01-tour-frame-and-beat-1.md) | - | ready-for-agent |
+| 01 | [The tour's frame and beat 1: what are NEOs?](issues/01-tour-frame-and-beat-1.md) | - | done |
 | 02 | [Beat 2: the 12-second pull-back, with words beside what they name](issues/02-beat-2-pull-back-and-captions.md) | 01 | ready-for-agent |
 | 03 | [Free exploration as the HUD verdict asks: hidden names, one dim line, summoned numbers](issues/03-free-exploration-hud.md) | 01 | ready-for-agent |
 | 04 | [Beat 3: light crosses the rings while the camera holds still](issues/04-beat-3-light-crosses-the-rings.md) | 01, 02, 03, connected-system 17 | ready-for-agent |
