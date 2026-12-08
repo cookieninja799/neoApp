@@ -108,6 +108,8 @@ export interface TrackController {
   pauseTourMove(): void;
   /** Resume a held tour-owned move when the panel closes. */
   resumeTourMove(): void;
+  /** Drop the tour's move where it is (running, queued or held); the visitor's own move stays. */
+  cancelTourMove(): void;
   /** Advance an automatic move to the clock's now. Call once per frame. */
   tick(): void;
   /** Stop an automatic move (a tap or drag on the Scene). True if one was running. */
@@ -262,15 +264,13 @@ export function createTrackController(
       }
     },
 
-    open(input) {
+    // `open({ reducedMotion })` keeps TrackLayer's call; the opening is the same either way.
+    open() {
       const t = track();
       if (opened || !t || t.trackStops.length === 0) return null;
       opened = true;
-      const plan = planOpening(t, input);
+      const plan = planOpening(t);
       store.setTrackPosition(plan.startStop.trackPosition);
-      if (plan.playPullback) {
-        moveToStop(getTodayStop(t), true);
-      }
       return plan;
     },
 
@@ -359,6 +359,14 @@ export function createTrackController(
         tourOwned: true,
       });
       queuedAfterMotion = resume.queued;
+    },
+
+    cancelTourMove() {
+      heldTourMove = null;
+      if (motion === null || !motion.tourOwned) return;
+      motion = null;
+      queuedAfterMotion = null;
+      store.setPullbackActive(false);
     },
 
     tick() {

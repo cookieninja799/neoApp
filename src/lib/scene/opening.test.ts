@@ -8,25 +8,17 @@ import { captionAt, planOpening } from "@/lib/scene/opening";
 const track = createCameraTrack(toTrackInput(mapNeosToSpace(FAR_DAY), 1.6));
 const closest = { name: "(2024 XY)", lunarDistances: 104.59 };
 
+// That nothing moves after the opening (no pull-back on load, with or without reduced motion)
+// is asserted where the camera moves: trackController.test.ts, "the opening (guided-tour 01)".
 describe("planOpening: every page load (guided-tour 01)", () => {
-  it("opens on Earth and waits for the tour's step (no pull-back on load)", () => {
-    const plan = planOpening(track, { reducedMotion: false });
-    expect(plan.startStop.kind).toBe("earth");
-    expect(plan.playPullback).toBe(false);
+  it("opens on the Earth stop", () => {
+    expect(planOpening(track).startStop.kind).toBe("earth");
   });
 
   it("opens on Earth on every call: nothing is remembered between loads", () => {
     for (let load = 0; load < 3; load++) {
-      const plan = planOpening(track, { reducedMotion: false });
-      expect(plan.startStop.kind).toBe("earth");
-      expect(plan.playPullback).toBe(false);
+      expect(planOpening(track).startStop.kind).toBe("earth");
     }
-  });
-
-  it("reduced motion: also opens on Earth, still (beat 1)", () => {
-    const plan = planOpening(track, { reducedMotion: true });
-    expect(plan.startStop.kind).toBe("earth");
-    expect(plan.playPullback).toBe(false);
   });
 });
 

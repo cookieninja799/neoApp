@@ -16,14 +16,19 @@ import { createTourController, type TourController } from "@/lib/scene/tourContr
 import { planTour } from "@/lib/scene/tourPlan";
 import { NeoViewCard } from "@/components/Scene/NeoViewHud";
 import ScenePage from "@/components/Scene/SceneLoader";
+import { TourControls } from "@/components/Scene/TourControls";
 import {
-  TourControls,
+  IDLE_LAYOUT_TWEEN,
   TourHud,
+  advanceLayoutTween,
   applyTourTransition,
+  retargetLayoutTween,
+} from "@/components/Scene/TourHud";
+import {
   canScrollInDirection,
   classifyTouchSwipe,
   decideTourWheel,
-} from "@/components/Scene/TourHud";
+} from "@/components/Scene/tourInputListeners";
 
 const DAY: NeoDay = {
   date: "2026-12-06",
@@ -178,6 +183,7 @@ describe("TourHud", () => {
     expect(endedHtml).not.toContain('data-testid="tour-skip"');
     expect(endedHtml).not.toContain('data-testid="tour-compressed-label"');
     expect(endedHtml).toContain('data-testid="tour-restart"');
+    expect(endedHtml).toContain("Start the tour again");
   });
 
   it("caps beat 1's list at 10 names on a phone, shows gloss above Earth and 'and N more' below, and labels compressed view on phone beat 2", () => {
@@ -253,6 +259,7 @@ describe("applyTourTransition: Skip lands on free exploration without snapping l
       tour: tourCtrl.getState(),
       phone: false,
       reducedMotion: false,
+      exitMode: 0,
       store,
       trackCtrl,
       neoCtrl,
@@ -286,6 +293,7 @@ describe("applyTourTransition: Skip lands on free exploration without snapping l
       tour: tourCtrl.getState(),
       phone: true,
       reducedMotion: false,
+      exitMode: 1,
       store,
       trackCtrl,
       neoCtrl,
@@ -317,6 +325,7 @@ describe("applyTourTransition: Skip lands on free exploration without snapping l
       tour: tourCtrl.getState(),
       phone: true,
       reducedMotion: true,
+      exitMode: 1,
       store,
       trackCtrl,
       neoCtrl,
@@ -368,6 +377,7 @@ describe("Tour wheel & swipe helpers (B5, B9)", () => {
         deltaY: 120,
         overOverlay: false,
         beat1CanScroll: false,
+        overBeat1List: false,
         trailingScroll: false,
       }),
     ).toEqual({ action: "absorb" });
@@ -379,6 +389,7 @@ describe("Tour wheel & swipe helpers (B5, B9)", () => {
         deltaY: 120,
         overOverlay: true,
         beat1CanScroll: false,
+        overBeat1List: false,
         trailingScroll: false,
       }),
     ).toEqual({ action: "pass" });
@@ -396,6 +407,7 @@ describe("Tour wheel & swipe helpers (B5, B9)", () => {
         deltaY: 80,
         overOverlay: false,
         beat1CanScroll: true,
+        overBeat1List: true,
         trailingScroll: false,
       }),
     ).toEqual({ action: "pass" });
@@ -407,6 +419,7 @@ describe("Tour wheel & swipe helpers (B5, B9)", () => {
         deltaY: 80,
         overOverlay: false,
         beat1CanScroll: false,
+        overBeat1List: false,
         trailingScroll: false,
       }),
     ).toEqual({ action: "step-forward" });
@@ -420,6 +433,7 @@ describe("Tour wheel & swipe helpers (B5, B9)", () => {
         deltaY: 10,
         overOverlay: false,
         beat1CanScroll: false,
+        overBeat1List: false,
         trailingScroll: false,
       }),
     ).toEqual({ action: "absorb" });
@@ -431,6 +445,7 @@ describe("Tour wheel & swipe helpers (B5, B9)", () => {
         deltaY: 10,
         overOverlay: true,
         beat1CanScroll: false,
+        overBeat1List: false,
         trailingScroll: false,
       }),
     ).toEqual({ action: "pass" });
@@ -442,6 +457,7 @@ describe("Tour wheel & swipe helpers (B5, B9)", () => {
         deltaY: 120,
         overOverlay: false,
         beat1CanScroll: false,
+        overBeat1List: false,
         trailingScroll: true,
       }),
     ).toEqual({ action: "absorb" });
@@ -453,6 +469,7 @@ describe("Tour wheel & swipe helpers (B5, B9)", () => {
         deltaY: 120,
         overOverlay: false,
         beat1CanScroll: false,
+        overBeat1List: false,
         trailingScroll: false,
       }),
     ).toEqual({ action: "pass" });
@@ -463,5 +480,214 @@ describe("Tour wheel & swipe helpers (B5, B9)", () => {
     expect(classifyTouchSwipe(4, -40)).toBe("forward");
     expect(classifyTouchSwipe(4, 40)).toBe("back");
     expect(classifyTouchSwipe(50, 10)).toBe("drag");
+  });
+
+  it("a wheel over beat 1's heading or description scrolls the list when it can scroll, and passes over the list itself", () => {
+    const base = {
+      phase: "waiting" as const,
+      ctrlKey: false,
+      deltaY: 80,
+      overOverlay: false,
+      beat1CanScroll: true,
+      trailingScroll: false,
+    };
+    expect(decideTourWheel({ ...base, overBeat1List: false })).toEqual({ action: "scroll-list" });
+    expect(decideTourWheel({ ...base, overBeat1List: true })).toEqual({ action: "pass" });
+  });
+});
+
+/** Every class and style attribute inside beat 1's `<ol>`. */
+function listStyling(html: string): string {
+  const list = html.match(/<ol[^>]*>([\s\S]*?)<\/ol>/);
+  expect(list).not.toBeNull();
+  return [...list![1].matchAll(/(?:class|style)="([^"]*)"/g)].map((m) => m[1]).join(" ");
+}
+
+/** Classes and styles that cut a line of text short instead of letting it wrap. */
+const CUTS_A_LINE =
+  /(^|\s)(truncate|text-ellipsis|text-clip|whitespace-nowrap|line-clamp-\d+|overflow-hidden|h-\[[^\]]*\]|max-h-[^\s]*)(\s|$)|text-overflow|white-space:\s*nowrap|-webkit-line-clamp/;
+
+describe("beat 1's rows show each size whole (B3 spec, B1 standards)", () => {
+  const longSize = {
+    ...FAR_DAY[0],
+    id: "long",
+    name: "(2026 AB123 with a long provisional name)",
+    estimatedDiameterMinM: 1234,
+    estimatedDiameterMaxM: 2760,
+  };
+
+  it("desktop: no row is truncated by class or style, and the size and its NASA tag are in the row", () => {
+    const html = renderToStaticMarkup(
+      <TourHud day={{ ...DAY, neos: [...FAR_DAY, longSize] }} controller={makeController()} overlayOpen={false} />,
+    );
+    expect(listStyling(html)).not.toMatch(CUTS_A_LINE);
+    expect(html).toMatch(/120–270 meters \(estimated\)<!-- -->?<span[^>]*>NASA<\/span>|120–270 meters \(estimated\)<span[^>]*>NASA<\/span>/);
+  });
+
+  it("phone: no row is truncated by class or style either (a longer size or a narrower phone wraps)", () => {
+    const html = renderToStaticMarkup(
+      <TourHud
+        day={{ ...DAY, neos: [...FAR_DAY, longSize] }}
+        controller={makeController(FAR_DAY, true)}
+        overlayOpen={false}
+        forcePhone
+      />,
+    );
+    expect(listStyling(html)).not.toMatch(CUTS_A_LINE);
+    expect(html).toContain("(estimated)");
+  });
+});
+
+/** A Scene store with today's track, opened at the Earth stop, and its controllers. */
+function sceneAt(aspect: number) {
+  const clock = { ms: 1000 };
+  const store = createSceneStore();
+  const track = createCameraTrack(toTrackInput(mapNeosToSpace(FAR_DAY), aspect));
+  const trackCtrl = createTrackController(store, () => clock.ms);
+  const neoCtrl = createNeoViewControl(store, trackCtrl);
+  trackCtrl.setTrack(track);
+  trackCtrl.open({ reducedMotion: false });
+  return { clock, store, track, trackCtrl, neoCtrl };
+}
+
+describe("'View from here' or a double tap during beats 1 to 3 keeps the view the visitor asked for (B4 spec, B2 standards)", () => {
+  for (const steps of [0, 1, 2]) {
+    it(`at beat ${steps + 1}: the tour ends, the view and its camera stay, nothing eases to Today`, () => {
+      const { clock, store, trackCtrl, neoCtrl } = sceneAt(1.6);
+      const tourCtrl = makeController();
+      for (let i = 0; i < steps; i += 1) {
+        tourCtrl.stepForward();
+        applyTourTransition({
+          tour: tourCtrl.getState(),
+          phone: false,
+          reducedMotion: false,
+          exitMode: 0,
+          store,
+          trackCtrl,
+          neoCtrl,
+        });
+      }
+      clock.ms += 500; // beat 2's pull-back is under way
+
+      // The panel's "View from here" (or a double tap) sets the target; TourHud ends the tour.
+      expect(neoCtrl.enter(FAR_DAY[2].id)).toBe(true);
+      tourCtrl.skip({ keepNeoView: true });
+      const before = store.getState().trackPosition;
+      applyTourTransition({
+        tour: tourCtrl.getState(),
+        phone: false,
+        reducedMotion: false,
+        exitMode: 0,
+        store,
+        trackCtrl,
+        neoCtrl,
+      });
+
+      expect(tourCtrl.getState().phase).toBe("ended");
+      expect(store.getState().neoViewTarget).toBe(FAR_DAY[2].id);
+      clock.ms += 20_000;
+      trackCtrl.tick();
+      expect(store.getState().trackPosition).toBe(before);
+      expect(store.getState().pullbackActive).toBe(false);
+    });
+  }
+});
+
+describe("the layout on every path into free exploration and out of a NEO view", () => {
+  it("Skip lands on the layout the visitor chose this session, not only the tier's default", () => {
+    const { store, trackCtrl, neoCtrl } = sceneAt(1.6);
+    const tourCtrl = makeController();
+    tourCtrl.skip();
+    const plan = applyTourTransition({
+      tour: tourCtrl.getState(),
+      phone: false,
+      reducedMotion: false,
+      exitMode: 1,
+      store,
+      trackCtrl,
+      neoCtrl,
+    });
+    expect(plan).toEqual({ targetMode: 1, delaySec: 0, active: true });
+    expect(store.getState().distanceMode).toBe(0);
+  });
+
+  it("phone Skip from beat 1, without reduced motion, eases to compressed and does not snap", () => {
+    const { store, trackCtrl, neoCtrl } = sceneAt(390 / 844);
+    const tourCtrl = makeController(FAR_DAY, true);
+    tourCtrl.skip();
+    expect(tourCtrl.getState().layoutSettling).toBe(true);
+    const plan = applyTourTransition({
+      tour: tourCtrl.getState(),
+      phone: true,
+      reducedMotion: false,
+      exitMode: 1,
+      store,
+      trackCtrl,
+      neoCtrl,
+    });
+    expect(plan).toEqual({ targetMode: 1, delaySec: 0, active: true });
+    expect(store.getState().distanceMode).toBe(0);
+  });
+
+  it("phone step back from beat 4 to a compressed beat 3 waits for the leave move before compressing (spec 9)", () => {
+    const { store, trackCtrl, neoCtrl } = sceneAt(390 / 844);
+    const tourCtrl = makeController(FAR_DAY, true);
+    for (let i = 0; i < 3; i += 1) tourCtrl.stepForward();
+    expect(tourCtrl.getState().beat?.id).toBe("rock");
+    neoCtrl.enter(FAR_DAY[0].id);
+    tourCtrl.stepBack();
+    expect(tourCtrl.getState().beat?.layout).toBe("compressed");
+    const plan = applyTourTransition({
+      tour: tourCtrl.getState(),
+      phone: true,
+      reducedMotion: false,
+      exitMode: 1,
+      store,
+      trackCtrl,
+      neoCtrl,
+    });
+    expect(store.getState().neoViewTarget).toBeNull();
+    expect(plan).toEqual({ targetMode: 1, delaySec: NEO_VIEW_MOVE_SEC, active: true });
+  });
+
+  it("Skip during beat 5's wait keeps what is left of the wait (spec 9)", () => {
+    const beat5: ReturnType<typeof retargetLayoutTween> = retargetLayoutTween(IDLE_LAYOUT_TWEEN, {
+      targetMode: 1,
+      delaySec: NEO_VIEW_MOVE_SEC,
+      active: true,
+    });
+    const after300ms = advanceLayoutTween(beat5, 0, 0.3, false);
+    expect(after300ms.mode).toBe(0);
+    // Skip: the view was already left at beat 5, so the plan itself asks for no wait.
+    const skipped = retargetLayoutTween(after300ms.tween, { targetMode: 1, delaySec: 0, active: true });
+    expect(skipped.delayRemainingSec).toBeCloseTo(NEO_VIEW_MOVE_SEC - 0.3, 9);
+    // A step toward the true layout needs no wait.
+    expect(
+      retargetLayoutTween(after300ms.tween, { targetMode: 0, delaySec: 0, active: true }).delayRemainingSec,
+    ).toBe(0);
+  });
+
+  it("the tween loop: sampled every 100 ms it never jumps, waits out its delay, and ends idle on the target", () => {
+    let tween = retargetLayoutTween(IDLE_LAYOUT_TWEEN, { targetMode: 1, delaySec: 0.5, active: true });
+    let mode = 0;
+    const samples: number[] = [mode];
+    for (let frame = 0; frame < 30 && tween.targetMode !== null; frame += 1) {
+      const next = advanceLayoutTween(tween, mode, 0.1, false);
+      tween = next.tween;
+      mode = next.mode;
+      samples.push(mode);
+    }
+    expect(samples.slice(0, 6).every((m) => m === 0)).toBe(true); // the 0.5 s wait
+    for (let i = 1; i < samples.length; i += 1) {
+      expect(Math.abs(samples[i] - samples[i - 1])).toBeLessThanOrEqual(0.1 / 0.9 + 1e-9);
+    }
+    expect(mode).toBe(1);
+    expect(tween).toEqual(IDLE_LAYOUT_TWEEN);
+  });
+
+  it("under reduced motion the tween cuts in one frame", () => {
+    const next = advanceLayoutTween({ targetMode: 0, delayRemainingSec: 0 }, 1, 0.016, true);
+    expect(next.mode).toBe(0);
+    expect(next.tween).toEqual(IDLE_LAYOUT_TWEEN);
   });
 });

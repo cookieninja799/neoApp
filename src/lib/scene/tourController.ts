@@ -26,6 +26,19 @@ export interface TourState {
   readonly hasNeos: boolean;
   /** Monotonic transition counter so consumers react to replays of the same beat. */
   readonly stepSeq: number;
+  /**
+   * True from the state that first says `ended` until the HUD reports the Scene settled where
+   * free exploration starts (`layoutSettled`). Set in the same state as `ended`, so nothing that
+   * reads the tour (the Distances control) acts on a half-finished layout for even one render.
+   */
+  readonly layoutSettling: boolean;
+  /** True when the tour ended because the visitor asked for a NEO view: the end keeps that view. */
+  readonly keepsNeoView: boolean;
+}
+
+export interface SkipOptions {
+  /** The visitor summoned a NEO view ("View from here", a double tap): end without leaving it. */
+  readonly keepNeoView?: boolean;
 }
 
 export interface TourController {
@@ -36,8 +49,10 @@ export interface TourController {
   tick(deltaSec: number, options?: { readonly pageVisible?: boolean }): void;
   stepForward(source?: StepSource): void;
   stepBack(source?: StepSource): void;
-  skip(): void;
+  skip(options?: SkipOptions): void;
   restart(): void;
+  /** The HUD's report that the layout has reached free exploration's; ends `layoutSettling`. */
+  layoutSettled(): void;
   panelOpened(): void;
   panelClosed(): void;
   visitorInput(): void;
@@ -70,7 +85,18 @@ export function createTourController(
     autoStepElapsedSec: 0,
     hasNeos: plan.hasNeos,
     stepSeq: 0,
+    layoutSettling: false,
+    keepsNeoView: false,
   };
+
+  /** The fields every transition into `ended` sets. */
+  const ENDED = {
+    phase: "ended",
+    beat: null,
+    autoStepArmed: false,
+    layoutSettling: true,
+    keepsNeoView: false,
+  } as const;
 
   function emit(next: TourState): void {
     state = next;
@@ -91,11 +117,9 @@ export function createTourController(
     if (!beat) {
       emit({
         ...state,
-        phase: "ended",
+        ...ENDED,
         beatIndex: plan.beats.length,
-        beat: null,
         beatElapsedSec: 0,
-        autoStepArmed: false,
         stepSeq: state.stepSeq + 1,
       });
       return;
@@ -105,11 +129,9 @@ export function createTourController(
       if (beat.id === "handover") {
         emit({
           ...state,
-          phase: "ended",
+          ...ENDED,
           beatIndex: index,
-          beat: null,
           beatElapsedSec: 0,
-          autoStepArmed: false,
           stepSeq: state.stepSeq + 1,
         });
         return;
@@ -173,14 +195,14 @@ export function createTourController(
       const disarm = plan.reducedMotion ? false : state.autoStepArmed;
       if (plan.reducedMotion && state.phase === "playing") {
         if (beat?.id === "handover") {
+          // A new transition (stepSeq moves), so the HUD lands free exploration and settles.
           emit({
             ...state,
-            phase: "ended",
+            ...ENDED,
             beatIndex: clampedIndex,
-            beat: null,
             beatElapsedSec: 0,
-            autoStepArmed: false,
             hasNeos: plan.hasNeos,
+            stepSeq: state.stepSeq + 1,
           });
           return;
         }
@@ -234,10 +256,8 @@ export function createTourController(
         if (current.id === "handover") {
           emit({
             ...state,
-            phase: "ended",
-            beat: null,
+            ...ENDED,
             beatElapsedSec: current.durationSec,
-            autoStepArmed: false,
             stepSeq: state.stepSeq + 1,
           });
         } else {
@@ -271,16 +291,20 @@ export function createTourController(
       enterBeat(state.beatIndex - 1);
     },
 
-    skip() {
+    skip(options) {
       if (state.phase === "ended" && !state.autoStepArmed) return;
       emit({
         ...state,
-        phase: "ended",
-        beat: null,
+        ...ENDED,
+        keepsNeoView: options?.keepNeoView === true,
         beatElapsedSec: 0,
-        autoStepArmed: false,
         stepSeq: state.stepSeq + 1,
       });
+    },
+
+    layoutSettled() {
+      if (!state.layoutSettling) return;
+      emit({ ...state, layoutSettling: false });
     },
 
     restart() {
@@ -295,6 +319,8 @@ export function createTourController(
         autoStepElapsedSec: 0,
         hasNeos: plan.hasNeos,
         stepSeq: state.stepSeq + 1,
+        layoutSettling: false,
+        keepsNeoView: false,
       });
     },
 

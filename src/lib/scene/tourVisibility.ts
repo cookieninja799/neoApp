@@ -14,8 +14,12 @@ export interface TourVisibilityInput {
   readonly labelException: TourLabelException;
   readonly layout?: TourLayout;
   readonly layoutLabeled?: boolean;
-  /** Current live distanceMode (0 true to 1 compressed); keeps compressed label visible until tween ends. */
-  readonly distanceMode?: number;
+  /**
+   * True while the picture on screen is still drawn compressed (the Scene's effective layout, not
+   * the control's value): the label stays until the picture is true, and beat 1's block, which
+   * sits where the label does, waits for it.
+   */
+  readonly drawnCompressed?: boolean;
 }
 
 export interface TourVisibility {
@@ -60,13 +64,14 @@ export function tourVisibility(input: TourVisibilityInput): TourVisibility {
     };
   }
 
+  const drawnCompressed = input.drawnCompressed === true;
   const compressedActive =
     (input.layout === "compressed" && input.layoutLabeled === true) ||
-    ((input.distanceMode ?? 0) > 0.01 && input.beatId !== "intro");
+    drawnCompressed;
 
   return {
     showTourControls: true,
-    showIntroBlock: input.beatId === "intro",
+    showIntroBlock: input.beatId === "intro" && !drawnCompressed,
     showCompressedLabel: compressedActive,
     showRestartButton: false,
     showSceneHud: false,

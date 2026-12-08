@@ -165,6 +165,36 @@ describe("the opening (guided-tour 01)", () => {
     expect(controller.open({ reducedMotion: false })).not.toBeNull();
     expect(controller.open({ reducedMotion: false })).toBeNull();
   });
+
+  it("cancelTourMove stops a tour-owned move where it is, with its queued leg and any held move", () => {
+    controller.open({ reducedMotion: false });
+    controller.setPosition(todayU());
+    controller.pullback({ durationSec: 12, tourOwned: true, fromEarth: true });
+    advance(300);
+    controller.cancelTourMove();
+    const at = store.getState().trackPosition;
+    expect(store.getState().pullbackActive).toBe(false);
+    advance(15_000);
+    expect(store.getState().trackPosition).toBe(at);
+
+    // A move held behind a panel does not come back after a cancel either.
+    controller.pullback({ durationSec: 12, tourOwned: true });
+    advance(1000);
+    controller.pauseTourMove();
+    controller.cancelTourMove();
+    const held = store.getState().trackPosition;
+    controller.resumeTourMove();
+    advance(15_000);
+    expect(store.getState().trackPosition).toBe(held);
+  });
+
+  it("cancelTourMove leaves the visitor's own move alone", () => {
+    controller.open({ reducedMotion: false });
+    controller.easeToStop("today");
+    controller.cancelTourMove();
+    advance(DEFAULT_PULLBACK_DURATION_SEC * 1000 + 100);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+  });
 });
 
 describe("any input stops an automatic move", () => {

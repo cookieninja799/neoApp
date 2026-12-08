@@ -230,3 +230,55 @@ describe("first step by itself (auto-step)", () => {
     expect(controller.getState().beat?.id).toBe("pullback");
   });
 });
+
+describe("the layout settling after the tour ends (Skip's layout tween)", () => {
+  it("is settling in the same state that first says ended: from Skip, from beat 5's end and from the last step", () => {
+    controller.skip();
+    expect(controller.getState().phase).toBe("ended");
+    expect(controller.getState().layoutSettling).toBe(true);
+
+    controller.restart();
+    expect(controller.getState().layoutSettling).toBe(false);
+    for (let i = 0; i < 4; i += 1) controller.stepForward();
+    expect(controller.getState().beat?.id).toBe("handover");
+    controller.tick(60);
+    expect(controller.getState().phase).toBe("ended");
+    expect(controller.getState().layoutSettling).toBe(true);
+
+    controller.restart();
+    for (let i = 0; i < 5; i += 1) controller.stepForward();
+    expect(controller.getState().phase).toBe("ended");
+    expect(controller.getState().layoutSettling).toBe(true);
+  });
+
+  it("stops settling on layoutSettled, and layoutSettled does nothing while the tour runs", () => {
+    controller.layoutSettled();
+    expect(controller.getState().layoutSettling).toBe(false);
+    expect(controller.getState().phase).toBe("waiting");
+
+    controller.skip();
+    const seq = controller.getState().stepSeq;
+    controller.layoutSettled();
+    expect(controller.getState().layoutSettling).toBe(false);
+    expect(controller.getState().phase).toBe("ended");
+    expect(controller.getState().stepSeq).toBe(seq);
+  });
+});
+
+describe("a NEO view the visitor summoned during the tour", () => {
+  it("skip({ keepNeoView: true }) ends the tour marked to keep the view", () => {
+    controller.stepForward();
+    controller.skip({ keepNeoView: true });
+    expect(controller.getState().phase).toBe("ended");
+    expect(controller.getState().keepsNeoView).toBe(true);
+  });
+
+  it("a plain Skip does not keep a view, and restart clears the mark", () => {
+    controller.skip();
+    expect(controller.getState().keepsNeoView).toBe(false);
+    controller.restart();
+    controller.skip({ keepNeoView: true });
+    controller.restart();
+    expect(controller.getState().keepsNeoView).toBe(false);
+  });
+});

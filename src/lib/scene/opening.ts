@@ -37,16 +37,11 @@ export interface OpeningInput {
 
 export interface OpeningPlan {
   readonly startStop: OnTrackStop;
-  readonly playPullback: boolean;
 }
 
-export function planOpening(
-  track: CameraTrack,
-  input?: OpeningInput,
-): OpeningPlan {
-  // Kept for TrackLayer's `open({ reducedMotion })` signature; every load opens on Earth, still.
-  const startStop = getFirstVisitLandingStop(track, false);
-  return { startStop, playPullback: Boolean(input && false) };
+/** Every load opens on the Earth stop, still, with and without reduced motion. */
+export function planOpening(track: CameraTrack): OpeningPlan {
+  return { startStop: getFirstVisitLandingStop(track, false) };
 }
 
 /**

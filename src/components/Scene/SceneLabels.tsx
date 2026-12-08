@@ -188,7 +188,10 @@ export function SceneLabels({ neos, space, selectedNeoId, onSelectNeo }: SceneLa
   useFrame((state) => {
     const layer = layerRef.current;
     if (!layer) return;
-    setOptions(layer, phone, selectedNeoId);
+    // During the tour no gloss for "LD" is on screen past beat 1, so the pills spell out
+    // "lunar distances" on a phone too; once the tour has ended they are `master`'s.
+    const short = phone && tourController.getState().phase === "ended";
+    setOptions(layer, short, selectedNeoId);
     frameLabels(layer, state, scene);
   });
 
@@ -373,15 +376,6 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
   const viewport = { width: state.size.width, height: state.size.height };
   const { labels, moon, projected, world } = layer;
 
-  if (sceneStore.getState().neoViewTarget !== null) {
-    for (const label of labels) hideNeoLabel(label);
-    if (moon) setShown(moon.el, false);
-    sceneLabelShared.stackRects = [];
-    sceneLabelShared.namedRects = [];
-    layer.layout = undefined;
-    return;
-  }
-
   const tourState = tourController.getState();
   const vis = tourVisibility({
     phase: tourState.phase,
@@ -389,8 +383,6 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
     labelException: tourState.beat?.labelException ?? "none",
   });
 
-  const cameraDistance = camera.position.length();
-  const earthShare = earthShareOfView(cameraDistance, camera.fov, viewport);
   const toScreen = (point: THREE.Vector3): { x: number; y: number } | null => {
     projected.copy(point).project(camera);
     if (projected.z > 1 || projected.z < -1) return null; // behind the camera
@@ -399,6 +391,27 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
       y: ((1 - projected.y) / 2) * viewport.height,
     };
   };
+
+  if (sceneStore.getState().neoViewTarget !== null) {
+    if (moon) setShown(moon.el, false);
+    sceneLabelShared.stackRects = [];
+    sceneLabelShared.namedRects = [];
+    layer.layout = undefined;
+    // During the tour's beat 4 the other markers stay reachable by Tab and Enter; once the tour
+    // has ended a NEO view hides every pill, as on `master`.
+    if (tourState.phase !== "ended" && tourState.beat?.id === "rock") {
+      keepMarkersFocusable(labels, scene, world, toScreen);
+    } else {
+      for (const label of labels) {
+        label.button.classList.remove("sr-only");
+        hideNeoLabel(label);
+      }
+    }
+    return;
+  }
+
+  const cameraDistance = camera.position.length();
+  const earthShare = earthShareOfView(cameraDistance, camera.fov, viewport);
 
   // The Moon's label, at the Moon's world position: the dot on the Moon, the words to its right.
   const obstacles: LabelRect[] = [];
@@ -429,18 +442,9 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
   sceneLabelShared.namedRects = obstacles;
 
   if (!vis.showNeoLabels) {
-    const keepFocusableForEnter = tourState.beat?.id === "light";
-    for (const label of labels) {
-      if (keepFocusableForEnter) {
-        label.button.classList.remove("hidden", "flex");
-        label.button.classList.add("sr-only");
-        label.leader.classList.add("hidden");
-        sceneLabelShared.arrivals.get(label.neo.id)?.el.classList.add("hidden");
-      } else {
-        label.button.classList.remove("sr-only");
-        hideNeoLabel(label);
-      }
-    }
+    // The tour hides the pills, not the markers: each marker on screen stays reachable by Tab
+    // and Enter at every beat, and shows its pill while focused.
+    keepMarkersFocusable(labels, scene, world, toScreen);
     sceneLabelShared.stackRects = [];
     layer.layout = undefined;
     return;
@@ -583,6 +587,46 @@ function hideNeoLabel(label: NeoLabel): void {
   setShown(label.button, false);
   label.leader.classList.add("hidden");
   sceneLabelShared.arrivals.get(label.neo.id)?.el.classList.add("hidden");
+}
+
+/** Gap between a marker and the pill a focused marker shows during the tour. */
+const FOCUSED_MARKER_GAP_PX = 10;
+
+/**
+ * While the tour hides the pills: a marker on screen keeps its button in the tab order, read
+ * only by a screen reader (`sr-only`) until it has focus, when it shows beside its marker so
+ * focus never sits on nothing. A marker off screen or behind the camera is not reachable.
+ */
+function keepMarkersFocusable(
+  labels: readonly NeoLabel[],
+  scene: THREE.Scene,
+  world: THREE.Vector3,
+  toScreen: (point: THREE.Vector3) => { x: number; y: number } | null,
+): void {
+  const focused = typeof document !== "undefined" ? document.activeElement : null;
+  for (const label of labels) {
+    label.leader.classList.add("hidden");
+    sceneLabelShared.arrivals.get(label.neo.id)?.el.classList.add("hidden");
+    if (!label.object || !label.object.parent) {
+      label.object = scene.getObjectByName(`neo-${label.neo.id}`) ?? null;
+    }
+    const at = label.object ? toScreen(label.object.getWorldPosition(world)) : null;
+    if (!at) {
+      label.button.classList.remove("sr-only");
+      hideNeoLabel(label);
+      continue;
+    }
+    setShown(label.button, true);
+    if (focused === label.button) {
+      label.button.classList.remove("sr-only");
+      if (label.width === 0) measure(label.button, label);
+      const x0 = at.x + FOCUSED_MARKER_GAP_PX;
+      const y0 = at.y - label.height / 2;
+      label.button.style.transform = `translate(${x0}px, ${y0}px)`;
+    } else {
+      label.button.classList.add("sr-only");
+    }
+  }
 }
 
 /** Measure a flex-row label: shown but invisible for one read. */
