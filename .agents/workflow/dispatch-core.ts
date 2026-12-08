@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { Rung } from './assignment.ts';
+import type { Provider, RoleRow, Rung } from './assignment.ts';
+import type { AgentPane, BalanceDecision, BalanceThresholds, DecideBalanceParams } from './balance-core.ts';
 import type { CapacityDecision, CapacitySnapshot, CapacityThresholds } from './capacity-check.ts';
 import { ROLES_DIR, TRUNK, WORKSPACE_LABEL } from './settings.mjs';
 
@@ -312,12 +313,16 @@ export interface ParsedDispatchArgs {
   /** Herdr workspace id or label. A caller pane in a different workspace refuses. */
   workspace?: string;
   resume: boolean;
-  /** Bypass the capacity check refusal with a warning. */
+  /** Bypass the capacity check refusal with a warning. Does not bypass `balance`. */
   force?: boolean;
+  /** Bypass a provider-balance refusal with a logged reason (recorded in the JSON result). */
+  balanceOk?: string;
+  /** Builder's provider for a review dispatch (`anthropic`, `google`, `xai`, `openai`), used by the balance check. */
+  builderProvider?: Provider;
 }
 
 export const DISPATCH_USAGE =
-  'Usage: ./wf dispatch <role> <name> <brief-file> [--cwd <dir> | --worktree <branch>] [--row <n> | --model <slug>] [--lane <A|B|...>] [--workspace <id|label>] [--force] | --resume <name> <role> <brief-file> [--row <n> | --model <slug>] | --check <name> | --help';
+  'Usage: ./wf dispatch <role> <name> <brief-file> [--cwd <dir> | --worktree <branch>] [--row <n> | --model <slug>] [--lane <A|B|...>] [--workspace <id|label>] [--force] [--balance-ok <reason>] [--builder-provider <provider>] | --resume <name> <role> <brief-file> [--row <n> | --model <slug>] | --check <name> | --help';
 
 /**
  * Flag contract for `./wf dispatch --help`: the flags, refusals and exits the command actually implements.
@@ -345,13 +350,18 @@ export function dispatchHelp(): string {
     '                  Place the pane in this Herdr workspace. Without a caller pane and without this flag,',
     `                  dispatch uses the one workspace labeled ${WORKSPACE_LABEL}, or the one whose panes sit under`,
     '                  this repo, and refuses before making a worktree when that is not exactly one.',
-    '--force          Bypass a capacity refusal and warn. Does not bypass trust, a missing brief, or a bad flag.',
+    '--force          Bypass a capacity refusal and warn. Does not bypass balance, trust, a missing brief, or a bad flag.',
+    '--balance-ok <reason>',
+    '                  Bypass a provider-balance refusal and record <reason> in the JSON output.',
+    '--builder-provider <provider>',
+    '                  For a review role, name the builder\'s provider (anthropic, google, xai, openai) so balance knows which review rows may take the work.',
     '--resume <name>   Prompt an agent that is already running. Reuses its pane. No --lane.',
     '--check <name>    Read that agent\'s pane and print JSON. status limit exits 1 and includes resetsIn when the screen states a duration; status clear exits 0. A lookup or read failure exits 2. No other arguments.',
     '--help            Print this and exit 0. Not a start.',
     '',
-    'Before creating a worktree or pane, dispatch checks machines.<machine>.capacity (the machine key is this host\'s name; ASSIGNMENT_MACHINE overrides).',
-    'A refusal prints the numbers, exits non-zero with status capacity, and makes nothing.',
+    'Before creating a worktree or pane, dispatch checks machines.<machine>.capacity (the machine key is this host\'s name; ASSIGNMENT_MACHINE overrides) and provider balance (balance.maxShare, balance.minAgents in config.json).',
+    'A capacity refusal prints the numbers, exits non-zero with status capacity, and makes nothing.',
+    'A provider-balance refusal prints the numbers and the lighter --row/--model that passes, exits non-zero with status balance, and makes nothing; --balance-ok "<reason>" overrides it (--force does not).',
     'A refusal after the trust slot keeps a worktree this run already made and names --cwd <worktree> to reuse it.',
     'One start at a time: a second dispatch waits for the first pane\'s trust to settle, then refuses with status busy and that pane\'s name.',
     'A pane still on "Trusting workspace…" past the machine timeout comes back trust_stuck.',
@@ -413,6 +423,8 @@ export function parseDispatchArgs(argv: string[]): ParsedDispatchArgs | Dispatch
   let lane: string | undefined;
   let workspace: string | undefined;
   let force = false;
+  let balanceOk: string | undefined;
+  let builderProvider: Provider | undefined;
   const positional: string[] = [];
 
   const takeValue = (index: number, flag: string, what: string): string => {
@@ -449,6 +461,14 @@ export function parseDispatchArgs(argv: string[]): ParsedDispatchArgs | Dispatch
       workspace = takeValue(++i, '--workspace', 'a workspace id or label');
     } else if (arg === '--force') {
       force = true;
+    } else if (arg === '--balance-ok') {
+      balanceOk = takeValue(++i, '--balance-ok', 'a reason');
+    } else if (arg === '--builder-provider') {
+      const raw = takeValue(++i, '--builder-provider', 'a provider (anthropic, google, xai, openai)');
+      if (!['anthropic', 'google', 'xai', 'openai'].includes(raw)) {
+        throw new Error(`--builder-provider must be one of anthropic, google, xai, openai (got "${raw}")`);
+      }
+      builderProvider = raw as Provider;
     } else if (arg.startsWith('--')) {
       throw new Error(`unknown flag: ${arg}. ${DISPATCH_USAGE}`);
     } else {
@@ -475,7 +495,9 @@ export function parseDispatchArgs(argv: string[]): ParsedDispatchArgs | Dispatch
       resumeName !== undefined ||
       lane !== undefined ||
       workspace !== undefined ||
-      force;
+      force ||
+      balanceOk !== undefined ||
+      builderProvider !== undefined;
     if (extras) {
       throw new Error(`--check ${checkName} only reads that agent's pane; it takes no other arguments. ${DISPATCH_USAGE}`);
     }
@@ -528,6 +550,8 @@ export function parseDispatchArgs(argv: string[]): ParsedDispatchArgs | Dispatch
   if (lane !== undefined) parsed.lane = lane;
   if (workspace !== undefined) parsed.workspace = workspace;
   if (force) parsed.force = true;
+  if (balanceOk !== undefined) parsed.balanceOk = balanceOk;
+  if (builderProvider !== undefined) parsed.builderProvider = builderProvider;
   return parsed;
 }
 
@@ -605,6 +629,16 @@ export interface DispatchEnv {
     snapshot: CapacitySnapshot,
     thresholds?: Partial<CapacityThresholds>,
   ) => CapacityDecision;
+  /** Injectable reader for running agent panes in this repo's workspace, used by the provider-balance check. */
+  readBalanceAgents?: (workspaceId: string) => AgentPane[] | Promise<AgentPane[]>;
+  /** Local Assignment rows per role, used by the provider-balance check to find lighter alternatives. */
+  balanceRoleRows?: Partial<Record<Role, readonly RoleRow[]>>;
+  /** Model weight map from the Assignment (`loadWeights`). */
+  balanceLoadWeights?: Record<string, number>;
+  /** Provider-balance thresholds from config.json (`balance.maxShare`, `balance.minAgents`). */
+  balanceThresholds?: Partial<BalanceThresholds>;
+  /** Pure provider-balance decision function (dispatch.mjs passes `decideBalance` from balance-core.ts). */
+  decideBalance?: (params: DecideBalanceParams) => BalanceDecision;
 }
 
 /** Exclusive-create storage for the trust slot. Content is an opaque string (JSON of a SlotRecord). */
@@ -674,6 +708,7 @@ export interface DispatchResult {
     | 'limit'
     | 'busy'
     | 'capacity'
+    | 'balance'
     | 'unconfirmed'
     | 'agent_not_found'
     | 'error';
@@ -699,6 +734,8 @@ export interface DispatchResult {
   paneTail?: string[];
   /** The quota screen's `Resets in` duration (`131h19m26s`), when that screen states one. */
   resetsIn?: string;
+  /** The reason passed with `--balance-ok`, when a provider-balance refusal was overridden. */
+  balanceOk?: string;
 }
 
 function parseResultList(stdout: string, key: string): Record<string, unknown>[] {
@@ -1396,6 +1433,49 @@ export async function dispatch(args: ParsedDispatchArgs, env: DispatchEnv): Prom
         return result;
       }
 
+      const checkBalance = async (): Promise<DispatchResult | null> => {
+        if (!env.readBalanceAgents || !env.decideBalance) return null;
+        const roleRows = env.balanceRoleRows?.[args.role];
+        if (!roleRows || roleRows.length === 0) return null;
+        const selectedRowIndex =
+          args.row !== undefined
+            ? args.row
+            : args.model !== undefined
+              ? roleRows.findIndex((r) => (r.fallback?.inUse ? r.fallback.model : r.model) === args.model)
+              : 0;
+        if (selectedRowIndex < 0) return null;
+        const agents = await env.readBalanceAgents(workspaceId);
+        const decision = env.decideBalance({
+          agents,
+          role: args.role,
+          selectedRowIndex,
+          roleRows,
+          loadWeights: env.balanceLoadWeights,
+          thresholds: env.balanceThresholds,
+          builderProvider: args.builderProvider,
+        });
+        if (decision.action !== 'refuse') return null;
+        if (args.balanceOk !== undefined) {
+          env.log?.(`dispatch: WARNING: bypassing balance check (--balance-ok): ${args.balanceOk} (${decision.reason})`);
+          return null;
+        }
+        env.log?.(`dispatch: ${decision.reason}`);
+        const result: DispatchResult = {
+          status: 'balance',
+          agent: args.name,
+          role: args.role,
+          model: roleConfig.model,
+          label,
+          message: decision.reason,
+        };
+        if (roleConfig.rung !== undefined) result.rung = roleConfig.rung;
+        if (roleConfig.when !== undefined) result.when = roleConfig.when;
+        return result;
+      };
+
+      const balanceRefusal = await checkBalance();
+      if (balanceRefusal) return balanceRefusal;
+
       targetCwd = args.cwd ?? env.repoRoot;
       if (args.worktree) {
         worktreePath = siblingWorktreePath(env.repoRoot, args.worktree);
@@ -1511,6 +1591,7 @@ export async function dispatch(args: ParsedDispatchArgs, env: DispatchEnv): Prom
       if (laneTab !== undefined) base.tab = laneTab;
       if (targetCwd !== undefined) base.cwd = targetCwd;
       if (worktreePath !== undefined) base.worktree = worktreePath;
+      if (args.balanceOk !== undefined) base.balanceOk = args.balanceOk;
       return base;
     };
 

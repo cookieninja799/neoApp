@@ -22,7 +22,7 @@ export type Provider = (typeof PROVIDERS)[number];
 
 const REVIEW_ROLES = ['standards-review', 'spec-review'] as const;
 
-function isReviewRole(role: string): role is (typeof REVIEW_ROLES)[number] {
+export function isReviewRole(role: string): role is (typeof REVIEW_ROLES)[number] {
   return (REVIEW_ROLES as readonly string[]).includes(role);
 }
 const PROVIDER_SLUGS = 'opus, sonnet, haiku, claude-*, gemini-*, grok-*, gpt-*, o1/o3/o4-*, codex-*';
@@ -61,6 +61,7 @@ export interface MachineSettings {
 export interface Assignment {
   families: string[];
   retiredModels: string[];
+  loadWeights: Record<string, number>;
   notes: Record<string, string>;
   contexts: Record<string, Record<string, RoleRow[]>>;
   machines: Record<string, MachineSettings>;
@@ -144,7 +145,7 @@ function rowNeedsRung(context: string, harness: Harness): boolean {
 }
 
 // `opus` / `sonnet` / `haiku` are the Claude family names the Assignment already uses; the prefixed slugs are the other families.
-function modelProvider(model: string): Provider | undefined {
+export function modelProvider(model: string): Provider | undefined {
   if (model === 'opus' || model === 'sonnet' || model === 'haiku' || model.startsWith('claude-')) return 'anthropic';
   if (model.startsWith('gemini-')) return 'google';
   if (model.startsWith('grok-')) return 'xai';
@@ -308,6 +309,14 @@ export function parseAssignment(data: unknown): Assignment {
     // A review on the builder's own model is still flagged in RUNS.md by the plan check.
     if (context === 'local') checkLocalProviderRules(roles);
   }
+  const loadWeightsRaw = root.loadWeights === undefined ? {} : obj(root.loadWeights, '"loadWeights"');
+  const loadWeights: Record<string, number> = {};
+  for (const [slug, raw] of Object.entries(loadWeightsRaw)) {
+    if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) {
+      throw new Error(`loadWeights.${slug} must be a positive number (got ${JSON.stringify(raw)})`);
+    }
+    loadWeights[slug] = raw;
+  }
   const notesRaw = root.notes === undefined ? {} : obj(root.notes, '"notes"');
   const notes: Record<string, string> = {};
   for (const key of Object.keys(notesRaw)) notes[key] = str(notesRaw, key, '"notes"') as string;
@@ -317,6 +326,7 @@ export function parseAssignment(data: unknown): Assignment {
   return {
     families: strList(root, 'families'),
     retiredModels: strList(root, 'retiredModels'),
+    loadWeights,
     notes,
     contexts,
     machines,

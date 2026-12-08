@@ -26,6 +26,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { assignmentPath, dispatchRoleRows, loadAssignment, machineSettings } from './assignment.ts';
+import { decideBalance, parseHerdrPanes } from './balance-core.ts';
 import {
   decideCapacity,
   parseActiveAgentCount,
@@ -46,7 +47,7 @@ import {
   selectRoleRow,
 } from './dispatch-core.ts';
 import { repoRoot as findRepoRoot } from './repo-root.mjs';
-import { machineKey } from './settings.mjs';
+import { BALANCE, machineKey } from './settings.mjs';
 
 let parsed;
 try {
@@ -84,12 +85,13 @@ if (!fs.existsSync(briefFile)) {
 
 const repoRoot = findRepoRoot();
 
+let assignment;
 let roles;
 let selectedRole;
 let machineDispatch;
 let machineCapacity;
 try {
-  const assignment = loadAssignment(assignmentPath(repoRoot));
+  assignment = loadAssignment(assignmentPath(repoRoot));
   roles = dispatchRoleRows(assignment);
   selectedRole = selectRoleRow(parsed.role, roles[parsed.role], parsed);
   const machine = process.env.ASSIGNMENT_MACHINE || machineKey(os.hostname());
@@ -180,6 +182,20 @@ try {
         return readSystemCapacitySnapshot({ activeAgents });
       },
       decideCapacity,
+      readBalanceAgents: (workspaceId) => {
+        const listRes = runner('herdr', ['pane', 'list', '--workspace', workspaceId]);
+        if (!listRes.ok) {
+          console.error(
+            `dispatch: WARN: could not list panes in workspace ${workspaceId} for balance check (${(listRes.stderr || listRes.stdout || 'unknown error').trim()}); skipping balance refusal`,
+          );
+          return [];
+        }
+        return parseHerdrPanes(listRes.stdout, { workspaceId, loadWeights: assignment.loadWeights });
+      },
+      balanceRoleRows: assignment.contexts.local,
+      balanceLoadWeights: assignment.loadWeights,
+      balanceThresholds: BALANCE,
+      decideBalance,
       log: (message) => console.error(message),
     },
   );

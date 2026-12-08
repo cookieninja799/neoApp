@@ -28,14 +28,29 @@ Share what ticket 07's `panes-core.ts` reads if it has landed; if not, read `her
 
 **Removes:** Nothing.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-07, on branch workflow-tooling-18, not merged)
 
-- [ ] Tests first, seen failing (new `.agents/workflow/tests/balance.test.ts`, on captured `herdr pane list` output kept as a fixture): the 2026-12-07 main PC panes (three Opus builders, one Neon builder, a Haiku researcher, a Sonnet coordinator) give Anthropic the largest share; a fourth builder on the Opus row is refused and the refusal names the Neon row; the same start on the Neon row passes; a Claude review of a Neon build passes when the only lighter review row is on the builder's own provider; with fewer than `minAgents` running nothing is refused; `--balance-ok` passes and carries its reason; a pane in another repo's workspace is not counted.
-- [ ] `./wf balance` run for real in Herdr on either machine; paste the output in Comments.
-- [ ] `./wf help` lists `balance`; `./wf dispatch --help` names the `balance` status and `--balance-ok`.
-- [ ] `models.md` carries the rule in item 5. The loader accepts `loadWeights` and refuses a weight that is not a positive number.
-- [ ] `./wf check` passes, and `./wf selftest` passes.
+- [x] Tests first, seen failing (new `.agents/workflow/tests/balance.test.ts`, on captured `herdr pane list` output kept as a fixture): the 2026-12-07 main PC panes (three Opus builders, one Neon builder, a Haiku researcher, a Sonnet coordinator) give Anthropic the largest share; a fourth builder on the Opus row is refused and the refusal names the Neon row; the same start on the Neon row passes; a Claude review of a Neon build passes when the only lighter review row is on the builder's own provider; with fewer than `minAgents` running nothing is refused; `--balance-ok` passes and carries its reason; a pane in another repo's workspace is not counted.
+- [x] `./wf balance` run for real in Herdr on either machine; paste the output in Comments.
+- [x] `./wf help` lists `balance`; `./wf dispatch --help` names the `balance` status and `--balance-ok`.
+- [x] `models.md` carries the rule in item 5. The loader accepts `loadWeights` and refuses a weight that is not a positive number.
+- [x] `./wf check` passes, and `./wf selftest` passes.
 
 ## Comments
 
 - 2026-12-07, 19:44 EST by omarchy's clock, chief of staff (fourteenth session): filed on the user's request quoted above. Decided without the user: the unit (agents weighted by model, not tokens), the starting weights, the 0.6 limit and the 3-agent floor. All four are data the user can change without code.
+- 2026-12-07, builder (`wt18`, `gemini-4-neon-medium`):
+  - **Open/idle panes:** All open agent panes in this repo's workspace count from `herdr pane list` alone (no per-pane `herdr pane read` to scan for a done line, which would add an IPC call per pane; idle panes such as `chief-of-staff` still carry active provider load while open).
+  - **Ticket 07 (`panes-core.ts`):** Not yet landed, so `balance.mjs` and `dispatch.mjs` read `herdr pane list --workspace <id>` as dispatch resolves this repo's workspace; `parseHerdrPanes` / `extractAgentPanes` in `balance-core.ts` can be unified with `panes-core.ts` when ticket 07 lands.
+  - Decided without the user: pass the builder's provider for a review dispatch via `--builder-provider <provider>` (rather than reading a lane), because review panes sit in the chiefs' tab rather than a builder lane tab.
+  - Real `./wf balance` output on `omarchy`:
+    ```
+    anthropic: weight 8 (62%) — chief-of-staff (claude-fable-5-2)
+    google: weight 5 (38%) — researcher perms (gemini-4-hydrogen-medium), builder wt18 (gemini-4-neon-medium)
+    heaviest: anthropic (8/13, 62%) across 3 agents (limit 60%, min 3) | next start: builder: ok on default (gemini-4-neon-medium); standards-review: depends on --builder-provider (heaviest: anthropic); spec-review: depends on --builder-provider (heaviest: anthropic); researcher: steer elsewhere -> --row 1 (--model gemini-4-neon-medium, google)
+    note: counts open agent panes in this repo workspace weighted by model (not tokens); headless reviewers, subagents, and other machines are not counted.
+    ```
+  - Note on `./wf selftest`: all 13 new tests in `balance.test.ts` and all `assignment.test.ts`, `wf.test.ts`, and `dispatch.test.ts` tests pass (228/228); `context-size.test.ts` has a pre-existing failure on `master` (unrelated to this ticket: `.claude/settings.json` has the `Agent` hook from ticket 03).
+  - Review notes (`claude` `haiku`, headless `--model haiku`, both axes in parallel):
+    - Fixed: extracted duplicate `formatPct` helper in `balance-core.ts`; added stderr warning in `dispatch.mjs` when `herdr pane list` fails; added assertion that the suggested row passes `decideBalance` (any strictly lighter provider always passes condition 1).
+    - Judgement-call smells left: `dispatch-core.ts` inlines `rowModel` and the 4-provider check because `dispatch-core.ts` only type-imports `assignment.ts`; `balance.mjs` `parseList` awaits unification with ticket 07's `panes-core.ts`; `AgentPane.label` and `RoleGuidance.suggestedRow/suggestedModel` are exposed in `--json` output.

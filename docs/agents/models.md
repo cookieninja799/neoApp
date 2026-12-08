@@ -22,6 +22,8 @@ The chief of staff picks the first row in this order that has usage left, withou
 
 A row marked `userPick` is only the user's pick. In parallel work, don't stack one model: one builder up on a row means the next builder goes to another row when there is one. Narrow tickets go to the cheaper row; broad or risky tickets (a one-way door, a migration) go to the strongest. A builder already running is not swapped for this.
 
+Run `./wf balance` before staffing a batch; a `balance` refusal is followed, not forced, unless the ticket needs the heavier row (a one-way door), and that reason goes in `--balance-ok`.
+
 A fix commit is reviewed: when a fix round commits code after a build's reviews, that commit gets one more review before landing, on a different model than the builder. A fix that changes only docs or comments is exempt.
 
 A chief of staff's own general-purpose subagents default to the cheaper model of its harness; another model needs a reason from the subagent's purpose. This covers a fork too, which runs on the chief of staff's own model with its whole context: the retro and handoff go to a cheap subagent with pointers, or the chief of staff writes them itself.

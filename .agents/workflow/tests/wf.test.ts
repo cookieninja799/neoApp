@@ -53,7 +53,7 @@ describe('./wf', () => {
   it('knows these commands', () => {
     expect(Object.keys(COMMANDS).sort()).toEqual(
       [
-        'baseline', 'check', 'check:agents', 'check:plans', 'dispatch', 'h2h:judge', 'help', 'hooks', 'land', 'plan:next',
+        'balance', 'baseline', 'check', 'check:agents', 'check:plans', 'dispatch', 'h2h:judge', 'help', 'hooks', 'land', 'plan:next',
         'pre-commit', 'preflight', 'pull', 'push', 'selftest', 'usage', 'worktree:deps',
       ].sort(),
     );

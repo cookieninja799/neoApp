@@ -23,6 +23,7 @@ export const COMMANDS = {
   pull: ['pull.mjs', 'fast-forward the current branch from the remote'],
   land: ['land.mjs', 'land <branch> on the trunk (--dry-run, --continue, --force-window)'],
   dispatch: ['dispatch.mjs', 'start an agent session on a ticket'],
+  balance: ['balance.mjs', 'show running agent load by provider and whether to steer elsewhere'],
   baseline: ['baseline.mjs', 'run a command in a throwaway worktree of the trunk'],
   usage: ['usage.mjs', 'report agent usage'],
   'worktree:deps': ['worktree-deps.mjs', 'get this worktree ready: secrets files and dependencies'],

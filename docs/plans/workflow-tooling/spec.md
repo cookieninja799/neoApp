@@ -27,7 +27,7 @@ Built blockers-first. The build order and which tickets can run at once are unde
 | 15 | [Docs and the `coordinator-panes` skill: cards, `herdr.md`, the rules the commands cannot hold](issues/15-docs-and-coordinator-panes-skill.md) | 05, 06, 07, 08, 09, 10, 11 | ready-for-agent |
 | 16 | [Approval and trust cards the user answers for an agent (Antigravity and Claude Code)](issues/16-approval-and-trust-cards.md) | - | ready-for-agent |
 | 17 | [Staffing under memory, load and quota limits is decided by written rules and tooling](issues/17-capacity-and-quota-calls.md) | - | ready-for-agent |
-| 18 | [Dispatch sees which provider carries the load, and refuses to pile more on the heaviest](issues/18-provider-balance.md) | - | ready-for-agent |
+| 18 | [Dispatch sees which provider carries the load, and refuses to pile more on the heaviest](issues/18-provider-balance.md) | - | done |
 
 ## Problem Statement
 

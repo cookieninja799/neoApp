@@ -72,6 +72,12 @@ export const RUN_SCHEDULE = {
 /** The Herdr workspace label this repo's agents run in. Dispatch refuses when it cannot find exactly one. */
 export const WORKSPACE_LABEL = CONFIG.herdr?.workspace ?? REPO_NAME;
 
+/** Provider-balance safeguard thresholds for `./wf balance` and `./wf dispatch`. */
+export const BALANCE = {
+  maxShare: CONFIG.balance?.maxShare ?? 0.6,
+  minAgents: CONFIG.balance?.minAgents ?? 3,
+};
+
 /** Handoffs dated on or after this day must end with a done line (YYYY-MM-DD). */
 export const HANDOFF_LINT_FROM = CONFIG.handoffLintFrom ?? '1970-01-01';
 

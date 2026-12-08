@@ -6,6 +6,17 @@
     "haiku"
   ],
   "retiredModels": [],
+  "loadWeights": {
+    "haiku": 1,
+    "gemini-4-hydrogen-low": 1,
+    "gemini-4-hydrogen-medium": 2,
+    "gemini-4-neon-low": 2,
+    "sonnet": 3,
+    "gemini-4-neon-medium": 3,
+    "grok-4.7": 3,
+    "opus": 5,
+    "claude-fable-5-2": 8
+  },
   "notes": {
     "routine.coordinator": "Also set in the routine's own settings, not only here: a swap updates both (models.md, the swap checklist). RUNS.md's \"Models:\" line shows a mismatch.",
     "rungs": "Every local row carries a rung (workflow.md, \"Words\"; wiki/trust-ladder.md). Routine rows carry none: a scheduled routine is one provider and sits outside the ladder."

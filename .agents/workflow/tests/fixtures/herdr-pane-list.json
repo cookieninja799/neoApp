@@ -1,0 +1,60 @@
+{
+  "id": "cli:pane:list",
+  "result": {
+    "panes": [
+      {
+        "agent": "claude",
+        "agent_session": {
+          "agent": "claude",
+          "kind": "id",
+          "source": "herdr:claude",
+          "value": "01733f49-54a1-4b5f-8801-d3d95d4c8b63"
+        },
+        "agent_status": "idle",
+        "cwd": "/home/cookieninja/Projects/neoApp",
+        "focused": true,
+        "foreground_cwd": "/home/cookieninja/Projects/neoApp",
+        "label": "chief-of-staff (Fable 5.2)",
+        "pane_id": "w7:p1",
+        "revision": 25,
+        "scroll": {
+          "max_offset_from_bottom": 6826,
+          "offset_from_bottom": 0,
+          "viewport_rows": 43
+        },
+        "tab_id": "w7:t1",
+        "terminal_id": "term_661fd4ca276ef2",
+        "terminal_title": "✳ Neon vs Claude builder routing",
+        "terminal_title_stripped": "Neon vs Claude builder routing",
+        "workspace_id": "w7"
+      },
+      {
+        "agent": "agy",
+        "agent_session": {
+          "agent": "agy",
+          "kind": "id",
+          "source": "herdr:antigravity_cli",
+          "value": "736be409-890d-484a-844f-3e781e064f42"
+        },
+        "agent_status": "working",
+        "cwd": "/home/cookieninja/Projects/neoApp-workflow-tooling-18",
+        "focused": false,
+        "foreground_cwd": "/home/cookieninja/Projects/neoApp-workflow-tooling-18",
+        "label": "wt18: builder (gemini-4-neon-medium, standard)",
+        "pane_id": "w7:p1H",
+        "revision": 2,
+        "scroll": {
+          "max_offset_from_bottom": 0,
+          "offset_from_bottom": 0,
+          "viewport_rows": 43
+        },
+        "tab_id": "w7:tK",
+        "terminal_id": "term_66214a6887c73c",
+        "terminal_title": "agy --model gemini-4-neon-medium --mode auto --settings ",
+        "terminal_title_stripped": "agy --model gemini-4-neon-medium --mode auto --settings",
+        "workspace_id": "w7"
+      }
+    ],
+    "type": "pane_list"
+  }
+}

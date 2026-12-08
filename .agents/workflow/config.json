@@ -44,6 +44,10 @@
   "herdr": {
     "workspace": "neoApp"
   },
+  "balance": {
+    "maxShare": 0.6,
+    "minAgents": 3
+  },
   "handoffLintFrom": "2026-12-06",
   "smartZoneTokens": 150000,
   "preflight": {
