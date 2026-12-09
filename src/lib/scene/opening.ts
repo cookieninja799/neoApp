@@ -31,22 +31,21 @@ import {
 /** How near (in track position) a stop the camera must be for its caption. */
 export const CAPTION_WINDOW = 0.06;
 
+/**
+ * What `TrackLayer` passes to the track controller's `open` (a file guided-tour 01 does not
+ * own). The opening no longer depends on it: it is the same with and without reduced motion.
+ */
 export interface OpeningInput {
   readonly reducedMotion: boolean;
 }
 
 export interface OpeningPlan {
   readonly startStop: OnTrackStop;
-  readonly playPullback: boolean;
 }
 
-export function planOpening(
-  track: CameraTrack,
-  input?: OpeningInput,
-): OpeningPlan {
-  // Kept for TrackLayer's `open({ reducedMotion })` signature; every load opens on Earth, still.
-  const startStop = getFirstVisitLandingStop(track, false);
-  return { startStop, playPullback: Boolean(input && false) };
+/** Every load opens on the Earth stop, still; the tour's first step starts the pull-back. */
+export function planOpening(track: CameraTrack): OpeningPlan {
+  return { startStop: getFirstVisitLandingStop(track, false) };
 }
 
 /**

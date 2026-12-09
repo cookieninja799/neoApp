@@ -164,6 +164,59 @@ describe("tourController basics", () => {
   });
 });
 
+describe("how the tour ends: the exit's layout tween and a view the visitor asked for", () => {
+  it("flags the exit as settling in the same step as skip, and clears it on exitSettled", () => {
+    const seen: boolean[] = [];
+    controller.subscribe(() => {
+      const s = controller.getState();
+      if (s.phase === "ended") seen.push(s.exitSettling);
+    });
+    controller.stepForward(); // beat 2
+    controller.skip();
+    // The very first `ended` state a subscriber can read already says the layout is still moving.
+    expect(seen[0]).toBe(true);
+    expect(controller.getState().endedKeepingNeoView).toBe(false);
+
+    controller.exitSettled();
+    expect(controller.getState().exitSettling).toBe(false);
+    expect(controller.getState().phase).toBe("ended");
+  });
+
+  it("flags the exit as settling when beat 5 ends by itself", () => {
+    for (let i = 0; i < 4; i += 1) controller.stepForward(); // beat 5 playing
+    controller.tick(5);
+    expect(controller.getState().phase).toBe("ended");
+    expect(controller.getState().exitSettling).toBe(true);
+  });
+
+  it("under reduced motion the exit is a cut: never settling", () => {
+    const reduced = createTourController(makePlan(true), () => clockMs);
+    reduced.skip();
+    expect(reduced.getState().exitSettling).toBe(false);
+    reduced.restart();
+    for (let i = 0; i < 4; i += 1) reduced.stepForward();
+    expect(reduced.getState().phase).toBe("ended");
+    expect(reduced.getState().exitSettling).toBe(false);
+  });
+
+  it("skip({ keepNeoView }) ends the tour and says the visitor's view stays", () => {
+    controller.stepForward(); // beat 2
+    controller.skip({ keepNeoView: true });
+    expect(controller.getState().phase).toBe("ended");
+    expect(controller.getState().endedKeepingNeoView).toBe(true);
+  });
+
+  it("restart clears both flags, and exitSettled does nothing while the tour runs", () => {
+    controller.skip({ keepNeoView: true });
+    controller.restart();
+    expect(controller.getState().endedKeepingNeoView).toBe(false);
+    expect(controller.getState().exitSettling).toBe(false);
+    const before = controller.getState();
+    controller.exitSettled();
+    expect(controller.getState()).toBe(before);
+  });
+});
+
 describe("first step by itself (auto-step)", () => {
   it("steps from beat 1 to beat 2 at about 5 s of visible tick with no input, and not before", () => {
     expect(AUTO_STEP_DELAY_SEC).toBe(5);

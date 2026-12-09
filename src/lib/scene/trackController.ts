@@ -108,6 +108,11 @@ export interface TrackController {
   pauseTourMove(): void;
   /** Resume a held tour-owned move when the panel closes. */
   resumeTourMove(): void;
+  /**
+   * Drop a tour-owned move, running or held, and leave the camera where it is (the tour ended
+   * because the visitor asked for a view from a NEO). A move the visitor started is untouched.
+   */
+  cancelTourMove(): void;
   /** Advance an automatic move to the clock's now. Call once per frame. */
   tick(): void;
   /** Stop an automatic move (a tap or drag on the Scene). True if one was running. */
@@ -262,15 +267,12 @@ export function createTrackController(
       }
     },
 
-    open(input) {
+    open() {
       const t = track();
       if (opened || !t || t.trackStops.length === 0) return null;
       opened = true;
-      const plan = planOpening(t, input);
+      const plan = planOpening(t);
       store.setTrackPosition(plan.startStop.trackPosition);
-      if (plan.playPullback) {
-        moveToStop(getTodayStop(t), true);
-      }
       return plan;
     },
 
@@ -359,6 +361,14 @@ export function createTrackController(
         tourOwned: true,
       });
       queuedAfterMotion = resume.queued;
+    },
+
+    cancelTourMove() {
+      heldTourMove = null;
+      if (!motion || !motion.tourOwned) return;
+      motion = null;
+      queuedAfterMotion = null;
+      store.setPullbackActive(false);
     },
 
     tick() {

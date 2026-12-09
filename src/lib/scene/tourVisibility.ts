@@ -16,6 +16,8 @@ export interface TourVisibilityInput {
   readonly layoutLabeled?: boolean;
   /** Current live distanceMode (0 true to 1 compressed); keeps compressed label visible until tween ends. */
   readonly distanceMode?: number;
+  /** The phone layout, where the name pills write lunar distances as "LD". */
+  readonly phone?: boolean;
 }
 
 export interface TourVisibility {
@@ -25,6 +27,8 @@ export interface TourVisibility {
   readonly showIntroBlock: boolean;
   /** Visible compressed-view label during the tour whenever distances are compressed (or still tweening out). */
   readonly showCompressedLabel: boolean;
+  /** The line saying what "LD" on the name pills means: on a phone, while the tour shows them. */
+  readonly showShortDistanceGloss: boolean;
   /** "Start the tour again" button (in `ended`). */
   readonly showRestartButton: boolean;
   /** Master's SceneHud (readout, stops, legend, ruler, distance control, NEO picker). */
@@ -49,6 +53,7 @@ export function tourVisibility(input: TourVisibilityInput): TourVisibility {
       showTourControls: false,
       showIntroBlock: false,
       showCompressedLabel: false,
+      showShortDistanceGloss: false,
       showRestartButton: true,
       showSceneHud: true,
       neoViewCardMode: "full",
@@ -60,18 +65,22 @@ export function tourVisibility(input: TourVisibilityInput): TourVisibility {
     };
   }
 
+  // The beat asks for the compressed view, or the picture is still easing out of it (any beat:
+  // a step back to beat 1 eases too).
   const compressedActive =
     (input.layout === "compressed" && input.layoutLabeled === true) ||
-    ((input.distanceMode ?? 0) > 0.01 && input.beatId !== "intro");
+    (input.distanceMode ?? 0) > 0.01;
+  const showNeoLabels = input.labelException === "neo-names";
 
   return {
     showTourControls: true,
     showIntroBlock: input.beatId === "intro",
     showCompressedLabel: compressedActive,
+    showShortDistanceGloss: input.phone === true && showNeoLabels,
     showRestartButton: false,
     showSceneHud: false,
     neoViewCardMode: input.beatId === "rock" ? "tour" : "hidden",
-    showNeoLabels: input.labelException === "neo-names",
+    showNeoLabels,
     showArrivalLabels: input.labelException === "arrival-times",
     showMoonLabel: input.labelException === "earth-and-moon",
     showEarthLabel:

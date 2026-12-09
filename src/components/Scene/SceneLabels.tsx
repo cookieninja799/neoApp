@@ -373,24 +373,8 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
   const viewport = { width: state.size.width, height: state.size.height };
   const { labels, moon, projected, world } = layer;
 
-  if (sceneStore.getState().neoViewTarget !== null) {
-    for (const label of labels) hideNeoLabel(label);
-    if (moon) setShown(moon.el, false);
-    sceneLabelShared.stackRects = [];
-    sceneLabelShared.namedRects = [];
-    layer.layout = undefined;
-    return;
-  }
-
   const tourState = tourController.getState();
-  const vis = tourVisibility({
-    phase: tourState.phase,
-    beatId: tourState.beat?.id ?? null,
-    labelException: tourState.beat?.labelException ?? "none",
-  });
-
-  const cameraDistance = camera.position.length();
-  const earthShare = earthShareOfView(cameraDistance, camera.fov, viewport);
+  const touring = tourState.phase !== "ended";
   const toScreen = (point: THREE.Vector3): { x: number; y: number } | null => {
     projected.copy(point).project(camera);
     if (projected.z > 1 || projected.z < -1) return null; // behind the camera
@@ -399,6 +383,27 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
       y: ((1 - projected.y) / 2) * viewport.height,
     };
   };
+
+  if (sceneStore.getState().neoViewTarget !== null) {
+    // At a NEO view the names are 07's own. During the tour (beat 4) a marker on screen can
+    // still be reached by Tab and opened with Enter.
+    if (touring) placeFocusOnlyLabels(layer, scene, toScreen, viewport);
+    else for (const label of labels) hideNeoLabel(label);
+    if (moon) setShown(moon.el, false);
+    sceneLabelShared.stackRects = [];
+    sceneLabelShared.namedRects = [];
+    layer.layout = undefined;
+    return;
+  }
+
+  const vis = tourVisibility({
+    phase: tourState.phase,
+    beatId: tourState.beat?.id ?? null,
+    labelException: tourState.beat?.labelException ?? "none",
+  });
+
+  const cameraDistance = camera.position.length();
+  const earthShare = earthShareOfView(cameraDistance, camera.fov, viewport);
 
   // The Moon's label, at the Moon's world position: the dot on the Moon, the words to its right.
   const obstacles: LabelRect[] = [];
@@ -429,18 +434,9 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
   sceneLabelShared.namedRects = obstacles;
 
   if (!vis.showNeoLabels) {
-    const keepFocusableForEnter = tourState.beat?.id === "light";
-    for (const label of labels) {
-      if (keepFocusableForEnter) {
-        label.button.classList.remove("hidden", "flex");
-        label.button.classList.add("sr-only");
-        label.leader.classList.add("hidden");
-        sceneLabelShared.arrivals.get(label.neo.id)?.el.classList.add("hidden");
-      } else {
-        label.button.classList.remove("sr-only");
-        hideNeoLabel(label);
-      }
-    }
+    // Only the tour hides the name pills (beats 1, 3 and 5): a marker on screen stays
+    // reachable by Tab, and its pill shows while it has the focus.
+    placeFocusOnlyLabels(layer, scene, toScreen, viewport);
     sceneLabelShared.stackRects = [];
     layer.layout = undefined;
     return;
@@ -579,7 +575,56 @@ function setShown(el: HTMLElement, shown: boolean): void {
   el.classList.toggle("flex", shown);
 }
 
+/** A focus-only pill sits this far right of its marker, and this far inside the Scene's edges. */
+const FOCUS_PILL_OFFSET_PX = 10;
+const FOCUS_PILL_EDGE_PX = 4;
+
+/**
+ * While the tour hides the name pills, each NEO whose marker is on screen keeps its button in
+ * the Tab order, so Enter on a marker still opens its panel (ticket item 7). The button is out
+ * of sight (`sr-only`) until it has the focus; then it shows as its pill beside the marker, so
+ * the focus is never on nothing. A NEO that is off screen has no button to reach.
+ */
+function placeFocusOnlyLabels(
+  layer: LayerState,
+  scene: THREE.Scene,
+  toScreen: (point: THREE.Vector3) => { x: number; y: number } | null,
+  viewport: Size,
+): void {
+  for (const label of layer.labels) {
+    label.leader.classList.add("hidden");
+    sceneLabelShared.arrivals.get(label.neo.id)?.el.classList.add("hidden");
+    if (!label.object || !label.object.parent) {
+      label.object = scene.getObjectByName(`neo-${label.neo.id}`) ?? null;
+    }
+    const at = label.object ? toScreen(label.object.getWorldPosition(layer.world)) : null;
+    const onScreen =
+      at !== null && at.x >= 0 && at.x <= viewport.width && at.y >= 0 && at.y <= viewport.height;
+    if (!at || !onScreen) {
+      hideNeoLabel(label);
+      continue;
+    }
+    setNearby(label, 0);
+    const focused = document.activeElement === label.button;
+    if (focused) {
+      label.button.classList.remove("sr-only");
+      setShown(label.button, true);
+      if (label.width === 0) measure(label.button, label);
+    } else {
+      label.button.classList.remove("hidden", "flex");
+      label.button.classList.add("sr-only");
+    }
+    // Placed at its marker in both states, so taking the focus never scrolls the page to it.
+    const maxX = Math.max(viewport.width - label.width - FOCUS_PILL_EDGE_PX, FOCUS_PILL_EDGE_PX);
+    const maxY = Math.max(viewport.height - label.height - FOCUS_PILL_EDGE_PX, FOCUS_PILL_EDGE_PX);
+    const x = Math.min(Math.max(at.x + FOCUS_PILL_OFFSET_PX, FOCUS_PILL_EDGE_PX), maxX);
+    const y = Math.min(Math.max(at.y - label.height / 2, FOCUS_PILL_EDGE_PX), maxY);
+    label.button.style.transform = `translate(${x}px, ${y}px)`;
+  }
+}
+
 function hideNeoLabel(label: NeoLabel): void {
+  label.button.classList.remove("sr-only");
   setShown(label.button, false);
   label.leader.classList.add("hidden");
   sceneLabelShared.arrivals.get(label.neo.id)?.el.classList.add("hidden");

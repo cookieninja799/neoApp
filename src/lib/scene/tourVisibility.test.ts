@@ -65,6 +65,49 @@ describe("tourVisibility", () => {
     expect(tweeningOut.showCompressedLabel).toBe(true);
   });
 
+  it("keeps the compressed label on a step back to beat 1 until the picture has eased out", () => {
+    const easingOut = tourVisibility({
+      phase: "waiting",
+      beatId: "intro",
+      labelException: "none",
+      layout: "true",
+      layoutLabeled: false,
+      distanceMode: 0.6,
+    });
+    expect(easingOut.showCompressedLabel).toBe(true);
+
+    const eased = tourVisibility({
+      phase: "waiting",
+      beatId: "intro",
+      labelException: "none",
+      layout: "true",
+      layoutLabeled: false,
+      distanceMode: 0,
+    });
+    expect(eased.showCompressedLabel).toBe(false);
+  });
+
+  it("glosses the short 'LD' only where the pills say it: a phone, while the NEO names show", () => {
+    const base = {
+      phase: "playing",
+      beatId: "pullback",
+      labelException: "neo-names",
+      layout: "compressed",
+      layoutLabeled: true,
+    } as const;
+    expect(tourVisibility({ ...base, phone: true }).showShortDistanceGloss).toBe(true);
+    expect(tourVisibility({ ...base, phone: false }).showShortDistanceGloss).toBe(false);
+    expect(
+      tourVisibility({ ...base, phone: true, beatId: "light", labelException: "arrival-times" })
+        .showShortDistanceGloss,
+    ).toBe(false);
+    // Free exploration is `master`'s, unchanged.
+    expect(
+      tourVisibility({ phase: "ended", beatId: null, labelException: "none", phone: true })
+        .showShortDistanceGloss,
+    ).toBe(false);
+  });
+
   it("shows tour-mode NEO card in beat 4 with Earth and Moon labels allowed", () => {
     const beat4 = tourVisibility({
       phase: "waiting",

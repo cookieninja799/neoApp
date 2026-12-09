@@ -66,6 +66,9 @@ export const BEAT1_SCROLL_MORE_CUE = "Scroll for more";
 /** Short one-line gloss of "lunar distance" on first use in beat 1, using `LUNAR_DISTANCE_KM`. */
 export const LUNAR_DISTANCE_GLOSS = `A lunar distance is the distance from Earth to the Moon, about ${LUNAR_DISTANCE_KM.toLocaleString("en-US")} km.`;
 
+/** Shown with the name pills on a phone, where they write lunar distances as "LD". */
+export const SHORT_DISTANCE_GLOSS = "LD means lunar distances: 1 LD is from Earth to the Moon.";
+
 export const MORE_ABOUT_NEOS_LABEL = "More about NEOs";
 export const MORE_ABOUT_NEOS_URL = TERMS.neo.url;
 

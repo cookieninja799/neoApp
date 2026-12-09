@@ -10,23 +10,17 @@ const closest = { name: "(2024 XY)", lunarDistances: 104.59 };
 
 describe("planOpening: every page load (guided-tour 01)", () => {
   it("opens on Earth and waits for the tour's step (no pull-back on load)", () => {
-    const plan = planOpening(track, { reducedMotion: false });
+    const plan = planOpening(track);
     expect(plan.startStop.kind).toBe("earth");
-    expect(plan.playPullback).toBe(false);
+    // The plan is where the camera starts and nothing else: no flag that could play a move.
+    // (Reduced motion opening on Earth, still, is the track controller's test.)
+    expect(Object.keys(plan)).toEqual(["startStop"]);
   });
 
   it("opens on Earth on every call: nothing is remembered between loads", () => {
     for (let load = 0; load < 3; load++) {
-      const plan = planOpening(track, { reducedMotion: false });
-      expect(plan.startStop.kind).toBe("earth");
-      expect(plan.playPullback).toBe(false);
+      expect(planOpening(track).startStop.kind).toBe("earth");
     }
-  });
-
-  it("reduced motion: also opens on Earth, still (beat 1)", () => {
-    const plan = planOpening(track, { reducedMotion: true });
-    expect(plan.startStop.kind).toBe("earth");
-    expect(plan.playPullback).toBe(false);
   });
 });
 

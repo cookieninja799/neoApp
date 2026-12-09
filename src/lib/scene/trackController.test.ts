@@ -85,6 +85,36 @@ describe("the opening (guided-tour 01)", () => {
     expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
   });
 
+  it("cancelTourMove stops a tour-owned pull-back where it is, and a held one never resumes", () => {
+    controller.open({ reducedMotion: false });
+    controller.pullback({ durationSec: 12, tourOwned: true });
+    advance(3000);
+    controller.cancelTourMove();
+    const stoppedAt = store.getState().trackPosition;
+    expect(store.getState().pullbackActive).toBe(false);
+    advance(20_000);
+    expect(store.getState().trackPosition).toBe(stoppedAt);
+
+    // Held by an open panel, then cancelled: closing the panel must not start it again.
+    controller.pullback({ durationSec: 12, tourOwned: true });
+    advance(1000);
+    controller.pauseTourMove();
+    controller.cancelTourMove();
+    const heldAt = store.getState().trackPosition;
+    controller.resumeTourMove();
+    advance(20_000);
+    expect(store.getState().trackPosition).toBe(heldAt);
+    expect(store.getState().pullbackActive).toBe(false);
+  });
+
+  it("cancelTourMove leaves the visitor's own move alone", () => {
+    controller.open({ reducedMotion: false });
+    controller.goToStop("today");
+    controller.cancelTourMove();
+    advance(10_000);
+    expect(store.getState().trackPosition).toBeCloseTo(todayU(), 9);
+  });
+
   it("plays a default pull-back in at most 6 seconds when no duration is passed", () => {
     controller.open({ reducedMotion: false });
     controller.pullback();

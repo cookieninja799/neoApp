@@ -15,14 +15,14 @@ import {
 import { registerNeos } from "@/lib/scene/neoViewControl";
 import type { ClosestNeo } from "@/lib/scene/sceneState";
 import { tourVisibility } from "@/lib/scene/tourVisibility";
-import { useSceneState } from "@/lib/scene/useSceneState";
+import { useTourState } from "@/lib/scene/useTourState";
 import {
   reportSceneError,
   useSceneAvailability,
   type SceneAvailability,
 } from "./sceneAvailability";
 import SceneHud from "./SceneHud";
-import { TourHud, useTourState } from "./TourHud";
+import { TourHud } from "./TourHud";
 
 const WEBGL_UNAVAILABLE_SENTENCE =
   "The 3D Scene is not shown because WebGL is not available in this browser.";
@@ -182,8 +182,6 @@ function SceneView({
 }) {
   const day = useDevFixtureDay(serverDay);
   const tour = useTourState();
-  const { distanceMode } = useSceneState();
-  const [exitTweening, setExitTweening] = useState(false);
   const [selectedNeo, setSelectedNeo] = useState<Neo | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const listButtonRef = useRef<HTMLButtonElement>(null);
@@ -345,9 +343,6 @@ function SceneView({
     phase: tour.phase,
     beatId: tour.beat?.id ?? null,
     labelException: tour.beat?.labelException ?? "none",
-    layout: tour.beat?.layout,
-    layoutLabeled: tour.beat?.layoutLabeled,
-    distanceMode,
   });
 
   // Use visibility: hidden (`!invisible`) rather than display: none (`!hidden`) so EarthPip
@@ -439,11 +434,7 @@ function SceneView({
       </div>
 
       {/* Guided tour HUD (mounted right after the header so Tab reaches Skip & Next right after the title card) */}
-      <TourHud
-        day={day}
-        overlayOpen={listOpen || selectedNeo !== null}
-        onExitTweenChange={setExitTweening}
-      />
+      <TourHud day={day} overlayOpen={listOpen || selectedNeo !== null} />
 
       {/* Keyboard- and screen-reader-reachable Today's NEOs list overlay */}
       {listOpen && (
@@ -496,7 +487,6 @@ function SceneView({
       <SceneHud
         escapeEnabled={!listOpen && !selectedNeo}
         sidePanelOpen={listOpen || selectedNeo !== null}
-        distanceModeReady={!exitTweening}
         onSelectClosest={handleSelectClosest}
       />
     </main>

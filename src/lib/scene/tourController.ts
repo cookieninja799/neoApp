@@ -26,6 +26,22 @@ export interface TourState {
   readonly hasNeos: boolean;
   /** Monotonic transition counter so consumers react to replays of the same beat. */
   readonly stepSeq: number;
+  /**
+   * True from the step that ends the tour until the exit's layout tween has landed
+   * (`exitSettled`). Set in the same state as `ended`, so the first `ended` render already
+   * knows the layout is still moving. Never true under reduced motion (the exit is a cut).
+   */
+  readonly exitSettling: boolean;
+  /**
+   * True when the tour ended because the visitor asked for a view from a NEO ("View from
+   * here", a double tap): that view and its camera stay, and nothing eases to Today.
+   */
+  readonly endedKeepingNeoView: boolean;
+}
+
+export interface TourSkipOptions {
+  /** The visitor just asked for a view from a NEO: end the tour and leave that view alone. */
+  readonly keepNeoView?: boolean;
 }
 
 export interface TourController {
@@ -36,7 +52,9 @@ export interface TourController {
   tick(deltaSec: number, options?: { readonly pageVisible?: boolean }): void;
   stepForward(source?: StepSource): void;
   stepBack(source?: StepSource): void;
-  skip(): void;
+  skip(options?: TourSkipOptions): void;
+  /** The exit's layout tween has landed: free exploration's own controls may take over. */
+  exitSettled(): void;
   restart(): void;
   panelOpened(): void;
   panelClosed(): void;
@@ -70,6 +88,8 @@ export function createTourController(
     autoStepElapsedSec: 0,
     hasNeos: plan.hasNeos,
     stepSeq: 0,
+    exitSettling: false,
+    endedKeepingNeoView: false,
   };
 
   function emit(next: TourState): void {
@@ -86,32 +106,31 @@ export function createTourController(
     state = next;
   }
 
+  /** Every way the tour ends goes through here, so the exit is flagged in the same state. */
+  function end(patch: Partial<TourState> = {}): void {
+    emit({
+      ...state,
+      beat: null,
+      beatElapsedSec: 0,
+      endedKeepingNeoView: false,
+      ...patch,
+      phase: "ended",
+      autoStepArmed: false,
+      exitSettling: !plan.reducedMotion,
+      stepSeq: state.stepSeq + 1,
+    });
+  }
+
   function enterBeat(index: number, keepAutoStep = false): void {
     const beat = plan.beats[index];
     if (!beat) {
-      emit({
-        ...state,
-        phase: "ended",
-        beatIndex: plan.beats.length,
-        beat: null,
-        beatElapsedSec: 0,
-        autoStepArmed: false,
-        stepSeq: state.stepSeq + 1,
-      });
+      end({ beatIndex: plan.beats.length });
       return;
     }
 
     if (beat.durationSec <= 0) {
       if (beat.id === "handover") {
-        emit({
-          ...state,
-          phase: "ended",
-          beatIndex: index,
-          beat: null,
-          beatElapsedSec: 0,
-          autoStepArmed: false,
-          stepSeq: state.stepSeq + 1,
-        });
+        end({ beatIndex: index });
         return;
       }
       emit({
@@ -173,15 +192,7 @@ export function createTourController(
       const disarm = plan.reducedMotion ? false : state.autoStepArmed;
       if (plan.reducedMotion && state.phase === "playing") {
         if (beat?.id === "handover") {
-          emit({
-            ...state,
-            phase: "ended",
-            beatIndex: clampedIndex,
-            beat: null,
-            beatElapsedSec: 0,
-            autoStepArmed: false,
-            hasNeos: plan.hasNeos,
-          });
+          end({ beatIndex: clampedIndex, hasNeos: plan.hasNeos });
           return;
         }
         emit({
@@ -232,14 +243,7 @@ export function createTourController(
       const nextElapsed = state.beatElapsedSec + deltaSec;
       if (nextElapsed >= current.durationSec) {
         if (current.id === "handover") {
-          emit({
-            ...state,
-            phase: "ended",
-            beat: null,
-            beatElapsedSec: current.durationSec,
-            autoStepArmed: false,
-            stepSeq: state.stepSeq + 1,
-          });
+          end({ beatElapsedSec: current.durationSec });
         } else {
           emit({
             ...state,
@@ -271,16 +275,14 @@ export function createTourController(
       enterBeat(state.beatIndex - 1);
     },
 
-    skip() {
-      if (state.phase === "ended" && !state.autoStepArmed) return;
-      emit({
-        ...state,
-        phase: "ended",
-        beat: null,
-        beatElapsedSec: 0,
-        autoStepArmed: false,
-        stepSeq: state.stepSeq + 1,
-      });
+    skip(options) {
+      if (state.phase === "ended") return;
+      end({ endedKeepingNeoView: options?.keepNeoView === true });
+    },
+
+    exitSettled() {
+      if (state.phase !== "ended" || !state.exitSettling) return;
+      emit({ ...state, exitSettling: false });
     },
 
     restart() {
@@ -295,6 +297,8 @@ export function createTourController(
         autoStepElapsedSec: 0,
         hasNeos: plan.hasNeos,
         stepSeq: state.stepSeq + 1,
+        exitSettling: false,
+        endedKeepingNeoView: false,
       });
     },
 

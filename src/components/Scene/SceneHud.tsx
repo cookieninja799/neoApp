@@ -7,6 +7,7 @@ import { tourInputOwner } from "@/lib/scene/tourInput";
 import { tourVisibility } from "@/lib/scene/tourVisibility";
 import { sceneController } from "@/lib/scene/trackController";
 import { useSceneState } from "@/lib/scene/useSceneState";
+import { useTourState } from "@/lib/scene/useTourState";
 import { DistanceModeControl } from "./DistanceModeControl";
 import { NeoViewHud } from "./NeoViewHud";
 import { RulerHud } from "./RulerHud";
@@ -21,11 +22,6 @@ export interface SceneHudProps {
   escapeEnabled: boolean;
   /** The NEO panel or the list is open at the right edge (desktop): the stops move to a bottom row. */
   sidePanelOpen?: boolean;
-  /**
-   * False while the tour's exit distance-mode tween is still running (so DistanceModeControl
-   * does not snap distanceMode on mount before NeoViewLayer's leave move finishes).
-   */
-  distanceModeReady?: boolean;
   /** Opens the closest NEO's panel, from the readout's "Closest today". */
   onSelectClosest?: (closest: ClosestNeo) => void;
 }
@@ -97,7 +93,6 @@ export function isEditable(target: EventTarget | null): boolean {
 export default function SceneHud({
   escapeEnabled,
   sidePanelOpen = false,
-  distanceModeReady = true,
   onSelectClosest,
 }: SceneHudProps) {
   useEffect(() => {
@@ -163,16 +158,17 @@ export default function SceneHud({
   const phone = usePhoneLayout();
   const titleBottom = useTitleCardBottom();
   const { neoViewTarget } = useSceneState();
-  const tour = useSyncExternalStore(
-    tourController.subscribe,
-    tourController.getState,
-    tourController.getState,
-  );
+  const tour = useTourState();
   const visibility = tourVisibility({
     phase: tour.phase,
     beatId: tour.beat?.id ?? null,
     labelException: tour.beat?.labelException ?? "none",
   });
+  // The Distances control sets the layout the moment it mounts (the session's choice, or the
+  // tier's default). The tour's exit eases the layout to that same value, so the control stays
+  // out until the exit has landed. The tour's state says so in the very state that ends it:
+  // the first render after Skip already leaves the control out.
+  const distanceModeReady = !tour.exitSettling;
   const inNeoView = neoViewTarget !== null;
   const belowTitle = { top: `${titleBottom + 8}px` };
 

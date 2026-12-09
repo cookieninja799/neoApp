@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { formatEmptyDaySentence } from "@/lib/neo/format";
 import type { NeoDay } from "@/lib/neo/types";
 import { COMPRESSED_LEGEND } from "@/lib/scene/copy";
@@ -24,126 +17,69 @@ import {
   NEXT_LABEL,
   POTENTIALLY_HAZARDOUS_NOTE,
   RESTART_TOUR_LABEL,
+  SHORT_DISTANCE_GLOSS,
   SKIP_LABEL,
   TOUR_CONTROLS_LABEL,
   TOUR_REGION_LABEL,
   formatBeat1NeoLine,
   formatMoreNeosLine,
 } from "@/lib/scene/copy.tour";
-import { stepDistanceMode } from "@/lib/scene/distanceMode";
+import { defaultDistanceMode } from "@/lib/scene/compressedFit";
+import { readModeChoice, stepDistanceMode } from "@/lib/scene/distanceMode";
 import { NEO_VIEW_MOVE_SEC } from "@/lib/scene/neoView";
 import { neoViewControl, type NeoViewControl } from "@/lib/scene/neoViewControl";
-import { sceneStore, type SceneStore } from "@/lib/scene/sceneState";
+import { browserSessionStorage } from "@/lib/scene/opening";
+import {
+  INITIAL_SCENE_STATE,
+  sceneStore,
+  type SceneState,
+  type SceneStore,
+} from "@/lib/scene/sceneState";
 import { compareNeosByMissDistanceThenId } from "@/lib/scene/space";
 import {
   tourController as sharedTourController,
   type TourController,
   type TourState,
 } from "@/lib/scene/tourController";
-import { tourInputOwner } from "@/lib/scene/tourInput";
 import { planTour } from "@/lib/scene/tourPlan";
 import { tourVisibility } from "@/lib/scene/tourVisibility";
 import { sceneController, type TrackController } from "@/lib/scene/trackController";
-import { useSceneState } from "@/lib/scene/useSceneState";
 import { useSceneTier } from "@/lib/scene/useSceneTier";
+import { useTourState } from "@/lib/scene/useTourState";
 import { SCENE_COLORS } from "./constants";
 import { NeoViewHud } from "./NeoViewHud";
-import {
-  MODIFIER_ONLY_KEYS,
-  OWN_SPACE_SELECTOR,
-  isEditable,
-  usePhoneLayout as useSharedPhoneLayout,
-  useTitleCardBottom,
-} from "./SceneHud";
+import { usePhoneLayout as useSharedPhoneLayout, useTitleCardBottom } from "./SceneHud";
 import { TourCaptions } from "./TourCaptions";
+import { attachTourListeners, canScrollInDirection } from "./tourListeners";
 
 const PHONE_BEAT1_MAX_NEOS = 10;
-export const SWIPE_THRESHOLD_PX = 24;
-export const SWIPE_VERTICAL_RATIO = 1.2;
-
-/** Pure helper: true when a scrollable container has room to scroll in `deltaY`'s direction. */
-export function canScrollInDirection(
-  metrics: {
-    readonly scrollTop: number;
-    readonly scrollHeight: number;
-    readonly clientHeight: number;
-  },
-  deltaY: number,
-): boolean {
-  if (metrics.scrollHeight <= metrics.clientHeight + 1) return false;
-  if (deltaY > 0) {
-    return metrics.scrollTop + metrics.clientHeight < metrics.scrollHeight - 1;
-  }
-  if (deltaY < 0) {
-    return metrics.scrollTop > 1;
-  }
-  return false;
-}
-
-/** Pure helper: classify a one-finger touch delta as a vertical tour swipe or camera drag. */
-export function classifyTouchSwipe(
-  dx: number,
-  dy: number,
-): "forward" | "back" | "drag" | "none" {
-  if (Math.hypot(dx, dy) < SWIPE_THRESHOLD_PX) return "none";
-  if (Math.abs(dy) > Math.abs(dx) * SWIPE_VERTICAL_RATIO) {
-    return dy < 0 ? "forward" : "back";
-  }
-  return "drag";
-}
-
-export interface WheelDecision {
-  readonly action: "pass" | "absorb" | "step-forward" | "step-back";
-}
-
-/**
- * Pure wheel decision for the tour's capture listener:
- * - In `ended`: absorb only trailing flick events right after a scroll-ended tour, else pass to Track.
- * - In `held`: pass when over `[data-tour-overlay]` (so open panels/lists scroll), else absorb so
- *   the Track behind the panel never moves.
- * - While running: absorb pinch (ctrl+wheel); pass when over an overflowing beat-1 block that can
- *   still scroll in `deltaY`'s direction; otherwise step the tour.
- */
-export function decideTourWheel(input: {
-  readonly phase: TourState["phase"];
-  readonly ctrlKey: boolean;
-  readonly deltaY: number;
-  readonly overOverlay: boolean;
-  readonly beat1CanScroll: boolean;
-  readonly trailingScroll: boolean;
-}): WheelDecision {
-  if (input.phase === "ended") {
-    return { action: input.trailingScroll ? "absorb" : "pass" };
-  }
-  if (input.ctrlKey) {
-    return { action: input.overOverlay ? "pass" : "absorb" };
-  }
-  if (input.phase === "held") {
-    return { action: input.overOverlay ? "pass" : "absorb" };
-  }
-  if (input.beat1CanScroll) {
-    return { action: "pass" };
-  }
-  if (tourInputOwner(input.phase, "wheel") === "tour") {
-    if (input.deltaY > 0) return { action: "step-forward" };
-    if (input.deltaY < 0) return { action: "step-back" };
-    return { action: "absorb" };
-  }
-  return { action: "absorb" };
-}
+/** Beat 1's list on a phone opens on this many whole rows; the rest is behind its scroll. */
+const PHONE_BEAT1_WHOLE_ROWS = 3;
 
 export interface DistanceModeTweenPlan {
   readonly targetMode: 0 | 1;
-  /** Seconds to wait before tweening (e.g. `NEO_VIEW_MOVE_SEC` when leaving a NEO view on phone). */
+  /** Seconds to wait before the layout starts to move (a NEO view's leave move is still flying). */
   readonly delaySec: number;
-  /** True when the caller must keep tweening after `ended` (blocks premature DistanceModeControl snap). */
+  /** False when there is nothing to ease: already there, or cut under reduced motion. */
   readonly active: boolean;
 }
 
 /**
- * Pure transition applier: drives the existing `store`, `trackCtrl`, and `neoCtrl` for a tour
- * beat or `ended` state, and returns the distance-mode tween plan (never snapping on Skip or
- * beat changes unless `reducedMotion` is true). Exported so unit tests verify Skip's Scene state.
+ * The distance mode free exploration settles in, which is what `DistanceModeControl` sets when it
+ * mounts: the visitor's own choice this session, else the tier's default. The tour's exit eases
+ * to this same value, so the control mounting afterwards changes nothing.
+ */
+export function tourExitMode(phone: boolean): 0 | 1 {
+  return (
+    readModeChoice(browserSessionStorage()) ??
+    defaultDistanceMode({ phone, reducedMotion: false })
+  );
+}
+
+/**
+ * Applies one tour transition (a beat, or `ended`) to the existing store and controllers, and
+ * returns how the layout gets there. It never sets `distanceMode` itself except under reduced
+ * motion (a cut): the caller eases it (`createTourDistanceTween`).
  */
 export function applyTourTransition(input: {
   readonly tour: TourState;
@@ -152,101 +88,178 @@ export function applyTourTransition(input: {
   readonly store: SceneStore;
   readonly trackCtrl: TrackController;
   readonly neoCtrl: NeoViewControl;
+  /** Where free exploration settles (`tourExitMode`); the tier's default when left out. */
+  readonly exitMode?: 0 | 1;
+  /** What is left of an earlier step's wait for a NEO view's leave move (the tween's). */
+  readonly leaveDelayRemainingSec?: number;
 }): DistanceModeTweenPlan {
   const { tour, phone, reducedMotion, store, trackCtrl, neoCtrl } = input;
   const defaultMode: 0 | 1 = phone ? 1 : 0;
+  const exitMode = input.exitMode ?? defaultMode;
   const overviewStopId = tour.hasNeos ? "today" : "moon";
   const wasInNeoView = store.getState().neoViewTarget !== null;
 
-  const planMode = (mode: 0 | 1, delaySec = 0): DistanceModeTweenPlan => {
+  /**
+   * `leftNeoView`: this step takes the camera out of a NEO view. `NeoViewLayer`'s leave move
+   * then flies for `NEO_VIEW_MOVE_SEC` toward the true layout's pose, so compressing waits for
+   * it (and for what is left of an earlier step's wait, when a step lands on top of one).
+   */
+  const planMode = (mode: 0 | 1, leftNeoView: boolean): DistanceModeTweenPlan => {
     if (reducedMotion) {
       store.setDistanceMode(mode);
       return { targetMode: mode, delaySec: 0, active: false };
     }
+    const delaySec =
+      mode === 1
+        ? Math.max(leftNeoView ? NEO_VIEW_MOVE_SEC : 0, input.leaveDelayRemainingSec ?? 0)
+        : 0;
     const needsTween =
       delaySec > 0 || Math.abs(store.getState().distanceMode - mode) > 1e-4;
     return { targetMode: mode, delaySec, active: needsTween };
   };
 
+  const leaveNeoView = (): boolean => {
+    if (wasInNeoView) store.setNeoViewTarget(null);
+    return wasInNeoView;
+  };
+
   if (tour.phase === "ended") {
-    if (wasInNeoView) {
-      store.setNeoViewTarget(null);
+    if (tour.endedKeepingNeoView && wasInNeoView) {
+      // The visitor asked for this view ("View from here", a double tap): the tour ends and the
+      // view stays, with its camera. Nothing eases to Today, and no tour move runs under it.
+      trackCtrl.cancelTourMove();
+      return planMode(exitMode, false);
     }
+    const left = leaveNeoView();
     trackCtrl.easeToStop(overviewStopId);
-    // When leaving a NEO view toward a compressed overview (phone Skip / beat 5), wait for
-    // NeoViewLayer's 1.1s leave move to return orbit.target to Earth before compressing (B1, B4).
-    const delaySec =
-      !reducedMotion && wasInNeoView && defaultMode === 1 ? NEO_VIEW_MOVE_SEC : 0;
-    return planMode(defaultMode, delaySec);
+    return planMode(exitMode, left);
   }
 
   const beat = tour.beat;
-  if (!beat) {
-    return planMode(defaultMode, 0);
-  }
+  if (!beat) return planMode(defaultMode, false);
+  const beatMode: 0 | 1 = beat.layout === "compressed" ? 1 : 0;
+  const beatStopId =
+    beat.cameraTarget.kind === "stop" ? beat.cameraTarget.stopKind : overviewStopId;
 
   switch (beat.id) {
     case "intro": {
-      if (wasInNeoView) store.setNeoViewTarget(null);
+      leaveNeoView();
       trackCtrl.easeToStop("earth", { tourOwned: true });
-      return planMode(0, 0);
+      return planMode(0, false);
     }
     case "pullback": {
-      if (wasInNeoView) store.setNeoViewTarget(null);
+      const left = leaveNeoView();
       trackCtrl.pullback({
         durationSec: beat.durationSec > 0 ? beat.durationSec : undefined,
-        stopId:
-          beat.cameraTarget.kind === "stop"
-            ? beat.cameraTarget.stopKind
-            : overviewStopId,
+        stopId: beatStopId,
         tourOwned: true,
         fromEarth: true,
       });
-      return planMode(beat.layout === "compressed" ? 1 : 0, 0);
+      return planMode(beatMode, left);
     }
     case "light": {
-      if (wasInNeoView) store.setNeoViewTarget(null);
-      trackCtrl.easeToStop(
-        beat.cameraTarget.kind === "stop"
-          ? beat.cameraTarget.stopKind
-          : overviewStopId,
-        { tourOwned: true },
-      );
-      return planMode(beat.layout === "compressed" ? 1 : 0, 0);
+      const left = leaveNeoView();
+      trackCtrl.easeToStop(beatStopId, { tourOwned: true });
+      return planMode(beatMode, left);
     }
     case "rock": {
-      if (beat.cameraTarget.kind === "neo") {
-        neoCtrl.enter(beat.cameraTarget.neoId);
-      }
-      return planMode(0, 0);
+      if (beat.cameraTarget.kind === "neo") neoCtrl.enter(beat.cameraTarget.neoId);
+      return planMode(0, false);
     }
     case "handover": {
-      if (wasInNeoView) store.setNeoViewTarget(null);
+      const left = leaveNeoView();
       trackCtrl.easeToStop(overviewStopId, { tourOwned: true });
-      const delaySec =
-        !reducedMotion && wasInNeoView && defaultMode === 1
-          ? NEO_VIEW_MOVE_SEC
-          : 0;
-      return planMode(defaultMode, delaySec);
+      return planMode(defaultMode, left);
     }
   }
 }
 
+export interface TourDistanceTween {
+  /** Take a new plan; an inactive one stops the tween where it is. */
+  start(plan: DistanceModeTweenPlan): void;
+  /** Advance by `deltaSec`: wait out the delay, then move `distanceMode` toward the target. */
+  step(deltaSec: number, reducedMotion: boolean): void;
+  /** True until the target is reached. */
+  isActive(): boolean;
+  /** Seconds still to wait before a compress starts (0 when not waiting). */
+  delayRemainingSec(): number;
+}
+
 /**
- * Subscribes to discrete tour state changes (`phase`, `beat`, `stepSeq`).
- * Note: continuous elapsed timers (`beatElapsedSec`, `autoStepElapsedSec`) update silently
- * in `tourController.tick` so React does not re-render every frame; read `getState()` in rAF
- * when continuous elapsed time is needed.
+ * Eases the Scene state's `distanceMode` for the tour: each beat's layout, and the exit to free
+ * exploration. While the tour runs (and until its exit has landed) `DistanceModeControl` is not
+ * mounted, so this is the only thing moving the layout.
  */
-export function useTourState(
-  controller: TourController = sharedTourController,
-): TourState {
+export function createTourDistanceTween(store: SceneStore): TourDistanceTween {
+  let target: 0 | 1 | null = null;
+  let delaySec = 0;
+  return {
+    start(plan) {
+      target = plan.active ? plan.targetMode : null;
+      delaySec = plan.active ? plan.delaySec : 0;
+    },
+    step(deltaSec, reducedMotion) {
+      if (target === null || !Number.isFinite(deltaSec) || deltaSec <= 0) return;
+      if (delaySec > 0) {
+        delaySec = Math.max(0, delaySec - deltaSec);
+        return;
+      }
+      const current = store.getState().distanceMode;
+      const next = stepDistanceMode(current, target, deltaSec, { reducedMotion });
+      if (next !== current) store.setDistanceMode(next);
+      if (Math.abs(next - target) <= 1e-4) target = null;
+    },
+    isActive: () => target !== null,
+    delayRemainingSec: () => (target === 1 ? delaySec : 0),
+  };
+}
+
+/**
+ * Ends the tour when the visitor asks for a view from a NEO during beats 1 to 3 ("View from
+ * here" in the NEO panel, a double tap on a NEO): the tour ends at its beat and the view they
+ * asked for stays (`skip({ keepNeoView })`). Beat 4's own view, which the tour enters itself, is
+ * not one of these. Runs in the store's own notification, before React renders, so no render
+ * sees a running tour with a view it did not start. Returns the unsubscribe.
+ */
+export function bindTourToNeoView(
+  controller: TourController,
+  store: SceneStore,
+): () => void {
+  let previous = store.getState().neoViewTarget;
+  return store.subscribe(() => {
+    const next = store.getState().neoViewTarget;
+    if (next === previous) return;
+    const before = previous;
+    previous = next;
+    if (before !== null || next === null) return;
+    const tour = controller.getState();
+    if (tour.phase === "ended" || tour.beat?.id === "rock") return;
+    controller.skip({ keepNeoView: true });
+  });
+}
+
+/** One primitive read from the Scene state: re-renders only when that value changes. */
+function useSceneValue<T extends string | number | boolean | null>(
+  select: (state: SceneState) => T,
+): T {
   return useSyncExternalStore(
-    (listener) => controller.subscribe(listener),
-    () => controller.getState(),
-    () => controller.getState(),
+    sceneStore.subscribe,
+    () => select(sceneStore.getState()),
+    () => select(INITIAL_SCENE_STATE),
   );
 }
+
+const selectTrackReady = (state: SceneState) => state.track !== null;
+const selectCompressedNow = (state: SceneState) => state.distanceMode > 0.01;
+
+/** Focus a tour button once it is on screen (the one just pressed has removed itself). */
+function focusWhenShown(testId: string): void {
+  if (typeof window === "undefined") return;
+  window.requestAnimationFrame(() => {
+    document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)?.focus();
+  });
+}
+
 
 export interface TourControlsProps {
   readonly showTourControls: boolean;
@@ -335,8 +348,6 @@ export interface TourHudProps {
   day: NeoDay;
   /** True when a NEO panel or the accessible list drawer is open. */
   overlayOpen: boolean;
-  /** Notifies SceneLoader while an exit distance-mode tween is active after `ended`. */
-  onExitTweenChange?: (active: boolean) => void;
   /** Optional controller override for tests. */
   controller?: TourController;
   /** Optional phone-layout override for tests. */
@@ -344,27 +355,31 @@ export interface TourHudProps {
 }
 
 /**
- * The guided tour's host (ticket 01).
+ * The guided tour's host (ticket 01): beat 1's block, Skip, Next and "Start the tour again", the
+ * polite live region, and the part that applies each beat to the existing controllers.
  */
 export function TourHud({
   day,
   overlayOpen,
-  onExitTweenChange,
   controller = sharedTourController,
   forcePhone,
 }: TourHudProps) {
   const tier = useSceneTier();
   const matchedPhone = useSharedPhoneLayout();
   const phone = forcePhone ?? matchedPhone;
+  const phoneTier = phone || tier.phone;
   const titleBottom = useTitleCardBottom();
   const tour = useTourState(controller);
-  const { track, distanceMode, neoViewTarget } = useSceneState();
+  // Two yes-or-no reads, not the whole Scene state: the track position changes every frame of a
+  // move, and the tour's HUD has nothing to redraw for it.
+  const trackReady = useSceneValue(selectTrackReady);
+  const compressedNow = useSceneValue(selectCompressedNow);
   const nextCueId = useId();
 
-  const trackReadyRef = useRef(track !== null);
+  const trackReadyRef = useRef(trackReady);
   useEffect(() => {
-    trackReadyRef.current = track !== null;
-  }, [track]);
+    trackReadyRef.current = trackReady;
+  }, [trackReady]);
 
   const overlayOpenRef = useRef(overlayOpen);
   useEffect(() => {
@@ -376,18 +391,7 @@ export function TourHud({
     reducedMotionRef.current = tier.reducedMotion;
   }, [tier.reducedMotion]);
 
-  const onExitTweenChangeRef = useRef(onExitTweenChange);
-  useEffect(() => {
-    onExitTweenChangeRef.current = onExitTweenChange;
-  }, [onExitTweenChange]);
-
-  // Smooth distanceMode tween state (shared between beat steps and exit transitions).
-  const tweenRef = useRef<{
-    targetMode: 0 | 1 | null;
-    delayRemainingSec: number;
-    isExitTween: boolean;
-  }>({ targetMode: null, delayRemainingSec: 0, isExitTween: false });
-  const [exitTweenActive, setExitTweenActive] = useState(false);
+  const [distanceTween] = useState(() => createTourDistanceTween(sceneStore));
 
   const [viewport, setViewport] = useState(() => ({
     width: typeof window !== "undefined" ? window.innerWidth : 1280,
@@ -406,12 +410,12 @@ export function TourHud({
   useEffect(() => {
     const plan = planTour({
       neos: day.neos,
-      phone: phone || tier.phone,
+      phone: phoneTier,
       reducedMotion: tier.reducedMotion,
       viewport,
     });
     controller.setPlan(plan);
-  }, [controller, day.neos, phone, tier.phone, tier.reducedMotion, viewport]);
+  }, [controller, day.neos, phoneTier, tier.reducedMotion, viewport]);
 
   // Hold the tour whenever a NEO panel or the list drawer opens over it, and resume on close.
   const prevOverlayRef = useRef(overlayOpen);
@@ -421,28 +425,14 @@ export function TourHud({
       sceneController.pauseTourMove();
     } else if (!overlayOpen && prevOverlayRef.current) {
       controller.panelClosed();
-      sceneController.resumeTourMove();
+      // A tour that ended while the panel was open has no move to pick up again.
+      if (controller.getState().phase !== "ended") sceneController.resumeTourMove();
     }
     prevOverlayRef.current = overlayOpen;
   }, [controller, overlayOpen]);
 
-  // If the visitor summons "View from here" or double-taps a marker during beats 1-3,
-  // end the tour cleanly so the NEO view has its full card and Back to Earth control (Spec 6).
-  // Track the previous target so leaving beat 4 (while neoViewTarget is still clearing)
-  // is never mistaken for a newly summoned NEO view.
-  const prevNeoViewTargetRef = useRef<string | null>(neoViewTarget);
-  useEffect(() => {
-    const prev = prevNeoViewTargetRef.current;
-    prevNeoViewTargetRef.current = neoViewTarget;
-    if (
-      prev === null &&
-      neoViewTarget !== null &&
-      tour.phase !== "ended" &&
-      tour.beat?.id !== "rock"
-    ) {
-      controller.skip();
-    }
-  }, [controller, neoViewTarget, tour.beat?.id, tour.phase]);
+  // "View from here" or a double tap during beats 1 to 3 ends the tour and keeps that view.
+  useEffect(() => bindTourToNeoView(controller, sceneStore), [controller]);
 
   // Announce beat 1 via a live-region mutation after mount so screen readers speak it once.
   const [liveMessage, setLiveMessage] = useState("");
@@ -457,19 +447,27 @@ export function TourHud({
     return () => window.clearTimeout(id);
   }, [tour.beat?.id]);
 
-  // Track whether beat 1's scrollable list container has overflowing content below the fold.
+  // Beat 1's list: whether more is below the fold, and on a phone how tall three whole rows are.
   const beat1ScrollRef = useRef<HTMLDivElement>(null);
   const [beat1CanScrollDown, setBeat1CanScrollDown] = useState(false);
+  const [phoneRowsHeightPx, setPhoneRowsHeightPx] = useState<number | null>(null);
   const showingBeat1 = tour.phase !== "ended" && tour.beat?.id === "intro";
   useEffect(() => {
     const el = beat1ScrollRef.current;
     if (!showingBeat1 || !el) return;
+    const list = el.querySelector("ol");
     const check = () => {
+      // A size line that wraps makes its row taller: the list still opens on whole rows.
+      const rows = list?.children;
+      const first = rows?.[0] as HTMLElement | undefined;
+      const fourth = rows?.[PHONE_BEAT1_WHOLE_ROWS] as HTMLElement | undefined;
+      setPhoneRowsHeightPx(first && fourth ? fourth.offsetTop - first.offsetTop : null);
       setBeat1CanScrollDown(canScrollInDirection(el, 1));
     };
     check();
     const observer = new ResizeObserver(check);
     observer.observe(el);
+    if (list) observer.observe(list);
     el.addEventListener("scroll", check, { passive: true });
     return () => {
       observer.disconnect();
@@ -477,11 +475,12 @@ export function TourHud({
     };
   }, [showingBeat1, day.neos.length, phone, viewport.height]);
 
-  // Drive the tour's clock (timed beats, 5s auto-step once Earth is ready, and distanceMode tween).
+  // The tour's clock: timed beats, the first step by itself once Earth is ready, and the layout
+  // tween (each beat's, and the exit's until it has landed).
+  const appliedSeqRef = useRef(-1);
   useEffect(() => {
-    if ((tour.phase === "ended" && !exitTweenActive) || tour.phase === "held") {
-      return;
-    }
+    if (tour.phase === "held") return;
+    if (tour.phase === "ended" && !tour.exitSettling) return;
     let frame = 0;
     let last: number | null = null;
     const onVisibility = () => {
@@ -493,38 +492,18 @@ export function TourHud({
       } else {
         if (last !== null) {
           const deltaSec = (now - last) / 1000;
-          if (tour.phase !== "ended" && trackReadyRef.current) {
+          if (controller.getState().phase !== "ended" && trackReadyRef.current) {
             controller.tick(deltaSec, { pageVisible: true });
           }
-          const tween = tweenRef.current;
-          if (tween.targetMode !== null) {
-            if (tween.delayRemainingSec > 0) {
-              tween.delayRemainingSec = Math.max(
-                0,
-                tween.delayRemainingSec - deltaSec,
-              );
-            } else {
-              const currentMode = sceneStore.getState().distanceMode;
-              if (currentMode !== tween.targetMode) {
-                const nextMode = stepDistanceMode(
-                  currentMode,
-                  tween.targetMode,
-                  deltaSec,
-                  { reducedMotion: reducedMotionRef.current },
-                );
-                sceneStore.setDistanceMode(nextMode);
-              }
-              if (
-                Math.abs(sceneStore.getState().distanceMode - tween.targetMode) <=
-                  1e-4 &&
-                tween.isExitTween
-              ) {
-                tween.targetMode = null;
-                tween.isExitTween = false;
-                setExitTweenActive(false);
-                onExitTweenChangeRef.current?.(false);
-              }
-            }
+          distanceTween.step(deltaSec, reducedMotionRef.current);
+          const state = controller.getState();
+          if (
+            state.phase === "ended" &&
+            state.exitSettling &&
+            appliedSeqRef.current === state.stepSeq &&
+            !distanceTween.isActive()
+          ) {
+            controller.exitSettled();
           }
         }
         last = now;
@@ -537,296 +516,43 @@ export function TourHud({
       document.removeEventListener("visibilitychange", onVisibility);
       cancelAnimationFrame(frame);
     };
-  }, [controller, exitTweenActive, tour.phase]);
+  }, [controller, distanceTween, tour.phase, tour.exitSettling]);
 
   // Apply each beat transition to the existing track, distance-mode, and NEO-view controllers.
-  const appliedSeqRef = useRef(-1);
   useEffect(() => {
-    if (!track) return;
+    if (!trackReady) return;
     if (tour.stepSeq === appliedSeqRef.current) return;
+    appliedSeqRef.current = tour.stepSeq;
     if (tour.stepSeq === 0 && tour.beat?.id === "intro") {
-      appliedSeqRef.current = 0;
-      tweenRef.current = { targetMode: 0, delayRemainingSec: 0, isExitTween: false };
+      // The page load: the camera already opened on Earth; only the layout is put to true.
+      distanceTween.start({ targetMode: 0, delaySec: 0, active: true });
       return;
     }
-    appliedSeqRef.current = tour.stepSeq;
+    distanceTween.start(
+      applyTourTransition({
+        tour,
+        phone: phoneTier,
+        reducedMotion: reducedMotionRef.current,
+        store: sceneStore,
+        trackCtrl: sceneController,
+        neoCtrl: neoViewControl,
+        exitMode: tourExitMode(phoneTier),
+        leaveDelayRemainingSec: distanceTween.delayRemainingSec(),
+      }),
+    );
+  }, [distanceTween, phoneTier, tour, trackReady]);
 
-    const plan = applyTourTransition({
-      tour,
-      phone: phone || tier.phone,
-      reducedMotion: reducedMotionRef.current,
-      store: sceneStore,
-      trackCtrl: sceneController,
-      neoCtrl: neoViewControl,
-    });
-
-    const isExit = tour.phase === "ended" && plan.active;
-    tweenRef.current = {
-      targetMode: plan.active ? plan.targetMode : null,
-      delayRemainingSec: plan.delaySec,
-      isExitTween: isExit,
-    };
-    setExitTweenActive(isExit);
-    onExitTweenChangeRef.current?.(isExit);
-  }, [controller, phone, tier.phone, tour, track]);
-
-  // Register window capture listeners ONCE on mount (strictly before dynamic SceneCanvas/NeoViewLayer),
-  // using stopImmediatePropagation so trailing flick events never cut NeoViewLayer's flight to beat 4.
-  useEffect(() => {
-    const touches = new Map<
-      number,
-      { startX: number; startY: number; x: number; y: number }
-    >();
-    let activeSwipePointer: number | null = null;
-    let swipeConsumed = false;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (MODIFIER_ONLY_KEYS.has(event.key)) return;
-
-      const phase = controller.getState().phase;
-      if (phase === "ended") return;
-
-      controller.visitorInput();
-
-      if (event.key === "Tab") return;
-
-      if (event.key === "Escape") {
-        if (
-          tourInputOwner(phase, "key-escape", {
-            overlayOpen: overlayOpenRef.current,
-          }) === "tour"
-        ) {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          controller.skip();
-        }
-        return;
-      }
-
-      if (isEditable(event.target)) return;
-
-      // Keyboard scrolling inside a focused beat 1 scrollable container (Standards 4).
-      const activeEl = document.activeElement;
-      const scrollBox =
-        activeEl instanceof Element
-          ? (activeEl.closest('[data-testid="tour-beat1-scroll"]') as HTMLElement | null)
-          : null;
-      if (scrollBox) {
-        if (
-          (event.key === "ArrowDown" ||
-            event.key === "PageDown" ||
-            event.key === " ") &&
-          canScrollInDirection(scrollBox, 1)
-        ) {
-          return;
-        }
-        if (
-          (event.key === "ArrowUp" || event.key === "PageUp") &&
-          canScrollInDirection(scrollBox, -1)
-        ) {
-          return;
-        }
-      }
-
-      if (event.key === "[" || event.key === "]") {
-        if (tourInputOwner(phase, "key-bracket") === "none") {
-          event.stopImmediatePropagation();
-        }
-        return;
-      }
-
-      if (event.key === "Home" || event.key === "End") {
-        if (tourInputOwner(phase, "key-home-end") === "none") {
-          event.stopImmediatePropagation();
-        }
-        return;
-      }
-
-      if (event.key === " ") {
-        if (
-          event.target instanceof Element &&
-          event.target.closest(OWN_SPACE_SELECTOR)
-        ) {
-          return;
-        }
-        if (tourInputOwner(phase, "key-space") === "tour") {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          controller.stepForward("other");
-        }
-        return;
-      }
-
-      if (event.key === "ArrowDown" || event.key === "ArrowRight") {
-        if (tourInputOwner(phase, "key-arrow") === "tour") {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          controller.stepForward("other");
-        }
-        return;
-      }
-
-      if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
-        if (tourInputOwner(phase, "key-arrow") === "tour") {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          controller.stepBack("other");
-        }
-        return;
-      }
-
-      if (event.key === "PageDown") {
-        if (tourInputOwner(phase, "key-page") === "tour") {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          controller.stepForward("other");
-        }
-        return;
-      }
-
-      if (event.key === "PageUp") {
-        if (tourInputOwner(phase, "key-page") === "tour") {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          controller.stepBack("other");
-        }
-      }
-    };
-
-    const onWheel = (event: WheelEvent) => {
-      const phase = controller.getState().phase;
-      const target = event.target instanceof Element ? event.target : null;
-      const overOverlay = Boolean(target?.closest("[data-tour-overlay]"));
-      const scrollBox =
-        (target?.closest('[data-testid="tour-beat1-scroll"]') as HTMLElement | null) ??
-        (target?.closest('[data-testid="tour-beat1"]')?.querySelector('[data-testid="tour-beat1-scroll"]') as HTMLElement | null) ??
-        null;
-      const beat1CanScroll = scrollBox
-        ? canScrollInDirection(scrollBox, event.deltaY)
-        : false;
-      const trailingScroll =
-        phase === "ended" ? controller.consumeTrailingScroll() : false;
-
-      if (phase !== "ended") {
-        controller.visitorInput();
-      }
-
-      const decision = decideTourWheel({
-        phase,
-        ctrlKey: event.ctrlKey,
-        deltaY: event.deltaY,
-        overOverlay,
-        beat1CanScroll,
-        trailingScroll,
-      });
-
-      if (decision.action === "pass") {
-        if (beat1CanScroll) {
-          // Record scroll activity so flick momentum hitting the end of beat 1 does not step (Standards 3).
-          controller.noteScrollActivity();
-        }
-        return;
-      }
-
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      if (decision.action === "step-forward") {
-        controller.stepForward("scroll");
-      } else if (decision.action === "step-back") {
-        controller.stepBack("scroll");
-      }
-    };
-
-    const onPointerDown = (event: PointerEvent) => {
-      const phase = controller.getState().phase;
-      if (phase === "ended") return;
-      controller.visitorInput();
-
-      if (event.pointerType === "touch") {
-        touches.set(event.pointerId, {
-          startX: event.clientX,
-          startY: event.clientY,
-          x: event.clientX,
-          y: event.clientY,
-        });
-        if (touches.size >= 2) {
-          activeSwipePointer = null;
-          swipeConsumed = false;
-          event.stopImmediatePropagation();
-        } else if (phase !== "held") {
-          const target = event.target instanceof Element ? event.target : null;
-          const scrollBox =
-            (target?.closest('[data-testid="tour-beat1-scroll"]') as HTMLElement | null) ??
-            (target?.closest('[data-testid="tour-beat1"]')?.querySelector('[data-testid="tour-beat1-scroll"]') as HTMLElement | null) ??
-            null;
-          const beat1Overflows =
-            scrollBox !== null && scrollBox.scrollHeight > scrollBox.clientHeight + 1;
-          if (!beat1Overflows) {
-            activeSwipePointer = event.pointerId;
-            swipeConsumed = false;
-          }
-        }
-      }
-    };
-
-    const onPointerMove = (event: PointerEvent) => {
-      const phase = controller.getState().phase;
-      if (phase === "ended") return;
-      if (event.pointerType !== "touch" || !touches.has(event.pointerId)) return;
-
-      const entry = touches.get(event.pointerId)!;
-      entry.x = event.clientX;
-      entry.y = event.clientY;
-
-      if (touches.size >= 2) {
-        event.stopImmediatePropagation();
-        return;
-      }
-
-      if (activeSwipePointer !== event.pointerId) return;
-      const kind = classifyTouchSwipe(entry.x - entry.startX, entry.y - entry.startY);
-      if (kind === "none") return;
-      if (kind === "drag") {
-        activeSwipePointer = null;
-        return;
-      }
-      event.stopImmediatePropagation();
-      if (!swipeConsumed && tourInputOwner(phase, "swipe") === "tour") {
-        swipeConsumed = true;
-        if (kind === "forward") {
-          controller.stepForward("scroll");
-        } else {
-          controller.stepBack("scroll");
-        }
-      }
-    };
-
-    const onPointerEnd = (event: PointerEvent) => {
-      if (event.pointerType === "touch") {
-        touches.delete(event.pointerId);
-        if (activeSwipePointer === event.pointerId) {
-          activeSwipePointer = null;
-          swipeConsumed = false;
-        }
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown, true);
-    window.addEventListener("wheel", onWheel, { capture: true, passive: false });
-    window.addEventListener("pointerdown", onPointerDown, true);
-    window.addEventListener("pointermove", onPointerMove, true);
-    window.addEventListener("pointerup", onPointerEnd, true);
-    window.addEventListener("pointercancel", onPointerEnd, true);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown, true);
-      window.removeEventListener("wheel", onWheel, true);
-      window.removeEventListener("pointerdown", onPointerDown, true);
-      window.removeEventListener("pointermove", onPointerMove, true);
-      window.removeEventListener("pointerup", onPointerEnd, true);
-      window.removeEventListener("pointercancel", onPointerEnd, true);
-    };
-  }, [controller]);
+  // The keys, the wheel and the swipes: attached once, before the Scene's own listeners (the
+  // canvas is loaded later), so an input the tour takes never reaches them.
+  useEffect(
+    () =>
+      attachTourListeners(window, {
+        controller,
+        isOverlayOpen: () => overlayOpenRef.current,
+        activeElement: () => document.activeElement,
+      }),
+    [controller],
+  );
 
   const visibility = tourVisibility({
     phase: tour.phase,
@@ -834,7 +560,8 @@ export function TourHud({
     labelException: tour.beat?.labelException ?? "none",
     layout: tour.beat?.layout,
     layoutLabeled: tour.beat?.layoutLabeled,
-    distanceMode,
+    distanceMode: compressedNow ? 1 : 0,
+    phone,
   });
 
   const sortedNeos = useMemo(
@@ -856,28 +583,19 @@ export function TourHud({
   const nextCue = phone ? NEXT_CUE_PHONE : NEXT_CUE_DESKTOP;
   const nextBright = tour.phase === "waiting";
 
+  // Skip, Next at the last beat and "Start the tour again" each remove the button that was
+  // pressed: the focus goes to the control that takes its place, not to the page.
   const handleSkip = () => {
     controller.skip();
-    if (typeof window !== "undefined") {
-      window.requestAnimationFrame(() => {
-        const restartBtn = document.querySelector<HTMLElement>(
-          '[data-testid="tour-restart"]',
-        );
-        restartBtn?.focus();
-      });
-    }
+    focusWhenShown("tour-restart");
   };
-
+  const handleNext = () => {
+    controller.stepForward("other");
+    if (controller.getState().phase === "ended") focusWhenShown("tour-restart");
+  };
   const handleRestart = () => {
     controller.restart();
-    if (typeof window !== "undefined") {
-      window.requestAnimationFrame(() => {
-        const skipBtn = document.querySelector<HTMLElement>(
-          '[data-testid="tour-skip"]',
-        );
-        skipBtn?.focus();
-      });
-    }
+    focusWhenShown("tour-skip");
   };
 
   const renderNeoListContent = (compactRows: boolean) => (
@@ -893,11 +611,13 @@ export function TourHud({
             className={compactRows ? "space-y-0" : "space-y-1.5"}
           >
             {visibleLines.map((line) => (
+              // A row is as tall as its words need: the name and the size line wrap, and are
+              // never cut (ticket item 4: the size whole, as the NEO panel words it, tagged NASA).
               <li
                 key={line.id}
                 className={
                   compactRows
-                    ? "flex h-[2.75rem] items-center gap-1.5 overflow-hidden text-xs leading-tight text-slate-100"
+                    ? "flex min-h-[2.75rem] items-center gap-1.5 py-1 text-xs leading-tight text-slate-100"
                     : "flex items-start gap-1.5 text-xs leading-snug text-slate-100"
                 }
               >
@@ -914,7 +634,7 @@ export function TourHud({
                   />
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="truncate">
+                  <div>
                     <span className="font-medium text-slate-50">
                       {line.name}
                     </span>
@@ -924,7 +644,7 @@ export function TourHud({
                       </span>
                     )}
                   </div>
-                  <span className="block truncate text-[11px] text-slate-300">
+                  <span className="block text-[11px] text-slate-300">
                     {line.distanceText} · {line.sizeText}
                     <span className="ml-1 inline-block rounded border border-sky-700 bg-sky-950 px-1 py-px text-[9px] font-medium uppercase tracking-wide text-sky-200">
                       {line.sizeTag}
@@ -998,23 +718,38 @@ export function TourHud({
         nextCue={nextCue}
         nextCueId={nextCueId}
         onSkip={handleSkip}
-        onNext={() => controller.stepForward("other")}
+        onNext={handleNext}
         onRestart={handleRestart}
       />
 
-      {/* Visible compressed-view label whenever distances are compressed (or tweening out) during the tour. */}
-      {visibility.showCompressedLabel && (
-        <p
-          role="status"
-          data-testid="tour-compressed-label"
+      {/* Under the title card: that the picture is compressed whenever it is (or is still easing
+          out), and on a phone what "LD" on the name pills means while they show. */}
+      {(visibility.showCompressedLabel || visibility.showShortDistanceGloss) && (
+        <div
           style={{ top: `${titleBottom + 8}px` }}
-          className="pointer-events-none fixed left-3 z-20 inline-flex items-center gap-1.5 rounded-md border border-slate-700/80 bg-slate-950/85 px-2.5 py-1 text-xs font-medium text-slate-200 backdrop-blur-md sm:left-4"
+          className="pointer-events-none fixed inset-x-3 z-20 flex flex-col items-start gap-1 sm:inset-x-4"
         >
-          <span>{COMPRESSED_LEGEND}</span>
-          <span className="rounded border border-slate-600 bg-slate-900 px-1 py-px text-[10px] font-medium uppercase tracking-wide text-slate-200">
-            drawn
-          </span>
-        </p>
+          {visibility.showCompressedLabel && (
+            <p
+              role="status"
+              data-testid="tour-compressed-label"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/80 bg-slate-950/85 px-2.5 py-1 text-xs font-medium text-slate-200 backdrop-blur-md"
+            >
+              <span>{COMPRESSED_LEGEND}</span>
+              <span className="rounded border border-slate-600 bg-slate-900 px-1 py-px text-[10px] font-medium uppercase tracking-wide text-slate-200">
+                drawn
+              </span>
+            </p>
+          )}
+          {visibility.showShortDistanceGloss && (
+            <p
+              data-testid="tour-short-distance-gloss"
+              className="rounded-md border border-slate-700/80 bg-slate-950/85 px-2.5 py-1 text-[11px] leading-snug text-slate-200 backdrop-blur-md"
+            >
+              {SHORT_DISTANCE_GLOSS}
+            </p>
+          )}
+        </div>
       )}
 
       {/* Beat 1: Desktop (single left card clear of Earth) vs Phone (intro above Earth, 3-row list below Earth). */}
@@ -1049,12 +784,16 @@ export function TourHud({
               data-testid="tour-beat1"
               className="pointer-events-auto fixed inset-x-3 bottom-[4.25rem] z-10 flex flex-col overflow-hidden rounded-lg border border-slate-700/80 bg-slate-950/88 px-3 py-2 text-slate-100 backdrop-blur-md"
             >
-              {/* Exact 3-row viewport (3 × 2.75rem = 8.25rem) so no row is ever sliced at the bottom edge (B7). */}
+              {/* Opens on three whole rows, so none is sliced by the bottom edge: 8.25 rem is three
+                  one-line rows, and the measured height takes over when a size line wraps. */}
               <div
                 ref={beat1ScrollRef}
                 tabIndex={0}
                 aria-label={BEAT1_LIST_LABEL}
                 data-testid="tour-beat1-scroll"
+                style={
+                  phoneRowsHeightPx !== null ? { maxHeight: `${phoneRowsHeightPx}px` } : undefined
+                }
                 className="max-h-[8.25rem] overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
               >
                 {renderNeoListContent(true)}
