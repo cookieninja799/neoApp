@@ -132,6 +132,15 @@
           "userPick": true,
           "when": "the user picks it for a batch, or the chief of staff runs on another provider; broad or risky tickets such as a one-way door",
           "note": "A Claude Code agent in a Herdr pane. Its reviews go to rows on another provider."
+        },
+        {
+          "harness": "claude",
+          "model": "claude-fable-5-2",
+          "effort": "default",
+          "rung": "trial",
+          "userPick": true,
+          "when": "trial replays of landed tickets, on a replay branch, compared with the landed build and never landed, until the user moves the row; its first run replays guided-tour 01",
+          "note": "A Claude Code agent in a Herdr pane. The heaviest row (load weight 8): never the default. Added on the user's words of 2026-12-09 about 03:00 EST, \"can we try a fable builder on something\", then \"trial replay\" and, to guided-tour 01 as the replay, \"let try it the\" (permissions.md, \"A Fable builder row, at `trial`, replaying guided-tour 01\"). A move off trial is the user's."
         }
       ],
       "standards-review": [
