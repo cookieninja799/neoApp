@@ -1,0 +1,50 @@
+# pc-coord6 report (main PC, 2026-12-09)
+
+What came before: [../briefs-2026-12-08/pc-coord5-report.md](../briefs-2026-12-08/pc-coord5-report.md). Coordinator (Claude Opus 5.5, `supervised`), pane `wM:p13` (tab `wM:tC`), started from [coordinate-pc-6.md](coordinate-pc-6.md). It lands nothing. Times are the main PC's clock (EST).
+
+## Tickets
+
+| Ticket | Round | Commit | Spec review | Standards review | State |
+|---|---|---|---|---|---|
+| guided-tour 02 | re-review of round 4 | `bc12d7c` | `gt02-spec5` (`wM:pZ`): its card was gone after the restart (the last command shows "Interrupted"). Prompted 10:53 to carry on (rerun lost runs, no `.env` in a pattern, delete scratch). Waiting for its done line. | `gt02-std5`: 0 blocking, 4 nits (pc-coord5's report). | Waits on `gt02-spec5`. |
+| guided-tour 03 | re-review of round 5 (the last) | `ad349c7` | `gt03-spec5` (`wM:p11`), 05:25: "DONE spec-review gt03-rereview5: 1 finding (non-blocking: More opens by itself after Skip on a coarse pointer at 1024 px); items 1 (keys, resize, Key), 3 and 4 otherwise fixed; runtime 550/0 idle and 550/0 under load". Full report read from its transcript. | `gt03-std5` (`wM:p12`), 04:37: "DONE standards-review gt03-rereview5: 3 findings (1 blocking: the item 1 wiring is unguarded, e.g. never setting live.measured passes all 646 tests) and 1 nit; ...". Full report read from its transcript. | **Stopped at the stop line, for the chief of staff** (no sixth round sent). See "guided-tour 03: what blocks it". |
+
+## guided-tour 03: what blocks it
+
+Round 5 was the last fix round. One review has a blocking finding, so per the brief no sixth round goes to the builder; the chief of staff decides.
+
+- **Blocking (standards):** the wiring that makes item 1 (focus and fold kept when the layout changes) work, in `DimLine.tsx` `commitLineFit`, is not guarded by `./wf check`. Mutations that pass all 646 tests: never setting `env.live.measured = true` (the test harness hides it with `live.measured ?? true`); `flush` as `(fn) => fn()` instead of `flushSync`; `place` always "other"; `live.current.fold` never synced; `live: {...live.current}` (a copy); `fullLineWidth(row, false)`; removing `data-numbers-part="readout"` (read by `focusPlace`). Reviewer's fix: a test where the second call after `measured:false` crosses the fold; move the effect body into a function a test calls with fakes.
+- **Not blocking (standards):** the "measuring runs again whenever what the line holds changes" test only tells mouse from phone (deps `[touch]`, dropping `key`, passes). Removing `scenePicks.noteDown(event.pointerType)` from `SceneLabels.tsx` `onDown` passes all tests; only the runtime check's `phone-no-pointer-type` step guards it. Nit: the round-5 README paragraph repeats the "waits up to 5 s for the fold" sentence, one copy cut off ("all in :").
+- **Not blocking (spec):** More opens by itself after Skip on a coarse pointer at 1024 px, on the far and the close day (an iPad in landscape): the line goes full → compact while focus is on "Start the tour again", which is read as a change under the visitor. The runtime check only tests Skip at 390 and 800 px. Reviewer's fix: count a crossing as the visitor's only when the width or a key press caused it, not a content change. Screenshot: `/tmp/claude-1000/s/117544083258/scratchpad/chk/pshots/skip-1024-far-coarse-more-open-itself.png`.
+- Fixed per the reviews: item 1's key, resize and Key cases (spec, on its own runtime runs, 550/0 twice); item 2's eight mutations all fail a test now (standards); items 3 and 4 (spec); item 5 (standards). Both reviewers accepted the builder's two new `Decided without the user:` lines.
+- The standards reviewer did not rerun the runtime check; the spec reviewer did (550/0 idle and under load).
+
+## Fable replay of guided-tour 01 (`gt01-fable`, `wM:pY`)
+
+- Done line (from its transcript, 06:06:31): "DONE builder gt01-fable: `3e14452` on `replay-gt01-fable` (not pushed, not landed); `./wf check` passes with 617 tests (51 files) and the build; runtime checks 199 of 199 pass in one full run; Runtime check box left unticked because two parts were not made as written." It finished before the restart, so it needs no prompt.
+- Start 03:25:34, done 06:06:31: **2 h 41 min**. All 667 assistant turns were `claude-fable-5-2`. It went through two context-limit continuations.
+- Commits `e47b390..3e14452`: `e87e611`, `f6abcf7`, `4383d18`, `3e14452`. Untracked, which it was not allowed to delete: `docs/plans/guided-tour/runtime-checks/2026-12-07-ticket-01/{output-partial.txt,broken/shots-pass-A/,broken/shots-pass-B/}`.
+- Unmade parts (why the Runtime check box is unticked): the scroll-after-end zoom was seen but not run beside `master`; the prototype comparison was not made.
+- **It ran its own two reviews on its own**: headless `agy --model gemini-4-hydrogen-medium` with `.agents/agy-reviewer-settings.json`, at 06:02 to 06:04 EST. The first run returned nothing, because the read-only settings deny shell. The rerun read the files only, not a diff. Standards: 0 blocking, 6 nits. Spec: 0 blocking, 1 (the unmade parts, already disclosed). Nothing was fixed after them. These are not the two reviews the brief asks for, which still go out from here.
+- Open, for the user: under reduced motion on a phone, beat 2's still frame shows Earth with no name (`output.txt` line 214).
+
+## Waits on the user
+
+- **Reviewer scratch the reviewers could not delete** (their `rm -rf` was refused): `/tmp/claude-1000/s/491882204079/scratchpad/mut` and `mutate.mjs` beside it (`gt03-std5`; no `.git`, no `.env*`, `node_modules` a symlink); `/tmp/claude-1000/s/117544083258/scratchpad/chk/` (`gt03-spec5`'s probes and 9 screenshots). Still there from before: `/tmp/claude-1000/s/885186458352/scratchpad/mut` and its probe files (`gt02-std5`).
+- **Closing panes:** 10:53 `herdr pane close wM:pW` (pc-coord5's idle, handed-over pane) was refused by Claude Code's auto-mode check ("Destructive or Unwanted Actions"). Not retried. `wM:pW`, `wM:p11` and `wM:p12` (gt03's done reviewers) stay open for the chief of staff or the user to close.
+
+## Where the briefs are
+
+`/tmp/claude-1000/s/135321414808/scratchpad/briefs/`. Wait script: `/tmp/claude-1000/s/135321414808/scratchpad/waitline3.sh <agent>` (pc-coord5's `waitline2.sh`, plus it returns after 20 minutes idle with no done line).
+
+## To file
+
+## Decided without the user (pc-coord6)
+
+## Friction
+
+- 10:53: `herdr pane close` refused by the auto-mode check (above).
+
+## Models that ran
+
+- Coordinator: Claude Opus 5.5 (this session).
