@@ -812,9 +812,21 @@ async function sizeSection(size, fixture, label = "size") {
     }
     const today = frames.flatMap((x) => x.caps.filter((c) => c.id === "today" && c.shown && c.drawn));
     info(sec, `the closest NEO's caption: ${seqs.today.join(" → ")}; to its drawn marker ${r(Math.min(...today.map((c) => c.thingDist ?? Infinity)), 1)} to ${r(Math.max(...today.map((c) => c.thingDist ?? -Infinity)), 1)} px`);
+    if (label === "compressed") {
+      // Where the picture is drawn compressed, no caption says "beside" (its thing is not where the
+      // track puts it). The control (1280 by 800, not compressed): the Moon's and the closest
+      // NEO's captions are beside their things for their whole showing.
+      const besideWhileCompressed = frames.filter((x) => x.compression > COMPRESSED_SHARE).flatMap((x) => x.caps.filter((c) => c.shown && c.drawn && c.placement === "beside").map((c) => `${c.id} at u ${r(x.u, 3)}`));
+      if (compressedFrames > 0) {
+        check(sec, "in every frame drawn compressed, no shown caption says beside: each is on the bottom edge", besideWhileCompressed.length === 0, besideWhileCompressed.slice(0, 4).join("; ") || `0 of ${compressedFrames} frames`);
+      } else {
+        check(sec, "the control, not compressed: the Moon's and the closest NEO's captions are beside their things all through", seqs.moon.join() === "beside" && seqs.today.join() === "beside", `moon ${seqs.moon.join(" → ")}, today ${seqs.today.join(" → ")}`);
+      }
+    }
     if (label === "size") {
-      // There is room beside the ring here for the whole showing, clear of the NEOs' name pills.
-      check(sec, "the Moon's caption is beside the ring for its whole showing", seqs.moon.join() === "beside", seqs.moon.join(" → "));
+      // Where one place round the ring is clear all through, it is beside the ring; it covers no name pill.
+      const wantMoon = size === "800x600" && fixture === "close" ? "bottom-edge" : "beside";
+      check(sec, `the Moon's caption is ${wantMoon === "beside" ? "beside the ring" : "on the bottom edge (no one place round the ring is clear all through)"} for its whole showing`, seqs.moon.join() === wantMoon, seqs.moon.join(" → "));
       const overPill = [];
       for (const x of frames) {
         const moon = x.caps.find((c) => c.id === "moon" && c.shown && c.drawn);
@@ -832,6 +844,105 @@ async function sizeSection(size, fixture, label = "size") {
 
 function rectsOverlap(a, b) {
   return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+}
+
+// ---------------------------------------------------------------------------
+// moon-steps: where the Moon's caption is, every 50 ms of its showing (not only its kind of place)
+// ---------------------------------------------------------------------------
+async function moonStepsSection(size, fixture) {
+  const sec = `moon-steps ${size} ${fixture}`;
+  const { ctx, page } = await openPage({ size, fixture, clock: true });
+  try {
+    await pauseClock(page);
+    await pressNext(page);
+    let seen = false;
+    const frames = await driveFrames(page, 50, 300, (x) => {
+      const m = x.caps.some((c) => c.id === "moon" && c.shown);
+      if (m) seen = true;
+      return seen && !m;
+    });
+    const moon = frames.map((x) => ({ u: x.u, c: x.caps.find((k) => k.id === "moon" && k.shown && k.drawn) })).filter((x) => x.c);
+    const kinds = [...new Set(moon.map((x) => x.c.placement))];
+    let largest = 0;
+    let at = "";
+    for (let i = 1; i < moon.length; i += 1) {
+      const a = moon[i - 1].c.rect;
+      const b = moon[i].c.rect;
+      const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (d > largest) {
+        largest = d;
+        at = `at u ${r(moon[i].u, 3)}`;
+      }
+    }
+    check(sec, "the Moon's caption, every 50 ms of its showing: one kind of place, and never more than 20 px from one frame to the next", moon.length > 0 && kinds.length === 1 && largest <= 20, `${moon.length} frames, ${kinds.join(" → ") || "never shown"}; largest step ${r(largest, 1)} px ${at}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// earth-frames: the Earth caption on every 16 ms frame at 800 by 600
+// ---------------------------------------------------------------------------
+async function earthFramesSection(fixture) {
+  const sec = `earth-frames 800x600 ${fixture}`;
+  const { ctx, page } = await openPage({ size: "800x600", fixture, clock: true });
+  try {
+    await pauseClock(page);
+    await pressNext(page);
+    const frames = await driveFrames(page, 16, 500, (x) => x.caps.some((c) => c.id === "moon" && c.shown));
+    const seq = [];
+    for (const x of frames) {
+      const c = x.caps.find((k) => k.id === "earth" && k.shown);
+      if (!c) continue;
+      const kind = c.drawn ? c.placement : "hidden";
+      if (seq[seq.length - 1] !== kind) seq.push(kind);
+    }
+    const shown = seq[0] === "hidden" ? seq.slice(1) : seq;
+    check(sec, "the Earth caption on every 16 ms frame: once shown it moves at most once, never hidden again", shown.length >= 1 && shown.length <= 2 && !shown.includes("hidden"), `${seq.join(" → ")} over ${frames.length} frames`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// earth-real: on small windows, on the real clock: when the Earth caption appears, its fade, and
+// when the live region reads it
+// ---------------------------------------------------------------------------
+async function earthRealSection(size, fixture) {
+  const sec = `earth-real ${size} ${fixture}`;
+  const { ctx, page } = await openPage({ size, fixture });
+  try {
+    const pressAt = await now(page);
+    await pressNext(page);
+    await waitState(page, (s) => s.beat === "pullback", 10_000);
+    const t0 = await page.evaluate((p) => window.__tourLog.find((x) => x.t >= p && x.beat === "pullback")?.t ?? null, pressAt);
+    await page.waitForTimeout(7000);
+    const all = (await samples(page, t0)).filter((x) => x.beat === "pullback");
+    const earth = all.map((x) => ({ t: x.t, c: x.caps.find((k) => k.id === "earth") })).filter((x) => x.c);
+    const firstVisible = earth.findIndex((x) => x.c.drawn && x.c.opacity > 0.05);
+    const tFirst = firstVisible >= 0 ? earth[firstVisible].t : null;
+    const gap = firstVisible > 0 ? earth[firstVisible].t - earth[firstVisible - 1].t : firstVisible === 0 ? earth[0].t - t0 : 0;
+    // Shown (and read) while not drawn is what made it pop in, read seconds early.
+    const shownUndrawn = earth.filter((x) => x.c.shown && !x.c.drawn).length;
+    check(sec, "the Earth caption is never shown (or read) while it has no place on screen", shownUndrawn === 0, `${shownUndrawn} of ${earth.length} frames`);
+    check(sec, "it first shows within 4 s of the beat's start (the disc and its label leave no clear place before)", tFirst !== null && tFirst - t0 <= 4000 + gap, tFirst === null ? "never" : `${r((tFirst - t0) / 1000, 2)} s (frame gap ${r(gap / 1000, 2)} s)`);
+    // Its fade: opacity rises over more than one frame (at least one frame part way).
+    const rising = [];
+    for (let i = Math.max(firstVisible, 0); i < earth.length && firstVisible >= 0; i += 1) {
+      if (!earth[i].c.drawn) break;
+      rising.push(r(earth[i].c.opacity, 2));
+      if (earth[i].c.opacity >= 0.95) break;
+    }
+    const prevOpacity = firstVisible > 0 ? earth[firstVisible - 1].c.opacity : 0;
+    check(sec, "it fades in: opacity rises over more than one frame, from 0", firstVisible >= 0 && prevOpacity <= 0.05 && rising.length >= 2 && rising[0] < 0.95, `opacities ${rising.join(", ")}; frames ${r(gap / 1000, 2)} s apart`);
+    const live = (await page.evaluate(() => window.__live)).filter((x) => x.t >= t0 && x.text.startsWith("Earth"));
+    const tLive = live[0]?.t ?? null;
+    check(sec, "the live region reads it as it appears: within 250 ms of its first visible frame (and that frame's gap)", tLive !== null && tFirst !== null && Math.abs(tFirst - tLive) <= 250 + gap, tLive === null ? "never read" : `read ${r((tLive - t0) / 1000, 2)} s, first visible ${tFirst === null ? "never" : r((tFirst - t0) / 1000, 2)} s`);
+    const lastVisible = earth.findLastIndex((x) => x.c.drawn && x.c.opacity > 0.05);
+    info(sec, `on screen ${tFirst === null ? 0 : r((earth[lastVisible].t - tFirst) / 1000, 2)} s`);
+  } finally {
+    await ctx.close();
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -952,6 +1063,11 @@ try {
     }
   }
   for (const size of ["1024x768", "800x600"]) if (want("long-frame")) await run(`longFrameSection ${size} far`, () => longFrameSection(size));
+  for (const fixture of ["far", "close"]) {
+    for (const size of ["800x600", "1024x768"]) if (want("moon-steps")) await run(`moonStepsSection ${size} ${fixture}`, () => moonStepsSection(size, fixture));
+    if (want("earth-frames")) await run(`earthFramesSection ${fixture}`, () => earthFramesSection(fixture));
+    for (const size of ["700x500", "667x375", "640x360"]) if (want("earth-real")) await run(`earthRealSection ${size} ${fixture}`, () => earthRealSection(size, fixture));
+  }
   for (const size of ["700x500", "667x375", "640x360"]) {
     for (const fixture of ["far", "close"]) if (want("earth")) await run(`earthSection ${size} ${fixture}`, () => earthSection(size, fixture));
   }

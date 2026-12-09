@@ -32,6 +32,8 @@ export interface LayoutInput {
   readonly slots: ReadonlyMap<PullbackCaptionId, CaptionSlot>;
   readonly u: number;
   readonly safeTopPx: number;
+  /** The captions on screen now (the Moon holds its place through input only while it shows). */
+  readonly shown?: ReadonlySet<PullbackCaptionId>;
 }
 
 /**
@@ -39,6 +41,8 @@ export interface LayoutInput {
  * OrbitControls' damping and the elevation's settling (`CAMERA_ELEVATION_SETTLE_SEC`).
  */
 export const VIEW_FOLLOW_MS = 3000;
+/** Below this change between two reads (radians) the camera counts as still. */
+const VIEW_STILL_RAD = 1e-4;
 
 const INPUTS = ["pointerdown", "pointermove", "pointerup", "wheel", "keydown", "resize"] as const;
 
@@ -50,7 +54,7 @@ const INPUTS = ["pointerdown", "pointermove", "pointerup", "wheel", "keydown", "
  * The camera is read on the animation frame after each move of the track is published (the track
  * layer publishes before it moves the camera, so a read at the publish would be a frame old), and
  * on every frame for `VIEW_FOLLOW_MS` after the visitor's last pointer, wheel or key input or a
- * resize. Until the reader has loaded (it pulls in react-three-fiber, loaded apart from the first
+ * resize, and after the last frame on which the turned view still changed (a drag easing out). Until the reader has loaded (it pulls in react-three-fiber, loaded apart from the first
  * page), the view is unknown.
  */
 export function createPullbackCaptionLayout(options: {
@@ -58,6 +62,11 @@ export function createPullbackCaptionLayout(options: {
   readonly track: CameraTrack;
   readonly host: LayoutHost;
   readonly loadReader: () => Promise<CameraViewReader>;
+  /**
+   * Told which captions have no clear place on screen (not drawn), each time that changes: the
+   * component neither shows nor reads one until it is drawn, so it fades in and is read then.
+   */
+  readonly onHiddenChange?: (hidden: ReadonlySet<PullbackCaptionId>) => void;
 }) {
   const { store, track, host } = options;
   let reader: CameraViewReader | null = null;
@@ -66,12 +75,23 @@ export function createPullbackCaptionLayout(options: {
   let disposed = false;
   let frame = 0;
   let until = 0;
+  // The Moon's place round the ring this showing (null: the bottom edge; undefined: none yet).
+  let moonPlace: number | null | undefined;
+  let moonShownAtInput = false;
+  let hiddenKey = "";
 
   const place = () => {
     if (!input) return;
     const viewport = host.viewport();
     const { distanceMode } = store.getState();
+    // While the visitor's input moves the camera the Moon's caption, if it was on screen when the
+    // input began, keeps its place; it may choose again once, after. Not yet on screen, it simply
+    // takes the place for the view as it is.
+    const holding = host.now() < until && moonShownAtInput;
+    const hidden = new Set<PullbackCaptionId>();
     for (const [id, el] of input.slots) {
+      // Measured as it is with no side: the side's accent must not change the size it is placed by.
+      el.dataset.side = "";
       const placement = placePullbackCaption({
         id,
         track,
@@ -81,14 +101,24 @@ export function createPullbackCaptionLayout(options: {
         safeTopPx: input.safeTopPx,
         view,
         distanceMode,
+        moonHold: id === "moon" && moonPlace !== undefined ? { place: moonPlace, hold: holding } : undefined,
       });
+      if (id === "moon") {
+        moonPlace = placement.kind === "beside" ? (placement.place ?? null) : null;
+        // Appearing during the input: placed for the view as it is, then held from here.
+        if (host.now() < until && input.shown?.has("moon")) moonShownAtInput = true;
+      }
       // The attribute says where it went: beside its thing, the bottom edge, or nowhere.
       el.dataset.placement = placement.kind;
       el.dataset.side = placement.kind === "beside" ? placement.side : "";
       el.style.visibility = placement.kind === "hidden" ? "hidden" : "";
-      if (placement.kind !== "hidden") {
-        el.style.transform = `translate(${Math.round(placement.box.x0)}px, ${Math.round(placement.box.y0)}px)`;
-      }
+      if (placement.kind === "hidden") hidden.add(id);
+      else el.style.transform = `translate(${Math.round(placement.box.x0)}px, ${Math.round(placement.box.y0)}px)`;
+    }
+    const key = [...hidden].sort().join(",");
+    if (key !== hiddenKey) {
+      hiddenKey = key;
+      options.onHiddenChange?.(hidden);
     }
   };
 
@@ -99,21 +129,42 @@ export function createPullbackCaptionLayout(options: {
       next === view ||
       (next !== null && view !== null && next.azimuth === view.azimuth && next.elevationOffset === view.elevationOffset);
     if (same) return;
+    // A turned view that keeps changing with no input is the drag still easing out: it counts as
+    // the drag, so the Moon keeps holding, and chooses again only once the camera is still.
+    const easing =
+      next !== null &&
+      view !== null &&
+      Math.max(Math.abs(next.azimuth - view.azimuth), Math.abs(next.elevationOffset - view.elevationOffset)) > VIEW_STILL_RAD;
     view = next;
+    if (easing) startFollowing();
     place();
   };
 
+  let following = false;
   const tick = () => {
     frame = 0;
     read();
-    if (host.now() < until) frame = host.requestAnimationFrame(tick);
+    if (host.now() < until) {
+      frame = host.requestAnimationFrame(tick);
+    } else if (following) {
+      // The input has settled: place once more, no longer holding (the Moon may choose again).
+      following = false;
+      place();
+    }
   };
   /** Read on the next frame (once the camera has moved), and keep reading until `until`. */
   const readNextFrame = () => {
     if (!frame && !disposed) frame = host.requestAnimationFrame(tick);
   };
-  const follow = () => {
+  /** The camera is moving (input, or a drag easing out): follow it for `VIEW_FOLLOW_MS` more. */
+  function startFollowing() {
+    // Held from input that starts while it shows (a drag), not from input that merely goes on.
+    if (host.now() >= until) moonShownAtInput = input?.shown?.has("moon") ?? false;
+    following = true;
     until = host.now() + VIEW_FOLLOW_MS;
+  }
+  const follow = () => {
+    startFollowing();
     readNextFrame();
   };
 

@@ -243,6 +243,8 @@ export type CaptionPlacement =
       readonly box: CaptionBox;
       /** Which side of its thing the caption is on (its accent faces the thing). */
       readonly side: "left" | "right";
+      /** The Moon's caption: which place round the ring (hand it back as `moonHold.place`). */
+      readonly place?: number;
     }
   | {
       /**
@@ -361,6 +363,12 @@ export interface PlaceCaptionInput {
    * them, so no caption is placed beside its thing there: it goes on the bottom edge.
    */
   readonly distanceMode: number;
+  /**
+   * The Moon's caption: the place round the ring it holds this showing (as `place` came back
+   * from the last placement; null on the bottom edge), and whether to hold it without asking
+   * again (while the visitor's input is moving the camera: a drag re-chooses once, after it).
+   */
+  readonly moonHold?: { readonly place: number | null; readonly hold: boolean };
 }
 
 /** Samples of a caption's stretch of the track when deciding, once, where it shows for all of it. */
@@ -420,10 +428,17 @@ export function placePullbackCaption(input: PlaceCaptionInput): CaptionPlacement
     return beside ? { kind: "beside", ...beside } : bottomEdgeAt(input, u);
   }
   if (id === "moon") {
-    const order = moonPlaceOrder(input);
-    const frame = order ? candidatesAt(input, u) : null;
-    const k = frame ? order!.find((i) => frame.list[i] !== undefined && frame.fits(frame.list[i].box)) : undefined;
-    if (frame && k !== undefined) return { kind: "beside", ...frame.list[k] };
+    const held = input.moonHold;
+    let k: number | null;
+    if (held?.hold) {
+      k = held.place;
+    } else {
+      const places = moonPlaces(input);
+      k = held?.place != null && places.includes(held.place) ? held.place : (places[0] ?? null);
+    }
+    const frame = k === null ? null : candidatesAt(input, u);
+    const c = frame && k !== null ? frame.list[k] : undefined;
+    if (c && Number.isFinite(c.box.x0)) return { kind: "beside", ...c, place: k! };
     return bottomEdgeAt(input, u);
   }
   if (!besideAllThrough(input)) return bottomEdgeAt(input, u);
@@ -468,37 +483,30 @@ function besideAllThrough(input: PlaceCaptionInput): boolean {
 }
 
 /**
- * The places round the Moon's ring in the order the caption takes them, those clear for longest
- * first (so it moves as seldom as it can), or null when at some sample of its stretch none is
- * clear (then it is on the bottom edge all through).
+ * The places round the Moon's ring that are clear at every sample of its stretch (for this view),
+ * in the order they are preferred; empty when none is (then it is on the bottom edge all through).
+ * The caption takes one and keeps it for the whole showing.
  */
-function moonPlaceOrder(input: PlaceCaptionInput): readonly number[] | null {
+function moonPlaces(input: PlaceCaptionInput): readonly number[] {
   return cachedPlan(input, true, () => {
     const [a, b] = captionStretch(input.track, "moon");
-    const clearCount: number[] = [];
+    let clear: number[] | null = null;
     for (let i = 0; i <= WINDOW_SAMPLES; i += 1) {
       const frame = candidatesAt(input, sampleAt(a, b, i));
-      if (!frame) return null;
-      let any = false;
-      frame.list.forEach((c, k) => {
-        if (frame.fits(c.box)) {
-          clearCount[k] = (clearCount[k] ?? 0) + 1;
-          any = true;
-        }
-      });
-      if (!any) return null;
+      if (!frame) return [];
+      const fits = frame.list.map((c) => frame.fits(c.box));
+      clear = (clear ?? frame.list.map((_, k) => k)).filter((k) => fits[k]);
+      if (clear.length === 0) return [];
     }
-    return clearCount
-      .map((n, k) => ({ n: n ?? 0, k }))
-      .filter((x) => x.n > 0)
-      .sort((x, y) => y.n - x.n || x.k - y.k)
-      .map((x) => x.k);
+    return clear ?? [];
   });
 }
 
 interface EarthPlan {
   /** Track positions where the kind changes, and the kind from there on. */
   readonly segments: readonly { readonly from: number; readonly kind: CaptionPlacement["kind"] }[];
+  /** Where it waits hidden: the sample before it shows (from there it shows once clear), else null. */
+  readonly waitFrom: number | null;
 }
 
 /**
@@ -526,23 +534,30 @@ function earthPlanAt(input: PlaceCaptionInput, u: number): CaptionPlacement["kin
     for (let s = 0; s <= n; s += 1) {
       const from = s === 0 ? -Infinity : at(s);
       const before = s === 0 ? [] : [{ from: -Infinity, kind: "hidden" as const }];
-      if (finalB <= s) return { segments: [...before, { from, kind: "beside" }] };
+      if (finalB <= s) return { waitFrom: s > 0 ? at(s - 1) : null, segments: [...before, { from, kind: "beside" }] };
       if (finalB <= n && all(E, s, finalB)) {
-        return { segments: [...before, { from, kind: "bottom-edge" }, { from: at(finalB), kind: "beside" }] };
+        return { waitFrom: s > 0 ? at(s - 1) : null, segments: [...before, { from, kind: "bottom-edge" }, { from: at(finalB), kind: "beside" }] };
       }
       if (B[s]) {
         let m = s;
         while (m <= n && B[m]) m += 1;
         if (all(E, m, n + 1)) {
-          return { segments: [...before, { from, kind: "beside" }, { from: at(m), kind: "bottom-edge" }] };
+          return { waitFrom: s > 0 ? at(s - 1) : null, segments: [...before, { from, kind: "beside" }, { from: at(m), kind: "bottom-edge" }] };
         }
       }
-      if (all(E, s, n + 1)) return { segments: [...before, { from, kind: "bottom-edge" }] };
+      if (all(E, s, n + 1)) return { waitFrom: s > 0 ? at(s - 1) : null, segments: [...before, { from, kind: "bottom-edge" }] };
     }
-    return { segments: [{ from: -Infinity, kind: "hidden" }] };
+    return { waitFrom: null, segments: [{ from: -Infinity, kind: "hidden" }] };
   });
   let kind: CaptionPlacement["kind"] = "hidden";
   for (const s of plan.segments) if (u >= s.from) kind = s.kind;
+  // Waiting: show as soon as the first place is clear, not only from the next sample (samples
+  // are far apart in time where the pull-back eases in). The disc only shrinks from here.
+  const first = plan.segments[1];
+  if (kind === "hidden" && first && plan.waitFrom !== null && u > plan.waitFrom) {
+    const clear = first.kind === "beside" ? besideAt(input, u) !== null : bottomEdgeAt(input, u).kind !== "hidden";
+    if (clear) return first.kind;
+  }
   return kind;
 }
 
@@ -603,6 +618,12 @@ function bottomEdgeAt(input: PlaceCaptionInput, u: number): CaptionPlacement {
       const box = { ...centered, x0, x1: x0 + size.width };
       if (clearOfEarth(box)) return { kind: "bottom-edge", box };
     }
+  }
+  // The steps from the center can miss the very ends of the edge: try them too.
+  for (const x0 of [minX, maxX]) {
+    if (x0 < minX || x0 > maxX) continue;
+    const box = { ...centered, x0, x1: x0 + size.width };
+    if (clearOfEarth(box)) return { kind: "bottom-edge", box };
   }
   return { kind: "hidden" };
 }
@@ -675,11 +696,15 @@ function candidatesAt(
         const t = -view.azimuth + (2 * Math.PI * k) / RING_POINTS;
         const r = track.moonOrbitRadius;
         const p = projectFromView(track, u, view, { x: r * Math.cos(t), y: 0, z: r * Math.sin(t) });
-        if (!p) continue;
-        const px = ((p.nx + 1) / 2) * viewport.width;
-        const py = ((1 - p.ny) / 2) * H;
+        const px = p ? ((p.nx + 1) / 2) * viewport.width : NaN;
+        const py = p ? ((1 - p.ny) / 2) * H : NaN;
         const len = Math.hypot(px - cx, py - cy);
-        if (!(len > 0)) continue;
+        if (!(len > 0)) {
+          // Not placeable here (behind the camera): it keeps its index and never fits.
+          outside.push(at(NaN, NaN, "right"));
+          inside.push(at(NaN, NaN, "right"));
+          continue;
+        }
         const dx = (px - cx) / len;
         const dy = (py - cy) / len;
         outside.push(awayFrom(px, py, dx, dy, w, h));

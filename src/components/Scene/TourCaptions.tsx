@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { effectiveLayout } from "@/lib/scene/compressedFit";
 import { sceneStore as sharedSceneStore, type SceneStore } from "@/lib/scene/sceneState";
 import {
@@ -33,6 +33,8 @@ const DRAWN_COMPRESSED_THRESHOLD = 0.01;
 const DISTANCE_LINE_GAP_PX = 12;
 /** Between the title card and the highest a caption may sit. */
 const TITLE_CARD_GAP_PX = 8;
+/** No caption held back for want of a clear place. */
+const NONE: ReadonlySet<PullbackCaptionId> = new Set();
 
 function readDrawnCompressed(store: SceneStore): boolean {
   const s = store.getState();
@@ -241,13 +243,17 @@ export function TourCaptions({
   const placing = inBeat2 && !still && !phone && track !== null;
   const layoutRef = useRef<PullbackCaptionLayout | null>(null);
   const lastInput = useRef<LayoutInput | null>(null);
-  useEffect(() => {
+  // Captions with no clear place on screen yet (a small window at the Earth stop): not shown and
+  // not read until they are drawn, so they fade in and are read as they appear.
+  const [notDrawn, setNotDrawn] = useState<ReadonlySet<PullbackCaptionId>>(NONE);
+  useLayoutEffect(() => {
     if (!placing || !track) return;
     const layout = createPullbackCaptionLayout({
       store,
       track,
       host: windowHost(),
       loadReader: loadSceneCameraViewReader,
+      onHiddenChange: (hidden) => setNotDrawn(new Set(hidden)),
     });
     layoutRef.current = layout;
     if (lastInput.current) layout.layout(lastInput.current);
@@ -261,8 +267,9 @@ export function TourCaptions({
     () => (track ? pullbackStillLines(track, closest) : []),
     [track, closest],
   );
-  const current =
+  const atU =
     inBeat2 && !still && started && track && u !== null ? pullbackCaptionAt(track, u, closest) : null;
+  const current = atU && !(placing && notDrawn.has(atU.id)) ? atU : null;
   const shownIds: PullbackCaptionId[] = still
     ? words.map((caption) => caption.id)
     : current
@@ -279,7 +286,7 @@ export function TourCaptions({
   useLayoutEffect(() => {
     const viewport = { width: window.innerWidth, height: window.innerHeight };
     if (placing && u !== null) {
-      lastInput.current = { slots: slots.current, u, safeTopPx: titleBottom + TITLE_CARD_GAP_PX };
+      lastInput.current = { slots: slots.current, u, safeTopPx: titleBottom + TITLE_CARD_GAP_PX, shown: new Set(shownIds) };
       layoutRef.current?.layout(lastInput.current);
     }
     // The distance line ends just left of Skip, whatever Skip and Next measure.

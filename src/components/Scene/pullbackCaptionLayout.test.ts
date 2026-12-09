@@ -3,8 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createSceneStore } from "@/lib/scene/sceneState";
 import { mapNeosToSpace } from "@/lib/scene/space";
-import { FAR_DAY } from "@/lib/scene/space.fixtures";
-import { TRACK_VIEW, neoScreenPoints, type CameraView } from "@/lib/scene/tourCaptions";
+import { CLOSE_PASS_DAY, FAR_DAY } from "@/lib/scene/space.fixtures";
+import { TRACK_VIEW, neoScreenPoints, placePullbackCaption, type CameraView } from "@/lib/scene/tourCaptions";
 import { createCameraTrack, getTodayStop } from "@/lib/scene/track";
 import { toTrackInput } from "@/lib/scene/trackAdapter";
 import {
@@ -173,6 +173,159 @@ describe("createPullbackCaptionLayout: the closest NEO's caption placed from the
     fake.frame();
     expect(views.reads.length).toBe(reads);
     expect(fake.listening()).toBe(0);
+  });
+});
+
+describe("createPullbackCaptionLayout: measuring, the Distances setting, the Moon's place, hidden captions", () => {
+  async function layoutWith(slots: Map<"earth" | "moon" | "today", CaptionSlot>, u: number, options: { distanceMode?: number; onHiddenChange?: (h: ReadonlySet<string>) => void; on?: typeof track; shown?: ReadonlySet<"earth" | "moon" | "today">; view?: CameraView } = {}) {
+    const onTrack = options.on ?? track;
+    const store = createSceneStore();
+    store.setTrack(onTrack);
+    store.setTrackPosition(u);
+    store.setDistanceMode(options.distanceMode ?? 0);
+    const fake = fakeHost();
+    const views = { current: (options.view ?? TRACK_VIEW) as CameraView | null };
+    const layout = createPullbackCaptionLayout({
+      store,
+      track: onTrack,
+      host: fake.host,
+      loadReader: () => Promise.resolve(() => views.current),
+      onHiddenChange: options.onHiddenChange,
+    });
+    layout.layout({ slots, u, safeTopPx: 104, shown: options.shown ?? new Set(slots.keys()) });
+    await Promise.resolve();
+    await Promise.resolve();
+    fake.frame();
+    return { store, fake, views, layout };
+  }
+
+  it("measures a caption as it is with no side, so its side's accent (1 px wider) cannot change where it goes", async () => {
+    // As in the browser: beside, the accent border on one side makes the caption 1 px wider.
+    const sidesSeen: string[] = [];
+    const earth: CaptionSlot = {
+      get offsetWidth() {
+        sidesSeen.push(earth.dataset.side ?? "");
+        return 213 + (earth.dataset.side ? 1 : 0);
+      },
+      offsetHeight: 32,
+      dataset: {},
+      style: { visibility: "", transform: "" },
+    };
+    const u = track.trackStops.find((s) => s.kind === "earth")!.trackPosition;
+    const { store, fake } = await layoutWith(new Map([["earth", earth]]), u);
+    expect(earth.dataset.placement).toBe("beside");
+    for (let i = 0; i < 5; i += 1) {
+      store.setTrackPosition(u + i * 1e-5);
+      fake.frame();
+    }
+    expect(sidesSeen.length).toBeGreaterThan(1);
+    expect(new Set(sidesSeen)).toEqual(new Set([""]));
+  });
+
+  it("places by the Scene's Distances setting: compressed, the closest NEO's caption is on the bottom edge", async () => {
+    const today = slot();
+    await layoutWith(new Map([["today", today]]), END, { distanceMode: 1 });
+    expect(today.dataset.placement).toBe("bottom-edge");
+    const unpressed = slot();
+    await layoutWith(new Map([["today", unpressed]]), END, { distanceMode: 0 });
+    expect(unpressed.dataset.placement).toBe("beside");
+  });
+
+  it("keeps the Moon's place while the visitor's input moves the camera, and chooses again once after", async () => {
+    const moon: CaptionSlot = { offsetWidth: 256, offsetHeight: 68, dataset: {}, style: { visibility: "", transform: "" } };
+    // The close-pass day, whose NEOs sit near the ring: a turn moves their name rows across it.
+    const close = createCameraTrack(toTrackInput(mapNeosToSpace(CLOSE_PASS_DAY), VIEWPORT.width / VIEWPORT.height));
+    const u = close.trackStops.find((s) => s.kind === "moon")!.trackPosition;
+    const { fake, views } = await layoutWith(new Map([["moon", moon]]), u, { on: close });
+    expect(moon.dataset.placement).toBe("beside");
+    const before = moon.style.transform;
+    // A turn after which, asked afresh, a different place is the first choice.
+    const base = { id: "moon" as const, track: close, u, viewport: VIEWPORT, size: { width: 256, height: 68 }, distanceMode: 0 };
+    const unturned = placePullbackCaption({ ...base, view: TRACK_VIEW });
+    let turned: CameraView | null = null;
+    for (let i = 1; i <= 60 && !turned; i += 1) {
+      for (const e of [0, 0.1, 0.2, -0.1]) {
+        const v = { azimuth: -0.1 * i, elevationOffset: e };
+        // Asked afresh with the held place offered: it is no longer clear all through, so dropped.
+        const p = placePullbackCaption({ ...base, view: v, moonHold: { place: unturned.kind === "beside" ? unturned.place! : null, hold: false } });
+        const differs = p.kind !== unturned.kind || (p.kind === "beside" && unturned.kind === "beside" && p.place !== unturned.place);
+        if (differs && !turned) turned = v;
+      }
+    }
+    expect(turned, "a turn that changes the first choice").not.toBeNull();
+    // During the drag: held, though the turned view alone would choose another place.
+    fake.fire("pointerdown");
+    views.current = turned;
+    for (let i = 0; i < 10; i += 1) fake.frame();
+    expect(before).toBeTruthy();
+    // Held: the same place round the ring, where the turned camera draws the ring.
+    const held = placePullbackCaption({ ...base, view: turned, moonHold: { place: unturned.kind === "beside" ? unturned.place! : null, hold: true } });
+    expect(held.kind).toBe("beside");
+    if (held.kind === "beside") expect(moon.style.transform).toBe(`translate(${Math.round(held.box.x0)}px, ${Math.round(held.box.y0)}px)`);
+    // Once the drag has settled (no input for 3 s), it chooses again, once, and keeps it.
+    fake.frame(VIEW_FOLLOW_MS);
+    const after = moon.style.transform;
+    const fresh = placePullbackCaption({ ...base, view: turned });
+    expect(moon.dataset.placement).toBe(fresh.kind);
+    if (fresh.kind !== "hidden") expect(after).toBe(`translate(${Math.round(fresh.box.x0)}px, ${Math.round(fresh.box.y0)}px)`);
+    for (let i = 0; i < 5; i += 1) fake.frame();
+    expect(moon.style.transform).toBe(after);
+
+    // Input that starts before the Moon's caption shows holds nothing: it takes the place for
+    // the view as it is (no stale place to move away from later).
+    const early: CaptionSlot = { offsetWidth: 256, offsetHeight: 68, dataset: {}, style: { visibility: "", transform: "" } };
+    const second = await layoutWith(new Map([["moon", early]]), u, { on: close, shown: new Set() });
+    second.fake.fire("pointerdown");
+    second.views.current = turned;
+    for (let i = 0; i < 10; i += 1) second.fake.frame();
+    expect(early.dataset.placement).toBe(fresh.kind);
+    if (fresh.kind !== "hidden") expect(early.style.transform).toBe(`translate(${Math.round(fresh.box.x0)}px, ${Math.round(fresh.box.y0)}px)`);
+  });
+
+  it("holds the Moon's place while a drag is still easing out with no input, and chooses again once the camera is still", async () => {
+    // As in the browser after a drag at 3 s: the camera eases on for seconds after the last input.
+    const moon: CaptionSlot = { offsetWidth: 256, offsetHeight: 68, dataset: {}, style: { visibility: "", transform: "" } };
+    const close = createCameraTrack(toTrackInput(mapNeosToSpace(CLOSE_PASS_DAY), VIEWPORT.width / VIEWPORT.height));
+    const u = close.trackStops.find((s) => s.kind === "moon")!.trackPosition;
+    const start = { azimuth: -2.03, elevationOffset: 0 };
+    const end = { azimuth: -2.3, elevationOffset: 0 };
+    const { store, fake, views } = await layoutWith(new Map([["moon", moon]]), u, { on: close, view: start });
+    const base = { id: "moon" as const, track: close, u, viewport: VIEWPORT, size: { width: 256, height: 68 }, distanceMode: 0 };
+    const first = placePullbackCaption({ ...base, view: start });
+    const firstPlace = first.kind === "beside" ? first.place! : null;
+    const kinds = new Set<string>();
+    for (let i = 1; i <= 40; i += 1) {
+      const v = { azimuth: start.azimuth + ((end.azimuth - start.azimuth) * i) / 40, elevationOffset: 0 };
+      views.current = v;
+      store.setTrackPosition(u + (i + 1) * 1e-6);
+      fake.frame(75);
+      kinds.add(moon.dataset.placement ?? "");
+      const held = placePullbackCaption({ ...base, view: v, moonHold: { place: firstPlace, hold: true } });
+      if (held.kind !== "hidden") expect(moon.style.transform, `frame ${i}`).toBe(`translate(${Math.round(held.box.x0)}px, ${Math.round(held.box.y0)}px)`);
+    }
+    // Held all through the easing: one kind of place.
+    expect(kinds.size).toBe(1);
+    // Still for VIEW_FOLLOW_MS: it chooses once more, for the view as it ends.
+    for (let i = 0; i < 200; i += 1) fake.frame(16);
+    const fresh = placePullbackCaption({ ...base, view: end, moonHold: { place: firstPlace, hold: false } });
+    expect(moon.dataset.placement).toBe(fresh.kind);
+    if (fresh.kind !== "hidden") expect(moon.style.transform).toBe(`translate(${Math.round(fresh.box.x0)}px, ${Math.round(fresh.box.y0)}px)`);
+  });
+
+  it("tells the component which captions have no clear place, each time that changes", async () => {
+    // At 1280 by 800 every caption has a place at the Earth stop: nothing is reported hidden.
+    const seen: string[][] = [];
+    const u = track.trackStops.find((s) => s.kind === "earth")!.trackPosition;
+    const earth: CaptionSlot = { offsetWidth: 213, offsetHeight: 32, dataset: {}, style: { visibility: "", transform: "" } };
+    await layoutWith(new Map([["earth", earth]]), u, { onHiddenChange: (h) => seen.push([...h]) });
+    expect(seen).toEqual([]);
+    // A caption wider than the window has no place anywhere: reported once, not every frame.
+    const wide: CaptionSlot = { offsetWidth: 5000, offsetHeight: 32, dataset: {}, style: { visibility: "", transform: "" } };
+    const { fake, store } = await layoutWith(new Map([["earth", wide]]), u, { onHiddenChange: (h) => seen.push([...h]) });
+    store.setTrackPosition(u + 1e-5);
+    fake.frame();
+    expect(wide.style.visibility).toBe("hidden");
+    expect(seen).toEqual([["earth"]]);
   });
 });
 
