@@ -36,7 +36,34 @@ Round 5 was the last fix round. One review has a blocking finding, so per the br
   5. agy's "Do you trust the contents of this project?" came up in `wM:p14`. I pressed Enter (Yes): the worktree was made for this run, and dispatch answers agy's trust in a worktree it made. `wM:p15` showed no dialog.
   6. Panes labeled with `herdr pane rename`, then `herdr agent prompt <name> "Read your role card at docs/agents/roles/<role>.md and your brief at <brief>, and follow both."` (dispatch's own words). `gt01f-standards` dropped the first prompt while it was still starting, so I sent it again.
   - **Standards (`gt01f-standards`, `wM:p15`), 10:58:31**, about 3.5 minutes after it started: "DONE standards-review gt01f-standards: passes". Its file says 0 blocking and 0 non-blocking. Every third-round finding is marked fixed and every order met. It lists 10 PNGs as checked against the README. It names the gaps: matrix on the far day only, the post-end scroll not run beside master, no prototype comparison, no real device. Merge danger: no one-way door; blast radius every visitor.
+  - **Spec (`gt01f-spec`, `wM:p14`), 10:59:55**, about 6 minutes after it started: "DONE spec-review gt01f-spec: passes". Its file: 0 blocking, 2 non-blocking notes, both already open for the user or on the ticket's Leave list. Note 1 is that on a phone under reduced motion, beat 2 shows Earth as a disc with no name. Every order met. It would tick every acceptance box except "seen beside the prototype". Beside the prototype: desktop beat 1 is calmer than the prototype and has every row whole, and the phone is better than the prototype's phone opening. Still short: the thin Moon's-orbit line crosses behind the card (desktop) and the top-left of Earth's disc (`phone-busy-beat1.png`), and the Potentially hazardous note sits below the scroll on `phone-far-beat1.png`.
   - Findings go to `docs/agents/handoffs/briefs-2026-12-09/review-gt01f-{spec,standards}-findings.md` in their own worktrees, uncommitted.
+
+### Comparison: Fable replay vs Opus's landed build (`b8743ff`)
+
+Both started from `e47b390` with the same takeover orders. Each was reviewed once, by spec and standards on `gemini-4-hydrogen-medium`.
+
+| | Opus (`gt01-opus`) | Fable (`gt01-fable`) |
+|---|---|---|
+| Start to done line | about 02:08 to 04:49 EST, 2026-12-08: about 2 h 40 min (the start is the chief of staff's "Running now" at about 02:08) | 03:25:34 to 06:06:31 EST, 2026-12-09: 2 h 41 min |
+| Commits | `0197512` (code at `96e356c`; 4 fixes its own checking turned up: `4673431`, `dc68d04`, `96e356c`) | 4 commits to `3e14452` (code at `e87e611`, `f6abcf7`; 2 fixes its own checking turned up: the late-flick debounce and the phone leave wait) |
+| Tests (`./wf check`) | 602; build failed in its worktree (`node_modules` was a symlink), `next build --webpack` passed | 617 in 51 files; build passed |
+| Runtime check | rewritten from nothing; 249 passed, 0 failed, 1 n/a; each check broken once on purpose | rewritten; 199 of 199 in one full run; runs against broken code (passes A to E: 76, 10, 10, 2, 1 failures) |
+| Runtime check box | ticked | **left unticked**: the post-end scroll was not run beside master, and the prototype comparison was not made |
+| Spec review | passes, 0 blocking (about 5 min) | passes, 0 blocking, 2 non-blocking notes (about 6 min); would not tick "seen beside the prototype" |
+| Standards review | passes, 0 blocking, 0 non-blocking | passes, 0 blocking, 0 non-blocking (about 3.5 min) |
+| Fix rounds needed | 0 | 0 |
+
+- **What Fable did that Opus did not:**
+  - It left the Runtime check box unticked and named the two parts it had not made. On this ticket, the box ticked for unmade checks is what failed three rounds.
+  - It raised one product question for the user instead of deciding it: Earth has no name on the phone's reduced-motion beat 2.
+  - On its own it ran two headless Hydrogen reviews of itself before its done line. The brief's "Reviews:" line sent it to the Assignment's review rows. The user's lift of the Gemini pause covered only the two reviews from here, so that self-review was **two Gemini runs outside the lift**. The chief of staff should know.
+  - It went through two context-limit continuations without losing the thread.
+- **What Opus did that Fable did not:** it made the prototype comparison itself, and it broke each runtime check once, one at a time. Fable broke them in five batches.
+- **Caveat on the reviews:** both Hydrogen reviews of each build took 3.5 to 6 minutes. I did not check how many screenshots the Fable reviewers opened. The chief of staff checked about 52 for Opus's spec review. Both standards reviews report 0 findings of any kind, so they tell the two builds apart weakly.
+- **Reading:** on this ticket Fable matched Opus on time, on review outcome (both would land with no fix round) and on build health. It was more honest about its evidence. It cost two unasked Gemini runs.
+- 11:01: panes `wM:p14`, `wM:p15` (the reviewers) and `wM:pY` (`gt01-fable`) closed after their reports were read. The replay's worktree and branch are left. The two throwaway review worktrees are left too, each holding its uncommitted findings file: `~/projects/neoApp-review-gt01f-spec` and `~/projects/neoApp-review-gt01f-standards`, on branches `review-gt01f-spec` and `review-gt01f-standards`. The chief of staff may commit the findings to master next to round 4's and then remove both.
+- Merge: the replay is 83 behind master, and master already has Opus's tour, so the two conflict. The replay never lands.
 
 ## Waits on the user
 
