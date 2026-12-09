@@ -23,7 +23,7 @@ Every page is listed here with a one-line summary. A page covers one thing, date
 
 - [agy-builder-pause-2026-12-06](agy-builder-pause-2026-12-06.md): 2026-12-06 19:09 EST, the user paused Antigravity (Neon) builders to save quota, first for two hours, then "keep neon paused" with no end time; builders on Claude Sonnet and Opus, Hydrogen kept for reviews. Un-paused by the user at 21:30 EST after the 5-hour usage reset.
 
-- [gemini-pause-2026-12-08](gemini-pause-2026-12-08.md): 2026-12-08, the user paused Gemini for about five days (to about 2026-12-13), Neon work to Opus and Hydrogen work to Sonnet; why the Assignment was not edited (no pause field, a Sonnet row cannot review an Opus build under the loader) and that `./wf balance` and `./wf dispatch` can still steer to Gemini.
+- [gemini-pause-2026-12-08](gemini-pause-2026-12-08.md): 2026-12-08, the user paused Gemini for about five days (to about 2026-12-13), Neon work to Opus and Hydrogen work to Sonnet; why the Assignment was not edited (no pause field, a Sonnet row cannot review an Opus build under the loader) and that `./wf balance` and `./wf dispatch` can still steer to Gemini. Ended early on 2026-12-09 at 11:12 EST by the user's "unpause gemini", with Claude's weekly limit at 96%.
 
 - [approval-cards-are-the-users](approval-cards-are-the-users.md): 2026-12-06, the user's yes that a chief of staff does not press an approval or trust card for them, even on their yes.
 
