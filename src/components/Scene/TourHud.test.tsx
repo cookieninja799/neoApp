@@ -636,6 +636,34 @@ describe("the layout through a Skip: eased frame by frame, never a jump", () => 
     expect(plan).toEqual({ targetMode: 1, delaySec: NEO_VIEW_MOVE_SEC, active: true });
   });
 
+  it("phone, a swipe back from beat 4 whose drag already left the NEO view still waits for that leave move", () => {
+    const { store, trackCtrl, neoCtrl } = makeScene(390 / 844);
+    const tween = createTourDistanceTween(store);
+    const tourCtrl = makeController(FAR_DAY, true);
+    for (let i = 0; i < 3; i += 1) tourCtrl.stepForward(); // beat 4
+    neoCtrl.enter(FAR_DAY[0].id);
+    sample(tween, store, 3); // frames at the rock
+    // The finger's drag reaches the NEO view's own layer first, which leaves the view...
+    store.setNeoViewTarget(null);
+    sample(tween, store, 2); // ...0.2 s before the swipe is long enough to step the tour back.
+    tourCtrl.stepBack();
+    const plan = applyTourTransition({
+      tour: tourCtrl.getState(),
+      phone: true,
+      reducedMotion: false,
+      store,
+      trackCtrl,
+      neoCtrl,
+      leaveDelayRemainingSec: tween.delayRemainingSec(),
+    });
+    expect(plan.targetMode).toBe(1);
+    expect(plan.delaySec).toBeCloseTo(NEO_VIEW_MOVE_SEC - 0.2, 6);
+    tween.start(plan);
+    const waiting = sample(tween, store, Math.floor((NEO_VIEW_MOVE_SEC - 0.2) / 0.1) - 1);
+    expect(waiting.every((mode) => mode === 0)).toBe(true);
+    expect(sample(tween, store, 12).at(-1)).toBe(1);
+  });
+
   it("phone, Skip during beat 5 keeps what is left of beat 5's wait: still no compress while the rock is in view", () => {
     const { store, trackCtrl, neoCtrl } = makeScene(390 / 844);
     const tween = createTourDistanceTween(store);

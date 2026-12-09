@@ -50,8 +50,12 @@ export interface TourController {
   subscribe(listener: () => void): () => void;
   setPlan(nextPlan: TourPlan): void;
   tick(deltaSec: number, options?: { readonly pageVisible?: boolean }): void;
-  stepForward(source?: StepSource): void;
-  stepBack(source?: StepSource): void;
+  /**
+   * `atMs`: when a scroll input happened (its event's `timeStamp`), for the debounce. A flick is
+   * one step by the times of its events, also when the page handles its tail late.
+   */
+  stepForward(source?: StepSource, atMs?: number): void;
+  stepBack(source?: StepSource, atMs?: number): void;
   skip(options?: TourSkipOptions): void;
   /** The exit's layout tween has landed: free exploration's own controls may take over. */
   exitSettled(): void;
@@ -62,12 +66,12 @@ export interface TourController {
   /**
    * True while a recent scroll step's stillness window is still open (absorbs trailing flick events).
    */
-  consumeTrailingScroll(): boolean;
+  consumeTrailingScroll(atMs?: number): boolean;
   /**
    * Record scroll activity from a passed-through scrollable element (e.g. beat 1's list)
    * so momentum reaching the bottom of the list does not immediately step the tour.
    */
-  noteScrollActivity(): void;
+  noteScrollActivity(atMs?: number): void;
 }
 
 export function createTourController(
@@ -156,8 +160,17 @@ export function createTourController(
     });
   }
 
-  function allowScrollStep(): boolean {
-    const t = now();
+  /**
+   * The time a scroll input counts at: its event's own time when given, never earlier than
+   * the last one counted (an event's time and the clock's can differ by a frame).
+   */
+  function scrollTime(atMs?: number): number {
+    const t = atMs ?? now();
+    return lastScrollMs === null ? t : Math.max(t, lastScrollMs);
+  }
+
+  function allowScrollStep(atMs?: number): boolean {
+    const t = scrollTime(atMs);
     if (
       lastScrollMs !== null &&
       t - lastScrollMs < SCROLL_DEBOUNCE_SEC * 1000
@@ -256,21 +269,21 @@ export function createTourController(
       }
     },
 
-    stepForward(source = "other") {
+    stepForward(source = "other", atMs) {
       if (state.autoStepArmed) {
         state = { ...state, autoStepArmed: false };
       }
       if (state.phase === "ended" || state.phase === "held") return;
-      if (source === "scroll" && !allowScrollStep()) return;
+      if (source === "scroll" && !allowScrollStep(atMs)) return;
       enterBeat(state.beatIndex + 1);
     },
 
-    stepBack(source = "other") {
+    stepBack(source = "other", atMs) {
       if (state.autoStepArmed) {
         state = { ...state, autoStepArmed: false };
       }
       if (state.phase === "ended" || state.phase === "held") return;
-      if (source === "scroll" && !allowScrollStep()) return;
+      if (source === "scroll" && !allowScrollStep(atMs)) return;
       if (state.beatIndex <= 0) return;
       enterBeat(state.beatIndex - 1);
     },
@@ -322,9 +335,9 @@ export function createTourController(
       emit({ ...state, autoStepArmed: false });
     },
 
-    consumeTrailingScroll() {
+    consumeTrailingScroll(atMs) {
       if (lastScrollMs === null) return false;
-      const t = now();
+      const t = scrollTime(atMs);
       if (t - lastScrollMs < SCROLL_DEBOUNCE_SEC * 1000) {
         lastScrollMs = t;
         return true;
@@ -333,8 +346,8 @@ export function createTourController(
       return false;
     },
 
-    noteScrollActivity() {
-      lastScrollMs = now();
+    noteScrollActivity(atMs) {
+      lastScrollMs = scrollTime(atMs);
     },
   };
 }

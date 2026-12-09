@@ -193,13 +193,26 @@ export interface TourDistanceTween {
 export function createTourDistanceTween(store: SceneStore): TourDistanceTween {
   let target: 0 | 1 | null = null;
   let delaySec = 0;
+  // A NEO view can also be left by something that is not a step of the tour: at beat 4 a
+  // finger's drag reaches the view's own layer and leaves it before the same swipe steps the
+  // tour back. Its leave move is watched here, so that step still waits for what is left of it.
+  let viewTarget = store.getState().neoViewTarget;
+  let leaveMoveSec = 0;
+  const watchNeoView = () => {
+    const next = store.getState().neoViewTarget;
+    if (viewTarget !== null && next === null) leaveMoveSec = NEO_VIEW_MOVE_SEC;
+    viewTarget = next;
+  };
   return {
     start(plan) {
       target = plan.active ? plan.targetMode : null;
       delaySec = plan.active ? plan.delaySec : 0;
     },
     step(deltaSec, reducedMotion) {
-      if (target === null || !Number.isFinite(deltaSec) || deltaSec <= 0) return;
+      watchNeoView();
+      if (!Number.isFinite(deltaSec) || deltaSec <= 0) return;
+      leaveMoveSec = Math.max(0, leaveMoveSec - deltaSec);
+      if (target === null) return;
       if (delaySec > 0) {
         delaySec = Math.max(0, delaySec - deltaSec);
         return;
@@ -210,7 +223,10 @@ export function createTourDistanceTween(store: SceneStore): TourDistanceTween {
       if (Math.abs(next - target) <= 1e-4) target = null;
     },
     isActive: () => target !== null,
-    delayRemainingSec: () => (target === 1 ? delaySec : 0),
+    delayRemainingSec: () => {
+      watchNeoView();
+      return Math.max(target === 1 ? delaySec : 0, leaveMoveSec);
+    },
   };
 }
 

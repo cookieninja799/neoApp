@@ -48,6 +48,23 @@ describe("tourController basics", () => {
     expect(controller.getState().beat?.id).toBe("pullback");
   });
 
+  it("a flick whose tail is handled late (the page stalled) is still one step: the events' own times count", () => {
+    let eventMs = clockMs;
+    controller.stepForward("scroll", eventMs);
+    expect(controller.getState().beat?.id).toBe("pullback");
+    // The finger kept moving, an event every 16 ms, while the page was stalled for 4 s...
+    clockMs += 4000;
+    // ...and the queued events are all handled after the stall.
+    for (let i = 0; i < 30; i += 1) {
+      eventMs += 16;
+      controller.stepForward("scroll", eventMs);
+    }
+    expect(controller.getState().beat?.id).toBe("pullback");
+    // A new gesture, 0.5 s after the flick's last event, steps again.
+    controller.stepForward("scroll", eventMs + 500);
+    expect(controller.getState().beat?.id).toBe("light");
+  });
+
   it("debounces a burst of scroll events into one step", () => {
     controller.stepForward("scroll");
     expect(controller.getState().beat?.id).toBe("pullback");

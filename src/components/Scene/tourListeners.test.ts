@@ -68,8 +68,11 @@ const canvas = new FakeElement();
 
 function fire(type: string, props: Record<string, unknown> = {}, target: FakeElement = canvas): Event {
   const event = new Event(type, { cancelable: true });
-  Object.assign(event, props);
+  const { timeStamp: _at, ...rest } = props;
+  Object.assign(event, rest);
   Object.defineProperty(event, "target", { value: target });
+  // An event carries the time it happened: here, the test's clock (overridable in `props`).
+  Object.defineProperty(event, "timeStamp", { value: props.timeStamp ?? clockMs });
   win.dispatchEvent(event);
   return event;
 }
@@ -187,6 +190,20 @@ describe("the wheel", () => {
     clockMs += SCROLL_DEBOUNCE_SEC * 1000 + 20;
     wheel(80);
     expect(controller.getState().beat?.id ?? controller.getState().phase).not.toBe("rock");
+  });
+
+  it("a flick whose tail the page handles 4 s late (a stalled frame) is still one step", () => {
+    goTo(2); // beat 3
+    const startedAt = clockMs;
+    wheel(90);
+    expect(beat()).toBe("rock");
+    clockMs += 4000; // the page stalls; the flick's other events wait in the queue
+    for (let i = 1; i < 30; i += 1) {
+      const event = wheel(60, canvas, { timeStamp: startedAt + i * 16 });
+      expect(event.defaultPrevented).toBe(true);
+    }
+    expect(beat()).toBe("rock");
+    expect(reachedScene).toEqual([]);
   });
 
   it("back steps back one beat, and does nothing at beat 1", () => {

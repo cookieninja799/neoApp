@@ -232,7 +232,7 @@ export function attachTourListeners(
     const overOverlay = Boolean(over?.closest(OVERLAY_SELECTOR));
     const list = beat1ListFor(over);
     const beat1CanScroll = list.box ? canScrollInDirection(list.box, event.deltaY) : false;
-    const trailingScroll = phase === "ended" ? controller.consumeTrailingScroll() : false;
+    const trailingScroll = phase === "ended" ? controller.consumeTrailingScroll(event.timeStamp) : false;
 
     if (phase !== "ended") controller.visitorInput();
 
@@ -248,18 +248,18 @@ export function attachTourListeners(
 
     if (decision.action === "pass") {
       // A flick's momentum that reaches the end of the list must not then step the tour.
-      if (beat1CanScroll) controller.noteScrollActivity();
+      if (beat1CanScroll) controller.noteScrollActivity(event.timeStamp);
       return;
     }
 
     take(event);
     if (decision.action === "scroll-list" && list.box) {
       list.box.scrollTop += wheelPixels(event, list.box);
-      controller.noteScrollActivity();
+      controller.noteScrollActivity(event.timeStamp);
     } else if (decision.action === "step-forward") {
-      controller.stepForward("scroll");
+      controller.stepForward("scroll", event.timeStamp);
     } else if (decision.action === "step-back") {
-      controller.stepBack("scroll");
+      controller.stepBack("scroll", event.timeStamp);
     }
   };
 
@@ -317,8 +317,8 @@ export function attachTourListeners(
     event.stopImmediatePropagation();
     if (!swipeConsumed && tourInputOwner(phase, "swipe") === "tour") {
       swipeConsumed = true;
-      if (kind === "forward") controller.stepForward("scroll");
-      else controller.stepBack("scroll");
+      if (kind === "forward") controller.stepForward("scroll", event.timeStamp);
+      else controller.stepBack("scroll", event.timeStamp);
     }
   };
 
