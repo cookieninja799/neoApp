@@ -84,7 +84,6 @@
           "model": "gemini-4-neon-medium",
           "effort": "medium",
           "rung": "supervised",
-          "pausedUntil": "2026-12-13",
           "when": "the user starts the chief of staff in Antigravity",
           "note": "At supervised it dispatches, files tickets and starts reviews, lands only with the user's yes, and never edits the Assignment or any rung."
         }
@@ -95,7 +94,6 @@
           "model": "gemini-4-neon-medium",
           "effort": "medium",
           "rung": "standard",
-          "pausedUntil": "2026-12-13",
           "note": "The default builder under a Claude chief of staff, so builds and reviews sit on different providers. An Antigravity agent in a Herdr pane, started by ./wf dispatch with the profile .agents/agy-settings.json."
         },
         {
@@ -120,7 +118,6 @@
           "model": "gemini-4-neon-low",
           "effort": "low",
           "rung": "supervised",
-          "pausedUntil": "2026-12-13",
           "when": "small, well-specified tickets, to save quota",
           "note": "One rung below its medium sibling (the lower-effort sibling rule)."
         },
@@ -175,7 +172,6 @@
           "model": "gemini-4-hydrogen-low",
           "effort": "low",
           "rung": "supervised",
-          "pausedUntil": "2026-12-13",
           "reviews": [
             "anthropic",
             "xai",
@@ -189,7 +185,6 @@
           "model": "gemini-4-hydrogen-medium",
           "effort": "medium",
           "rung": "supervised",
-          "pausedUntil": "2026-12-13",
           "reviews": [
             "anthropic",
             "xai",
@@ -244,7 +239,6 @@
           "model": "gemini-4-hydrogen-low",
           "effort": "low",
           "rung": "supervised",
-          "pausedUntil": "2026-12-13",
           "reviews": [
             "anthropic",
             "xai",
@@ -258,7 +252,6 @@
           "model": "gemini-4-hydrogen-medium",
           "effort": "medium",
           "rung": "supervised",
-          "pausedUntil": "2026-12-13",
           "reviews": [
             "anthropic",
             "xai",
@@ -294,7 +287,6 @@
           "model": "gemini-4-hydrogen-medium",
           "effort": "medium",
           "rung": "trial",
-          "pausedUntil": "2026-12-13",
           "when": "research in a Herdr pane (an audit, a comparison of builds, a rendered-page pass) while Anthropic carries more of the running agents than Google; added on the user's yes of 2026-12-07 to take research load off Claude (wiki/provider-balance-2026-12-07.md)",
           "note": "Trial: the chief of staff reads its findings file against the sources before relying on it. Writes one file in docs/research/."
         },
