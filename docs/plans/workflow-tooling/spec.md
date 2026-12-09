@@ -33,6 +33,7 @@ Built blockers-first. The build order and which tickets can run at once are unde
 | 21 | [`./wf check` fails when the first-load bundle grows past a budget](issues/21-first-load-bundle-size-budget-in-check.md) | - | needs-triage |
 | 22 | [`allowedDevOrigins` in `next.config.mjs`, so the dev server can be opened from another machine by address](issues/22-allowed-dev-origins-for-the-dev-server.md) | - | needs-info |
 | 23 | [A `./wf` command that deletes an agent's scratch folder, so reviewers stop leaving them for the user](issues/23-wf-command-to-delete-an-agents-scratch-folder.md) | - | needs-triage |
+| 24 | [`./wf dispatch` waits for capacity itself, so agents stop writing their own retry loops](issues/24-dispatch-waits-for-capacity.md) | - | needs-triage |
 
 ## Problem Statement
 
