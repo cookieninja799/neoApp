@@ -2,6 +2,21 @@
 
 Coordinator (Claude Opus 5.5, `supervised`), pane `wM:pQ` (tab `wM:t8`), started from [coordinate-pc.md](coordinate-pc.md). It lands nothing. The first pc-coord4, on Sonnet, wrote the opening of this file and was closed at the user's word ("no coodinator need to be smart opus and up"); this Opus session took over at 18:44 EST.
 
+## Hand-over (22:09 EST; this session stops here, past its context budget)
+
+Neither ticket is ready to land. No wait of this session is left running.
+
+| Pane | Tab | State at 22:09 EST | Next step |
+|---|---|---|---|
+| `wM:p8` `gt02` builder (Opus) | `wM:t5` | working on fix round 4 (`/tmp/claude-1000/s/943371707695/scratchpad/briefs/fix-gt02-4.md`, 7 items, 2 blocking); at 22:09:49 `blocked` on an approval card for a `python3 -c` edit of its test ("Claude Code can't be sure it read this command the way the shell will ... will automatically block this request in 1:55"). Left for the user; it auto-refuses and the builder carries on. | Wait for its done line; then two Sonnet re-reviews (round 5 of 02 would be the next fix round; round 6 is the stop line). |
+| `wM:p9` `gt03` builder (Opus) | `wM:t6` | done with round 4 at `51bf361`; idle | Leave open until its reviews pass. |
+| `wM:pR` `gt03-spec4` (Sonnet) | `wM:t6` | `blocked` since about 19:03 on the `Bash(grep *.env*)` card (see "Waits on the user") | The user answers Yes; then read its full report from the transcript (session `6a6a7112-6869-4e42-ac93-dbbed3698a3e`), close the pane. |
+| `wM:pS` `gt03-std4` (Sonnet) | `wM:t6` | the same card | The same (session `faef3097-bd54-4641-9c36-31f38885371c`). Its brief: `/tmp/claude-1000/s/943371707695/scratchpad/briefs/rereview4-gt03-standards.md`. |
+| `wM:pQ` pc-coord4 (this) | `wM:t8` | stopping | Close it. |
+| `wM:p1` | `wM:t1` | the keep-alive shell | Leave. |
+
+Re-review briefs for the next round of 02 can copy `/tmp/claude-1000/s/943371707695/scratchpad/briefs/rereview4-gt02-*.md` (fill the commit; name `fix-gt02-4.md`), and should keep the line "never put `.env` in a grep pattern or path". My wait script that also catches a `blocked` pane: `/tmp/claude-1000/s/943371707695/scratchpad/waitline2.sh <agent>`. Notes from both gt02 reports: `/tmp/claude-1000/s/943371707695/scratchpad/gt02-std4-findings.md` (standards; the spec one is in this file's ticket row).
+
 ## Tickets
 
 | Ticket | Round | Commit | Spec review | Standards review | State |
