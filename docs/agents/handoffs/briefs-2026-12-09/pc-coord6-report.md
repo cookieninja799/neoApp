@@ -2,6 +2,21 @@
 
 What came before: [../briefs-2026-12-08/pc-coord5-report.md](../briefs-2026-12-08/pc-coord5-report.md). Coordinator (Claude Opus 5.5, `supervised`), pane `wM:p13` (tab `wM:tC`), started from [coordinate-pc-6.md](coordinate-pc-6.md). It lands nothing. Times are the main PC's clock (EST).
 
+## Hand-over (11:13 EST, 2026-12-09; this session stops here, past its context budget)
+
+**Switched at 11:12:** the user un-paused Gemini (chief of staff's message; `master` `8ab9dc1` removes `pausedUntil` from the Gemini rows, pulled). From now on, every review goes to its Hydrogen row with plain `./wf dispatch ... --model gemini-4-hydrogen-medium --builder-provider anthropic`, with no hand-start. Reviews already running on Sonnet (`gt02-spec5`) finish where they are. The Fable replay's two reviews had already finished, started by hand before the un-pause (below).
+
+| Pane | Tab | State at 11:13 | Next step |
+|---|---|---|---|
+| `wM:p8` `gt02` builder (Opus) | `wM:t5` | idle, done with round 4 at `bc12d7c` | When `gt02-spec5` is in: if both re-reviews have zero blocking, the builder runs `./wf pull` in its worktree (37 behind) and `./wf check`, then write "ready to land". Else write fix round 5 from both reports. Check that "(confirmed by the user, 2026-12-09: yes to both)" is on the ticket. |
+| `wM:pZ` `gt02-spec5` (Sonnet) | `wM:t5` | working through two runtime-check runs and a probe; its pane was idle at times while background shells ran | Done line `DONE spec-review gt02-rereview5:`. Read its full report from session `dccbe80c-008a-4a84-a035-a36472e997e6` with a subagent, then close the pane. My wait on it (`waitline2.sh`) dies with this session. |
+| `wM:p9` `gt03` builder (Opus) | `wM:t6` | idle at `ad349c7`; **stopped at the stop line** | The chief of staff decides (see "guided-tour 03: what blocks it"). |
+| `wM:pW` pc-coord5 | `wM:t9` | idle, done | Close it (my close was refused by the auto-mode check). |
+| `wM:p13` pc-coord6 (this) | `wM:tC` | stopping | Close it. |
+| `wM:p1` | `wM:t1` | keep-alive shell | Leave. |
+
+The Fable replay is done: both reviews pass, the comparison is below, and its panes are closed. Left for the chief of staff: the two review worktrees with their uncommitted findings, and the two unasked Gemini self-review runs noted in the comparison.
+
 ## Tickets
 
 | Ticket | Round | Commit | Spec review | Standards review | State |
