@@ -35,7 +35,8 @@ Round 5 was the last fix round. One review has a blocking finding, so per the br
   4. `herdr pane split wM:pY --direction right --cwd <worktree> --no-focus` (→ `wM:p14`, then the same from `wM:p14` → `wM:p15`, both in `wM:tB`), then `herdr agent start gt01f-spec --kind agy --pane wM:p14 -- --model gemini-4-hydrogen-medium --mode auto --settings <profile>` (and `gt01f-standards` on `wM:p15`).
   5. agy's "Do you trust the contents of this project?" came up in `wM:p14`. I pressed Enter (Yes): the worktree was made for this run, and dispatch answers agy's trust in a worktree it made. `wM:p15` showed no dialog.
   6. Panes labeled with `herdr pane rename`, then `herdr agent prompt <name> "Read your role card at docs/agents/roles/<role>.md and your brief at <brief>, and follow both."` (dispatch's own words). `gt01f-standards` dropped the first prompt while it was still starting, so I sent it again.
-  - Both are working. Findings go to `docs/agents/handoffs/briefs-2026-12-09/review-gt01f-{spec,standards}-findings.md` in their own worktrees, uncommitted.
+  - **Standards (`gt01f-standards`, `wM:p15`), 10:58:31**, about 3.5 minutes after it started: "DONE standards-review gt01f-standards: passes". Its file says 0 blocking and 0 non-blocking. Every third-round finding is marked fixed and every order met. It lists 10 PNGs as checked against the README. It names the gaps: matrix on the far day only, the post-end scroll not run beside master, no prototype comparison, no real device. Merge danger: no one-way door; blast radius every visitor.
+  - Findings go to `docs/agents/handoffs/briefs-2026-12-09/review-gt01f-{spec,standards}-findings.md` in their own worktrees, uncommitted.
 
 ## Waits on the user
 
