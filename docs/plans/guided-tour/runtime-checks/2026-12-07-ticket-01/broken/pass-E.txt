@@ -1,0 +1,6 @@
+----  section auto
+PASS  auto desktop-far with no input the tour steps to beat 2 by itself at about 5 s  stepped to pullback 5.1 s after beat 1 was on the page
+INFO  shot desktop-far-auto-step-just-after.png  taken as the step was seen, the pull-back still moving (not a settled frame)
+PASS  auto desktop-far the tour steps by itself once only  {"beat":"pullback","phase":"playing"}
+FAIL  auto desktop-far a click at 2 s: no step by itself 8 s later  pullback/waiting
+----  1 FAILED  2 passed

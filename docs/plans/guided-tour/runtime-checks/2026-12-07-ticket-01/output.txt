@@ -1,0 +1,310 @@
+----  section beats
+INFO  shot desktop-far-beat1.png  still 1 s: true; camera 3.018; layout 7468.377; beat intro/waiting
+PASS  beats desktop-far beat1 opens waiting  intro/waiting
+PASS  beats desktop-far beat1 words clear of Earth's disc  Earth disc centre (640, 400) radius 320 px; card {"left":16,"top":106,"right":280,"bottom":648,"width":264,"height":542}; intro null; gaps [40] px
+INFO  beats desktop-far beat1 row  {"text":"(fixture far 1)CLOSEST 105 lunar distances · 120–270 meters (estimated)NASA","height":48,"cut":0,"tagInsideRow":true,"wholeInView":true,"partlyInView":true}
+INFO  beats desktop-far beat1 row  {"text":"(fixture far 2) 105 lunar distances · 18–40 meters (estimated)NASA","height":48,"cut":0,"tagInsideRow":true,"wholeInView":true,"partlyInView":true}
+INFO  beats desktop-far beat1 row  {"text":"(fixture far 3) 107 lunar distances · 310–690 meters (estimated)NASA","height":48,"cut":0,"tagInsideRow":true,"wholeInView":true,"partlyInView":true}
+INFO  beats desktop-far beat1 row  {"text":"(fixture far 4) 124 lunar distances · 45–100 meters (estimated)NASA","height":48,"cut":0,"tagInsideRow":true,"wholeInView":true,"partlyInView":true}
+PASS  beats desktop-far beat1 no row cut: each size whole with its NASA tag  4 rows
+PASS  beats desktop-far beat1 no row sliced by the list's edge  [[true,true],[true,true],[true,true],[true,true]]
+INFO  shot desktop-far-beat2.png  still 1 s: true; camera 22443.182; layout 7468.377; beat pullback/waiting
+PASS  beats desktop-far beat2 reached and waits  pullback/waiting; compressed label false; NEO view false
+INFO  shot desktop-far-beat3.png  still 1 s: true; camera 16.072; layout 9.236; beat light/waiting
+PASS  beats desktop-far beat3 reached and waits  light/waiting; compressed label true; NEO view false
+INFO  shot desktop-far-beat4.png  still 1 s: true; camera 6310.532; layout 7468.377; beat rock/waiting
+PASS  beats desktop-far beat4 reached and waits  rock/waiting; compressed label false; NEO view true
+INFO  shot desktop-far-beat5-in-motion.png  not a still frame: taken just after this reading, about 0.4 s into beat 5: camera 6310.532; beat handover/playing
+PASS  beats desktop-far beat5 plays and ends the tour by itself  seen handover/playing, then ended
+INFO  shot desktop-far-end.png  still 1 s: true; camera 22443.182; layout 7468.377; beat ended/ended
+PASS  beats desktop-far end at all of Today's NEOs  camera 22443.182; target [0,0,0]; layout 7468.377; readout "All of today's NEOs"
+PASS  beats desktop-far a scroll after the end zooms along the Track  camera 22443.182 -> 2032.126
+PASS  beats desktop-far no page error  []
+INFO  shot phone-far-beat1.png  still 1 s: true; camera 6.531; layout 7468.377; beat intro/waiting
+PASS  beats phone-far beat1 opens waiting  intro/waiting
+PASS  beats phone-far beat1 words clear of Earth's disc  Earth disc centre (195, 422) radius 156 px; card {"left":12,"top":605,"right":378,"bottom":776,"width":366,"height":172}; intro {"left":12,"top":100,"right":378,"bottom":220,"width":366,"height":120}; gaps [27,46] px
+INFO  beats phone-far beat1 row  {"text":"(fixture far 1)CLOSEST 105 lunar distances · 120–270 meters (estimated)NASA","height":44,"cut":0,"tagInsideRow":true,"wholeInView":true,"partlyInView":true}
+INFO  beats phone-far beat1 row  {"text":"(fixture far 2) 105 lunar distances · 18–40 meters (estimated)NASA","height":44,"cut":0,"tagInsideRow":true,"wholeInView":true,"partlyInView":true}
+INFO  beats phone-far beat1 row  {"text":"(fixture far 3) 107 lunar distances · 310–690 meters (estimated)NASA","height":44,"cut":0,"tagInsideRow":true,"wholeInView":true,"partlyInView":true}
+INFO  beats phone-far beat1 row  {"text":"(fixture far 4) 124 lunar distances · 45–100 meters (estimated)NASA","height":44,"cut":0,"tagInsideRow":true,"wholeInView":false,"partlyInView":false}
+PASS  beats phone-far beat1 no row cut: each size whole with its NASA tag  4 rows
+PASS  beats phone-far beat1 no row sliced by the list's edge  [[true,true],[true,true],[true,true],[false,false]]
+INFO  shot phone-far-beat2.png  still 1 s: true; camera 32.669; layout 6.308; beat pullback/waiting
+PASS  beats phone-far beat2 reached and waits  pullback/waiting; compressed label true; NEO view false
+INFO  shot phone-far-beat3.png  still 1 s: true; camera 32.669; layout 6.308; beat light/waiting
+PASS  beats phone-far beat3 reached and waits  light/waiting; compressed label true; NEO view false
+INFO  shot phone-far-beat4.png  still 1 s: true; camera 6310.532; layout 7468.377; beat rock/waiting
+PASS  beats phone-far beat4 reached and waits  rock/waiting; compressed label false; NEO view true
+INFO  shot phone-far-beat5-in-motion.png  not a still frame: taken just after this reading, about 0.4 s into beat 5: camera 8245.826; beat handover/playing
+PASS  beats phone-far beat5 plays and ends the tour by itself  seen handover/playing, then ended
+INFO  shot phone-far-end.png  still 1 s: true; camera 32.669; layout 6.308; beat ended/ended
+PASS  beats phone-far end at all of Today's NEOs  camera 32.669; target [0,0,0]; layout 6.308; readout "All of today's NEOs"
+PASS  beats phone-far no page error  []
+INFO  shot desktop-close-beat1.png  still 1 s: true; camera 3.018; layout 494.754; beat intro/waiting
+PASS  beats desktop-close beat1 opens waiting  intro/waiting
+PASS  beats desktop-close beat1 words clear of Earth's disc  Earth disc centre (640, 400) radius 320 px; card {"left":16,"top":106,"right":280,"bottom":648,"width":264,"height":542}; intro null; gaps [40] px
+INFO  beats desktop-close beat1 row  {"text":"(fixture close 1)CLOSEST 0.3 lunar distances · 6–14 meters (estimated)NASA","height":48,"cut":0,"tagInsideRow":true,"wholeInView":true,"partlyInView":true}
+INFO  beats desktop-close beat1 row  {"text":"(fixture close 2) 1.8 lunar distances · 40–90 meters (estimated)NASA","height":48,"cut":0,"tagInsideRow":true,"wholeInView":true,"partlyInView":true}
+INFO  beats desktop-close beat1 row  {"text":"(fixture close 3) 4.4 lunar distances · 150–340 meters (estimated)NASA","height":48,"cut":0,"tagInsideRow":true,"wholeInView":true,"partlyInView":true}
+INFO  beats desktop-close beat1 row  {"text":"(fixture close 4) 8.2 lunar distances · 22–50 meters (estimated)NASA","height":48,"cut":0,"tagInsideRow":true,"wholeInView":true,"partlyInView":true}
+PASS  beats desktop-close beat1 no row cut: each size whole with its NASA tag  4 rows
+PASS  beats desktop-close beat1 no row sliced by the list's edge  [[true,true],[true,true],[true,true],[true,true]]
+INFO  shot desktop-close-beat2.png  still 1 s: true; camera 1486.784; layout 494.754; beat pullback/waiting
+PASS  beats desktop-close beat2 reached and waits  pullback/waiting; compressed label false; NEO view false
+INFO  shot desktop-close-beat3.png  still 1 s: true; camera 16.072; layout 6.309; beat light/waiting
+PASS  beats desktop-close beat3 reached and waits  light/waiting; compressed label true; NEO view false
+INFO  shot desktop-close-beat4.png  still 1 s: true; camera 18.101; layout 494.754; beat rock/waiting
+PASS  beats desktop-close beat4 reached and waits  rock/waiting; compressed label false; NEO view true
+INFO  shot desktop-close-beat5-in-motion.png  not a still frame: taken just after this reading, about 0.4 s into beat 5: camera 18.101; beat handover/playing
+PASS  beats desktop-close beat5 plays and ends the tour by itself  seen handover/playing, then ended
+INFO  shot desktop-close-end.png  still 1 s: true; camera 1486.784; layout 494.754; beat ended/ended
+PASS  beats desktop-close end at all of Today's NEOs  camera 1486.784; target [0,0,0]; layout 494.754; readout "All of today's NEOs"
+PASS  beats desktop-close no page error  []
+INFO  shot phone-close-beat1.png  still 1 s: true; camera 6.531; layout 494.754; beat intro/waiting
+PASS  beats phone-close beat1 opens waiting  intro/waiting
+PASS  beats phone-close beat1 words clear of Earth's disc  Earth disc centre (195, 422) radius 156 px; card {"left":12,"top":605,"right":378,"bottom":776,"width":366,"height":172}; intro {"left":12,"top":100,"right":378,"bottom":220,"width":366,"height":120}; gaps [27,46] px
+INFO  beats phone-close beat1 row  {"text":"(fixture close 1)CLOSEST 0.3 lunar distances · 6–14 meters (estimated)NASA","height":44,"cut":0,"tagInsideRow":true,"wholeInView":true,"partlyInView":true}
+INFO  beats phone-close beat1 row  {"text":"(fixture close 2) 1.8 lunar distances · 40–90 meters (estimated)NASA","height":44,"cut":0,"tagInsideRow":true,"wholeInView":true,"partlyInView":true}
+INFO  beats phone-close beat1 row  {"text":"(fixture close 3) 4.4 lunar distances · 150–340 meters (estimated)NASA","height":44,"cut":0,"tagInsideRow":true,"wholeInView":true,"partlyInView":true}
+INFO  beats phone-close beat1 row  {"text":"(fixture close 4) 8.2 lunar distances · 22–50 meters (estimated)NASA","height":44,"cut":0,"tagInsideRow":true,"wholeInView":false,"partlyInView":false}
+PASS  beats phone-close beat1 no row cut: each size whole with its NASA tag  4 rows
+PASS  beats phone-close beat1 no row sliced by the list's edge  [[true,true],[true,true],[true,true],[false,false]]
+INFO  shot phone-close-beat2.png  still 1 s: true; camera 32.669; layout 6; beat pullback/waiting
+PASS  beats phone-close beat2 reached and waits  pullback/waiting; compressed label true; NEO view false
+INFO  shot phone-close-beat3.png  still 1 s: true; camera 32.669; layout 6; beat light/waiting
+PASS  beats phone-close beat3 reached and waits  light/waiting; compressed label true; NEO view false
+INFO  shot phone-close-beat4.png  still 1 s: true; camera 18.101; layout 494.754; beat rock/waiting
+PASS  beats phone-close beat4 reached and waits  rock/waiting; compressed label false; NEO view true
+INFO  shot phone-close-beat5-in-motion.png  not a still frame: taken just after this reading, about 0.4 s into beat 5: camera 18.397; beat handover/playing
+PASS  beats phone-close beat5 plays and ends the tour by itself  seen handover/playing, then ended
+INFO  shot phone-close-end.png  still 1 s: true; camera 32.669; layout 6; beat ended/ended
+PASS  beats phone-close end at all of Today's NEOs  camera 32.669; target [0,0,0]; layout 6; readout "All of today's NEOs"
+PASS  beats phone-close no page error  []
+INFO  shot phone-busy-beat1.png  still 1 s: true; camera 6.531; layout 6697.285; beat intro/waiting
+PASS  beats phone-busy beat1 ten names or fewer and 'and N more'  {"rows":10,"more":"and 2 more"}
+----  section matrix
+PASS  matrix desktop-far beat 1 | wheel forward | landed pullback  expected pullback; first change pullback
+PASS  matrix desktop-far beat 1 | wheel back | landed intro  expected intro; first change none
+PASS  matrix desktop-far beat 1 | swipe up | landed pullback  expected pullback; first change pullback
+PASS  matrix desktop-far beat 1 | swipe down | landed intro  expected intro; first change none
+PASS  matrix desktop-far beat 1 | Next | landed pullback  expected pullback; first change pullback
+PASS  matrix desktop-far beat 1 | ArrowDown | landed pullback  expected pullback; first change pullback
+PASS  matrix desktop-far beat 1 | ArrowRight | landed pullback  expected pullback; first change pullback
+PASS  matrix desktop-far beat 1 | ArrowUp | landed intro  expected intro; first change none
+PASS  matrix desktop-far beat 1 | ArrowLeft | landed intro  expected intro; first change none
+PASS  matrix desktop-far beat 1 | Space | landed pullback  expected pullback; first change pullback
+PASS  matrix desktop-far beat 1 | Page Down | landed pullback  expected pullback; first change pullback
+PASS  matrix desktop-far beat 1 | Page Up | landed intro  expected intro; first change none
+PASS  matrix desktop-far beat 1 | Esc | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 1 | Skip | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 2 | wheel forward | landed light  expected light; first change light
+PASS  matrix desktop-far beat 2 | wheel back | landed intro  expected intro; first change intro
+PASS  matrix desktop-far beat 2 | swipe up | landed light  expected light; first change light
+PASS  matrix desktop-far beat 2 | swipe down | landed intro  expected intro; first change intro
+PASS  matrix desktop-far beat 2 | Next | landed light  expected light; first change light
+PASS  matrix desktop-far beat 2 | ArrowDown | landed light  expected light; first change light
+PASS  matrix desktop-far beat 2 | ArrowRight | landed light  expected light; first change light
+PASS  matrix desktop-far beat 2 | ArrowUp | landed intro  expected intro; first change intro
+PASS  matrix desktop-far beat 2 | ArrowLeft | landed intro  expected intro; first change intro
+PASS  matrix desktop-far beat 2 | Space | landed light  expected light; first change light
+PASS  matrix desktop-far beat 2 | Page Down | landed light  expected light; first change light
+PASS  matrix desktop-far beat 2 | Page Up | landed intro  expected intro; first change intro
+PASS  matrix desktop-far beat 2 | Esc | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 2 | Skip | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 3 | wheel forward | landed rock  expected rock; first change rock
+PASS  matrix desktop-far beat 3 | wheel back | landed pullback  expected pullback; first change pullback
+PASS  matrix desktop-far beat 3 | swipe up | landed rock  expected rock; first change rock
+PASS  matrix desktop-far beat 3 | swipe down | landed pullback  expected pullback; first change pullback
+PASS  matrix desktop-far beat 3 | Next | landed rock  expected rock; first change rock
+PASS  matrix desktop-far beat 3 | ArrowDown | landed rock  expected rock; first change rock
+PASS  matrix desktop-far beat 3 | ArrowRight | landed rock  expected rock; first change rock
+PASS  matrix desktop-far beat 3 | ArrowUp | landed pullback  expected pullback; first change pullback
+PASS  matrix desktop-far beat 3 | ArrowLeft | landed pullback  expected pullback; first change pullback
+PASS  matrix desktop-far beat 3 | Space | landed rock  expected rock; first change rock
+PASS  matrix desktop-far beat 3 | Page Down | landed rock  expected rock; first change rock
+PASS  matrix desktop-far beat 3 | Page Up | landed pullback  expected pullback; first change pullback
+PASS  matrix desktop-far beat 3 | Esc | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 3 | Skip | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 4 | wheel forward | landed handover  expected handover; first change handover
+PASS  matrix desktop-far beat 4 | wheel back | landed light  expected light; first change light
+PASS  matrix desktop-far beat 4 | swipe up | landed handover  expected handover; first change handover
+PASS  matrix desktop-far beat 4 | swipe down | landed light  expected light; first change light
+PASS  matrix desktop-far beat 4 | Next | landed handover  expected handover; first change handover
+PASS  matrix desktop-far beat 4 | ArrowDown | landed handover  expected handover; first change handover
+PASS  matrix desktop-far beat 4 | ArrowRight | landed handover  expected handover; first change handover
+PASS  matrix desktop-far beat 4 | ArrowUp | landed light  expected light; first change light
+PASS  matrix desktop-far beat 4 | ArrowLeft | landed light  expected light; first change light
+PASS  matrix desktop-far beat 4 | Space | landed handover  expected handover; first change handover
+PASS  matrix desktop-far beat 4 | Page Down | landed handover  expected handover; first change handover
+PASS  matrix desktop-far beat 4 | Page Up | landed light  expected light; first change light
+PASS  matrix desktop-far beat 4 | Esc | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 4 | Skip | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 5 | wheel forward | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 5 | wheel back | landed rock  expected rock; first change rock
+PASS  matrix desktop-far beat 5 | swipe up | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 5 | swipe down | landed rock  expected rock; first change rock
+PASS  matrix desktop-far beat 5 | Next | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 5 | ArrowDown | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 5 | ArrowRight | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 5 | ArrowUp | landed rock  expected rock; first change rock
+PASS  matrix desktop-far beat 5 | ArrowLeft | landed rock  expected rock; first change rock
+PASS  matrix desktop-far beat 5 | Space | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 5 | Page Down | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 5 | Page Up | landed rock  expected rock; first change rock
+PASS  matrix desktop-far beat 5 | Esc | landed ended  expected ended; first change ended
+PASS  matrix desktop-far beat 5 | Skip | landed ended  expected ended; first change ended
+PASS  matrix desktop-far no page error  []
+PASS  matrix phone-far beat 1 | swipe up | landed pullback  expected pullback; first change pullback
+PASS  matrix phone-far beat 1 | swipe down | landed intro  expected intro; first change none
+PASS  matrix phone-far beat 1 | Next | landed pullback  expected pullback; first change pullback
+PASS  matrix phone-far beat 1 | Skip | landed ended  expected ended; first change ended
+PASS  matrix phone-far beat 2 | swipe up | landed light  expected light; first change light
+PASS  matrix phone-far beat 2 | swipe down | landed intro  expected intro; first change intro
+PASS  matrix phone-far beat 2 | Next | landed light  expected light; first change light
+PASS  matrix phone-far beat 2 | Skip | landed ended  expected ended; first change ended
+PASS  matrix phone-far beat 3 | swipe up | landed rock  expected rock; first change rock
+PASS  matrix phone-far beat 3 | swipe down | landed pullback  expected pullback; first change pullback
+PASS  matrix phone-far beat 3 | Next | landed rock  expected rock; first change rock
+PASS  matrix phone-far beat 3 | Skip | landed ended  expected ended; first change ended
+PASS  matrix phone-far beat 4 | swipe up | landed handover  expected handover; first change handover
+PASS  matrix phone-far beat 4 | swipe down | landed light  expected light; first change light
+PASS  matrix phone-far beat 4 | Next | landed handover  expected handover; first change handover
+PASS  matrix phone-far beat 4 | Skip | landed ended  expected ended; first change ended
+PASS  matrix phone-far beat 5 | swipe up | landed ended  expected ended; first change ended
+PASS  matrix phone-far beat 5 | swipe down | landed rock  expected rock; first change rock
+PASS  matrix phone-far beat 5 | Next | landed ended  expected ended; first change ended
+PASS  matrix phone-far beat 5 | Skip | landed ended  expected ended; first change ended
+PASS  matrix phone-far no page error  []
+----  section flick
+INFO  flick desktop-far control: beat 4's flight by Next (first time), camera every 100 ms  101:16.072 201:16.072 301:16.072 401:16.072 501:16.072 601:16.072 701:16.072 801:16.072 901:16.072 1111:16.072 1201:16.072 1301:2915.704 1400:2915.704 1501:2915.704 1600:6269.183 1700:6269.183 1800:6269.183 1900:6310.532 2000:6310.532 2102:6310.532 2200:6310.532 2300:6310.532 2981:6310.532 3000:6310.532 3100:6310.532 3200:6310.532 3300:6310.532 3400:6310.532 3500:6310.532 3600:6310.532 3700:6310.532 3800:6310.532 3901:6310.532 4001:6310.532 | largest change in log10 2.259 of 2.594 (87%), 3 distinct
+INFO  flick desktop-far control: beat 4's flight by Next (second time), camera every 100 ms  104:16.072 201:16.072 301:16.072 400:16.072 500:16.072 600:16.072 700:16.072 800:16.072 900:16.072 1000:16.072 1100:16.072 1200:16.072 1300:16.072 1403:16.072 1500:16.072 1630:16.072 1700:16.072 1800:16.072 1900:2955.958 2000:2955.958 2100:2955.958 2200:6302.824 2300:6302.824 2400:6302.824 2500:6310.532 2600:6310.532 2704:6310.532 2800:6310.532 2913:6310.532 3000:6310.532 3100:6310.532 3200:6310.532 3300:6310.532 3400:6310.532 3500:6310.532 3600:6310.532 3700:6310.532 3800:6310.532 3900:6310.532 4004:6310.532 4100:6310.532 4200:6310.532 4300:6310.532 4400:6310.532 4500:6310.532 | largest change in log10 2.265 of 2.594 (87%), 3 distinct
+INFO  flick desktop-far camera every 100 ms through the flick (t ms:distance from Earth)  100:16.072 200:16.072 300:16.072 400:16.072 500:16.072 600:16.072 700:16.072 800:16.072 900:16.072 1000:16.072 1100:16.072 1200:16.072 1300:6267.67 1400:6267.67 1500:6267.67 1600:6310.532 1700:6310.532 1800:6310.532 1900:6310.532 2000:6310.532 2100:6310.532 2200:6310.532 2300:6310.532 2400:6310.532 2500:6310.532 2600:6310.532 2700:6310.532 2801:6310.532 2900:6310.532 3000:6310.532 3100:6310.532 3200:6310.532 3300:6310.532 3400:6310.532 3500:6310.532 3600:6310.532 3700:6310.532 3800:6310.532 3900:6310.532 4000:6310.532 4100:6310.532 4200:6310.532 4300:6310.532 4400:6310.532 4500:6310.532 4600:6310.532 4700:6310.532 4800:6310.532 4900:6310.532 5000:6310.532 5100:6310.532 5200:6310.532 5300:6310.532 5400:6310.532 5500:6310.532 5606:6310.532 5700:6310.532 5800:6310.532 5900:6310.532 6000:6310.532
+INFO  shot desktop-far-flick-into-beat4.png  still 1 s: true; camera 6310.532; layout 7468.377; beat rock/waiting
+PASS  flick desktop-far one flick from beat 3 is one step: it lands on beat 4 and stays  landed rock; after the flight rock/waiting; nearest NEO fx-far-1 is 0 from the camera and 6310.531 from Earth; orbit target [5887.933,-474.711,2220.294]
+INFO  flick desktop-far the flight at 1280 by 800  this browser draws too few frames here to tell a flight from a cut: by Next 3 distinct camera values (largest change 87%), by the flick 2 (100%). Judged on the 390 by 844 page below.
+INFO  shot desktop-far-reload-from-beat4.png  still 1 s: true; camera 3.018; layout 7468.377; beat intro/waiting
+PASS  flick desktop-far a reload mid-tour starts at beat 1  intro/waiting; camera 3.018
+INFO  flick phone-far control: beat 4's flight by Next (first time), camera every 100 ms  101:32.669 200:32.669 300:32.669 490:308.651 500:374.661 600:1743.863 700:3838.758 800:5543.636 901:6202.872 1001:6304.355 1100:6310.45 1200:6310.532 1301:6310.532 1400:6310.532 1500:6310.532 1600:6310.532 1700:6310.532 1800:6310.532 1900:6310.532 2000:6310.532 2101:6310.532 2201:6310.532 2300:6310.532 2400:6310.532 2500:6310.532 2600:6310.532 2700:6310.532 2800:6310.532 | largest change in log10 0.975 of 2.286 (43%), 8 distinct
+INFO  flick phone-far control: beat 4's flight by Next (second time), camera every 100 ms  100:32.669 200:32.669 300:32.669 403:48.049 500:380.365 600:1858.318 701:4150.254 801:5755.492 900:6223.167 1003:6307.749 1102:6310.502 1200:6310.532 1300:6310.532 1400:6310.532 1501:6310.532 1600:6310.532 1700:6310.532 1800:6310.532 1900:6310.532 2000:6310.532 2100:6310.532 2200:6310.532 2301:6310.532 2401:6310.532 2500:6310.532 2600:6310.532 2700:6310.532 2800:6310.532 | largest change in log10 0.899 of 2.286 (39%), 8 distinct
+INFO  flick phone-far camera every 100 ms through the flick (t ms:distance from Earth)  102:33.061 200:188.767 300:1423.026 405:3688.859 500:5410.588 600:6163.092 700:6301.46 800:6310.392 900:6310.531 1000:6310.532 1100:6310.532 1200:6310.532 1300:6310.532 1401:6310.532 1503:6310.532 1600:6310.532 1700:6310.532 1800:6310.532 1900:6310.532 2000:6310.532 2100:6310.532 2200:6310.532 2300:6310.532 2400:6310.532 2500:6310.532 2600:6310.532 2700:6310.532 2800:6310.532 2900:6310.532 3000:6310.532
+PASS  flick phone-far (wheel events on the 390 by 844 page) the flick's tail does not cut beat 4's flight short: the camera flies as it does by Next  by the flick: largest change in log10(distance) between two samples 0.877 of 2.281 (39%), 7 distinct values; by Next: 39%, 8 distinct
+PASS  flick phone-far a pinch during beat 2 neither steps nor zooms  beat pullback; camera 32.669 -> 32.669
+----  section auto
+PASS  auto desktop-far with no input the tour steps to beat 2 by itself at about 5 s  stepped to pullback 6.1 s after beat 1 was on the page
+INFO  shot desktop-far-auto-step-just-after.png  taken as the step was seen, the pull-back still moving (not a settled frame)
+PASS  auto desktop-far the tour steps by itself once only  {"beat":"pullback","phase":"waiting"}
+INFO  shot desktop-far-click-at-2s-then-10s.png  still 1 s: true; camera 3.018; layout 7468.377; beat intro/waiting
+PASS  auto desktop-far a click at 2 s: no step by itself 8 s later  intro/waiting
+----  section reduced
+INFO  shot desktop-far-reduced-beat1.png  still 1 s: true; camera 3.018; layout 7468.377; beat intro/waiting
+PASS  reduced desktop-far-reduced no step by itself (9 s with no input)  intro/waiting
+PASS  reduced desktop-far-reduced beat 2 is a cut to a still frame  0.4 s after Next: pullback/waiting camera 22443.182 layout 7468.377; 0.8 s: camera 22443.182 layout 7468.377
+INFO  shot desktop-far-reduced-beat2.png  still 1 s: true; camera 22443.182; layout 7468.377; beat pullback/waiting
+PASS  reduced desktop-far-reduced beat 2's still frame names Earth  {"earth":{"text":"Earth (smaller than a pixel from here)","shown":true,"box":[527,409,226,20]},"moon":{"text":"Moon · 1 lunar distanceMoon · 1 lunar distance","shown":false,"box":[0,0,0,0]}}
+PASS  reduced desktop-far-reduced beat 3 is a cut to a still frame  0.4 s after Next: light/waiting camera 16.072 layout 9.236; 0.8 s: camera 16.072 layout 9.236
+PASS  reduced desktop-far-reduced beat 4 is a cut to a still frame  0.4 s after Next: rock/waiting camera 6310.532 layout 7468.377; 0.8 s: camera 6310.532 layout 7468.377
+INFO  shot desktop-far-reduced-beat4.png  still 1 s: true; camera 6310.532; layout 7468.377; beat rock/waiting
+PASS  reduced desktop-far-reduced beat 5 is a cut to a still frame (beat 5 has nothing to play, so it is the end at once)  0.4 s after Next: ended/ended camera 22443.182 layout 7468.377; 0.8 s: camera 22443.182 layout 7468.377
+INFO  shot desktop-far-reduced-end.png  still 1 s: true; camera 22443.182; layout 7468.377; beat ended/ended
+PASS  reduced desktop-far-reduced Skip cuts to the end  camera 22443.182 then 22443.182; layout 7468.377 then 7468.377; Distances control true
+INFO  shot phone-far-reduced-beat1.png  still 1 s: true; camera 6.531; layout 7468.377; beat intro/waiting
+PASS  reduced phone-far-reduced no step by itself (9 s with no input)  intro/waiting
+PASS  reduced phone-far-reduced beat 2 is a cut to a still frame  0.4 s after Next: pullback/waiting camera 32.669 layout 6.308; 0.8 s: camera 32.669 layout 6.308
+INFO  shot phone-far-reduced-beat2.png  still 1 s: true; camera 32.669; layout 6.308; beat pullback/waiting
+INFO  reduced phone-far-reduced beat 2's still frame does not name Earth  Earth is drawn as a disc of radius 31.185 px at (195, 422), with no label: {"earth":{"text":"","shown":false,"box":[0,0,0,0]},"moon":{"text":"Moon · 1 LDMoon · 1 lunar distance","shown":false,"box":[0,0,0,0]}}
+PASS  reduced phone-far-reduced beat 3 is a cut to a still frame  0.4 s after Next: light/waiting camera 32.669 layout 6.308; 0.8 s: camera 32.669 layout 6.308
+PASS  reduced phone-far-reduced beat 4 is a cut to a still frame  0.4 s after Next: rock/waiting camera 6310.532 layout 7468.377; 0.8 s: camera 6310.532 layout 7468.377
+INFO  shot phone-far-reduced-beat4.png  still 1 s: true; camera 6310.532; layout 7468.377; beat rock/waiting
+PASS  reduced phone-far-reduced beat 5 is a cut to a still frame (beat 5 has nothing to play, so it is the end at once)  0.4 s after Next: ended/ended camera 32.669 layout 6.308; 0.8 s: camera 32.669 layout 6.308
+INFO  shot phone-far-reduced-end.png  still 1 s: true; camera 32.669; layout 6.308; beat ended/ended
+PASS  reduced phone-far-reduced Skip cuts to the end  camera 32.669 then 32.669; layout 6.308 then 6.308; Distances control true
+----  section edges
+PASS  edges no-WebGL the fallback shows, with beat 1's words  intro: "What are NEOs?A NEO, or near-Earth object, is an asteroid or comet whose orbit brings it close to Earth's orbit. NASA lists the ones that pass close on a given day.More about NEOs"
+INFO  shot desktop-far-no-webgl.png  no camera to wait for
+INFO  shot desktop-empty-beat1.png  still 1 s: true; camera 3.018; layout null; beat intro/waiting
+PASS  edges zero-NEO day (fixture=empty) has no beat 4, and beat 5 ends the tour  ["intro","pullback","light","handover"], then ended
+INFO  shot desktop-empty-end.png  still 1 s: true; camera 181.315; layout null; beat ended/ended
+PASS  edges zero-NEO day no page error  []
+INFO  shot desktop-stored-beat1.png  still 1 s: true; camera 3.018; layout 8805.54; beat intro/waiting
+PASS  edges stored day (fixture=stored: the real day marked as a snapshot) opens on beat 1  page says stored/saved: false
+INFO  edges stored day words  (2019 XQ1)63.4 lunar distances Today's NEOs 2026-12-09 UTC · 4 NEOsNASA Showing 2026-12-09: NASA's feed is not available right now. Today's NEOs list What are NEOs? A NEO, or near-Earth object, is an asteroid or comet whose orbit brings it close to Earth's orbit. NASA lists the ones that pass close on a given day. Skip Next Scroll or press Next What are NEOs? A NEO, or near-Earth object, is an ast
+----  section panel
+PASS  panel desktop-far a NEO clicked during beat 2 opens its panel and the beat holds  phase before playing; held camera 22443.182 then 22443.182 1.5 s later
+INFO  shot desktop-far-beat2-panel-open-held.png  still 1 s: true; camera 22443.182; layout 7468.377; beat pullback/held
+PASS  panel desktop-far closing the panel resumes the beat  phase waiting; camera 22443.182 -> 22443.182
+----  section view
+INFO  view desktop-far beat 1 markers a Tab can reach  []
+INFO  view desktop-far beat 1 no marker is on screen  the panel is opened from Today's NEOs list instead
+PASS  view desktop-far beat 1 the list opens a NEO's panel  NEO fx-far-2; tour {"beat":"intro","phase":"held"}
+PASS  view desktop-far beat 1 "View from here" ends the tour and keeps the view  tour ended; NEO view on screen true; camera 6332.856 from Earth, still 6332.856 3 s later; fx-far-2 is 0 from the camera, 6332.856 from Earth; orbit target [-5634.569,622.722,2822.925] (|target| 6332.856); samples after the press without the NEO view: 0 of 33
+PASS  view desktop-far beat 1 no page error  []
+INFO  view desktop-far beat 2 markers a Tab can reach  ["fx-far-1","fx-far-2","fx-far-3","fx-far-4"]
+PASS  view desktop-far beat 2 Tab reaches a marker, and the focused marker shows its pill with a focus ring  2 Tabs to fx-far-1; {"focused":true,"srOnly":false,"display":"flex","box":[635,482,259,23],"outline":"solid 2px","shadow":true,"text":"(fixture far 1)105 lunar distancesClosest"}
+PASS  view desktop-far beat 2 Enter on a marker opens its panel  marker fx-far-1; tour {"beat":"pullback","phase":"held"}
+PASS  view desktop-far beat 2 "View from here" ends the tour and keeps the view  tour ended; NEO view on screen true; camera 6310.532 from Earth, still 6310.532 3 s later; fx-far-1 is 0 from the camera, 6310.531 from Earth; orbit target [5887.933,-474.711,2220.294] (|target| 6310.531); samples after the press without the NEO view: 0 of 34
+INFO  shot desktop-far-beat2-view-from-here-kept.png  still 1 s: true; camera 6310.532; layout 7468.377; beat ended/ended
+PASS  view desktop-far beat 2 no page error  []
+INFO  view desktop-far beat 3 markers a Tab can reach  ["fx-far-1","fx-far-2","fx-far-3","fx-far-4"]
+PASS  view desktop-far beat 3 Tab reaches a marker, and the focused marker shows its pill with a focus ring  2 Tabs to fx-far-1; {"focused":true,"srOnly":false,"display":"flex","box":[1017,587,259,23],"outline":"solid 2px","shadow":true,"text":"(fixture far 1)105 lunar distancesClosest"}
+INFO  shot desktop-far-beat3-marker-focused.png  focus on fx-far-1; beat waiting, camera still
+PASS  view desktop-far beat 3 Enter on a marker opens its panel  marker fx-far-1; tour {"beat":"light","phase":"held"}
+PASS  view desktop-far beat 3 "View from here" ends the tour and keeps the view  tour ended; NEO view on screen true; camera 6310.532 from Earth, still 6310.532 3 s later; fx-far-1 is 0 from the camera, 6310.531 from Earth; orbit target [5887.933,-474.711,2220.294] (|target| 6310.531); samples after the press without the NEO view: 0 of 37
+PASS  view desktop-far beat 3 no page error  []
+INFO  shot desktop-far-beat4-marker-focused.png  focus on fx-far-1; beat waiting, camera still
+PASS  view desktop-far beat 4 Tab reaches a marker (pill and ring shown) and Enter opens its panel, the beat held  2 Tabs to fx-far-1; {"focused":true,"srOnly":false,"display":"flex","box":[650,146,259,23],"outline":"solid 2px","shadow":true,"text":"(fixture far 1)105 lunar distancesClosest"}; tour {"beat":"rock","phase":"held"}
+INFO  view desktop-close beat 1 markers  no NEO's marker is on screen at this beat: 25 Tabs reached none, so there is none to press Enter on
+INFO  shot desktop-close-beat4-marker-focused.png  focus on fx-close-1; beat waiting, camera still
+PASS  view desktop-close beat 4 Tab reaches a marker (pill and ring shown) and Enter opens its panel, the beat held  2 Tabs to fx-close-1; {"focused":true,"srOnly":false,"display":"flex","box":[650,146,274,23],"outline":"solid 2px","shadow":true,"text":"(fixture close 1)0.3 lunar distancesClosest"}; tour {"beat":"rock","phase":"held"}
+PASS  view phone-far beat 2 a double tap on a marker ends the tour and keeps that view  tapped at (339, 321), where fx-far-3 is drawn; tour ended; NEO view true; the camera is at fx-far-4 (0 from it), 7468.377 from Earth and still 7468.377 3 s later
+INFO  shot phone-far-beat2-double-tap-view-kept.png  still 1 s: true; camera 7468.377; layout 7468.377; beat ended/ended
+----  section skip
+INFO  skip desktop-far beat 3 before Skip  layout 9.236; camera 16.072; compressed label true
+INFO  skip desktop-far Skip from beat 3 layout every 100 ms (t ms:drawn distance of the farthest NEO)  input at 300: 101:9.236 200:9.236 300:9.236 400:9.236 500:9.236 603:9.236 700:9.236 800:9.236 903:9.236 1001:9.236 1101:9.236 1200:9.236 1300:9.236 1400:9.236 1500:9.236 1600:9.236 1700:9.236 1800:9.236 1900:9.236 2000:9.236 2101:9.236 2200:9.236 2300:2633.196 2403:2633.196 2503:2633.196 2600:2633.196 2703:2633.196 2800:2633.196 2900:5118.748 3002:5118.748 3692:7468.377 3700:7468.377 3800:7468.377 3900:7468.377 4000:7468.377 4102:7468.377 4200:7468.377 4300:7468.377 4403:7468.377 4500:7468.377 4600:7468.377 4700:7468.377 4800:7468.377 4900:7468.377 5000:7468.377 5100:7468.377 5200:7468.377 5302:7468.377 5400:7468.377 5500:7468.377 5600:7468.377 5700:7468.377 5800:7468.377 5900:7468.377 6000:7468.377 6100:7468.377 6200:7468.377 6300:7468.377 6400:7468.377 6500:7468.377 6600:7468.377 6700:7468.377 6800:7468.377 6900:7468.377 7000:7468.377
+INFO  skip desktop-far Skip from beat 3 camera every 100 ms (t ms:distance from Earth)  101:16.072 200:16.072 300:16.072 400:16.072 500:16.072 603:16.072 700:16.072 800:16.072 903:16.072 1001:16.072 1101:16.072 1200:16.072 1300:16.072 1400:16.072 1500:16.072 1600:16.072 1700:16.072 1800:16.072 1900:16.072 2000:16.072 2101:16.072 2200:16.072 2300:205.316 2403:205.316 2503:205.316 2600:205.316 2703:205.316 2800:205.316 2900:2293.023 3002:2293.023 3692:22443.182 3700:22443.182 3800:22443.182 3900:22443.182 4000:22443.182 4102:22443.182 4200:22443.182 4300:22443.182 4403:22443.182 4500:22443.182 4600:22443.182 4700:22443.182 4800:22443.182 4900:22443.182 5000:22443.182 5100:22443.182 5200:22443.182 5302:22443.182 5400:22443.182 5500:22443.182 5600:22443.182 5700:22443.182 5800:22443.182 5900:22443.182 6000:22443.182 6100:22443.182 6200:22443.182 6300:22443.182 6400:22443.182 6500:22443.182 6600:22443.182 6700:22443.182 6800:22443.182 6900:22443.182 7000:22443.182
+PASS  skip desktop-far Skip from beat 3 the layout never jumps between two drawn frames (few frames a second here)  largest change between two samples 2623.96 of a range 7459.141 (35%); 4 distinct values
+PASS  skip desktop-far Skip from beat 3 the camera never jumps between two drawn frames (few frames a second here)  largest change in log10(distance) 1.106 of a range 3.145 (35%); 4 distinct values
+PASS  skip desktop-far Skip from beat 3 the Distances control is not there for the first 0.8 s  control first seen 2600 ms after the input; the drawn layout then 5118.748, at the end 7468.377
+INFO  shot desktop-far-skip-from-beat3-end.png  still 1 s: true; camera 22443.182; layout 7468.377; beat ended/ended
+INFO  skip phone-far Skip from beat 1 layout every 100 ms (t ms:drawn distance of the farthest NEO)  input at 300: 101:7468.377 200:7468.377 300:7468.377 400:7468.377 567:7468.377 600:7468.377 716:7468.375 807:7468.354 901:7468.243 1011:7467.615 1100:7466.574 1200:7462.189 1310:7450.901 1400:7432.33 1506:7395.696 1600:7354.676 1700:7286.886 1800:7164.574 1955:7036.931 2005:6751.319 2101:6508.894 2200:6118.687 2301:5708.294 2401:5076.608 2518:4243.919 2607:3528.609 2701:2755.974 2800:2000.547 2901:1180.24 3000:460.126 3101:91.02 3247:6.308 3306:6.308 3400:6.308 3502:6.308 3600:6.308 3700:6.308 3801:6.308 3900:6.308 4004:6.308 4100:6.308 4200:6.308 4300:6.308 4400:6.308 4506:6.308 4600:6.308 4705:6.308 4806:6.308 4900:6.308 5000:6.308
+INFO  skip phone-far Skip from beat 1 camera every 100 ms (t ms:distance from Earth)  101:6.531 200:6.531 300:6.531 400:6.531 567:6.531 600:6.533 716:6.548 807:6.579 901:6.631 1011:6.741 1100:6.837 1200:7.057 1310:7.387 1400:7.716 1506:8.245 1600:8.746 1700:9.451 1800:10.536 1955:11.537 2005:13.531 2101:15.064 2200:17.324 2301:19.475 2401:22.367 2518:25.391 2607:27.252 2701:28.503 2800:29.029 2901:29.025 3000:29.082 3101:30.297 3247:32.669 3306:32.669 3400:32.669 3502:32.669 3600:32.669 3700:32.669 3801:32.669 3900:32.669 4004:32.669 4100:32.669 4200:32.669 4300:32.669 4400:32.669 4506:32.669 4600:32.669 4705:32.669 4806:32.669 4900:32.669 5000:32.669
+PASS  skip phone-far Skip from beat 1 the layout never jumps in one 100 ms sample  largest change between two samples 832.689 of a range 7462.069 (11%); 26 distinct values
+PASS  skip phone-far Skip from beat 1 the camera never jumps in one 100 ms sample  largest change in log10(distance) 0.069 of a range 0.699 (10%); 22 distinct values
+PASS  skip phone-far Skip from beat 1 the Distances control is not there for the first 0.8 s  control first seen 1206 ms after the input; the drawn layout then 7395.696, at the end 6.308
+INFO  shot phone-far-skip-from-beat1-end.png  still 1 s: true; camera 32.669; layout 6.308; beat ended/ended
+INFO  skip phone-far Skip from beat 4 layout every 100 ms  106:7468.377 204:7468.377 304:7468.377 403:7468.377 503:7468.377 604:7468.377 703:7468.377 804:7468.377 905:7468.377 1005:7468.377 1100:7468.377 1200:7468.377 1303:7468.377 1408:7468.377 1500:7468.377 1600:6640.088 1704:5534.043 1800:4981.021 1904:3875.806 2003:3046.687 2100:2356.031 2204:1526.912 2300:973.89 2401:144.771 2500:6.308 2600:6.308 2700:6.308 2800:6.308 2900:6.308 3000:6.308 3100:6.308 3200:6.308 3300:6.308 3400:6.308 3500:6.308 3600:6.308 3700:6.308 3802:6.308 3900:6.308 4000:6.308 4100:6.308 4200:6.308 4300:6.308 4400:6.308 4500:6.308 4600:6.308 4700:6.308 4800:6.308 4900:6.308 5000:6.308 5100:6.308 5200:6.308 5300:6.308 5400:6.308 5500:6.308 5600:6.308 5700:6.308 5800:6.308 5900:6.308 6003:6.308 6100:6.308 6200:6.308 6300:6.308 6403:6.308 6500:6.308 6600:6.308 6700:6.308 6800:6.308
+INFO  skip phone-far Skip from beat 4 camera every 100 ms  106:3961.763 204:3991.025 304:4116.457 403:4421.503 503:5032.19 604:6169.599 703:8292.579 804:12439.244 905:19317.293 1005:26955.47 1100:33143.473 1200:38680.588 1303:43079.722 1408:45058.225 1500:45575.053 1600:20446.688 1704:6988.231 1800:4085.445 1904:1397.44 2003:624.908 2100:319.645 2204:142.939 2300:83.565 2401:37.369 2500:32.669 2600:32.669 2700:32.669 2800:32.669 2900:32.669 3000:32.669 3100:32.669 3200:32.669 3300:32.669 3400:32.669 3500:32.669 3600:32.669 3700:32.669 3802:32.669 3900:32.669 4000:32.669 4100:32.669 4200:32.669 4300:32.669 4400:32.669 4500:32.669 4600:32.669 4700:32.669 4800:32.669 4900:32.669 5000:32.669 5100:32.669 5200:32.669 5300:32.669 5400:32.669 5500:32.669 5600:32.669 5700:32.669 5800:32.669 5900:32.669 6003:32.669 6100:32.669 6200:32.669 6300:32.669 6403:32.669 6500:32.669 6600:32.669 6700:32.669 6800:32.669
+INFO  skip phone-far Skip from beat 4 orbit target every 100 ms (t ms:its distance from Earth)  106:6310.007 204:6286.039 304:6185.734 403:5954.053 503:5534.909 604:4874.854 703:3918.228 804:2662.756 905:1631.124 1005:898.905 1100:479.307 1200:198.709 1303:41.023 1408:1.957 1500:0 1600:0 1704:0 1800:0 1904:0 2003:0 2100:0 2204:0 2300:0 2401:0 2500:0 2600:0 2700:0 2800:0 2900:0 3000:0 3100:0 3200:0 3300:0 3400:0 3500:0 3600:0 3700:0 3802:0 3900:0 4000:0 4100:0 4200:0 4300:0 4400:0 4500:0 4600:0 4700:0 4800:0 4900:0 5000:0 5100:0 5200:0 5300:0 5400:0 5500:0 5600:0 5700:0 5800:0 5900:0 6003:0 6100:0 6200:0 6300:0 6403:0 6500:0 6600:0 6700:0 6800:0
+INFO  skip phone-far Skip from beat 4 camera near and far planes (first, last sample)  0..15907.388, 0.033..191.012
+PASS  skip phone-far Skip from beat 4 no blank screen: once the camera is back near Earth, Earth is on screen  0 of 68 samples
+PASS  skip phone-far Skip from beat 4 the layout never jumps in one sample  largest 1106.045 of 7462.069 (15%)
+PASS  skip phone-far Skip from beat 4 the camera never jumps in one sample  largest change in log10(distance) 0.466 of 3.145 (15%)
+INFO  shots phone-far-skip-from-beat4-{0-before,400ms,900ms,1600ms,2400ms}.png  frames in motion, taken at those times after Skip
+INFO  shot phone-far-skip-from-beat4-end.png  still 1 s: true; camera 32.669; layout 6.308; beat ended/ended
+INFO  skip phone-far step back from beat 4 to 3 layout every 100 ms (t ms:drawn distance of the farthest NEO)  input at 301: 101:7468.377 200:7468.377 301:7468.377 527:7468.377 617:7468.377 701:7468.377 800:7468.377 900:7468.377 1001:7468.377 1100:7468.377 1200:7468.377 1302:7468.377 1400:7468.377 1503:7468.377 1600:7468.377 1700:7468.377 1801:7468.377 1900:7468.377 2000:7468.377 2100:6224.699 2202:5119.484 2300:4290.365 2400:3322.783 2500:2632.127 2600:1803.009 2700:973.89 2800:144.771 2900:6.308 3000:6.308 3100:6.308 3200:6.308 3301:6.308 3400:6.308 3500:6.308 3602:6.308 3700:6.308 3800:6.308 3901:6.308 4000:6.308 4100:6.308 4200:6.308 4302:6.308 4400:6.308 4500:6.308 4600:6.308 4700:6.308 4800:6.308 4901:6.308 5001:6.308 5100:6.308 5200:6.308 5302:6.308 5400:6.308 5500:6.308 5603:6.308 5700:6.308 5800:6.308 5900:6.308
+INFO  skip phone-far step back from beat 4 to 3 camera every 100 ms (t ms:distance from Earth)  101:6310.532 200:6310.532 301:6310.532 527:6310.531 617:6310.531 701:6310.531 800:6310.531 900:6310.531 1001:6310.531 1100:6310.528 1200:6310.022 1302:6292.126 1400:6256.803 1503:7010.997 1600:9330.739 1700:17380.578 1801:25455.91 1900:31246.26 2000:33385.256 2100:12382.717 2202:4547.004 2300:2073.322 2400:816.417 2500:417.886 2600:186.87 2700:83.565 2800:37.369 2900:32.669 3000:32.669 3100:32.669 3200:32.669 3301:32.669 3400:32.669 3500:32.669 3602:32.669 3700:32.669 3800:32.669 3901:32.669 4000:32.669 4100:32.669 4200:32.669 4302:32.669 4400:32.669 4500:32.669 4600:32.669 4700:32.669 4800:32.669 4901:32.669 5001:32.669 5100:32.669 5200:32.669 5302:32.669 5400:32.669 5500:32.669 5603:32.669 5700:32.669 5800:32.669 5900:32.669
+PASS  skip phone-far step back from beat 4 to 3 the layout never jumps in one 100 ms sample  largest change between two samples 1243.678 of a range 7462.069 (17%); 10 distinct values
+PASS  skip phone-far step back from beat 4 to 3 the camera never jumps in one 100 ms sample  largest change in log10(distance) 0.435 of a range 3.009 (14%); 16 distinct values
+INFO  shot phone-far-back-4-to-3.png  still 1 s: true; camera 32.669; layout 6.308; beat light/playing
+PASS  skip phone-far step back 4 to 3: the layout waits for the leave move (about 1.4 s) before it compresses  layout first moved 1799 ms after the swipe; beat light
+INFO  skip phone-far Skip during beat 5 layout every 100 ms (t ms:drawn distance of the farthest NEO)  input at 300: 101:7468.377 200:7468.377 300:7468.377 459:7468.377 500:7468.377 600:7468.377 700:7468.377 800:7468.377 901:7468.377 1000:7468.377 1100:7468.377 1201:7468.377 1300:7468.377 1404:7468.377 1501:7468.377 1606:7468.377 1700:7468.377 1800:7468.377 1909:7192.281 2001:6363.991 2100:5534.872 2200:4705.753 2300:4014.268 2404:3046.687 2501:1941.471 2616:1112.353 2713:421.697 2800:6.308 2900:6.308 3000:6.308 3100:6.308 3200:6.308 3300:6.308 3400:6.308 3501:6.308 3600:6.308 3700:6.308 3800:6.308 3900:6.308 4000:6.308 4100:6.308 4200:6.308 4300:6.308 4400:6.308 4500:6.308 4602:6.308 4700:6.308 4800:6.308 4900:6.308 5000:6.308 5100:6.308 5200:6.308 5300:6.308 5402:6.308 5500:6.308 5600:6.308 5700:6.308 5801:6.308 5900:6.308
+INFO  skip phone-far Skip during beat 5 camera every 100 ms (t ms:distance from Earth)  101:6310.532 200:6310.532 300:6310.532 459:6310.532 500:6310.532 600:6310.532 700:6310.532 800:6310.532 901:6310.532 1000:2609.34 1100:2628.903 1201:2675.481 1300:2871.12 1404:3254.821 1501:3840.419 1606:4979.137 1700:5673.933 1800:8680.591 1909:12971.058 2001:8506.635 2100:4903.811 2200:2646.64 2300:1474.905 2404:611.274 2501:212.903 2616:95.563 2713:48.893 2800:32.669 2900:32.669 3000:32.669 3100:32.669 3200:32.669 3300:32.669 3400:32.669 3501:32.669 3600:32.669 3700:32.669 3800:32.669 3900:32.669 4000:32.669 4100:32.669 4200:32.669 4300:32.669 4400:32.669 4500:32.669 4602:32.669 4700:32.669 4800:32.669 4900:32.669 5000:32.669 5100:32.669 5200:32.669 5300:32.669 5402:32.669 5500:32.669 5600:32.669 5700:32.669 5801:32.669 5900:32.669
+PASS  skip phone-far Skip during beat 5 the layout never jumps in one 100 ms sample  largest change between two samples 1105.216 of a range 7462.069 (15%); 11 distinct values
+PASS  skip phone-far Skip during beat 5 the camera never jumps in one 100 ms sample  largest change in log10(distance) 0.458 of a range 2.599 (18%); 18 distinct values
+PASS  skip phone-far Skip during beat 5 the Distances control is not there for the first 0.8 s  control first seen 2500 ms after the input; the drawn layout then 6.308, at the end 6.308
+INFO  shot phone-far-skip-during-beat5-end.png  still 1 s: true; camera 32.669; layout 6.308; beat ended/ended
+PASS  skip phone-far Skip during beat 5: the layout still waits out the leave move  layout first moved 1609 ms after Next (Skip came 0.4 s after it)
+----  section list
+PASS  list phone-busy a finger dragged up the list scrolls it and the tour stays on beat 1  scrollTop 0 -> 99; list box {"left":25,"top":614,"right":365,"bottom":746,"width":340,"height":132}; tour {"beat":"intro","phase":"waiting"}
+INFO  shot phone-busy-beat1-list-scrolled-by-touch.png  still 1 s: true; camera 6.531; layout 6697.285; beat intro/waiting
+PASS  list phone Skip and Next are at least 44 px each way, on the bottom edge  Skip {"left":69,"top":788,"right":129,"bottom":832,"width":60,"height":44}; Next {"left":137,"top":788,"right":321,"bottom":832,"width":184,"height":44}
+INFO  list desktop-busy list size  {"scrollHeight":799,"clientHeight":445}
+PASS  list desktop-busy the wheel over the list scrolls it, no step  scrollTop 0 -> 120
+INFO  list desktop-busy card top to list top  card top 106, list top 267; wheel placed at y 187
+PASS  list desktop-busy the wheel over the top of the card (above the list) scrolls the list, no step  scrollTop 120 -> 240; tour {"beat":"intro","phase":"waiting"}
+PASS  list desktop-busy ArrowDown with the list focused scrolls it, no step  scrollTop 0 -> 80; tour {"beat":"intro","phase":"waiting"}
+INFO  shot desktop-busy-beat1-list-scrolled-by-keys.png  still 1 s: true; camera 3.018; layout 6697.285; beat intro/waiting
+PASS  list desktop-busy at the list's end ArrowDown steps the tour  {"beat":"pullback","phase":"playing"}
+PASS  list desktop-far Tab reaches Skip then Next, and nine Tabs never step the tour  Tab order: ["Today's NEOs list","tour-skip","tour-next","tour-beat1-scroll","More about NEOs","Earthdrawn(fixture far 1)105 l","Today's NEOs list","tour-skip","tour-next"]
+PASS  list desktop-far Tab counts as input: no step by itself after it  {"beat":"intro","phase":"waiting"}
+PASS  list desktop-far beat 1's words are in one polite live region and the names are a list  {"live":"What are NEOs? A NEO, or near-Earth object, is an asteroid or comet whose orbit brings it close to Earth's orbit. NASA lists the ones that pass close on a given day.","liveAttrs":["status","polite"],"lists":1,"items":4,"regions":1}
+----  ALL PASS  199 passed

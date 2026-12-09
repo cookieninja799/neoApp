@@ -417,11 +417,12 @@ sections.edges = async () => {
   await waitTour(empty, (s) => s.beat === "intro", 30000);
   await touchNothing(empty);
   await shot(empty, "desktop-empty-beat1");
+  // Each Next, and the first beat seen after it (read at once: beat 5 ends by itself).
   const seen = ["intro"];
-  for (let i = 0; i < 6 && (await tour(empty)).beat !== "ended"; i += 1) {
+  for (let i = 0; i < 3; i += 1) {
+    const from = seen.at(-1);
     await click(empty, "tour-next");
-    await sleep(500);
-    seen.push((await tour(empty)).beat);
+    seen.push((await waitTour(empty, (s) => s.beat !== from, 4000))?.beat ?? "no change");
   }
   await waitTour(empty, (s) => s.beat === "ended", 8000);
   check("edges zero-NEO day (fixture=empty) has no beat 4, and beat 5 ends the tour", j(seen) === j(["intro", "pullback", "light", "handover"]) && (await tour(empty)).beat === "ended", `${j(seen)}, then ${(await tour(empty)).beat}`);
@@ -711,6 +712,13 @@ sections.skip = async () => {
   const samples = await stop();
   info("skip phone-far Skip from beat 4 layout every 100 ms", series(samples, "layoutR"));
   info("skip phone-far Skip from beat 4 camera every 100 ms", series(samples, "dist"));
+  info("skip phone-far Skip from beat 4 orbit target every 100 ms (t ms:its distance from Earth)", series(samples, "targetLen"));
+  info("skip phone-far Skip from beat 4 camera near and far planes (first, last sample)", `${samples[0].near}..${samples[0].far}, ${samples.at(-1).near}..${samples.at(-1).far}`);
+  // The blank screen: the camera already back near Earth (within twice its final distance)
+  // while it still looks at where the rock was, so Earth and everything round it is off screen.
+  const finalDist = samples.at(-1).dist;
+  const lookingAway = samples.filter((s) => s.dist <= finalDist * 2 && !s.earthOnScreen);
+  check("skip phone-far Skip from beat 4 no blank screen: once the camera is back near Earth, Earth is on screen", lookingAway.length === 0, lookingAway.length ? `${lookingAway.length} of ${samples.length} samples from ${lookingAway[0].t} to ${lookingAway.at(-1).t} ms: camera ${lookingAway[0].dist} from Earth, orbit target ${lookingAway[0].targetLen} from Earth, Earth off screen` : `0 of ${samples.length} samples`);
   const layout = largestJump(samples, "layoutR");
   const camera = largestJump(samples, "dist", { log: true });
   check("skip phone-far Skip from beat 4 the layout never jumps in one sample", layout.share <= 0.4 && layout.distinct >= 5, `largest ${layout.jump} of ${layout.range} (${Math.round(layout.share * 100)}%)`);

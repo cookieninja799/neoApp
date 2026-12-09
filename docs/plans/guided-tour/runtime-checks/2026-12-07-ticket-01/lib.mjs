@@ -131,6 +131,8 @@ export function readScene() {
   const has = (id) => Boolean(document.querySelector(`[data-testid="${id}"]`));
   return {
     dist: round(dist),
+    near: round(camera.near),
+    far: round(camera.far),
     target: controls ? [round(controls.target.x), round(controls.target.y), round(controls.target.z)] : null,
     targetLen: controls ? round(controls.target.length()) : null,
     earth: {
@@ -293,7 +295,10 @@ export async function startSampling(page, everyMs = 100) {
           t: Math.round(performance.now() - start),
           layoutR: rs.length ? Math.max(...rs) : null,
           dist: s.dist,
+          near: s.near,
+          far: s.far,
           targetLen: s.targetLen,
+          earthOnScreen: s.earth.inFront && s.earth.x >= 0 && s.earth.x <= window.innerWidth && s.earth.y >= 0 && s.earth.y <= window.innerHeight,
           control: s.distanceControl,
           label: s.compressedLabel,
           neoView: s.neoViewHud,
