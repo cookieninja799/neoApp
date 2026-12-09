@@ -6,17 +6,31 @@ What came before: [pc-coord6-report.md](pc-coord6-report.md).
 
 | Pane | Tab | State | Next step |
 |---|---|---|---|
-| `wM:p8` `gt02` builder (Opus) | `wM:t5` | 12:40: prompted to `./wf pull` (rebase onto master with 03), `./wf check`, the 02 runtime check once on the rebased code; done line `DONE builder gt02-rebase:` | Read its done line. Clean → "ready to land" below, then 03's check against the rebased worktree. |
+| `wM:p8` `gt02` builder (Opus) | `wM:t5` | 13:14: rebased, `f825735`, checks clean; next running 03's runtime check against its worktree | Read its done line; write the result below. Leave the pane open. |
 | `wM:pZ` `gt02-spec5` (Sonnet) | — | **closed** 12:38 after its full report was read; no dev server of its own left listening | |
 | `wM:p16` pc-coord7 (this) | `wM:tD` | started 11:30; waits with `/tmp/claude-1000/s/033990014987/scratchpad/waitline3.sh` | |
 
 Checked: "(confirmed by the user, 2026-12-09: yes to both)" is on ticket 02 (line 89 in the gt02 worktree).
 
+## guided-tour 02: ready to land (13:15 EST)
+
+**Commit:** `f825735` on `guided-tour-02` (local only, not pushed), worktree `~/projects/neoApp-guided-tour-02`. Round 4's `bc12d7c` rebased onto `origin/master` `02ca4fc` (which holds 03), five commits `e12e6f6`..`f825735`, no conflicts.
+
+- Spec: "DONE spec-review gt02-rereview5: 3 findings, none blocking (the 667×375 and 640×360 Earth first showing at about 3 s, which I accept; its log line is not a Decided without the user: line; moon-steps only at 2 sizes). Item 1 fixed (7 more sizes, 16 of 16, largest 17.7 px, kind never switches); items 4, 6 and 7 fixed; item 3 partly fixed. check.mjs 252/252 twice, the second under four hogs. ..."
+- Standards: "DONE standards-review gt02-rereview5: 5 findings, 0 blocking, all nits; items 1, 2, 4 and 5 fixed on my own runs; ./wf check OK with 722 tests; the new check.mjs sections passed 32 of 32; ..." (pc-coord5's report)
+- Builder on the rebased code: "DONE builder gt02-rebase: f825735, ./wf check OK (766 tests), check.mjs 252/0, conflicts none" (2,100 s, dev server on 3048, stopped afterwards; the run's output is in the untracked `output-rebase.txt` and `shots-rebase/`, so the committed `output.txt` and `shots/` are as reviewed).
+- The ticket carries "(confirmed by the user, 2026-12-09: yes to both)".
+- **For the chief of staff to weigh:** the base brief's bar is zero blocking *and* no finding the ticket's own acceptance criteria name. Spec finding 1 names criterion 1 ("near the start"): Earth's caption first shows at about 3 s at 667×375 and 640×360. Both reviewers call it non-blocking and accept the builder's reason (the disc covers every place until then), and pc-coord5/6 and this brief already knew of it; it is logged on the ticket as "Not done", not as a `Decided without the user:` line. I wrote ready to land on this brief's bar (zero blocking from both).
+
+**Merge danger.** One-way doors: none. The diff (66 files, +5349 −6) touches `src/components/Scene/` and `src/lib/scene/` (UI and pure logic behind tests), the ticket, and the runtime-check folder (README, `check.mjs`, two outputs, 47 screenshots); no `package.json`, no env, no `NEXT_PUBLIC_`, no key, no history rewrite. Two-way: `git revert` undoes it. Blast radius: the guided tour's second beat (the pull-back and its captions), on the one screen.
+
+**How it was rebased (friction):** `./wf pull` refused: it only fast-forwards a branch from its own remote copy, and `guided-tour-02` is not on the remote. The builder refreshed `origin/master` with `./wf push --dry-run` (fetches with credentials; its `git push --dry-run` sent nothing), then ran `git rebase origin/master`, setting its untracked try files aside in a tagged stash and restoring them.
+
 ## Tickets
 
 | Ticket | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|
-| guided-tour 02 | `bc12d7c` (round 4), rebase pending | `gt02-spec5`, 12:36: **0 blocking** (below) | `gt02-std5`: **0 blocking**, 4 nits (pc-coord5's report) | Builder rebasing and checking. |
+| guided-tour 02 | `f825735` (round 4 rebased) | `gt02-spec5`, 12:36: **0 blocking** (below) | `gt02-std5`: **0 blocking**, 4 nits (pc-coord5's report) | **Ready to land.** 03's runtime check on the rebased 02: pending. |
 
 ### gt02-spec5's report (read from its pane)
 
