@@ -32,6 +32,19 @@ export interface NeoObjectProps {
  * (4 to 10 CSS pixels, tagged `drawn`); the true mesh takes over once it is
  * bigger than the marker. A tap target of at least 24 CSS pixels surrounds it.
  */
+/**
+ * A press on a NEO's hit area: the Scene's pick. It is recorded (`scenePicks`), so the label layer
+ * names this NEO for the tap, the one whose panel this opens; then the NEO is selected.
+ */
+export function neoClickHandler(neo: Neo, onSelect: (neo: Neo) => void) {
+  return (event: Pick<ThreeEvent<MouseEvent>, "stopPropagation" | "nativeEvent">) => {
+    event.stopPropagation();
+    const native = event.nativeEvent as MouseEvent & { pointerType?: string };
+    scenePicks.record(neo.id, native.pointerType);
+    onSelect(neo);
+  };
+}
+
 export function NeoObject({
   neo,
   space,
@@ -148,13 +161,7 @@ export function NeoObject({
     }
   });
 
-  const handleClick = (event: ThreeEvent<MouseEvent>) => {
-    event.stopPropagation();
-    // The pick the label layer names a tapped NEO by (the panel this opens is this NEO's).
-    const native = event.nativeEvent as MouseEvent & { pointerType?: string };
-    scenePicks.record(neo.id, native.pointerType);
-    onSelect(neo);
-  };
+  const handleClick = neoClickHandler(neo, onSelect);
 
   const handlePointerOver = (event: ThreeEvent<PointerEvent>) => {
     event.stopPropagation();

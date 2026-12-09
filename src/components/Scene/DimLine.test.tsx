@@ -38,7 +38,10 @@ import {
   fitKey,
   focusAfterEscape,
   nextFold,
-  shownFold,
+  attachLineFit,
+  commitLineFit,
+  foldAcrossLayout,
+  fullLineWidth,
   type DimLineBarProps,
   type DimLineFold,
 } from "@/components/Scene/DimLine";
@@ -107,6 +110,89 @@ function html(over: Partial<DimLineBarProps> = {}): string {
   return renderToStaticMarkup(<DimLineBar {...props(over)} />).replaceAll("&#x27;", "'");
 }
 
+/** Just enough of the DOM for `fullLineWidth` (no DOM library in this repo). */
+class FakeNode {
+  static throwOnMeasure = false;
+  static created: FakeNode[] = [];
+  attrs: Record<string, string>;
+  style: Record<string, string> = {};
+  classes = new Set<string>(["min-w-11"]);
+  children: FakeNode[];
+  parent: FakeNode | null = null;
+  inert = false;
+  hidden: boolean;
+  position: string;
+  constructor(attrs: Record<string, string> = {}, opts: { hidden?: boolean; position?: string } = {}, kids: FakeNode[] = []) {
+    this.attrs = { ...attrs };
+    this.hidden = opts.hidden ?? false;
+    this.position = opts.position ?? "static";
+    this.children = kids;
+    for (const k of kids) k.parent = this;
+  }
+  get classList() {
+    return { remove: (c: string) => this.classes.delete(c) };
+  }
+  setAttribute(k: string, v: string) {
+    this.attrs[k] = v;
+  }
+  removeAttribute(k: string) {
+    delete this.attrs[k];
+  }
+  hasAttribute(k: string) {
+    return k in this.attrs;
+  }
+  cloneNode(): FakeNode {
+    const copy = new FakeNode(this.attrs, { hidden: this.hidden, position: this.position }, this.children.map((c) => c.cloneNode()));
+    copy.classes = new Set(this.classes);
+    return copy;
+  }
+  get descendants(): FakeNode[] {
+    return this.children.flatMap((c) => [c, ...c.descendants]);
+  }
+  querySelectorAll() {
+    return this.descendants;
+  }
+  querySelector(sel: string): FakeNode | null {
+    const key = sel.includes("track-stops") ? "stops" : sel.includes("data-dim-line-pieces") ? "pieces" : null;
+    return this.descendants.find((d) => d.attrs["data-label"] === key) ?? null;
+  }
+  append(child: FakeNode) {
+    child.parent = this;
+    this.children.push(child);
+  }
+  remove() {
+    if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this);
+    this.parent = null;
+  }
+  getBoundingClientRect() {
+    if (FakeNode.throwOnMeasure) throw new Error("measure failed");
+    return { width: 321 };
+  }
+}
+
+/** A row like the line's: the stops, then More's pieces (one hidden for the content, one full-only, one a fold). */
+function fakeRow(): FakeNode {
+  vi.stubGlobal("HTMLElement", FakeNode);
+  vi.stubGlobal("document", {
+    createElement: () => {
+      const node = new FakeNode();
+      FakeNode.created.push(node);
+      return node;
+    },
+  });
+  vi.stubGlobal("window", { getComputedStyle: (n: FakeNode) => ({ position: n.position }) });
+  const stops = new FakeNode({ "data-testid": "track-stops", "data-label": "stops", id: "x" }, {}, [
+    new FakeNode({ "data-testid": "stop-earth", name: "n", id: "y" }),
+  ]);
+  const pieces = new FakeNode({ "data-label": "pieces" }, {}, [
+    new FakeNode({ "data-testid": "dim-line-light", "data-label": "light" }),
+    new FakeNode({ "data-label": "distance" }, { hidden: true }),
+    new FakeNode({ "data-testid": "dim-line-key", "data-label": "key", "data-full-only": "" }, { hidden: true }),
+    new FakeNode({ "data-label": "fold" }, { position: "absolute" }),
+  ]);
+  return new FakeNode({}, {}, [stops, pieces]);
+}
+
 /** Every element in a React tree, depth first, in document order. */
 function walk(node: ReactNode, out: ReactElement<Record<string, unknown>>[] = []) {
   if (Array.isArray(node)) {
@@ -156,6 +242,7 @@ afterEach(() => {
   tourController.restart();
   sceneStore.setDistanceMode(0);
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge", () => {
@@ -311,6 +398,7 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
         const here = `${path}/${type}${el.key !== null ? `#${el.key}` : ""}`;
         const id = el.props["data-testid"];
         if (typeof id === "string") out.set(id, here);
+        if (typeof el.type === "function") out.set(`type:${(el.type as { name: string }).name}`, here);
         visit((el.props as { children?: ReactNode }).children, here);
       };
       visit(DimLineBar(props(over)), "");
@@ -337,7 +425,6 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
       { compact: true, fold: "light" as const },
       { compact: true, rulerActive: true },
       { fold: "light" as const },
-      { fold: "readout" as const },
       { touch: true },
     ]) {
       const other = paths(over);
@@ -346,6 +433,13 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
         expect(full.get(id), id).toBeDefined();
       }
     }
+    // The readout (with its slider) and the legend: the same place in the "Distance from Earth"
+    // and Key folds on the full line as in More's numbers on the compact line.
+    const readout = (over: Partial<DimLineBarProps>) => paths(over).get("type:ReadoutPanel");
+    const legend = (over: Partial<DimLineBarProps>) => paths(over).get("type:SceneLegend");
+    expect(readout({ fold: "readout" })).toBeDefined();
+    expect(readout({ compact: true, fold: "more" })).toBe(readout({ fold: "readout" }));
+    expect(legend({ compact: true, fold: "more" })).toBe(legend({ fold: "key" }));
     // The true-proportion note, when shown, sits in the same place on both lines too.
     const note = { visibility: visibility({ canCompress: false }) };
     expect(paths({ ...note, compact: true }).get("slot-true-only-note")).toBe(
@@ -353,14 +447,149 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
     );
   });
 
-  it("which fold is shown: no Distance from Earth or Key fold on the compact line, no More on the full line", () => {
-    expect(shownFold("readout", true)).toBeNull();
-    expect(shownFold("key", true)).toBeNull();
-    expect(shownFold("more", true)).toBe("more");
-    expect(shownFold("light", true)).toBe("light");
-    expect(shownFold("more", false)).toBeNull();
-    expect(shownFold("key", false)).toBe("key");
-    expect(shownFold(null, false)).toBeNull();
+  it("crossing the fold point under the visitor: the control they hold stays focused, its container open; a fold the layout hides is cleared", () => {
+    // 1024 px far: the slider in "Distance from Earth", PageDown to the Earth stop: compact, More open.
+    expect(foldAcrossLayout("readout", true, "readout", null)).toEqual({ fold: "more", focus: null, held: null });
+    // Compact at the Earth stop, More open, the slider held, PageUp: full, "Distance from Earth" open.
+    expect(foldAcrossLayout("more", false, "readout", null)).toEqual({ fold: "readout", focus: null, held: null });
+    // A legend line held in More: the Key fold on the full line.
+    expect(foldAcrossLayout("more", false, "legend", null).fold).toBe("key");
+    expect(foldAcrossLayout("key", true, "legend", null).fold).toBe("more");
+    // 1150 px close: Key open, Earth pressed (focus on the stop): compact, and Key is cleared, so
+    // back at Today it does not open by itself.
+    expect(foldAcrossLayout("key", true, "stop", null)).toEqual({ fold: null, focus: null, held: null });
+    expect(foldAcrossLayout(null, false, "stop", null)).toEqual({ fold: null, focus: null, held: null });
+    // A compact line's More, left open, is cleared on the full line (it has no More).
+    expect(foldAcrossLayout("more", false, "other", null).fold).toBeNull();
+    // Resize with a control on the line held (Light speed, the radios, the picker, Start the
+    // tour again): compact, More open around it; back, on the line again.
+    expect(foldAcrossLayout(null, true, "piece", null)).toEqual({ fold: "more", focus: null, held: null });
+    expect(foldAcrossLayout("more", false, "piece", null)).toEqual({ fold: null, focus: null, held: null });
+    // "Distance from Earth" or Key held: More (opened) takes focus, and gives it back.
+    const away = foldAcrossLayout(null, true, "toggle-key", null);
+    expect(away).toEqual({ fold: "more", focus: "dim-line-more", held: "dim-line-key" });
+    expect(foldAcrossLayout("more", false, "more", away.held)).toEqual({ fold: null, focus: "dim-line-key", held: null });
+    expect(foldAcrossLayout(null, true, "toggle-readout", null).held).toBe("dim-line-readout");
+    // The light strip is in both layouts: held, it stays open.
+    expect(foldAcrossLayout("light", true, "strip", null).fold).toBe("light");
+    expect(foldAcrossLayout("light", false, "strip", null).fold).toBe("light");
+    expect(foldAcrossLayout("light", true, "stop", null).fold).toBe("light");
+  });
+
+  it("a measurement across the fold point opens the held control's container in the same commit, clears a hidden fold, and moves focus only when it must", () => {
+    const run = (live: { compact: boolean; fold: DimLineFold | null; held: string | null; measured?: boolean }, place: Parameters<typeof foldAcrossLayout>[2], fit: { room: number; need: number }) => {
+      const log: string[] = [];
+      let inFlush = false;
+      commitLineFit(fit, {
+        live: Object.assign(live, { measured: live.measured ?? true }) as typeof live & { measured: boolean },
+        place: () => place,
+        setFit: () => log.push(`fit${inFlush ? " (in the commit)" : ""}`),
+        setFold: (f) => log.push(`fold ${f}${inFlush ? " (in the commit)" : ""}`),
+        flush: (fn) => {
+          inFlush = true;
+          fn();
+          inFlush = false;
+        },
+        focus: (id) => log.push(`focus ${id}`),
+      });
+      return log;
+    };
+    // The slider held in "Distance from Earth", the line folds: More, in the same commit.
+    const held = { compact: false, fold: "readout" as DimLineFold | null, held: null };
+    expect(run(held, "readout", { room: 1000, need: 1086 })).toEqual(["fit (in the commit)", "fold more (in the commit)"]);
+    // Key open, the Earth stop pressed (focus on the stop): Key is cleared.
+    expect(run({ compact: false, fold: "key", held: null }, "stop", { room: 1000, need: 1086 })).toEqual([
+      "fit (in the commit)",
+      "fold null (in the commit)",
+    ]);
+    // A full-line toggle held: More opens and takes focus; the toggle is remembered, and gets it back.
+    const live = { compact: false, fold: null as DimLineFold | null, held: null as string | null };
+    expect(run(live, "toggle-key", { room: 800, need: 990 })).toEqual(["fit (in the commit)", "fold more (in the commit)", "focus dim-line-more"]);
+    expect(live.held).toBe("dim-line-key");
+    expect(run({ ...live, compact: true, fold: "more" }, "more", { room: 1024, need: 990 })).toEqual([
+      "fit (in the commit)",
+      "fold null (in the commit)",
+      "focus dim-line-key",
+    ]);
+    // The first measurement is the line finding its layout, not a change under the visitor:
+    // after Skip, with focus on Start the tour again, folding at once opens nothing.
+    expect(run({ compact: false, fold: null, held: null, measured: false }, "piece", { room: 366, need: 990 })).toEqual(["fit (in the commit)"]);
+    // No crossing (the same layout): the fold and focus are left alone.
+    expect(run({ compact: false, fold: "readout", held: null }, "readout", { room: 1280, need: 990 })).toEqual(["fit (in the commit)"]);
+  });
+
+  it("the measuring's wiring: it observes the row and the wrapper, measures at each report, and stops", () => {
+    const observed: unknown[] = [];
+    let report: () => void = () => {};
+    let disconnected = 0;
+    class FakeObserver {
+      constructor(callback: () => void) {
+        report = callback;
+      }
+      observe(target: unknown) {
+        observed.push(target);
+      }
+      disconnect() {
+        disconnected += 1;
+      }
+    }
+    const row = {} as Element;
+    const wrapper = {} as Element;
+    const commits: { room: number; need: number }[] = [];
+    let need = 990;
+    const stop = attachLineFit({
+      row,
+      wrapper,
+      ResizeObserver: FakeObserver,
+      read: () => ({ room: 1000, need }),
+      commit: (fit) => commits.push(fit),
+    });
+    expect(observed).toEqual([row, wrapper]);
+    report();
+    need = 1086;
+    report();
+    expect(commits).toEqual([
+      { room: 1000, need: 990 },
+      { room: 1000, need: 1086 },
+    ]);
+    stop();
+    expect(disconnected).toBe(1);
+  });
+
+  it("the measuring copy: hidden, inert, no ids, names or test ids, laid out as the full line, removed even on a throw", () => {
+    const row = fakeRow();
+    FakeNode.created = [];
+    FakeNode.throwOnMeasure = false;
+    const width = fullLineWidth(row as unknown as HTMLElement, false);
+    expect(width).toBe(321);
+    const copy = FakeNode.created[0];
+    expect(copy.attrs["aria-hidden"]).toBe("true");
+    expect(copy.inert).toBe(true);
+    expect(copy.style.visibility).toBe("hidden");
+    expect(copy.style.position).toBe("absolute");
+    expect(row.children.includes(copy)).toBe(false);
+    // Each clone and everything in it: no id, name or test id; laid out as on the full line.
+    const all = copy.descendants;
+    expect(all.length).toBeGreaterThan(0);
+    for (const node of all) {
+      expect(node.attrs.id).toBeUndefined();
+      expect(node.attrs.name).toBeUndefined();
+      expect(node.attrs["data-testid"]).toBeUndefined();
+      expect(node.style.flex).toBe("none");
+      // The compact line's 44 px width is not the mouse's full line.
+      expect(node.classes.has("min-w-11")).toBe(false);
+    }
+    // A piece hidden for what the line holds is not measured; a full-only one is; a fold is not.
+    expect(copy.children.map((c) => c.attrs["data-label"])).toEqual(["stops", "light", "key"]);
+    // A throw while measuring still takes the copy out of the row.
+    const broken = fakeRow();
+    FakeNode.throwOnMeasure = true;
+    try {
+      expect(() => fullLineWidth(broken as unknown as HTMLElement, false)).toThrow();
+    } finally {
+      FakeNode.throwOnMeasure = false;
+    }
+    expect(broken.children.length).toBe(2);
   });
 
   it("one panel above the line at a time: while the light run holds its strip, another fold takes the spot and Light speed says so", () => {

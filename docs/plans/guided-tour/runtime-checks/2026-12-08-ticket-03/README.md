@@ -19,9 +19,53 @@ revealing Earth; More's one tap showing the numbers; the compressed view's shot 
 markers in frame. The opacity-based "dim at rest" check is replaced by `data-lit` and the
 computed color.
 
-## Fix round 4 (on `bea8b81`'s re-reviews): one full run on the final code
+## Fix round 5 (on `51bf361`'s re-reviews): two full runs on the final code
 
-`output.txt` is that run, every section in one go: **499 passed, 0 failed**. It includes round 3's
+`output.txt` is the second run, under load. Both are on the final code:
+- Run 1: **550 passed, 0 failed**.
+- Run 2, under load (a node process running eight busy worker threads on this 12-core machine the whole run): **550 passed, 0 failed**.
+
+A first full run on an earlier round 5 draft failed 47 checks: More opened by itself after Skip on every compact line. The cause was the line's first measurement. The line is drawn full until it has been measured, so the first measurement was read as a crossing of the fold point, with focus on "Start the tour again". The fix: the first measurement finds the layout and opens or clears nothing (`commitLineFit`, guarded by a unit test and by mutation 1 below). Those sections were then rerun and passed (140 passed, 0 failed) before these two runs. A full run after that failed 4 checks, all in the `cross-fold-*` sections: "PageDown to Earth folds the line" was read 350 ms after the last press. That was before the Earth stop's note was up, and the line folds only then. A change to the check: it now waits up to 5 s for the fold. It also now checks that the slider still holds focus once the line has folded and once it has unfolded. That makes it stricter, not weaker. A full run after that failed 4, all in : "PageDown to Earth folds the line" was read 350 ms after the last press, before the Earth stop's note was up (the line folds then). The check now waits up to 5 s for the fold, and checks the slider still holds focus once folded and once unfolded. That is a stricter check, not a weaker one.
+
+New in round 5:
+- `cross-fold-1024-far`, `cross-fold-1150-close`: "Distance from Earth" opened by keys, its slider focused (tagged), PageDown to the Earth stop (the line folds), then PageUp back (it unfolds). At every press the same slider holds focus and is drawn. Folded, More is open; unfolded, "Distance from Earth" is open.
+- `key-cleared-1150-close`: Key open, the Earth stop (compact, no Key fold), Today (full): Key stays closed.
+- `resize-held-1024-far`, `resize-held-1150-close`: each of Light speed, the distance radios, the picker, "Start the tour again", "Distance from Earth" and Key is focused, then the page is resized to 800 px and back.
+  - A control on the line is the same element, drawn, inside More, which is open.
+  - A full-line-only toggle hands focus to More, which is open.
+  - Back at full width, the same control holds focus.
+- `coarse-1280-readout`: a touch context at 1280 px, "Distance from Earth" open. Every control in it (the slider, Closest today) has a 44 px tap area.
+- `phone-no-pointer-type`: an init script makes a click's `pointerType` read empty (as in iOS Safari before 18.2). A tap on a NEO still shows its pill, and the pill is seen after the close.
+- `measuring-copy`: a MutationObserver on the row catches each measuring copy as it is added, during two resizes. Each copy is `aria-hidden`, `inert`, and has no `id`, `name` or `data-testid` inside. None is left in the row.
+
+Mutations, rerun on the final code, each against the unit suite that `./wf check` runs (`npx vitest run`). Each one failed. The file was restored after each by the script.
+1. The first measurement treated as a crossing: `DimLine.test.tsx` "a measurement across the fold point opens the held control's container in the same commit, ...".
+2. The measuring effect's dependencies set to `[]`: `DimLine.effects.test.tsx` "the measuring runs again whenever what the line holds changes".
+3. `observer.observe()` removed: `DimLine.test.tsx` "the measuring's wiring: it observes the row and the wrapper, ...".
+4. The `tappedAfterPick` call in `SceneLabels.tsx` removed: `SceneLabels.pick.test.ts`, 3 tests (the Scene's click, the drifted tap, no pointer type).
+5. `data-neo-id` removed from the panel (and from its backdrop): `NeoPanel.test.tsx` "names its NEO on the panel and on its backdrop".
+6. `scenePicks` never recorded (`NeoObject`'s click handler): `SceneLabels.pick.test.ts`, 3 tests.
+7. `useCoarsePointer` always false: `DimLine.effects.test.tsx` "a coarse pointer at any width gives the full line 44 px tap areas".
+8. The measuring copy never removed: `DimLine.test.tsx` "the measuring copy: hidden, inert, no ids, ..., removed even on a throw".
+9. The copy not inert: the same test.
+10. The copy keeping ids, names and test ids: the same test.
+11. The copy not `aria-hidden`: the same test.
+12. The press's pointer type not used as the fallback: `scenePicks.test.ts` and `SceneLabels.pick.test.ts`.
+13. Item 1: the held fold not applied in the commit: `DimLine.test.tsx`, the commit test.
+14. Item 1: a slider in "Distance from Earth" not mapped to More: the commit test and "crossing the fold point under the visitor ...".
+15. Item 1: a fold the layout hides kept, not cleared: the same two tests.
+16. Item 1: the readout drawn at a different tree place on the full line (it would mount again): "folding or unfolding never mounts a control again".
+17. Item 4: no 44 px for the full line's folds under a coarse pointer: `DimLine.effects.test.tsx`, the coarse-pointer test.
+
+How it is tested without a DOM library (no new dependency):
+- `DimLine.effects.test.tsx` mocks `react`, recording the layout effects (name and dependencies) instead of running them, and reading external stores' client snapshot.
+- The measuring copy runs against a small fake DOM in the test.
+- The observer wiring (`attachLineFit`) and the commit (`commitLineFit`) take their collaborators as arguments.
+- `neoClickHandler` (`NeoObject.tsx`) and `readReveal` (`SceneLabels.tsx`) are exported and driven directly.
+
+## Fix round 4 (on `bea8b81`'s re-reviews): one full run, since replaced
+
+That run, every section in one go, was **499 passed, 0 failed** (its `output.txt` is replaced by round 5's). It includes round 3's
 `phone-tap-repeat` (20 / 20), so round 3's separate output file is gone (it was on older code).
 
 New in round 4:

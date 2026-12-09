@@ -91,6 +91,10 @@ function itemClass(large: boolean): string {
   }`;
 }
 
+/** Under a coarse pointer, every control on the line and in its folds: a 44 px tap area. */
+const TOUCH_TAP_AREAS =
+  "[&_button]:min-h-11 [&_label]:min-h-11 [&_label]:min-w-11 [&_select]:min-h-11 [&_input[type=range]]:h-11";
+
 /** A fold shown above the line, centered on it. */
 const FOLD_CLASS =
   "absolute bottom-full left-1/2 mb-2 w-max whitespace-normal max-w-[calc(100vw-1.5rem)] -translate-x-1/2 justify-center [text-shadow:none]";
@@ -260,6 +264,12 @@ export function DimLineBar({
   // the distance control in it keeps its own effects. Opened, it shows the numbers at once (the
   // readout and the legend: one tap), then the controls. Every control in it is 44 px.
   const moreOpen = compact && fold === "more";
+  // The readout and the legend have one place in the tree, whichever layout shows them: the
+  // full line's "Distance from Earth" or Key fold, or More's numbers. So a slider held while the
+  // line folds or unfolds is the same slider afterwards.
+  const foldOfNumbers = !compact && (fold === "readout" || fold === "key");
+  const readoutShown = moreOpen || (!compact && fold === "readout");
+  const legendShown = moreOpen || (!compact && fold === "key");
   const row = (
     <>
       {stops}
@@ -284,12 +294,24 @@ export function DimLineBar({
             : `absolute bottom-full right-0 mb-2 max-h-[70vh] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto whitespace-normal ${moreOpen ? "flex" : "hidden"} flex-col items-stretch gap-1.5 rounded-lg border border-slate-700/80 bg-slate-950/95 p-2 backdrop-blur-md [text-shadow:none] [&_button]:min-h-11 [&_label]:min-h-11 [&_label]:min-w-11 [&_select]:min-h-11 [&_input[type=range]]:h-11`
         }
       >
-        {moreOpen && (
-          <div data-testid="dim-line-more-numbers" className="flex flex-col gap-1.5">
-            <div className="[&_section]:w-full">{slots.readout}</div>
-            <div className="[&_aside]:px-3">{slots.legend}</div>
+        {readoutShown || legendShown ? (
+          <div
+            id={foldOfNumbers ? `dim-line-${fold}-fold` : undefined}
+            data-testid={foldOfNumbers ? `dim-line-${fold}-fold` : "dim-line-more-numbers"}
+            className={foldOfNumbers ? `${FOLD_CLASS} flex` : "flex flex-col gap-1.5"}
+          >
+            {readoutShown ? (
+              <div data-numbers-part="readout" className={foldOfNumbers ? "" : "[&_section]:w-full"}>
+                {slots.readout}
+              </div>
+            ) : null}
+            {legendShown ? (
+              <div data-numbers-part="legend" className={foldOfNumbers ? "w-80 max-w-full" : "[&_aside]:px-3"}>
+                {slots.legend}
+              </div>
+            ) : null}
           </div>
-        )}
+        ) : null}
         <div data-dim-line-pieces="" className={compact ? "flex flex-col items-stretch" : "contents"}>
           {visibility.showLightRun ? divider : null}
           {visibility.showLightRun ? lightButton : null}
@@ -302,17 +324,7 @@ export function DimLineBar({
           {visibility.showNeoPicker ? slots.picker : null}
           {divider}
           {toggle("readout", READOUT_FOLD_LABEL, !compact && fold === "readout")}
-          {!compact && fold === "readout" ? (
-            <div id="dim-line-readout-fold" data-testid="dim-line-readout-fold" className={`${FOLD_CLASS} flex`}>
-              {slots.readout}
-            </div>
-          ) : null}
           {toggle("key", KEY_LABEL, !compact && fold === "key")}
-          {!compact && fold === "key" ? (
-            <div id="dim-line-key-fold" data-testid="dim-line-key-fold" className={`${FOLD_CLASS} flex`}>
-              <div className="w-80 max-w-full">{slots.legend}</div>
-            </div>
-          ) : null}
           {divider}
           {restart}
         </div>
@@ -336,7 +348,7 @@ export function DimLineBar({
           data-lit={fold !== null || rulerActive ? "true" : "false"}
           className={`group/line pointer-events-auto relative flex items-center whitespace-nowrap ${TEXT_SHADOW} ${
             compact ? "w-full gap-0.5" : "gap-1"
-          } ${touch ? "[&_label]:min-h-11 [&_label]:min-w-11 [&_select]:min-h-11" : ""}`}
+          } ${touch ? TOUCH_TAP_AREAS : ""}`}
         >
           {row}
         </div>
@@ -474,18 +486,129 @@ export function fullLineWidth(row: HTMLElement, large: boolean): number {
   if (stops) take(stops);
   for (const el of row.querySelector("[data-dim-line-pieces]")?.children ?? []) take(el);
   row.append(copy);
-  const width = copy.getBoundingClientRect().width;
-  copy.remove();
-  return width;
+  try {
+    return copy.getBoundingClientRect().width;
+  } finally {
+    copy.remove();
+  }
+}
+
+/** Where focus is in the line, for `foldAcrossLayout`. */
+export type FocusPlace =
+  | "stop"
+  | "piece"
+  | "readout"
+  | "legend"
+  | "strip"
+  | "more"
+  | "toggle-readout"
+  | "toggle-key"
+  | "other";
+
+/** Where the focused element is, read from the page (`row`: the line's row). */
+export function focusPlace(row: Element, active: Element | null): FocusPlace {
+  if (!active || !row.contains(active)) return "other";
+  const id = active.getAttribute("data-testid");
+  if (id === FOLD_BUTTON.more) return "more";
+  if (id === FOLD_BUTTON.readout) return "toggle-readout";
+  if (id === FOLD_BUTTON.key) return "toggle-key";
+  if (active.closest('[data-testid="track-stops"]')) return "stop";
+  if (active.closest('[data-numbers-part="readout"]')) return "readout";
+  if (active.closest('[data-numbers-part="legend"]')) return "legend";
+  if (active.closest('[data-testid="dim-line-light-fold"]')) return "strip";
+  if (active.closest("[data-dim-line-pieces]")) return "piece";
+  return "other";
 }
 
 /**
- * Which fold is shown: the compact line has no Distance from Earth or Key fold (their contents
- * are in More), and the full line no More.
+ * The line folds or unfolds under the visitor (their own key press moved it across the fold
+ * point, or the window changed): which fold is open after, and where focus goes. The control
+ * they hold stays focused and its container open: the slider in "Distance from Earth" on the full
+ * line is the same slider in More, opened, on the compact line, and back. A fold the new layout
+ * hides is closed (cleared), never reopened later on its own. A full-line toggle (Distance from
+ * Earth, Key) has no place on the compact line: focus goes to More, opened, and back to that
+ * toggle (`held`) when the line is full again.
  */
-export function shownFold(fold: DimLineFold | null, compact: boolean): DimLineFold | null {
-  if (compact) return fold === "readout" || fold === "key" ? null : fold;
-  return fold === "more" ? null : fold;
+export function foldAcrossLayout(
+  fold: DimLineFold | null,
+  toCompact: boolean,
+  place: FocusPlace,
+  held: string | null,
+): { readonly fold: DimLineFold | null; readonly focus: string | null; readonly held: string | null } {
+  if (place === "strip") return { fold: "light", focus: null, held: null };
+  if (toCompact) {
+    if (place === "piece" || place === "readout" || place === "legend") {
+      return { fold: "more", focus: null, held: null };
+    }
+    if (place === "toggle-readout" || place === "toggle-key") {
+      return { fold: "more", focus: FOLD_BUTTON.more, held: FOLD_BUTTON[place === "toggle-readout" ? "readout" : "key"] };
+    }
+    return { fold: fold === "light" ? "light" : null, focus: null, held: null };
+  }
+  if (place === "readout") return { fold: "readout", focus: null, held: null };
+  if (place === "legend") return { fold: "key", focus: null, held: null };
+  if (place === "more") return { fold: null, focus: held ?? FOLD_BUTTON.readout, held: null };
+  return { fold: fold === "light" ? "light" : null, focus: null, held: null };
+}
+
+/**
+ * One measurement committed: the new fit, and, when it moves the line across the fold point, the
+ * fold that holds the focused control (`foldAcrossLayout`), in the same synchronous commit, so
+ * nothing held is hidden or mounted again; then focus, when it must move (a full-line toggle to
+ * More, and back). Apart from React so it can be tested with fakes.
+ */
+export function commitLineFit(
+  measured: { readonly room: number; readonly need: number },
+  env: {
+    /** `measured`: a measurement has been committed (the first one finds the layout; it moves nothing). */
+    readonly live: { compact: boolean; fold: DimLineFold | null; held: string | null; measured: boolean };
+    readonly place: () => FocusPlace;
+    readonly setFit: (update: (prev: { room: number; need: number }) => { room: number; need: number }) => void;
+    readonly setFold: (fold: DimLineFold | null) => void;
+    readonly flush: (fn: () => void) => void;
+    readonly focus: (testId: string) => void;
+  },
+): void {
+  const { room, need } = measured;
+  const toCompact = need > room + 0.5;
+  // The first measurement is the line finding its layout (it was drawn full until measured), not
+  // a change under the visitor: it opens and clears nothing.
+  const across =
+    env.live.measured && toCompact !== env.live.compact
+      ? foldAcrossLayout(env.live.fold, toCompact, env.place(), env.live.held)
+      : null;
+  env.live.measured = true;
+  env.flush(() => {
+    env.setFit((prev) =>
+      Math.abs(prev.room - room) <= 0.5 && Math.abs(prev.need - need) <= 0.5 ? prev : { room, need },
+    );
+    if (across) env.setFold(across.fold);
+  });
+  if (across) {
+    env.live.held = across.held;
+    if (across.focus) env.focus(across.focus);
+  }
+}
+
+/**
+ * The measuring's wiring, apart from React so it can be tested with fakes: observe the row and
+ * the wrapper, and on every report read the fit and commit it. `DimLine` attaches it again
+ * whenever what the line holds changes (its content key), which measures at once.
+ */
+export function attachLineFit(env: {
+  readonly row: Element;
+  readonly wrapper: Element;
+  readonly ResizeObserver: new (callback: () => void) => {
+    observe(target: Element): void;
+    disconnect(): void;
+  };
+  readonly read: () => { readonly room: number; readonly need: number };
+  readonly commit: (fit: { readonly room: number; readonly need: number }) => void;
+}): () => void {
+  const observer = new env.ResizeObserver(() => env.commit(env.read()));
+  observer.observe(env.row);
+  observer.observe(env.wrapper);
+  return () => observer.disconnect();
 }
 
 const COARSE_POINTER = "(pointer: coarse)";
@@ -557,7 +680,12 @@ export function DimLine({
   });
   const [fit, setFit] = useState({ room: Number.POSITIVE_INFINITY, need: 0 });
   const compact = fit.need > fit.room + 0.5;
-  const openFold = shownFold(fold, compact);
+  // What the measuring reads when it commits (kept current after each render).
+  const live = useRef({ compact, fold, held: null as string | null, measured: false });
+  useLayoutEffect(() => {
+    live.current.compact = compact;
+    live.current.fold = fold;
+  });
 
   // The line fades in when the tour has ended (none under reduced motion).
   useEffect(() => {
@@ -569,24 +697,29 @@ export function DimLine({
   // or what the line holds changes. The observer reports before the frame is painted, and
   // `flushSync` folds the line in that same frame. Folding or unfolding changes classes only
   // (one tree), so nothing is mounted again.
-  useLayoutEffect(() => {
-    const row = rowRef.current;
-    const wrapper = row?.closest<HTMLElement>("[data-dim-line]");
-    if (!row || !wrapper || typeof ResizeObserver === "undefined") return;
-    const measure = () => {
-      const room = availableWidth(wrapper);
-      const need = fullLineWidth(row, touch);
-      flushSync(() =>
-        setFit((prev) =>
-          Math.abs(prev.room - room) <= 0.5 && Math.abs(prev.need - need) <= 0.5 ? prev : { room, need },
-        ),
-      );
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(row);
-    observer.observe(wrapper);
-    return () => observer.disconnect();
-  }, [key, touch]);
+  useLayoutEffect(
+    function measureLineFit() {
+      const row = rowRef.current;
+      const wrapper = row?.closest<HTMLElement>("[data-dim-line]");
+      if (!row || !wrapper || typeof ResizeObserver === "undefined") return;
+      return attachLineFit({
+        row,
+        wrapper,
+        ResizeObserver,
+        read: () => ({ room: availableWidth(wrapper), need: fullLineWidth(row, touch) }),
+        commit: (measured) =>
+          commitLineFit(measured, {
+            live: live.current,
+            place: () => focusPlace(row, document.activeElement),
+            setFit,
+            setFold,
+            flush: flushSync,
+            focus: (id) => row.querySelector<HTMLElement>(`[data-testid="${id}"]`)?.focus(),
+          }),
+      });
+    },
+    [key, touch],
+  );
 
   // Where focus is: in the line, or not. A control hidden while focused (folded into More, or
   // More gone) loses focus with no new target; that still counts as in the line.
@@ -640,13 +773,13 @@ export function DimLine({
   // Esc closes an open fold (and is then not also a move along the track), returning focus to
   // its button; a press outside the line closes it too.
   useEffect(() => {
-    if (openFold === null) return;
+    if (fold === null) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.stopPropagation();
       const inLine = document.activeElement?.closest("[data-dim-line]");
       setFold(null);
-      if (inLine) focusSoon(focusAfterEscape(openFold, compact));
+      if (inLine) focusSoon(focusAfterEscape(fold, compact));
     };
     const onPress = (event: Event) => {
       if (event.target instanceof Element && event.target.closest("[data-dim-line]")) return;
@@ -658,7 +791,7 @@ export function DimLine({
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("pointerdown", onPress, true);
     };
-  }, [openFold, compact]);
+  }, [fold, compact]);
 
   // Entering or leaving a NEO view (chosen from the picker, often inside More) closes an open
   // fold, so it never covers the view's card. (React's "adjust state when a prop changes"
@@ -677,13 +810,13 @@ export function DimLine({
       compact={compact}
       touch={touch}
       visibility={visibility}
-      fold={openFold}
+      fold={fold}
       rulerActive={rulerHoldsLine(ruler) && visibility.showLightRun}
       appeared={appeared}
       reducedMotion={reducedMotion}
       rowRef={rowRef}
       onToggleFold={(which) => {
-        const next = nextFold(openFold, which);
+        const next = nextFold(fold, which);
         setFold(next.fold);
         if (next.focus) focusSoon(next.focus);
       }}

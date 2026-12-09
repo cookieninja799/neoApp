@@ -9,6 +9,7 @@ import { WORKED_FROM_NOTE } from "@/lib/scene/copy";
 import { VIEW_FROM_HERE_LABEL } from "@/lib/scene/copy.view";
 import type { Neo, NeoDay } from "@/lib/neo/types";
 import { TERMS, type TermId } from "@/lib/terms";
+import { FAR_DAY } from "@/lib/scene/space.fixtures";
 
 function decodeHtmlEntities(html: string): string {
   return html
@@ -36,6 +37,14 @@ function makeNeo(overrides: Partial<Neo> = {}): Neo {
 }
 
 describe("NeoPanel", () => {
+  it("names its NEO on the panel and on its backdrop (a tap that closes it keeps that NEO's pill)", () => {
+    const neo = FAR_DAY[1];
+    const html = renderToStaticMarkup(<NeoPanel neo={neo} onClose={() => {}} />);
+    const tag = (id: string) => html.match(new RegExp(`<[^>]*data-testid="${id}"[^>]*>`))?.[0] ?? "";
+    expect(tag("neo-panel")).toContain(`data-neo-id="${neo.id}"`);
+    expect(tag("neo-panel-backdrop")).toContain(`data-neo-id="${neo.id}"`);
+  });
+
   it("renders the exact same formatted lines as AccessibleNeoList for the same NEO", () => {
     const neo = makeNeo();
     const day: NeoDay = {

@@ -400,6 +400,8 @@ function attachRevealPointer(host: HTMLElement, pointer: PointerState): () => vo
     pointer.hoverAt = null;
   };
   const onDown = (event: PointerEvent) => {
+    // A click that carries no pointer type is read by this press's (`scenePicks`).
+    scenePicks.noteDown(event.pointerType);
     if (event.pointerType !== "touch") return;
     pointer.down = { ...local(event), t: event.timeStamp, id: event.pointerId };
   };
@@ -451,7 +453,7 @@ function attachRevealPointer(host: HTMLElement, pointer: PointerState): () => vo
  * Free exploration: what is hovered, keyboard-focused and tapped this frame (for
  * `tourVisibility`'s `reveal`). Markers are this frame's screen points of every NEO on screen.
  */
-function readReveal(
+export function readReveal(
   layer: LayerState,
   markers: readonly { id: string; x: number; y: number }[],
 ): RevealInput {

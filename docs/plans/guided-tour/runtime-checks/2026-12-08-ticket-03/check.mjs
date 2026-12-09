@@ -1200,6 +1200,258 @@ for (const width of [1024, 1280]) {
   };
 }
 
+// Round 5: the layout changes under the visitor (their key press crosses the fold point, or a
+// resize): the control they hold keeps focus (the same element: tagged) and its container is open.
+async function expanded(page, id) {
+  return page.evaluate((t) => document.querySelector(`[data-testid="${t}"]`)?.getAttribute("aria-expanded") ?? null, id);
+}
+async function focusTestId(page, id) {
+  return page.evaluate((t) => {
+    const el = document.querySelector(`[data-testid="${t}"]`);
+    if (!el) return false;
+    const target = el.matches("button, select, input") ? el : el.querySelector("button, select, input");
+    target?.focus();
+    if (document.activeElement !== target) return false;
+    target.__round5 = true;
+    return true;
+  }, id);
+}
+async function heldState(page) {
+  return page.evaluate(() => {
+    const el = document.activeElement;
+    return {
+      id: el?.getAttribute("data-testid") ?? el?.closest("[data-testid]")?.getAttribute("data-testid") ?? el?.tagName ?? null,
+      same: Boolean(el && el.__round5),
+      drawn: Boolean(el && el !== document.body && el.getClientRects().length > 0),
+    };
+  });
+}
+
+for (const [width, fixture] of [[1024, "far"], [1150, "close"]]) {
+  SECTIONS[`cross-fold-${width}-${fixture}`] = async () => {
+    const S = `across the fold by keys, ${width} px ${fixture}`;
+    const size = `w${width}`;
+    const { ctx, page } = await openPage({ size, fixture });
+    try {
+      await page.click('[data-testid="tour-skip"]');
+      await page.waitForFunction(() => window.__tour.getTour().phase === "ended", null, { timeout: 20_000 });
+      await settle(page, S, "rest at Today");
+      const start = await until(page, () => lineState(page), (x) => x.layout === "full");
+      if (!check(S, "full at Today", start.layout === "full", start.layout)) return;
+      // Open "Distance from Earth" by keys, then hold its slider.
+      await page.focus('[data-testid="dim-line-readout"]');
+      await page.keyboard.press("Enter");
+      await until(page, () => page.isVisible('[data-testid="track-slider"]'), Boolean);
+      const held = await focusTestId(page, "track-slider");
+      check(S, "the slider in Distance from Earth takes focus", held);
+      // PageDown to the Earth stop: the line goes compact under the held slider.
+      const lost = [];
+      let layout = "full";
+      for (let i = 1; i <= 15; i += 1) {
+        await page.keyboard.press("PageDown");
+        await page.waitForTimeout(350);
+        const f = await heldState(page);
+        if (!(f.same && f.drawn)) lost.push(`press ${i}: ${JSON.stringify(f)}`);
+        layout = (await lineState(page)).layout;
+        if ((await st(page)).u < 0.005) break;
+      }
+      // The line folds once the Earth stop's note is up (the camera arrived): wait for it.
+      layout = (await until(page, () => lineState(page), (x) => x.layout === "compact", 5000)).layout;
+      check(S, "PageDown to Earth folds the line", layout === "compact", `${layout}; u ${(await st(page)).u.toFixed(3)}`);
+      const afterFold = await heldState(page);
+      if (!(afterFold.same && afterFold.drawn)) lost.push(`once folded: ${JSON.stringify(afterFold)}`);
+      check(S, "at every press, and once folded, the same slider holds focus, drawn", lost.length === 0, lost.slice(0, 3).join("; "));
+      check(S, "folded, its container is open: More", (await expanded(page, "dim-line-more")) === "true", await expanded(page, "dim-line-more"));
+      // PageUp back to Today: full again, the same slider, "Distance from Earth" open.
+      const lostBack = [];
+      for (let i = 1; i <= 15; i += 1) {
+        await page.keyboard.press("PageUp");
+        await page.waitForTimeout(350);
+        const f = await heldState(page);
+        if (!(f.same && f.drawn)) lostBack.push(`press ${i}: ${JSON.stringify(f)}`);
+        layout = (await lineState(page)).layout;
+        if ((await st(page)).u > 0.995) break;
+      }
+      layout = (await until(page, () => lineState(page), (x) => x.layout === "full", 5000)).layout;
+      check(S, "PageUp back to Today unfolds the line", layout === "full", layout);
+      const afterUnfold = await heldState(page);
+      if (!(afterUnfold.same && afterUnfold.drawn)) lostBack.push(`once unfolded: ${JSON.stringify(afterUnfold)}`);
+      check(S, "at every press back, and once unfolded, the same slider holds focus, drawn", lostBack.length === 0, lostBack.slice(0, 3).join("; "));
+      check(S, "unfolded, its container is open: Distance from Earth", (await expanded(page, "dim-line-readout")) === "true", await expanded(page, "dim-line-readout"));
+    } finally {
+      await ctx.close();
+    }
+  };
+}
+
+SECTIONS["key-cleared-1150-close"] = async () => {
+  const S = "Key, then Earth, then Today, 1150 px close";
+  const { ctx, page } = await openPage({ size: "w1150", fixture: "close" });
+  try {
+    await page.click('[data-testid="tour-skip"]');
+    await page.waitForFunction(() => window.__tour.getTour().phase === "ended", null, { timeout: 20_000 });
+    await settle(page, S, "rest at Today");
+    await page.click('[data-testid="dim-line-key"]');
+    const open = await until(page, () => page.isVisible('[data-testid="dim-line-key-fold"]'), Boolean);
+    check(S, "Key opens", open);
+    await goToStop(page, S, "earth");
+    const atEarth = await until(page, () => lineState(page), (x) => x.layout === "compact");
+    check(S, "at the Earth stop the line is compact, no Key fold", atEarth.layout === "compact" && !(await page.isVisible('[data-testid="dim-line-key-fold"]')), atEarth.layout);
+    await goToStop(page, S, "today");
+    const back = await until(page, () => lineState(page), (x) => x.layout === "full");
+    await page.waitForTimeout(800);
+    const keyOpen = await page.isVisible('[data-testid="dim-line-key-fold"]');
+    check(S, "back at Today (full), Key stays closed: it does not reopen by itself", back.layout === "full" && !keyOpen && (await expanded(page, "dim-line-key")) === "false", `layout ${back.layout}; Key fold ${keyOpen}`);
+  } finally {
+    await ctx.close();
+  }
+};
+
+for (const [width, fixture] of [[1024, "far"], [1150, "close"]]) {
+  SECTIONS[`resize-held-${width}-${fixture}`] = async () => {
+    const S = `resize to 800 and back with a control held, ${width} px ${fixture}`;
+    const size = `w${width}`;
+    const { ctx, page } = await openPage({ size, fixture });
+    try {
+      await page.click('[data-testid="tour-skip"]');
+      await page.waitForFunction(() => window.__tour.getTour().phase === "ended", null, { timeout: 20_000 });
+      await settle(page, S, "rest at Today");
+      const height = SIZES[size].viewport.height;
+      for (const [id, onLine] of [
+        ["dim-line-light", true],
+        ["distance-mode-true", true],
+        ["neo-picker", true],
+        ["tour-restart", true],
+        ["dim-line-readout", false],
+        ["dim-line-key", false],
+      ]) {
+        await until(page, () => lineState(page), (x) => x.layout === "full", 10_000);
+        if (!(await focusTestId(page, id))) {
+          check(S, `${id}: takes focus on the full line`, false);
+          continue;
+        }
+        await page.setViewportSize({ width: 800, height });
+        await until(page, () => lineState(page), (x) => x.layout === "compact", 10_000);
+        await page.waitForTimeout(400);
+        const narrow = await heldState(page);
+        const moreOpen = (await expanded(page, "dim-line-more")) === "true";
+        if (onLine) {
+          check(S, `${id}: at 800 px the same control holds focus, in More, open`, narrow.same && narrow.drawn && moreOpen, `${JSON.stringify(narrow)}; More open ${moreOpen}`);
+        } else {
+          check(S, `${id}: at 800 px (no such toggle on the compact line) More takes focus, open`, narrow.id === "dim-line-more" && narrow.drawn && moreOpen, `${JSON.stringify(narrow)}; More open ${moreOpen}`);
+        }
+        await page.setViewportSize({ width, height });
+        await until(page, () => lineState(page), (x) => x.layout === "full", 10_000);
+        await page.waitForTimeout(400);
+        const wide = await heldState(page);
+        check(S, `${id}: back at ${width} px the same control holds focus, drawn`, wide.same && wide.drawn && wide.id === id, JSON.stringify(wide));
+        await page.evaluate(() => {
+          for (const el of document.querySelectorAll("*")) delete el.__round5;
+          document.activeElement?.blur();
+        });
+      }
+    } finally {
+      await ctx.close();
+    }
+  };
+}
+
+SECTIONS["coarse-1280-readout"] = async () => {
+  const S = "coarse pointer at 1280 px, Distance from Earth open";
+  SIZES.coarse1280r = { viewport: { width: 1280, height: 800 }, hasTouch: true };
+  const { ctx, page } = await openPage({ size: "coarse1280r", fixture: "far" });
+  try {
+    await page.click('[data-testid="tour-skip"]');
+    await page.waitForFunction(() => window.__tour.getTour().phase === "ended", null, { timeout: 20_000 });
+    await settle(page, S, "rest at Today");
+    await page.click('[data-testid="dim-line-readout"]');
+    await until(page, () => page.isVisible('[data-testid="dim-line-readout-fold"]'), Boolean);
+    const small = await smallTapAreas(page, '[data-testid="dim-line-readout-fold"]');
+    check(S, "every control in the fold (the slider, Closest today) has a 44 px tap area", small.length === 0, JSON.stringify(small));
+  } finally {
+    await ctx.close();
+  }
+};
+
+SECTIONS["phone-no-pointer-type"] = async () => {
+  const S = "phone far, clicks without a pointer type (iOS Safari before 18.2)";
+  const ctx = await browser.newContext({ ...SIZES.phone, reducedMotion: "no-preference" });
+  await ctx.addInitScript(() => {
+    const get = Object.getOwnPropertyDescriptor(PointerEvent.prototype, "pointerType").get;
+    Object.defineProperty(PointerEvent.prototype, "pointerType", {
+      configurable: true,
+      get() {
+        return this.type === "click" ? "" : get.call(this);
+      },
+    });
+  });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => pageErrors.push(`no-pointer-type: ${String(e).slice(0, 200)}`));
+  try {
+    await page.goto(`${BASE}/?fixture=far`, { waitUntil: "domcontentloaded" });
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+    await page.waitForFunction(() => Boolean(window.__tour && window.__scene && window.__tour.getScene().track), null, { timeout: 90_000 });
+    await page.waitForFunction(() => Boolean(document.querySelector('[data-testid="neo-label-fx-far-1"]')), null, { timeout: 60_000 });
+    const stripped = await page.evaluate(() => new PointerEvent("click", { pointerType: "touch" }).pointerType);
+    check(S, "a click's pointer type reads empty here", stripped === "", JSON.stringify(stripped));
+    await page.click('[data-testid="tour-skip"]');
+    await page.waitForFunction(() => window.__tour.getTour().phase === "ended", null, { timeout: 20_000 });
+    await settle(page, S, "rest at Today");
+    const m = (await markers(page)).find((p) => p.id === "fx-far-1");
+    if (!check(S, "fx-far-1 is on screen", Boolean(m))) return;
+    await page.touchscreen.tap(m.x, m.y);
+    const pid = await until(page, () => page.evaluate(() => document.querySelector('[data-testid="neo-panel"]')?.getAttribute("data-neo-id") ?? null), Boolean, 3000);
+    const shown = await until(page, () => visiblePills(page), sameAs(pid));
+    check(S, "a tap on a NEO still shows its pill (the press's pointer type says touch)", pid !== null && sameAs(pid)(shown), `panel ${pid}; visible ${shown.join(", ")}`);
+    await page.tap('[data-testid="neo-panel-close"]');
+    const seen = await until(page, () => pillSeen(page, pid), Boolean, 5000);
+    check(S, "closed, that pill is seen", seen);
+  } finally {
+    await ctx.close();
+  }
+};
+
+SECTIONS["measuring-copy"] = async () => {
+  const S = "the measuring copy, caught as it is added";
+  const { ctx, page } = await openPage({ size: "desktop", fixture: "far" });
+  try {
+    await page.click('[data-testid="tour-skip"]');
+    await page.waitForFunction(() => window.__tour.getTour().phase === "ended", null, { timeout: 20_000 });
+    await settle(page, S, "rest at Today");
+    await page.evaluate(() => {
+      window.__copies = [];
+      const row = document.querySelector('[data-testid="dim-line-row"]');
+      new MutationObserver((records) => {
+        for (const r of records) {
+          for (const n of r.addedNodes) {
+            if (!(n instanceof HTMLElement) || n.getAttribute("aria-hidden") !== "true" || n.style.visibility !== "hidden") continue;
+            const inside = [n, ...n.querySelectorAll("*")];
+            window.__copies.push({
+              ariaHidden: n.getAttribute("aria-hidden"),
+              inert: n.inert === true,
+              ids: inside.filter((e) => e.hasAttribute("id")).length,
+              names: inside.filter((e) => e.hasAttribute("name")).length,
+              testIds: inside.filter((e) => e.hasAttribute("data-testid")).length,
+              pieces: n.children.length,
+            });
+          }
+        }
+      }).observe(row, { childList: true });
+    });
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await page.waitForTimeout(800);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.waitForTimeout(800);
+    const copies = await page.evaluate(() => window.__copies);
+    const left = await page.evaluate(() => [...document.querySelector('[data-testid="dim-line-row"]').children].filter((c) => c.getAttribute("aria-hidden") === "true" && c.style.visibility === "hidden").length);
+    check(S, "the line measured itself on the resizes", copies.length > 0, `${copies.length} copies`);
+    check(S, "every copy: aria-hidden, inert, no id, name or test id inside, holding pieces", copies.length > 0 && copies.every((c) => c.ariaHidden === "true" && c.inert && c.ids === 0 && c.names === 0 && c.testIds === 0 && c.pieces > 0), JSON.stringify(copies.slice(0, 2)));
+    check(S, "and none is left in the row", left === 0, `${left} left`);
+  } finally {
+    await ctx.close();
+  }
+};
+
 // Round 3's repeat: the step that failed in round 2 (fx-far-3, far day, phone), alone, 20 times in a
 // row: a tap at its marker centre, the panel closed by its button, the panel's NEO's pill seen.
 SECTIONS["phone-tap-repeat"] = async () => {
