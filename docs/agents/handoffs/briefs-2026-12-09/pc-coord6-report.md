@@ -68,7 +68,7 @@ Both started from `e47b390` with the same takeover orders. Each was reviewed onc
 ## Waits on the user
 
 - **Reviewer scratch the reviewers could not delete** (their `rm -rf` was refused): `/tmp/claude-1000/s/491882204079/scratchpad/mut` and `mutate.mjs` beside it (`gt03-std5`; no `.git`, no `.env*`, `node_modules` a symlink); `/tmp/claude-1000/s/117544083258/scratchpad/chk/` (`gt03-spec5`'s probes and 9 screenshots). Still there from before: `/tmp/claude-1000/s/885186458352/scratchpad/mut` and its probe files (`gt02-std5`).
-- **Closing panes:** 10:53 `herdr pane close wM:pW` (pc-coord5's idle, handed-over pane) was refused by Claude Code's auto-mode check ("Destructive or Unwanted Actions"). Not retried. `wM:pW`, `wM:p11` and `wM:p12` (gt03's done reviewers) stay open for the chief of staff or the user to close.
+- **Closing panes:** 10:53 `herdr pane close wM:pW` (pc-coord5's idle, handed-over pane) was refused by Claude Code's auto-mode check ("Destructive or Unwanted Actions"). Not retried, so `wM:pW` stays open for the chief of staff or the user to close. 11:02: `wM:p11` and `wM:p12` (gt03's done reviewers) closed without trouble.
 
 ## Where the briefs are
 
