@@ -6,12 +6,20 @@ What came before: [pc-coord4-report.md](pc-coord4-report.md). Coordinator (Claud
 
 | Ticket | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|
-| guided-tour 02 | fix round 4 (`fix-gt02-4.md`) | `bf6ec3c` (round 3) | — | — | 22:15 `gt02` (`wM:p8`) working on round 4 |
-| guided-tour 03 | re-review of round 4 | `51bf361` | `gt03-spec4` (`wM:pR`) working at 22:15 | `gt03-std4` (`wM:pS`) `blocked` at 22:15 on the card below | waits on both reviews |
+| guided-tour 02 | fix round 4 (`fix-gt02-4.md`) | `bf6ec3c` (round 3) | — | — | `gt02` (`wM:p8`) interrupted mid-round (see the restart below; `./wf check` had passed at 722 tests, mutation batches were running); told at 01:22 to go on, working |
+| guided-tour 03 | re-review of round 4 | `51bf361` | `gt03-spec4` (`wM:pR`): interrupted, no done line; told at 01:22 to go on | `gt03-std4` (`wM:pS`): the card was answered, it then ran until interrupted, no done line; told at 01:22 to go on | waits on both reviews |
+
+## Restart (seen 01:22 EST, 2026-12-09)
+
+All panes in `wM` came back with new terminal ids, every agent `idle`, every background run gone ("2 background shell command tasks didn't finish before the previous session ended"); gt02's last mark is "done Tuesday 10:41 PM". My three waits died too. No pane had a done line. At 01:22 each of `gt02`, `gt03-spec4`, `gt03-std4` was told by `herdr agent prompt` to rerun its lost runs and carry on to its done line (reviewers: no `.env` in a grep, delete scratch before the done line). New waits started.
+
+## From the user (via the chief of staff)
+
+- pc-coord4's 22:02 decision (tablets and touch screens put all three guided-tour 02 captions on the bottom edge once distances compress): "yes to both". `gt02` was told at 01:22 to add "(confirmed by the user, 2026-12-09: yes to both)" beside that `Decided without the user:` line on the ticket in this round's commit. Check it is there at ready to land.
 
 ## Waits on the user
 
-- **22:15 `gt03-std4` (`wM:pS`, tab `wM:t6`) is `blocked`** on: "Rule Bash(grep *.env*) from shared project settings overrides auto mode. Do you want to proceed? 1. Yes 2. No", for `grep -nE "import |BASE|localhost|127\.0\.0\.1|process\.argv|process\.env|OUT|writeFile|screenshot\(|chromium|__tour|fixture=" docs/plans/guided-tour/runtime-checks/2026-12-08-ticket-03/check.mjs` (reads no `.env` file). Left for the user; Yes lets it go on.
+- 22:15 `gt03-std4` was `blocked` on the `Bash(grep *.env*)` card; answered before the restart (its pane shows it ran on). Nothing open.
 - The scratch folders under "Waits on the user" in pc-coord4's report: still the user's, untouched.
 
 ## Where the briefs are
@@ -23,6 +31,9 @@ What came before: [pc-coord4-report.md](pc-coord4-report.md). Coordinator (Claud
 ## To file
 
 ## Friction
+
+- About 22:41 to 01:22 EST: a restart (machine or Herdr) killed every session's background runs; reviewers and the builder had to be prompted to go on, and lost runs are rerun.
+- `gt03-std4` tried `tail -f` on a background task's output and a Monitor with `until ... do sleep` loops; the one-command hook refused the Monitor forms. Told to wait for the completion notification instead.
 
 ## Models that ran
 
