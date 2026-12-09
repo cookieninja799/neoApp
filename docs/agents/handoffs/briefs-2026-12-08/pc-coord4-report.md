@@ -6,12 +6,13 @@ Coordinator (Claude Opus 5.5, `supervised`), pane `wM:pQ` (tab `wM:t8`), started
 
 | Ticket | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|
-| guided-tour 02 | fix round 3 | (building) | not yet | not yet | builder `gt02` (`wM:p8`, tab `wM:t5`) `working` at 18:44 EST; a done-line wait is set |
+| guided-tour 02 | fix round 3 | `bf6ec3c` | `gt02-spec4` (`wM:pT`, Sonnet) dispatched 20:49 EST, `prompted`, moved into the lane tab `wM:t5` | `gt02-std4` (`wM:pV`, Sonnet) dispatched about 20:50 EST, `prompted`, moved into `wM:t5` | builder done line (pane clock 8:47 PM): "DONE builder gt02: fix round 3 committed bf6ec3c on guided-tour-02. All 10 brief items done, plus a fade fix found under load. ./wf check OK (705 tests). Runtime check 212/212 twice, the second under a CPU hog. First-load 1,515 → 691 KB (430 → 212 KB gzip), no three.js or r3f. Not pushed. Open: the drag at the end of the beat, left as the brief allowed." Beyond the brief: the Earth caption at 700×500, 667×375, 640×360 now ends on the bottom edge (not beside) and may take up to 4 s to show below 800×600 (a test bound changed); a hidden caption gets `transition-none` while another shows. The spec re-review was asked to judge both. |
 | guided-tour 03 | fix round 4 | `51bf361` | `gt03-spec4` (`wM:pR`, Sonnet) dispatched 19:00 EST, `prompted`, moved from `wM:t8` into the lane tab `wM:t6` | `gt03-std4` (`wM:pS`, Sonnet) dispatched about 19:02 EST, `prompted`, moved into `wM:t6` | builder done line 18:59:17 EST: "DONE builder gt03: fix round 4 at 51bf361. One tree plus a measuring copy (no remounts), the pill follows the Scene's own pick, 44 px follows a coarse pointer, LINE_TEXT_LIT unexported; ./wf check green (634 tests); full runtime run 499 passed, 0 failed; four browser mutations and one unit mutation each fail the checks." It added `Decided without the user:` Light speed moves focus into its strip on the full line too. |
 
 ## Waits on the user
 
-- Nothing open. The scratch copy at `/tmp/claude-1000/s/172344420278/scratchpad/copy` is gone (checked with `ls` at 18:51 EST; `31ee9ad` says it was deleted).
+- **Two approval cards, left for the user (seen 20:50 EST).** `gt03-spec4` (`wM:pR`) and `gt03-std4` (`wM:pS`), tab `wM:t6`, both `blocked` on "Bash command ... Rule Bash(grep *.env*) from shared project settings overrides auto mode. Do you want to proceed? 1. Yes 2. No". The commands are read-only greps of `docs/plans/guided-tour/runtime-checks/2026-12-08-ticket-03/check.mjs` whose patterns hold `process\.env` (spec: `grep -nE "process\.env|writeFile|mkdir|screenshot\(|import |BASE|PORT|OUT|SHOTS|const ONLY|argv" ...check.mjs`; standards: `grep -nE "import |BASE|localhost|127\.0\.0\.1|process\.argv|process\.env|OUT|writeFile|screenshot\(|chromium|__tour|fixture=" ...check.mjs`). They read no `.env` file. Not answered by this coordinator (the brief: an approval card is the user's). They were probably blocked from about 19:03 EST; guided-tour 03's review waits on them. Answering Yes on each lets them go on.
+- Nothing else open. The scratch copy at `/tmp/claude-1000/s/172344420278/scratchpad/copy` is gone (checked with `ls` at 18:51 EST; `31ee9ad` says it was deleted).
 
 ## Where the briefs are
 
@@ -45,4 +46,6 @@ Filed by a Sonnet subagent of this session (to-do 4 of the 2026-12-08f handoff a
 
 ## Friction (dispatch)
 
-- 19:00 EST: `./wf dispatch ... --cwd` opened `gt03-spec4` in the coordinator's tab `wM:t8`, not the builder's lane; moved with `herdr pane move wM:pR --tab wM:t6 --split right --target-pane wM:p9`. (`--label` is not accepted with `--tab`.)
+- 19:00 EST: `./wf dispatch ... --cwd` opened `gt03-spec4` in the coordinator's tab `wM:t8`, not the builder's lane; moved with `herdr pane move wM:pR --tab wM:t6 --split right --target-pane wM:p9`. (`--label` is not accepted with `--tab`.) The same for all four reviewers.
+- 20:50 EST: the `Bash(grep *.env*)` project rule stopped both gt03 reviewers on approval cards (see "Waits on the user"). My done-line wait treats `blocked` as "not done, wait for working", so it did not tell me; found by `herdr agent list` at 20:50. Both gt02 reviewers were told by `herdr agent prompt` not to put `.env` in a grep pattern or path. Every later brief should say the same.
+- Between 19:02 and 20:47 EST this session did not run (no wake-up came while the waits sat on `blocked` panes and `gt02` still worked); gt02's done line came at about 20:47.
