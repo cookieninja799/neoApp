@@ -85,6 +85,13 @@ const SIZES = {
   desktop: { viewport: { width: 1280, height: 800 } },
   "1024x768": { viewport: { width: 1024, height: 768 } },
   "800x600": { viewport: { width: 800, height: 600 } },
+  "700x500": { viewport: { width: 700, height: 500 } },
+  "667x375": { viewport: { width: 667, height: 375 } },
+  "640x360": { viewport: { width: 640, height: 360 } },
+  // Touch (the Scene draws distances compressed on touch, at any width).
+  "820x1180-touch": { viewport: { width: 820, height: 1180 }, hasTouch: true },
+  "1180x820-touch": { viewport: { width: 1180, height: 820 }, hasTouch: true },
+  "1024x768-touch": { viewport: { width: 1024, height: 768 }, hasTouch: true },
   phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 },
 };
 
@@ -93,13 +100,39 @@ const browser = await chromium.launch({
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
 const pageErrors = [];
+// Console warnings and errors that name getServerSnapshot (React's "should be cached" warning).
+const snapshotWarnings = [];
 
 async function openPage({ size, fixture, reduced = false, clock = false }) {
   const ctx = await browser.newContext({ ...SIZES[size], reducedMotion: reduced ? "reduce" : "no-preference" });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => pageErrors.push(`${size}/${fixture}: ${String(e).slice(0, 200)}`));
+  page.on("console", (m) => {
+    if ((m.type() === "warning" || m.type() === "error") && /getServerSnapshot/.test(m.text())) snapshotWarnings.push(`${size}/${fixture}: ${m.text().slice(0, 160)}`);
+  });
   if (clock) await page.clock.install();
   await page.goto(`${BASE}/?fixture=${fixture}`, { waitUntil: "domcontentloaded" });
+  // Beat 1 steps on by itself 5 s after it starts waiting, unless the visitor does something. As
+  // soon as the tour is there, a pointerdown (as a visitor's) disarms that, so the script takes
+  // each step itself however slowly the page loads; it says so if beat 1 was already over.
+  const opened = await page
+    .waitForFunction(
+      () => {
+        if (!window.__tour) return false;
+        const t = window.__tour.getTour();
+        if (t.phase === "ended" || t.beat?.id !== "intro") return { late: true, beat: t.phase === "ended" ? "ended" : t.beat?.id };
+        if (!t.autoStepArmed) return { late: false };
+        document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "mouse" }));
+        return window.__tour.getTour().autoStepArmed ? false : { late: false };
+      },
+      null,
+      { timeout: 90_000, polling: 20 },
+    )
+    .then((h) => h.jsonValue());
+  if (opened.late) {
+    await ctx.close();
+    throw new Error(`the page opened past beat 1 (in ${opened.beat}): the tour stepped on by itself before the script could disarm it`);
+  }
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   await page.waitForFunction(
     () => Boolean(window.__tour && window.__scene && window.__tour.getScene().track),
@@ -154,7 +187,8 @@ async function installReader(page) {
       const discR = (h / 2) * (Math.tan(Math.asin(Math.min(1, 1 / dist))) / Math.tan((cam.fov * Math.PI) / 360));
       const earth = proj(0, 0, 0);
       const ring = [];
-      const R = s.track.moonOrbitRadius;
+      // The ring as drawn: compressed distances scale the Moon's orbit group toward Earth.
+      const R = s.track.moonOrbitRadius * (g.scene.getObjectByName("moon-orbit-group")?.scale.x ?? 1);
       for (let i = 0; i < 180; i += 1) {
         const a = (i / 180) * Math.PI * 2;
         const p = proj(R * Math.cos(a), 0, R * Math.sin(a));
@@ -219,7 +253,16 @@ async function installReader(page) {
         dist,
         discR,
         compression,
+        distanceMode: s.distanceMode,
         azimuth: Math.atan2(cam.position.x, cam.position.z),
+        // The NEO name pills on screen (drawn, not faded out).
+        pills: [...document.querySelectorAll('[data-testid^="neo-label-"]')]
+          .filter((el) => {
+            const cs = getComputedStyle(el);
+            const b = el.getBoundingClientRect();
+            return cs.visibility !== "hidden" && cs.display !== "none" && Number(cs.opacity) > 0.05 && b.width > 0;
+          })
+          .map((el) => ({ id: el.dataset.testid.replace("neo-label-", ""), rect: box(el) })),
         earth: { x: earth.x, y: earth.y },
         w,
         h,
@@ -464,6 +507,9 @@ async function mainSection(size, fixture) {
     const said = live.map((x) => x.text).filter((text) => text.length > 0);
     const dupes = said.filter((text, i) => said.indexOf(text) !== i);
     check(sec, "the live region gets three non-empty texts, one per caption, none repeated", said.length === 3 && dupes.length === 0, said.map((s) => `"${s}"`).join(" | "));
+    // And what they say, in order (each ends with its source tag, not compared here).
+    const wantSaid = ["Earth, 12,742 km across", "The Moon's orbit: 384,400 km, 1 lunar distance", closestLine];
+    check(sec, "the three texts are Earth's, the Moon's orbit's and the closest NEO's, in that order", said.length === 3 && wantSaid.every((w, i) => said[i].startsWith(w)), `want ${wantSaid.map((w) => `"${w}…"`).join(" | ")}`);
   } finally {
     await ctx.close();
   }
@@ -744,26 +790,97 @@ async function replaySection(fixture) {
 // ---------------------------------------------------------------------------
 // sizes: the in-between window sizes, where the Moon's caption had jumped to the bottom edge and back
 // ---------------------------------------------------------------------------
-async function sizeSection(size, fixture) {
-  const sec = `size ${size} ${fixture}`;
+async function sizeSection(size, fixture, label = "size") {
+  const sec = `${label} ${size} ${fixture}`;
   const { ctx, page } = await openPage({ size, fixture, clock: true });
   try {
     await pauseClock(page);
     await pressNext(page);
     const frames = await driveFrames(page, 250, 80, (x) => x.beat === "pullback" && x.phase === "waiting");
+    const compressedFrames = frames.filter((x) => x.compression > COMPRESSED_SHARE).length;
+    info(sec, `Distances setting ${frames[0]?.distanceMode}; ${compressedFrames} of ${frames.length} frames drawn compressed (a NEO more than ${COMPRESSED_SHARE * 100}% from its true place)`);
     ruleOverFrames(sec, frames, "the whole beat, unturned");
+    const seqs = {};
     for (const id of ["moon", "today"]) {
       const seq = [];
       for (const x of frames) {
         const c = x.caps.find((k) => k.id === id && k.shown);
         if (c && seq[seq.length - 1] !== c.placement) seq.push(c.placement);
       }
+      seqs[id] = seq;
       check(sec, `the ${id === "moon" ? "Moon's" : "closest NEO's"} caption keeps one kind of place while it shows (250 ms frames)`, seq.length === 1, seq.join(" → ") || "never shown");
     }
-    let moonShot = false;
-    for (const x of frames) if (x.caps.some((c) => c.id === "moon" && c.shown)) moonShot = true;
+    const today = frames.flatMap((x) => x.caps.filter((c) => c.id === "today" && c.shown && c.drawn));
+    info(sec, `the closest NEO's caption: ${seqs.today.join(" → ")}; to its drawn marker ${r(Math.min(...today.map((c) => c.thingDist ?? Infinity)), 1)} to ${r(Math.max(...today.map((c) => c.thingDist ?? -Infinity)), 1)} px`);
+    if (label === "size") {
+      // There is room beside the ring here for the whole showing, clear of the NEOs' name pills.
+      check(sec, "the Moon's caption is beside the ring for its whole showing", seqs.moon.join() === "beside", seqs.moon.join(" → "));
+      const overPill = [];
+      for (const x of frames) {
+        const moon = x.caps.find((c) => c.id === "moon" && c.shown && c.drawn);
+        if (!moon) continue;
+        for (const p of x.pills) if (rectsOverlap(moon.rect, p.rect)) overPill.push(`${p.id} at u ${r(x.u, 3)}`);
+      }
+      check(sec, "the Moon's caption covers no NEO's name pill on screen", overPill.length === 0, overPill.slice(0, 4).join("; ") || "0");
+    }
     await settle(page);
-    info(sec, `shot: ${await realEndShot(size, fixture, `gt02-${size}-${fixture}-end`)}${moonShot ? "" : "; the Moon's caption never showed"}`);
+    info(sec, `shot: ${await realEndShot(size, fixture, label === "size" ? `gt02-${size}-${fixture}-end` : `gt02-${label}-${size}-${fixture}-end`)}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+function rectsOverlap(a, b) {
+  return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+}
+
+// ---------------------------------------------------------------------------
+// long-frame: one long frame (a stall, a background tab) while the closest NEO's caption shows
+// ---------------------------------------------------------------------------
+async function longFrameSection(size) {
+  const sec = `long-frame ${size} far`;
+  const { ctx, page } = await openPage({ size, fixture: "far", clock: true });
+  try {
+    await pauseClock(page);
+    await pressNext(page);
+    await driveFrames(page, 250, 60, (x) => x.caps.some((c) => c.id === "today" && c.shown));
+    // One frame 2.5 s long, then two ordinary ones, with no input.
+    await step(page, 2500);
+    await driveFrames(page, 250, 2);
+    await settle(page);
+    const f = await readFrame(page);
+    const today = f.caps.find((c) => c.id === "today" && c.shown);
+    const pill = f.pills.find((p) => p.id === "fx-far-1");
+    check(sec, "after a long frame the closest NEO's caption is not over its own marker, and placed as the rule says", today && today.thingDist > 0 && placementProblems(f, "desktop", { allowBottomEdge: true, caps: [today] }).length === 0, `placement ${today?.placement}, ${r(today?.thingDist, 1)} px from its marker; ${placementProblems(f, "desktop", { allowBottomEdge: true, caps: today ? [today] : [] }).join("; ")}`);
+    check(sec, "and (fixture far 1)'s name pill is on screen", Boolean(pill), f.pills.map((p) => p.id).join(","));
+  } finally {
+    await ctx.close();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// earth: the Earth caption every 50 ms on small windows: once shown, it moves at most once and is
+// never hidden again
+// ---------------------------------------------------------------------------
+async function earthSection(size, fixture) {
+  const sec = `earth ${size} ${fixture}`;
+  const { ctx, page } = await openPage({ size, fixture, clock: true });
+  try {
+    await pauseClock(page);
+    await pressNext(page);
+    const frames = await driveFrames(page, 50, 200, (x) => x.caps.some((c) => c.id === "moon" && c.shown));
+    const seq = [];
+    for (const x of frames) {
+      const c = x.caps.find((k) => k.id === "earth" && k.shown);
+      if (!c) continue;
+      const kind = c.drawn ? c.placement : "hidden";
+      if (seq[seq.length - 1] !== kind) seq.push(kind);
+    }
+    const shown = seq[0] === "hidden" ? seq.slice(1) : seq;
+    check(sec, "the Earth caption, sampled every 50 ms: once shown it moves at most once and is never hidden again", shown.length >= 1 && shown.length <= 2 && !shown.includes("hidden"), `${seq.join(" → ")} over ${frames.length} frames`);
+    const problems = new Set();
+    for (const x of frames) for (const p of placementProblems(x, "desktop", { allowBottomEdge: true, caps: x.caps.filter((c) => c.id === "earth" && c.shown && c.drawn) })) problems.add(p);
+    check(sec, "and in every frame it is beside the disc (within 40 px) or on the bottom edge, never over the disc", problems.size === 0, [...problems].slice(0, 4).join("; ") || "0");
   } finally {
     await ctx.close();
   }
@@ -808,24 +925,39 @@ async function reducedSection(size) {
 
 const started = Date.now();
 const want = (name) => !ONLY || ONLY.has(name);
+/** A section that throws is recorded as failed, and the run goes on. */
+async function run(name, fn) {
+  try {
+    await fn();
+  } catch (e) {
+    check(name.replace("Section", ""), "the section ran", false, String(e).split("\n")[0].slice(0, 300));
+  }
+}
 try {
   for (const size of ["desktop", "phone"]) {
     for (const fixture of ["far", "close"]) {
-      if (want("main")) await mainSection(size, fixture);
-      if (want("moments")) await momentsSection(size, fixture);
-      if (want("step")) await stepSection(size, fixture);
-      if (want("back")) await backSection(size, fixture);
+      if (want("main")) await run(`mainSection ${[size, fixture].join(" ")}`, () => mainSection(size, fixture));
+      if (want("moments")) await run(`momentsSection ${[size, fixture].join(" ")}`, () => momentsSection(size, fixture));
+      if (want("step")) await run(`stepSection ${[size, fixture].join(" ")}`, () => stepSection(size, fixture));
+      if (want("back")) await run(`backSection ${[size, fixture].join(" ")}`, () => backSection(size, fixture));
     }
   }
   for (const fixture of ["far", "close"]) {
-    if (want("drag")) await dragSection(fixture);
-    if (want("drag-before")) await dragBeforeSection(fixture);
-    if (want("replay")) await replaySection(fixture);
-    for (const size of ["1024x768", "800x600"]) if (want("size")) await sizeSection(size, fixture);
+    if (want("drag")) await run(`dragSection ${[fixture].join(" ")}`, () => dragSection(fixture));
+    if (want("drag-before")) await run(`dragBeforeSection ${[fixture].join(" ")}`, () => dragBeforeSection(fixture));
+    if (want("replay")) await run(`replaySection ${[fixture].join(" ")}`, () => replaySection(fixture));
+    for (const size of ["1024x768", "800x600"]) if (want("size")) await run(`sizeSection ${[size, fixture].join(" ")}`, () => sizeSection(size, fixture));
+    for (const size of ["700x500", "820x1180-touch", "1180x820-touch", "1024x768-touch", "desktop"]) {
+      if (want("compressed")) await run(`compressedSection ${[size, fixture].join(" ")}`, () => sizeSection(size, fixture, "compressed"));
+    }
+  }
+  for (const size of ["1024x768", "800x600"]) if (want("long-frame")) await run(`longFrameSection ${size} far`, () => longFrameSection(size));
+  for (const size of ["700x500", "667x375", "640x360"]) {
+    for (const fixture of ["far", "close"]) if (want("earth")) await run(`earthSection ${size} ${fixture}`, () => earthSection(size, fixture));
   }
   if (want("reduced")) {
-    await reducedSection("desktop");
-    await reducedSection("phone");
+    await run(`reducedSection ${["desktop"].join(" ")}`, () => reducedSection("desktop"));
+    await run(`reducedSection ${["phone"].join(" ")}`, () => reducedSection("phone"));
   }
 } catch (e) {
   check("script", "ran to the end", false, String(e).slice(0, 400));
@@ -833,5 +965,6 @@ try {
   await browser.close();
 }
 check("page", "no page errors", pageErrors.length === 0, pageErrors.join(" | "));
+check("page", "no console warning or error naming getServerSnapshot, on any page load (dev server)", snapshotWarnings.length === 0, snapshotWarnings.slice(0, 3).join(" | "));
 out(`TOTAL ${passCount} passed, ${failCount} failed, ${r((Date.now() - started) / 1000, 0)} s`);
 fs.writeFileSync(OUTPUT, lines.join("\n") + "\n");

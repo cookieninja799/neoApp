@@ -1,10 +1,13 @@
+import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import type { Neo } from "@/lib/neo/types";
+import { effectiveLayout } from "@/lib/scene/compressedFit";
+import { distanceAtTrackPosition } from "@/lib/scene/readout";
 import { READOUT_HEADING } from "@/lib/scene/copy.opening";
 import type { ClosestNeo } from "@/lib/scene/sceneState";
 import { compareNeosByMissDistanceThenId, mapNeosToSpace } from "@/lib/scene/space";
 import { CLOSE_PASS_DAY, FAR_DAY } from "@/lib/scene/space.fixtures";
-import { createCameraTrack, getTodayStop, type CameraTrack } from "@/lib/scene/track";
+import { createCameraTrack, elevationAtTrackPosition, getTodayStop, type CameraTrack } from "@/lib/scene/track";
 import { toTrackInput } from "@/lib/scene/trackAdapter";
 import { easeTourPullback } from "@/lib/scene/trackController";
 import {
@@ -94,6 +97,55 @@ function boxToPoint(box: CaptionBox, p: { x: number; y: number }): number {
   return Math.hypot(dx, dy);
 }
 
+/**
+ * A camera as the Scene's (three.js's own `lookAt` and `project`, not the module's projection):
+ * at the track's distance and elevation at `u`, turned by `view`, looking at Earth's center.
+ */
+function threeCamera(
+  track: CameraTrack,
+  u: number,
+  view: { azimuth: number; elevationOffset: number },
+  viewport: { width: number; height: number },
+): THREE.PerspectiveCamera {
+  const d = distanceAtTrackPosition(track, u);
+  const e = elevationAtTrackPosition(track, u) + view.elevationOffset;
+  const cam = new THREE.PerspectiveCamera(track.fovDeg, viewport.width / viewport.height, 1e-6, 1e12);
+  cam.position.set(d * Math.cos(e) * Math.sin(view.azimuth), d * Math.sin(e), d * Math.cos(e) * Math.cos(view.azimuth));
+  cam.up.set(0, 1, 0);
+  cam.lookAt(0, 0, 0);
+  cam.updateMatrixWorld();
+  return cam;
+}
+
+function toScreen(p: THREE.Vector3, cam: THREE.PerspectiveCamera, viewport: { width: number; height: number }) {
+  const v = p.clone().project(cam);
+  return { x: ((v.x + 1) / 2) * viewport.width, y: ((1 - v.y) / 2) * viewport.height };
+}
+
+/** The closest NEO's marker on screen, by three.js. */
+function markerByThree(
+  track: CameraTrack,
+  u: number,
+  view: { azimuth: number; elevationOffset: number },
+  viewport: { width: number; height: number },
+): { x: number; y: number } {
+  const stop = [...track.neoStops].sort((a, b) => a.neoDistance - b.neoDistance)[0];
+  const c = stop.neoCenter;
+  return toScreen(new THREE.Vector3(c.x, c.y, c.z), threeCamera(track, u, view, viewport), viewport);
+}
+
+/** From a box to the nearest point of the Moon's ring on screen, by three.js (unturned). */
+function boxToRing(box: CaptionBox, track: CameraTrack, u: number, viewport: { width: number; height: number }): number {
+  const cam = threeCamera(track, u, TRACK_VIEW, viewport);
+  let best = Infinity;
+  for (let i = 0; i < 360; i += 1) {
+    const t = (i / 360) * Math.PI * 2;
+    const r = track.moonOrbitRadius;
+    best = Math.min(best, boxToPoint(box, toScreen(new THREE.Vector3(r * Math.cos(t), 0, r * Math.sin(t)), cam, viewport)));
+  }
+  return best;
+}
+
 for (const day of DAYS) {
   for (const size of SIZES) {
     describe(`beat 2's captions on the ${day.name} at ${size.name}`, () => {
@@ -158,6 +210,7 @@ for (const day of DAYS) {
               viewport: size.viewport,
               size: CAPTION_SIZE,
               view: TRACK_VIEW,
+              distanceMode: 0,
             });
             expect(placement.kind, `${caption.id} at ${ms} ms`).toBe("beside");
             if (placement.kind !== "beside") continue;
@@ -176,7 +229,7 @@ for (const day of DAYS) {
           const cy = height / 2;
 
           const u1 = uAt(track, 1);
-          const earth = placePullbackCaption({ id: "earth", track, u: u1, viewport: size.viewport, size: CAPTION_SIZE, view: TRACK_VIEW });
+          const earth = placePullbackCaption({ id: "earth", track, u: u1, viewport: size.viewport, size: CAPTION_SIZE, view: TRACK_VIEW, distanceMode: 0 });
           expect(earth.kind).toBe("beside");
           if (earth.kind === "beside") {
             const r = earthDiscRadiusPx(track, u1, height);
@@ -188,18 +241,15 @@ for (const day of DAYS) {
           }
 
           const um = stopU(track, "moon");
-          const moon = placePullbackCaption({ id: "moon", track, u: um, viewport: size.viewport, size: CAPTION_SIZE, view: TRACK_VIEW });
+          const moon = placePullbackCaption({ id: "moon", track, u: um, viewport: size.viewport, size: CAPTION_SIZE, view: TRACK_VIEW, distanceMode: 0 });
           expect(moon.kind).toBe("beside");
           if (moon.kind === "beside") {
-            const ringX = cx + moonRingRadiusPx(track, um, height);
-            const nearestEdge = Math.min(Math.abs(moon.box.x0 - ringX), Math.abs(moon.box.x1 - ringX));
-            expect(nearestEdge).toBeLessThanOrEqual(40);
-            expect(moon.box.y1).toBeGreaterThan(cy - 60);
-            expect(moon.box.y0).toBeLessThan(cy + 20);
+            // Somewhere round the ring (not only where it crosses Earth's height), within 40 px.
+            expect(boxToRing(moon.box, track, um, size.viewport)).toBeLessThanOrEqual(40);
           }
 
           const ue = getTodayStop(track).trackPosition;
-          const today = placePullbackCaption({ id: "today", track, u: ue, viewport: size.viewport, size: CAPTION_SIZE, view: TRACK_VIEW });
+          const today = placePullbackCaption({ id: "today", track, u: ue, viewport: size.viewport, size: CAPTION_SIZE, view: TRACK_VIEW, distanceMode: 0 });
           const marker = neoScreenPoints(track, ue, size.viewport).find((p) => p.closest) ?? null;
           expect(marker).not.toBeNull();
           expect(today.kind).toBe("beside");
@@ -263,7 +313,7 @@ describe("the closest NEO's caption on the close-pass day (1280x800), where two 
   });
 
   it("sits beside the closest NEO's marker, out of every other NEO's name row, nearer its own marker than any other", () => {
-    const placement = placePullbackCaption({ id: "today", track, u: ue, viewport, size, view: TRACK_VIEW });
+    const placement = placePullbackCaption({ id: "today", track, u: ue, viewport, size, view: TRACK_VIEW, distanceMode: 0 });
     expect(placement.kind).toBe("beside");
     if (placement.kind !== "beside") return;
     const { box } = placement;
@@ -285,63 +335,97 @@ describe("the closest NEO's caption with the Scene turned (a drag, before the be
   const viewport = { width: 1280, height: 800 };
   // Skip and Next sit on the bottom edge: 16 px up, 44 px tall.
   const BUTTONS_TOP = viewport.height - 16 - 44;
-  // Turned as a drag turns it: a quarter turn about Earth's axis, and a little higher.
-  const TURNED = { azimuth: Math.PI / 2, elevationOffset: 0.15 };
+  // Turned as the runtime check's drag leaves it (azimuth about -2.3 rad), and a little higher.
+  const TURNED = { azimuth: -2.3, elevationOffset: 0.1 };
+  type View = typeof TURNED | typeof TRACK_VIEW;
 
-  /** Over the caption's stretch (12 s of the pull-back and after), with `viewAt(ms)`. */
-  function run(day: (typeof DAYS)[number], viewAt: (ms: number) => typeof TURNED | typeof TRACK_VIEW) {
+  /** Over the caption's stretch (12 s of the pull-back and 2 s after), with `viewAt(ms)`. */
+  function run(day: (typeof DAYS)[number], viewAt: (ms: number) => View) {
     const track = trackFor(day.neos, viewport);
     const closest = closestOf(day.neos);
-    const frames: { ms: number; kind: string; near: number | null; trackNear: number | null }[] = [];
+    const frames: { ms: number; kind: string; box: CaptionBox | null; near: number | null; trackNear: number | null }[] = [];
     for (let ms = 0; ms <= PULLBACK_SEC * 1000 + 2000; ms += 100) {
       const u = uAt(track, ms / 1000);
       if (pullbackCaptionAt(track, u, closest)?.id !== "today") continue;
       const view = viewAt(ms);
-      const placement = placePullbackCaption({ id: "today", track, u, viewport, size: CAPTION_SIZE, view });
-      const marker = neoScreenPoints(track, u, viewport, view).find((p) => p.closest);
-      const unturned = neoScreenPoints(track, u, viewport).find((p) => p.closest);
+      const placement = placePullbackCaption({ id: "today", track, u, viewport, size: CAPTION_SIZE, view, distanceMode: 0 });
+      const marker = markerByThree(track, u, view, viewport);
+      const unturned = markerByThree(track, u, TRACK_VIEW, viewport);
       frames.push({
         ms,
         kind: placement.kind,
-        near: placement.kind === "beside" && marker ? boxToPoint(placement.box, marker) : null,
-        trackNear: placement.kind === "beside" && unturned ? boxToPoint(placement.box, unturned) : null,
+        box: placement.kind === "hidden" ? null : placement.box,
+        near: placement.kind === "beside" ? boxToPoint(placement.box, marker) : null,
+        trackNear: placement.kind === "beside" ? boxToPoint(placement.box, unturned) : null,
       });
     }
     return frames;
   }
 
-  for (const day of DAYS) {
-    it(`on the ${day.name}, turned before the beat: beside the marker where it is drawn, or on the bottom edge`, () => {
-      const frames = run(day, () => TURNED);
-      expect(frames.length).toBeGreaterThan(0);
-      for (const f of frames) {
-        expect(["beside", "bottom-edge"], `${f.ms} ms`).toContain(f.kind);
-        if (f.kind === "beside") expect(f.near!, `${f.ms} ms`).toBeLessThanOrEqual(40);
-      }
-      // Not where the unturned pose would put it: the turn moved the marker.
-      const beside = frames.filter((f) => f.kind === "beside");
-      if (beside.length) expect(Math.max(...beside.map((f) => f.trackNear!))).toBeGreaterThan(40);
-    });
-
-    it(`on the ${day.name}, turned during the beat: beside the marker where it is drawn, before and after the turn`, () => {
-      const frames = run(day, (ms) => (ms < 11_000 ? TRACK_VIEW : TURNED));
-      expect(frames.some((f) => f.ms < 11_000)).toBe(true);
-      expect(frames.some((f) => f.ms >= 11_000)).toBe(true);
-      for (const f of frames) if (f.kind === "beside") expect(f.near!, `${f.ms} ms`).toBeLessThanOrEqual(40);
-    });
-
-    it(`on the ${day.name}, a replay after a turn: the same as turned before the beat`, () => {
-      // A replay starts at the Earth stop with the camera as the visitor left it.
-      expect(run(day, () => TURNED)).toEqual(run(day, () => TURNED));
+  it("projects each marker where three.js draws it, turned or not (checked independently)", () => {
+    let compared = 0;
+    for (const day of DAYS) {
       const track = trackFor(day.neos, viewport);
-      const earth = placePullbackCaption({ id: "earth", track, u: stopU(track, "earth"), viewport, size: CAPTION_SIZE, view: TURNED });
-      expect(earth.kind).toBe("beside");
-    });
-  }
+      for (const view of [TRACK_VIEW, TURNED, { azimuth: Math.PI / 2, elevationOffset: -0.1 }]) {
+        for (const sec of [6, 10, 12]) {
+          const u = uAt(track, sec);
+          const ours = neoScreenPoints(track, u, viewport, view).find((p) => p.closest);
+          if (!ours) continue;
+          compared += 1;
+          const theirs = markerByThree(track, u, view, viewport);
+          expect(Math.hypot(ours.x - theirs.x, ours.y - theirs.y), `${day.name} ${sec} s`).toBeLessThan(0.5);
+        }
+      }
+    }
+    expect(compared).toBeGreaterThanOrEqual(12);
+  });
+
+  it("on the far day, turned before the beat: beside the marker where it is drawn in every frame, not where the unturned pose puts it", () => {
+    const frames = run(DAYS[0], () => TURNED);
+    expect(frames.length).toBeGreaterThan(0);
+    for (const f of frames) {
+      expect(f.kind, `${f.ms} ms`).toBe("beside");
+      expect(f.near!, `${f.ms} ms`).toBeLessThanOrEqual(40);
+    }
+    expect(Math.max(...frames.map((f) => f.trackNear!))).toBeGreaterThan(40);
+  });
+
+  it("on the close-pass day, turned before the beat: one kind of place, and beside only within 40 px of the marker where it is drawn", () => {
+    const frames = run(DAYS[1], () => TURNED);
+    expect(new Set(frames.map((f) => f.kind)).size).toBe(1);
+    for (const f of frames) {
+      expect(["beside", "bottom-edge"]).toContain(f.kind);
+      if (f.kind === "beside") expect(f.near!, `${f.ms} ms`).toBeLessThanOrEqual(40);
+    }
+  });
+
+  it("on the far day, turned during the beat: beside the marker where it is drawn, before and after the turn", () => {
+    const frames = run(DAYS[0], (ms) => (ms < 11_000 ? TRACK_VIEW : TURNED));
+    expect(frames.some((f) => f.ms < 11_000)).toBe(true);
+    expect(frames.some((f) => f.ms >= 11_000)).toBe(true);
+    for (const f of frames) {
+      expect(f.kind, `${f.ms} ms`).toBe("beside");
+      expect(f.near!, `${f.ms} ms`).toBeLessThanOrEqual(40);
+    }
+  });
+
+  it("on the far day, a replay after a turn: unlike the first play, beside the turned marker", () => {
+    // The first play, unturned; the replay starts with the camera as the visitor left it.
+    const first = run(DAYS[0], () => TRACK_VIEW);
+    const replay = run(DAYS[0], () => TURNED);
+    expect(replay.map((f) => f.ms)).toEqual(first.map((f) => f.ms));
+    for (const [i, f] of replay.entries()) {
+      expect(first[i].kind).toBe("beside");
+      expect(f.kind, `${f.ms} ms`).toBe("beside");
+      expect(f.near!, `${f.ms} ms`).toBeLessThanOrEqual(40);
+      // Moved with the marker: far from where the first play put it.
+      expect(Math.hypot(f.box!.x0 - first[i].box!.x0, f.box!.y0 - first[i].box!.y0), `${f.ms} ms`).toBeGreaterThan(40);
+    }
+  });
 
   it("goes on the bottom edge, centered just above Skip and Next, when the camera cannot be read", () => {
     const track = trackFor(FAR_DAY, viewport);
-    const placement = placePullbackCaption({ id: "today", track, u: getTodayStop(track).trackPosition, viewport, size: CAPTION_SIZE, view: null });
+    const placement = placePullbackCaption({ id: "today", track, u: getTodayStop(track).trackPosition, viewport, size: CAPTION_SIZE, view: null, distanceMode: 0 });
     expect(placement.kind).toBe("bottom-edge");
     if (placement.kind !== "bottom-edge") return;
     expect((placement.box.x0 + placement.box.x1) / 2).toBeCloseTo(viewport.width / 2, 6);
@@ -349,20 +433,58 @@ describe("the closest NEO's caption with the Scene turned (a drag, before the be
     expect(placement.box.y1).toBeGreaterThan(BUTTONS_TOP - 30);
   });
 
-  it("leaves Earth's and the Moon's captions beside their things (a turn does not move them)", () => {
+  it("leaves Earth's and the Moon's captions beside their things when turned or when the view is unknown", () => {
     const track = trackFor(FAR_DAY, viewport);
     for (const id of ["earth", "moon"] as const) {
       const u = id === "earth" ? uAt(track, 1) : stopU(track, "moon");
       for (const view of [TURNED, null]) {
-        expect(placePullbackCaption({ id, track, u, viewport, size: CAPTION_SIZE, view }).kind).toBe("beside");
+        expect(placePullbackCaption({ id, track, u, viewport, size: CAPTION_SIZE, view, distanceMode: 0 }).kind).toBe("beside");
       }
     }
   });
 });
 
+describe("where the picture is drawn compressed (below 768 px wide, or touch)", () => {
+  // The Scene's own default: compressed below 768 px wide and on touch (`tier.ts`).
+  const CASES = [
+    { name: "700x500", viewport: { width: 700, height: 500 } },
+    { name: "820x1180 touch", viewport: { width: 820, height: 1180 } },
+    { name: "1180x820 touch", viewport: { width: 1180, height: 820 } },
+    { name: "1024x768 touch", viewport: { width: 1024, height: 768 } },
+  ] as const;
+  const SIZE_OF = { earth: { width: 215, height: 32 }, moon: { width: 256, height: 68 }, today: { width: 256, height: 50 } } as const;
+
+  for (const day of DAYS) {
+    for (const c of CASES) {
+      it(`on the ${day.name} at ${c.name}: no caption beside its thing where the picture is drawn compressed`, () => {
+        const track = trackFor(day.neos, c.viewport);
+        const closest = closestOf(day.neos);
+        let compressedFrames = 0;
+        const kinds = new Map<string, Set<string>>();
+        for (let ms = 0; ms <= PULLBACK_SEC * 1000; ms += 50) {
+          const u = uAt(track, ms / 1000);
+          const caption = pullbackCaptionAt(track, u, closest);
+          if (!caption) continue;
+          const placement = placePullbackCaption({ id: caption.id, track, u, viewport: c.viewport, size: SIZE_OF[caption.id], view: TRACK_VIEW, distanceMode: 1 });
+          const compressed = effectiveLayout(track, u, 1, null) > 0.01;
+          if (compressed) {
+            compressedFrames += 1;
+            expect(placement.kind, `${caption.id} at ${ms} ms`).not.toBe("beside");
+          }
+          if (caption.id !== "earth") kinds.set(caption.id, (kinds.get(caption.id) ?? new Set()).add(placement.kind));
+        }
+        expect(compressedFrames).toBeGreaterThan(0);
+        // The closest NEO's caption shows only where the picture is compressed: on the bottom edge.
+        expect([...(kinds.get("today") ?? [])]).toEqual(["bottom-edge"]);
+        expect(kinds.get("moon")?.size).toBe(1);
+      });
+    }
+  }
+});
+
 describe("a caption never covers Earth's disc, at any size", () => {
-  // Window sizes the review found the Earth caption over the disc at, and larger ones. A caption
-  // 215 by 32 px, as measured for "Earth, 12,742 km across".
+  // Window sizes the review found the Earth caption over the disc at, and larger ones; below
+  // 768 px wide the picture is drawn compressed (the Scene's default there).
   const VIEWPORTS = [
     [1024, 768], [1180, 820], [800, 600], [700, 500], [740, 420], [667, 375], [640, 360],
     [1280, 800], [1280, 720], [1366, 768], [1920, 1080],
@@ -375,6 +497,7 @@ describe("a caption never covers Earth's disc, at any size", () => {
     for (const [width, height] of VIEWPORTS) {
       it(`on the ${day.name} at ${width}x${height}`, () => {
         const viewport = { width, height };
+        const distanceMode = width < 768 ? 1 : 0;
         const track = trackFor(day.neos, viewport);
         const closest = closestOf(day.neos);
         const kinds = new Map<string, string[]>();
@@ -382,7 +505,7 @@ describe("a caption never covers Earth's disc, at any size", () => {
           const u = uAt(track, ms / 1000);
           const caption = pullbackCaptionAt(track, u, closest);
           if (!caption) continue;
-          const placement = placePullbackCaption({ id: caption.id, track, u, viewport, size: SIZE_OF[caption.id], view: TRACK_VIEW });
+          const placement = placePullbackCaption({ id: caption.id, track, u, viewport, size: SIZE_OF[caption.id], view: TRACK_VIEW, distanceMode });
           const seen = kinds.get(caption.id) ?? [];
           if (seen[seen.length - 1] !== placement.kind) seen.push(placement.kind);
           kinds.set(caption.id, seen);
@@ -392,26 +515,42 @@ describe("a caption never covers Earth's disc, at any size", () => {
           expect(placement.box.x1).toBeLessThanOrEqual(width);
           // Above Skip and Next (16 px up, 44 px tall), wherever it went.
           expect(placement.box.y1, `${caption.id} at ${ms} ms`).toBeLessThanOrEqual(height - 60);
+          if (caption.id === "moon" && placement.kind === "beside") {
+            // Beside the ring, and clear of every NEO's name pill.
+            expect(boxToRing(placement.box, track, u, viewport), `moon at ${ms} ms`).toBeLessThanOrEqual(40);
+            for (const p of neoScreenPoints(track, u, viewport)) {
+              const row = { x0: p.x - NAME_ROW_REACH_PX, x1: p.x + NAME_ROW_REACH_PX, y0: p.y - NAME_ROW_HALF_HEIGHT_PX, y1: p.y + NAME_ROW_HALF_HEIGHT_PX };
+              expect(intersects(placement.box, row), `moon at ${ms} ms in ${p.id}'s name row`).toBe(false);
+            }
+          }
         }
         // While a caption shows it keeps its kind of place: no jumping between beside its thing
-        // and the bottom edge. Earth's may start hidden or on the bottom edge at the Earth stop
-        // and move once, toward its thing, as the disc shrinks.
+        // and the bottom edge.
         expect(kinds.get("moon"), "the Moon's caption").toHaveLength(1);
         expect(kinds.get("today"), "the closest NEO's caption").toHaveLength(1);
+        // At these two sizes there is room beside the ring for the whole showing.
+        if ((width === 1024 && height === 768) || (width === 800 && height === 600)) {
+          expect(kinds.get("moon"), "the Moon's caption").toEqual(["beside"]);
+        }
+        // Earth's may wait (hidden) at the Earth stop; once shown it moves at most once and is
+        // never hidden again.
         const earth = kinds.get("earth")!;
-        expect(earth[earth.length - 1], "the Earth caption ends").not.toBe("hidden");
-        expect(earth.indexOf("beside") === -1 || earth.indexOf("beside") === earth.length - 1, `Earth: ${earth.join(" → ")}`).toBe(true);
+        const shown = earth[0] === "hidden" ? earth.slice(1) : earth;
+        expect(shown.length, `Earth: ${earth.join(" → ")}`).toBeGreaterThanOrEqual(1);
+        expect(shown.length, `Earth: ${earth.join(" → ")}`).toBeLessThanOrEqual(2);
+        expect(shown.includes("hidden"), `Earth: ${earth.join(" → ")}`).toBe(false);
         // The Earth caption shows at the Earth stop on a window 800 by 600 or larger; on a smaller
-        // one, where the disc at the Earth stop leaves no clear place, within 2 s, once the
-        // pull-back has shrunk the disc enough (measured: 1.1 to 1.7 s).
+        // one, where the disc at the Earth stop leaves no clear place, within 4 s: it waits until it
+        // can stay shown, rather than show and hide again (measured 2.15 to 3.6 s; it was 2 s while it
+        // could blink).
         let firstShownMs: number | null = null;
         for (let ms = 0; ms <= PULLBACK_SEC * 1000 && firstShownMs === null; ms += 50) {
           const u = uAt(track, ms / 1000);
           if (pullbackCaptionAt(track, u, closest)?.id !== "earth") break;
-          if (placePullbackCaption({ id: "earth", track, u, viewport, size: SIZE_OF.earth, view: TRACK_VIEW }).kind !== "hidden") firstShownMs = ms;
+          if (placePullbackCaption({ id: "earth", track, u, viewport, size: SIZE_OF.earth, view: TRACK_VIEW, distanceMode }).kind !== "hidden") firstShownMs = ms;
         }
         expect(firstShownMs, "the Earth caption never shows").not.toBeNull();
-        expect(firstShownMs!).toBeLessThanOrEqual(width >= 800 && height >= 600 ? 0 : 2000);
+        expect(firstShownMs!).toBeLessThanOrEqual(width >= 800 && height >= 600 ? 0 : 4000);
       });
     }
   }

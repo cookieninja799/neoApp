@@ -5,12 +5,10 @@ import { effectiveLayout } from "@/lib/scene/compressedFit";
 import { sceneStore as sharedSceneStore, type SceneStore } from "@/lib/scene/sceneState";
 import {
   liveCaptionText,
-  placePullbackCaption,
   pullbackCaptionAt,
   pullbackDistanceLine,
   pullbackHasStarted,
   pullbackStillLines,
-  type CameraView,
   type PullbackCaption,
   type PullbackCaptionId,
   type PullbackDistanceLine,
@@ -20,7 +18,13 @@ import {
   type TourController,
 } from "@/lib/scene/tourController";
 import { useTourState } from "@/lib/scene/useTourState";
-import { readSceneCameraView } from "./sceneCameraView";
+import {
+  createPullbackCaptionLayout,
+  loadSceneCameraViewReader,
+  windowHost,
+  type LayoutInput,
+  type PullbackCaptionLayout,
+} from "./pullbackCaptionLayout";
 import { usePhoneLayout, useTitleCardBottom } from "./SceneHud";
 
 /** The drawn layout counts as compressed above this share (as the tour's compressed label does). */
@@ -29,11 +33,6 @@ const DRAWN_COMPRESSED_THRESHOLD = 0.01;
 const DISTANCE_LINE_GAP_PX = 12;
 /** Between the title card and the highest a caption may sit. */
 const TITLE_CARD_GAP_PX = 8;
-/**
- * How long the captions follow the camera on every frame after the visitor's last input: past
- * OrbitControls' damping and the elevation's settling (`CAMERA_ELEVATION_SETTLE_SEC`).
- */
-const VIEW_FOLLOW_MS = 3000;
 
 function readDrawnCompressed(store: SceneStore): boolean {
   const s = store.getState();
@@ -104,8 +103,10 @@ export function TourCaptionsView({
   const slots = captions.map((caption) => {
     const shown = shownIds.includes(caption.id);
     // A caption fades out only into an empty stretch: once the next one shows, it is gone at
-    // once, so two are never on screen together, however long a frame takes.
-    const fade = still || (!shown && shownIds.length > 0) ? "" : fadeClass;
+    // once, so two are never on screen together, however long a frame takes. "Gone at once" needs
+    // transition-property none: with the class merely dropped it falls back to `all`, and a fade
+    // already running toward 0 keeps running (its end value has not changed).
+    const fade = still ? "" : !shown && shownIds.length > 0 ? "transition-none" : fadeClass;
     return (
       <p
         key={caption.id}
@@ -216,11 +217,12 @@ export function TourCaptions({
     () => store.getState().closestNeo,
     () => null,
   );
-  // Only beat 2 follows the camera every frame.
-  const u = useSyncExternalStore(
+  // Only beat 2 follows the camera every frame; null where the track position is not known (off
+  // beat 2, and on the server: a null sentinel, since React compares server snapshots with ===).
+  const u = useSyncExternalStore<number | null>(
     store.subscribe,
-    () => (inBeat2 ? store.getState().trackPosition : Number.NaN),
-    () => Number.NaN,
+    () => (inBeat2 ? store.getState().trackPosition : null),
+    () => null,
   );
   const drawnCompressed = useSyncExternalStore(
     store.subscribe,
@@ -230,55 +232,37 @@ export function TourCaptions({
 
   // A replay from farther out first eases back to Earth: no caption until it is there.
   const [startedSeq, setStartedSeq] = useState<number | null>(null);
-  const atEarth = inBeat2 && track !== null && pullbackHasStarted(track, u);
+  const atEarth = inBeat2 && track !== null && u !== null && pullbackHasStarted(track, u);
   if (atEarth && startedSeq !== tour.stepSeq) setStartedSeq(tour.stepSeq);
   const started = atEarth || startedSeq === tour.stepSeq;
 
-  // Which way the camera looks, read from the camera itself: a drag turns it and it stays turned,
-  // whether the drag was in this beat, before it, or in an earlier play of it. The closest NEO's
-  // caption is placed by where its marker is drawn from there. Read when the beat starts, on every
-  // move of the track, and on every frame for a while after the visitor's last pointer, wheel or
-  // key input (a drag, and the camera's damping and settling after it).
-  const [view, setView] = useState<CameraView | null>(null);
-  const readView = inBeat2 && !still && !phone && track !== null;
+  // The desktop captions are placed by `pullbackCaptionLayout`, from which way the camera looks
+  // (read from the camera itself: a drag turns it and it stays turned, whenever the drag was).
+  const placing = inBeat2 && !still && !phone && track !== null;
+  const layoutRef = useRef<PullbackCaptionLayout | null>(null);
+  const lastInput = useRef<LayoutInput | null>(null);
   useEffect(() => {
-    if (!readView || !track) return;
-    const read = () => {
-      const next = readSceneCameraView(track, store.getState().trackPosition);
-      setView((prev) =>
-        prev === next ||
-        (prev && next && prev.azimuth === next.azimuth && prev.elevationOffset === next.elevationOffset)
-          ? prev
-          : next,
-      );
-    };
-    let frame = 0;
-    let until = 0;
-    const tick = () => {
-      read();
-      frame = performance.now() < until ? requestAnimationFrame(tick) : 0;
-    };
-    const follow = () => {
-      until = performance.now() + VIEW_FOLLOW_MS;
-      if (!frame) frame = requestAnimationFrame(tick);
-    };
-    read();
-    const unsubscribe = store.subscribe(read);
-    const inputs = ["pointerdown", "pointermove", "pointerup", "wheel", "keydown"] as const;
-    for (const type of inputs) window.addEventListener(type, follow, { capture: true, passive: true });
+    if (!placing || !track) return;
+    const layout = createPullbackCaptionLayout({
+      store,
+      track,
+      host: windowHost(),
+      loadReader: loadSceneCameraViewReader,
+    });
+    layoutRef.current = layout;
+    if (lastInput.current) layout.layout(lastInput.current);
     return () => {
-      unsubscribe();
-      for (const type of inputs) window.removeEventListener(type, follow, { capture: true });
-      cancelAnimationFrame(frame);
+      layout.dispose();
+      layoutRef.current = null;
     };
-  }, [readView, track, store]);
+  }, [placing, track, store]);
 
   const words = useMemo(
     () => (track ? pullbackStillLines(track, closest) : []),
     [track, closest],
   );
   const current =
-    inBeat2 && !still && started && track ? pullbackCaptionAt(track, u, closest) : null;
+    inBeat2 && !still && started && track && u !== null ? pullbackCaptionAt(track, u, closest) : null;
   const shownIds: PullbackCaptionId[] = still
     ? words.map((caption) => caption.id)
     : current
@@ -286,7 +270,7 @@ export function TourCaptions({
       : [];
   const liveText = still ? liveCaptionText(words) : current ? liveCaptionText([current]) : "";
   const distance =
-    inBeat2 && track && Number.isFinite(u) ? pullbackDistanceLine(track, u, drawnCompressed) : null;
+    inBeat2 && track && u !== null && Number.isFinite(u) ? pullbackDistanceLine(track, u, drawnCompressed) : null;
 
   // Place each caption on screen beside its thing, from its measured size, before paint. A
   // caption fading out is placed too, so it stays with its thing as the camera moves on.
@@ -294,27 +278,9 @@ export function TourCaptions({
   const distanceEl = useRef<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
     const viewport = { width: window.innerWidth, height: window.innerHeight };
-    if (!phone && !still && track && inBeat2) {
-      for (const [id, el] of slots.current) {
-        const size = { width: el.offsetWidth, height: el.offsetHeight };
-        const placement = placePullbackCaption({
-          id,
-          track,
-          u,
-          viewport,
-          size,
-          safeTopPx: titleBottom + TITLE_CARD_GAP_PX,
-          view,
-        });
-        // The attribute says where it went: beside its thing, the bottom edge, or nowhere.
-        el.dataset.placement = placement.kind;
-        el.dataset.side = placement.kind === "beside" ? placement.side : "";
-        el.style.visibility = placement.kind === "hidden" ? "hidden" : "";
-        if (placement.kind !== "hidden") {
-          const { box } = placement;
-          el.style.transform = `translate(${Math.round(box.x0)}px, ${Math.round(box.y0)}px)`;
-        }
-      }
+    if (placing && u !== null) {
+      lastInput.current = { slots: slots.current, u, safeTopPx: titleBottom + TITLE_CARD_GAP_PX };
+      layoutRef.current?.layout(lastInput.current);
     }
     // The distance line ends just left of Skip, whatever Skip and Next measure.
     const line = distanceEl.current;

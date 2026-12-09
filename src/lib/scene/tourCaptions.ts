@@ -16,6 +16,7 @@
  */
 import { READOUT_HEADING, closestTodayLine } from "@/lib/scene/copy.opening";
 import { captionSpokenText, distanceAmountLine } from "@/lib/scene/copy.tourPullback";
+import { effectiveLayout } from "@/lib/scene/compressedFit";
 import { captionAt } from "@/lib/scene/opening";
 import { cameraReadout, distanceAtTrackPosition } from "@/lib/scene/readout";
 import type { ClosestNeo } from "@/lib/scene/sceneState";
@@ -164,8 +165,7 @@ function captionWindows(track: CameraTrack, hasToday: boolean): CaptionWindows {
 }
 
 function hasTodayCaption(track: CameraTrack, closest: ClosestNeo | null): boolean {
-  const today = getTodayStop(track);
-  return closest !== null && today.kind === "today" && track.neoStops.length > 0;
+  return closest !== null && hasTodayStop(track);
 }
 
 function earthWords(track: CameraTrack, closest: ClosestNeo | null): PullbackCaption {
@@ -245,7 +245,11 @@ export type CaptionPlacement =
       readonly side: "left" | "right";
     }
   | {
-      /** No clear place beside its thing (or, for the closest NEO, a drag turned the Scene). */
+      /**
+       * No place beside its thing clear for the whole showing: the thing's place cannot be worked
+       * out (the picture drawn compressed; for the closest NEO, the camera's view unknown), or
+       * every place beside it is off screen, over Earth or in a NEO's name row somewhere.
+       */
       readonly kind: "bottom-edge";
       readonly box: CaptionBox;
     }
@@ -347,15 +351,28 @@ export interface PlaceCaptionInput {
   readonly safeTopPx?: number;
   /**
    * Which way the camera looks, read from the camera as it is (a drag, in this beat or before
-   * it, turns it): the closest NEO's marker is projected from it. Null when it cannot be read:
-   * the closest NEO's caption then goes on the bottom edge (Earth's and the Moon's do not depend
-   * on it: the camera always looks at Earth's center from the track's distance).
+   * it, turns it): the NEOs' markers and the Moon's ring are projected from it. Null when it
+   * cannot be read: the closest NEO's caption then goes on the bottom edge.
    */
   readonly view: CameraView | null;
+  /**
+   * The Scene's Distances setting (`distanceMode`, 0 true to 1 compressed). Where the picture is
+   * drawn compressed, the NEOs, the Moon's ring and the camera are not where the track puts
+   * them, so no caption is placed beside its thing there: it goes on the bottom edge.
+   */
+  readonly distanceMode: number;
 }
 
 /** Samples of a caption's stretch of the track when deciding, once, where it shows for all of it. */
 const WINDOW_SAMPLES = 120;
+/** Above this layout the picture counts as drawn compressed (as the tour's compressed label has it). */
+const DRAWN_COMPRESSED_LAYOUT = 0.01;
+/** Places tried round the Moon's ring: this many points on it. */
+const RING_POINTS = 24;
+
+function drawnCompressedAt(input: PlaceCaptionInput, u: number): boolean {
+  return effectiveLayout(input.track, u, input.distanceMode, null) > DRAWN_COMPRESSED_LAYOUT;
+}
 
 function boxHitsCircle(box: CaptionBox, cx: number, cy: number, r: number): boolean {
   const nx = Math.max(box.x0, Math.min(cx, box.x1));
@@ -369,65 +386,176 @@ function boxToPoint(box: CaptionBox, p: { readonly x: number; readonly y: number
   return Math.hypot(dx, dy);
 }
 
+function sampleAt(a: number, b: number, i: number): number {
+  return a + ((b - a) * i) / WINDOW_SAMPLES;
+}
+
 /**
  * Where one desktop caption goes (a phone's captions sit in the bottom stack, drawn by CSS):
  * beside its thing; else on the bottom edge, slid along it clear of Earth's disc; else hidden.
  * Never over Earth's disc or the Earth label under it. The closest NEO's caption also keeps out
  * of every other NEO's name row and nearer its own marker than any other, so it neither pushes
- * another name off nor reads as naming the wrong NEO.
+ * another name off nor reads as naming the wrong NEO; the Moon's keeps out of every NEO's.
  *
- * The Moon's and the closest NEO's captions keep one kind of place for the whole of their
- * stretch of the track: beside their thing if there is a place beside it all the way through,
- * else the bottom edge all the way through, so a caption never jumps between the two while it
- * shows. (Earth's shows from the Earth stop, where on a small window the disc leaves no place
- * beside it: it may start on the bottom edge and move beside the disc once, as the disc shrinks.)
+ * Each caption's kind of place is decided once for its whole stretch of the track, so it never
+ * jumps back and forth while it shows:
+ * - The Moon's sits at one place round the ring that is clear all through its stretch, else on
+ *   the bottom edge all through.
+ * - The closest NEO's sits beside its marker if a place beside it is clear all through, else on
+ *   the bottom edge all through.
+ * - Earth's shows from the Earth stop, where on a small window the disc leaves no clear place: it
+ *   may wait (hidden), and once shown it moves at most once (bottom edge to beside the disc, or
+ *   beside to the bottom edge where the picture becomes compressed), never hidden again.
  */
 export function placePullbackCaption(input: PlaceCaptionInput): CaptionPlacement {
-  const { id, track, u, viewport, size } = input;
+  const { id, u, viewport, size } = input;
   if (!(viewport.width > 0 && viewport.height > 0 && size.width > 0 && size.height > 0)) {
     return { kind: "hidden" };
   }
-  if (id !== "earth" && !besideAllThrough(input, id)) return bottomEdgeAt(input, u);
+  if (id === "earth") {
+    const kind = earthPlanAt(input, u);
+    if (kind === "hidden") return { kind: "hidden" };
+    if (kind === "bottom-edge") return bottomEdgeAt(input, u);
+    const beside = besideAt(input, u);
+    return beside ? { kind: "beside", ...beside } : bottomEdgeAt(input, u);
+  }
+  if (id === "moon") {
+    const order = moonPlaceOrder(input);
+    const frame = order ? candidatesAt(input, u) : null;
+    const k = frame ? order!.find((i) => frame.list[i] !== undefined && frame.fits(frame.list[i].box)) : undefined;
+    if (frame && k !== undefined) return { kind: "beside", ...frame.list[k] };
+    return bottomEdgeAt(input, u);
+  }
+  if (!besideAllThrough(input)) return bottomEdgeAt(input, u);
   const beside = besideAt(input, u);
-  return beside ? { kind: "beside", box: beside.box, side: beside.side } : bottomEdgeAt(input, u);
+  return beside ? { kind: "beside", ...beside } : bottomEdgeAt(input, u);
 }
 
-const besideAllThroughCache = new WeakMap<CameraTrack, Map<string, boolean>>();
+const planCache = new WeakMap<CameraTrack, Map<string, unknown>>();
 
-/** Whether a place beside its thing is clear at every sample of the caption's stretch. */
-function besideAllThrough(input: PlaceCaptionInput, id: "moon" | "today"): boolean {
+/** A decision for a caption's whole stretch, kept per track and per everything it depends on. */
+function cachedPlan<T>(input: PlaceCaptionInput, withView: boolean, make: () => T): T {
   const { track, viewport, size, view } = input;
   const key = [
-    id,
+    input.id,
     viewport.width,
     viewport.height,
     size.width,
     size.height,
     input.safeTopPx ?? "",
-    view ? `${view.azimuth},${view.elevationOffset}` : "none",
+    input.distanceMode,
+    withView ? (view ? `${view.azimuth},${view.elevationOffset}` : "none") : "",
   ].join("|");
-  let byKey = besideAllThroughCache.get(track);
-  const cached = byKey?.get(key);
-  if (cached !== undefined) return cached;
-  const [a, b] = captionStretch(track, id);
-  let all = true;
-  for (let i = 0; i <= WINDOW_SAMPLES && all; i += 1) {
-    if (!besideAt(input, a + ((b - a) * i) / WINDOW_SAMPLES)) all = false;
-  }
+  let byKey = planCache.get(track);
+  if (byKey?.has(key)) return byKey.get(key) as T;
+  const plan = make();
   if (!byKey) {
     byKey = new Map();
-    besideAllThroughCache.set(track, byKey);
+    planCache.set(track, byKey);
   }
-  if (byKey.size > 64) byKey.clear();
-  byKey.set(key, all);
-  return all;
+  if (byKey.size > 256) byKey.clear();
+  byKey.set(key, plan);
+  return plan;
+}
+
+/** Whether a place beside the closest NEO's marker is clear at every sample of its stretch. */
+function besideAllThrough(input: PlaceCaptionInput): boolean {
+  return cachedPlan(input, true, () => {
+    const [a, b] = captionStretch(input.track, "today");
+    for (let i = 0; i <= WINDOW_SAMPLES; i += 1) if (!besideAt(input, sampleAt(a, b, i))) return false;
+    return true;
+  });
+}
+
+/**
+ * The places round the Moon's ring in the order the caption takes them, those clear for longest
+ * first (so it moves as seldom as it can), or null when at some sample of its stretch none is
+ * clear (then it is on the bottom edge all through).
+ */
+function moonPlaceOrder(input: PlaceCaptionInput): readonly number[] | null {
+  return cachedPlan(input, true, () => {
+    const [a, b] = captionStretch(input.track, "moon");
+    const clearCount: number[] = [];
+    for (let i = 0; i <= WINDOW_SAMPLES; i += 1) {
+      const frame = candidatesAt(input, sampleAt(a, b, i));
+      if (!frame) return null;
+      let any = false;
+      frame.list.forEach((c, k) => {
+        if (frame.fits(c.box)) {
+          clearCount[k] = (clearCount[k] ?? 0) + 1;
+          any = true;
+        }
+      });
+      if (!any) return null;
+    }
+    return clearCount
+      .map((n, k) => ({ n: n ?? 0, k }))
+      .filter((x) => x.n > 0)
+      .sort((x, y) => y.n - x.n || x.k - y.k)
+      .map((x) => x.k);
+  });
+}
+
+interface EarthPlan {
+  /** Track positions where the kind changes, and the kind from there on. */
+  readonly segments: readonly { readonly from: number; readonly kind: CaptionPlacement["kind"] }[];
+}
+
+/**
+ * Earth's caption over its stretch: shown from the first sample from which it can stay shown,
+ * and moving at most once after that (never hidden again).
+ */
+function earthPlanAt(input: PlaceCaptionInput, u: number): CaptionPlacement["kind"] {
+  const plan = cachedPlan<EarthPlan>(input, false, () => {
+    const [a, b] = captionStretch(input.track, "earth");
+    const n = WINDOW_SAMPLES;
+    const at = (i: number) => sampleAt(a, b, i);
+    const B: boolean[] = [];
+    const E: boolean[] = [];
+    for (let i = 0; i <= n; i += 1) {
+      B.push(besideAt(input, at(i)) !== null);
+      E.push(bottomEdgeAt(input, at(i)).kind !== "hidden");
+    }
+    const all = (xs: boolean[], from: number, to: number) => xs.slice(from, to).every(Boolean);
+    // Where the last run of "beside is clear" starts (n + 1 if it is not clear at the end).
+    let finalB = n + 1;
+    while (finalB > 0 && B[finalB - 1]) finalB -= 1;
+    // Shown from the earliest sample `s` from which one of these holds to the end, tried in
+    // this order: beside all through; the bottom edge, then beside; beside, then the bottom edge
+    // (where the picture becomes compressed); the bottom edge all through.
+    for (let s = 0; s <= n; s += 1) {
+      const from = s === 0 ? -Infinity : at(s);
+      const before = s === 0 ? [] : [{ from: -Infinity, kind: "hidden" as const }];
+      if (finalB <= s) return { segments: [...before, { from, kind: "beside" }] };
+      if (finalB <= n && all(E, s, finalB)) {
+        return { segments: [...before, { from, kind: "bottom-edge" }, { from: at(finalB), kind: "beside" }] };
+      }
+      if (B[s]) {
+        let m = s;
+        while (m <= n && B[m]) m += 1;
+        if (all(E, m, n + 1)) {
+          return { segments: [...before, { from, kind: "beside" }, { from: at(m), kind: "bottom-edge" }] };
+        }
+      }
+      if (all(E, s, n + 1)) return { segments: [...before, { from, kind: "bottom-edge" }] };
+    }
+    return { segments: [{ from: -Infinity, kind: "hidden" }] };
+  });
+  let kind: CaptionPlacement["kind"] = "hidden";
+  for (const s of plan.segments) if (u >= s.from) kind = s.kind;
+  return kind;
+}
+
+/** Whether the track ends at a Today stop with NEOs (a closest NEO's caption can show). */
+function hasTodayStop(track: CameraTrack): boolean {
+  return getTodayStop(track).kind === "today" && track.neoStops.length > 0;
 }
 
 /** The stretch of the track over which a caption shows. */
-function captionStretch(track: CameraTrack, id: "moon" | "today"): readonly [number, number] {
+function captionStretch(track: CameraTrack, id: PullbackCaptionId): readonly [number, number] {
   const end = getTodayStop(track).trackPosition;
-  const hasToday = getTodayStop(track).kind === "today" && track.neoStops.length > 0;
-  const w = captionWindows(track, hasToday);
+  const w = captionWindows(track, hasTodayStop(track));
+  if (id === "earth") return [stopPosition(track, "earth") ?? 0, w.earthEnd];
   if (id === "moon") return [w.moonStart, Math.min(w.moonEnd, end)];
   return [w.todayStart ?? end, end];
 }
@@ -435,6 +563,7 @@ function captionStretch(track: CameraTrack, id: "moon" | "today"): readonly [num
 interface EarthZone {
   readonly cx: number;
   readonly cy: number;
+  readonly rE: number;
   readonly clearOfEarth: (box: CaptionBox) => boolean;
 }
 
@@ -452,6 +581,7 @@ function earthZone(input: PlaceCaptionInput, u: number): EarthZone {
   return {
     cx,
     cy,
+    rE,
     clearOfEarth: (box) =>
       box.x0 >= EDGE_PX &&
       box.x1 <= viewport.width - EDGE_PX &&
@@ -477,93 +607,136 @@ function bottomEdgeAt(input: PlaceCaptionInput, u: number): CaptionPlacement {
   return { kind: "hidden" };
 }
 
-/** The first clear place beside the caption's thing with the camera at `u`, or null. */
-function besideAt(
+type Candidate = { readonly box: CaptionBox; readonly side: "left" | "right" };
+
+/**
+ * The places beside the caption's thing with the camera at `u`, in the order they are tried,
+ * and the test a place must pass; null where none can be worked out (the picture drawn
+ * compressed, the camera's view unknown for the closest NEO, or its marker behind the camera).
+ */
+function candidatesAt(
   input: PlaceCaptionInput,
   u: number,
-): { readonly box: CaptionBox; readonly side: "left" | "right" } | null {
+): { readonly list: readonly Candidate[]; readonly fits: (box: CaptionBox) => boolean } | null {
+  if (drawnCompressedAt(input, u)) return null;
   const { id, track, viewport, size } = input;
   const safeTop = Math.max(input.safeTopPx ?? CAPTION_SAFE_TOP_PX, EDGE_PX);
   const H = viewport.height;
   const w = size.width;
   const h = size.height;
-  const { cx, cy, clearOfEarth } = earthZone(input, u);
-  const rE = earthDiscRadiusPx(track, u, H);
-  const fits = (box: CaptionBox): boolean =>
+  const { cx, cy, rE, clearOfEarth } = earthZone(input, u);
+  const inFrameAndClear = (box: CaptionBox): boolean =>
     clearOfEarth(box) && box.y0 >= safeTop && box.y1 <= H - CAPTION_SAFE_BOTTOM_PX;
-
-  type Candidate = { readonly box: CaptionBox; readonly side: "left" | "right" };
   const at = (x0: number, y0: number, side: "left" | "right"): Candidate => ({
     box: { x0, y0, x1: x0 + w, y1: y0 + h },
     side,
   });
-  // Beside a thing at Earth's height: centered on that height, else just above it.
-  const besideRow = (x0: number, side: "left" | "right"): Candidate[] => [
-    at(x0, cy - h / 2, side),
-    at(x0, cy - 4 - h, side),
-  ];
+  const nameRow = (p: { readonly x: number; readonly y: number }): CaptionBox => ({
+    x0: p.x - NAME_ROW_REACH_PX,
+    x1: p.x + NAME_ROW_REACH_PX,
+    y0: p.y - NAME_ROW_HALF_HEIGHT_PX,
+    y1: p.y + NAME_ROW_HALF_HEIGHT_PX,
+  });
 
-  let candidates: Candidate[] = [];
-  let extraFit: (box: CaptionBox) => boolean = () => true;
   switch (id) {
     case "earth": {
-      // Right or left of the disc at its height; else off its upper or lower shoulder.
+      // Right or left of the disc at its height (centered on it, else just above); else off its
+      // upper or lower shoulder.
       const d = (rE + GAP_PX) * Math.SQRT1_2;
-      candidates = [
-        ...besideRow(cx + rE + GAP_PX, "right"),
-        ...besideRow(cx - rE - GAP_PX - w, "left"),
+      const list = [
+        at(cx + rE + GAP_PX, cy - h / 2, "right"),
+        at(cx + rE + GAP_PX, cy - 4 - h, "right"),
+        at(cx - rE - GAP_PX - w, cy - h / 2, "left"),
+        at(cx - rE - GAP_PX - w, cy - 4 - h, "left"),
         at(cx + d, cy - d - h, "right"),
         at(cx - d - w, cy - d - h, "left"),
         at(cx + d, cy + d, "right"),
         at(cx - d - w, cy + d, "left"),
       ];
-      break;
+      return { list, fits: inFrameAndClear };
     }
     case "moon": {
-      // Where the ring crosses Earth's height: outside it first, else just inside its line.
-      const rR = moonRingRadiusPx(track, u, H);
-      candidates = [
-        ...besideRow(cx + rR + GAP_PX, "right"),
-        ...besideRow(cx + rR - GAP_PX - w, "left"),
-        ...besideRow(cx - rR - GAP_PX - w, "left"),
-        ...besideRow(cx - rR + GAP_PX, "right"),
-      ];
-      break;
+      // Points round the ring, from where it crosses Earth's height on the right, then the left,
+      // then upward and downward from those; outside the ring at each, then just inside it. Clear
+      // of every NEO's name row.
+      const view = input.view ?? TRACK_VIEW;
+      const rows = neoScreenPoints(track, u, viewport, view).map(nameRow);
+      const order: number[] = [0, RING_POINTS / 2];
+      for (let k = 1; k < RING_POINTS / 2; k += 1) {
+        order.push(k, RING_POINTS - k, RING_POINTS / 2 - k, RING_POINTS / 2 + k);
+      }
+      const seen = new Set<number>();
+      const outside: Candidate[] = [];
+      const inside: Candidate[] = [];
+      for (const k of order) {
+        if (seen.has(k)) continue;
+        seen.add(k);
+        // The ring's rightmost point on screen is at angle -azimuth.
+        const t = -view.azimuth + (2 * Math.PI * k) / RING_POINTS;
+        const r = track.moonOrbitRadius;
+        const p = projectFromView(track, u, view, { x: r * Math.cos(t), y: 0, z: r * Math.sin(t) });
+        if (!p) continue;
+        const px = ((p.nx + 1) / 2) * viewport.width;
+        const py = ((1 - p.ny) / 2) * H;
+        const len = Math.hypot(px - cx, py - cy);
+        if (!(len > 0)) continue;
+        const dx = (px - cx) / len;
+        const dy = (py - cy) / len;
+        outside.push(awayFrom(px, py, dx, dy, w, h));
+        inside.push(awayFrom(px, py, -dx, -dy, w, h));
+      }
+      return {
+        list: [...outside, ...inside],
+        fits: (box) => inFrameAndClear(box) && !rows.some((row) => intersects(box, row)),
+      };
     }
     case "today": {
-      if (!input.view) break;
+      if (!input.view) return null;
       const points = neoScreenPoints(track, u, viewport, input.view);
       const marker = points.find((p) => p.closest);
-      if (!marker) break;
+      if (!marker) return null;
       const others = points.filter((p) => !p.closest);
-      const nameRows = others.map((p) => ({
-        x0: p.x - NAME_ROW_REACH_PX,
-        x1: p.x + NAME_ROW_REACH_PX,
-        y0: p.y - NAME_ROW_HALF_HEIGHT_PX,
-        y1: p.y + NAME_ROW_HALF_HEIGHT_PX,
-      }));
-      extraFit = (box) => {
-        if (nameRows.some((row) => intersects(box, row))) return false;
-        const own = boxToPoint(box, marker);
-        return others.every((p) => boxToPoint(box, p) >= own + OWN_MARKER_MARGIN_PX);
-      };
+      const rows = others.map(nameRow);
+      const list: Candidate[] = [];
       // Off the marker's row, so its own name pill keeps it: nearest first.
       for (const [across, up] of MARKER_OFFSETS_PX) {
         const right = marker.x + across;
         const left = marker.x - across - w;
         const below = marker.y + up;
         const above = marker.y - up - h;
-        candidates.push(
-          at(right, below, "right"),
-          at(left, below, "left"),
-          at(right, above, "right"),
-          at(left, above, "left"),
-        );
+        list.push(at(right, below, "right"), at(left, below, "left"), at(right, above, "right"), at(left, above, "left"));
       }
-      break;
+      return {
+        list,
+        fits: (box) => {
+          if (!inFrameAndClear(box) || rows.some((row) => intersects(box, row))) return false;
+          const own = boxToPoint(box, marker);
+          return others.every((p) => boxToPoint(box, p) >= own + OWN_MARKER_MARGIN_PX);
+        },
+      };
     }
   }
-  return candidates.find((c) => fits(c.box) && extraFit(c.box)) ?? null;
+}
+
+/**
+ * A caption box GAP_PX from the point (px, py), away from it along (dx, dy): its nearest edge or
+ * corner faces the point.
+ */
+function awayFrom(px: number, py: number, dx: number, dy: number, w: number, h: number): Candidate {
+  const m = Math.max(Math.abs(dx), Math.abs(dy));
+  const sx = dx / m;
+  const sy = dy / m;
+  const ax = px + dx * GAP_PX;
+  const ay = py + dy * GAP_PX;
+  const x0 = ax - (w * (1 - sx)) / 2;
+  const y0 = ay - (h * (1 - sy)) / 2;
+  return { box: { x0, y0, x1: x0 + w, y1: y0 + h }, side: dx >= 0 ? "right" : "left" };
+}
+
+/** The first clear place beside the caption's thing with the camera at `u`, or null. */
+function besideAt(input: PlaceCaptionInput, u: number): Candidate | null {
+  const frame = candidatesAt(input, u);
+  return frame?.list.find((c) => frame.fits(c.box)) ?? null;
 }
 
 /** Centered on the bottom edge, just above Skip and Next (a caption with no place beside its thing). */

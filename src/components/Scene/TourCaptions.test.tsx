@@ -67,6 +67,11 @@ describe("TourCaptionsView", () => {
     expect(slot(moonShown, "moon")).toContain("transition-opacity");
     expect(slot(moonShown, "earth")).not.toContain("transition-opacity");
     expect(slot(moonShown, "today")).not.toContain("transition-opacity");
+    // Dropping the class is not enough: a fade already running toward opacity 0 keeps running
+    // while transition-property falls back to `all` (its end value is unchanged). `none` cancels it.
+    expect(slot(moonShown, "earth")).toContain("transition-none");
+    expect(slot(moonShown, "today")).toContain("transition-none");
+    expect(slot(moonShown, "moon")).not.toContain("transition-none");
     const noneShown = render({ shownIds: [] });
     for (const id of ["earth", "moon", "today"]) {
       expect(slot(noneShown, id)).toContain("transition-opacity");

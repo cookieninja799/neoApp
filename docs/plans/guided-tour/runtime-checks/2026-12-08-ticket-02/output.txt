@@ -1,16 +1,17 @@
 PASS [main desktop far] beat 1 at the Earth stop before the step | beat intro u 0.01
 PASS [main desktop far] Next starts beat 2
 PASS [main desktop far] the beat ends still at all of Today's NEOs | u 1 today 1
-PASS [main desktop far] the pull-back takes 12 s, to within the frame gap before its arrival | 13.57 s; gap before arrival 1.65 s; frames 23
+PASS [main desktop far] the pull-back takes 12 s, to within the frame gap before its arrival | 11.99 s; gap before arrival 0.41 s; frames 23
 PASS [main desktop far] never two captions on screen at once (opacity > 0.05) | 0 of 23 frames
 PASS [main desktop far] captions in order Earth, the Moon's orbit, the closest NEO, each once | earth,moon,today
 PASS [main desktop far] the closest NEO's caption holds at the end, reading "Closest today: (fixture far 1), 105 lunar distances" and its NASA tag | Closest today: (fixture far 1), 105 lunar distancesNASA
-PASS [main desktop far] the Earth caption is the first, on the beat's first three frames | frame 0 at 1.07 s
+PASS [main desktop far] the Earth caption is the first, on the beat's first three frames | frame 0 at 1.28 s
 PASS [main desktop far] in every frame each caption is placed beside its thing (data-placement and within 40 px of it, measured), on screen, never over Earth's disc | farthest 14.6 px
-PASS [main desktop far] the distance line shows in every frame of the beat, in km and lunar distances | 23 of 23; first "19,656 km · 0.05 lunar distances", last "143 million km · 372 lunar distances"
+PASS [main desktop far] the distance line shows in every frame of the beat, in km and lunar distances | 23 of 23; first "19,548 km · 0.05 lunar distances", last "143 million km · 372 lunar distances"
 PASS [main desktop far] the distance counts up, never falling from one frame to the next | 22 distinct, 0 falls
 PASS [main desktop far] in every frame the distance line sits on the bottom edge just left of Skip, on Skip's row | 0 of 23 frames off; last: line 283,740,499,784 skip 512,740,576,784
 PASS [main desktop far] the live region gets three non-empty texts, one per caption, none repeated | "Earth, 12,742 km across (NASA)" | "The Moon's orbit: 384,400 km, 1 lunar distance (NASA, worked from NASA's Miss distance)" | "Closest today: (fixture far 1), 105 lunar distances (NASA)"
+PASS [main desktop far] the three texts are Earth's, the Moon's orbit's and the closest NEO's, in that order | want "Earth, 12,742 km across…" | "The Moon's orbit: 384,400 km, 1 lunar distance…" | "Closest today: (fixture far 1), 105 lunar distances…"
 PASS [moments desktop far] at 1 s the Earth caption is on screen | earth
 PASS [moments desktop far] at 12 s the closest NEO's caption is on screen | today
 PASS [moments desktop far] the end: still at all of Today's NEOs, waiting | u 1; today
@@ -29,16 +30,17 @@ PASS [back desktop far] the replay shows Earth, the Moon's orbit, then the close
 PASS [main desktop close] beat 1 at the Earth stop before the step | beat intro u 0.015
 PASS [main desktop close] Next starts beat 2
 PASS [main desktop close] the beat ends still at all of Today's NEOs | u 1 today 1
-PASS [main desktop close] the pull-back takes 12 s, to within the frame gap before its arrival | 12.35 s; gap before arrival 0.45 s; frames 22
-PASS [main desktop close] never two captions on screen at once (opacity > 0.05) | 0 of 22 frames
+PASS [main desktop close] the pull-back takes 12 s, to within the frame gap before its arrival | 12.97 s; gap before arrival 1.04 s; frames 25
+PASS [main desktop close] never two captions on screen at once (opacity > 0.05) | 0 of 25 frames
 PASS [main desktop close] captions in order Earth, the Moon's orbit, the closest NEO, each once | earth,moon,today
 PASS [main desktop close] the closest NEO's caption holds at the end, reading "Closest today: (fixture close 1), 0.3 lunar distances" and its NASA tag | Closest today: (fixture close 1), 0.3 lunar distancesNASA
-PASS [main desktop close] the Earth caption is the first, on the beat's first three frames | frame 0 at 1.33 s
+PASS [main desktop close] the Earth caption is the first, on the beat's first three frames | frame 0 at 1.47 s
 PASS [main desktop close] in every frame each caption is placed beside its thing (data-placement and within 40 px of it, measured), on screen, never over Earth's disc | farthest 37.4 px
-PASS [main desktop close] the distance line shows in every frame of the beat, in km and lunar distances | 22 of 22; first "19,538 km · 0.05 lunar distances", last "9.5 million km · 24.6 lunar distances"
-PASS [main desktop close] the distance counts up, never falling from one frame to the next | 20 distinct, 0 falls
-PASS [main desktop close] in every frame the distance line sits on the bottom edge just left of Skip, on Skip's row | 0 of 22 frames off; last: line 283,740,499,784 skip 512,740,576,784
+PASS [main desktop close] the distance line shows in every frame of the beat, in km and lunar distances | 25 of 25; first "19,496 km · 0.05 lunar distances", last "9.5 million km · 24.6 lunar distances"
+PASS [main desktop close] the distance counts up, never falling from one frame to the next | 21 distinct, 0 falls
+PASS [main desktop close] in every frame the distance line sits on the bottom edge just left of Skip, on Skip's row | 0 of 25 frames off; last: line 283,740,499,784 skip 512,740,576,784
 PASS [main desktop close] the live region gets three non-empty texts, one per caption, none repeated | "Earth, 12,742 km across (NASA)" | "The Moon's orbit: 384,400 km, 1 lunar distance (NASA, worked from NASA's Miss distance)" | "Closest today: (fixture close 1), 0.3 lunar distances (NASA)"
+PASS [main desktop close] the three texts are Earth's, the Moon's orbit's and the closest NEO's, in that order | want "Earth, 12,742 km across…" | "The Moon's orbit: 384,400 km, 1 lunar distance…" | "Closest today: (fixture close 1), 0.3 lunar distances…"
 PASS [moments desktop close] at 1 s the Earth caption is on screen | earth
 PASS [moments desktop close] at 12 s the closest NEO's caption is on screen | today
 PASS [moments desktop close] the end: still at all of Today's NEOs, waiting | u 1; today
@@ -57,16 +59,17 @@ PASS [back desktop close] the replay shows Earth, the Moon's orbit, then the clo
 PASS [main phone far] beat 1 at the Earth stop before the step | beat intro u 0.089
 PASS [main phone far] Next starts beat 2
 PASS [main phone far] the beat ends still at all of Today's NEOs | u 1 today 1
-PASS [main phone far] the pull-back takes 12 s, to within the frame gap before its arrival | 11.96 s; gap before arrival 0.03 s; frames 422
-PASS [main phone far] never two captions on screen at once (opacity > 0.05) | 0 of 422 frames
+PASS [main phone far] the pull-back takes 12 s, to within the frame gap before its arrival | 11.94 s; gap before arrival 0.02 s; frames 461
+PASS [main phone far] never two captions on screen at once (opacity > 0.05) | 0 of 461 frames
 PASS [main phone far] captions in order Earth, the Moon's orbit, the closest NEO, each once | earth,moon,today
 PASS [main phone far] the closest NEO's caption holds at the end, reading "Closest today: (fixture far 1), 105 lunar distances" and its NASA tag | Closest today: (fixture far 1), 105 lunar distancesNASA
 PASS [main phone far] the Earth caption is the first, on the beat's first three frames | frame 0 at 0.02 s
 PASS [main phone far] in every frame each caption is on the bottom edge above Skip and Next, on screen, never over Earth's disc | 0
 PASS [main phone far] the distance line never says "compressed" (the Scene's label says it) | 0 frames
-PASS [main phone far] while it shows, it counts in km and is one row above Skip and Next | 44 frames with the line (heights 14 px)
-PASS [main phone far] no distance line in any frame where the picture is drawn compressed (a NEO drawn more than 2% from its true place) | 366 compressed frames, 0 with the line; the most a NEO was moved in a frame with the line: 0.98%
+PASS [main phone far] while it shows, it counts in km and is one row above Skip and Next | 41 frames with the line (heights 14 px)
+PASS [main phone far] no distance line in any frame where the picture is drawn compressed (a NEO drawn more than 2% from its true place) | 411 compressed frames, 0 with the line; the most a NEO was moved in a frame with the line: 0.96%
 PASS [main phone far] the live region gets three non-empty texts, one per caption, none repeated | "Earth, 12,742 km across (NASA)" | "The Moon's orbit: 384,400 km, 1 lunar distance (NASA, worked from NASA's Miss distance)" | "Closest today: (fixture far 1), 105 lunar distances (NASA)"
+PASS [main phone far] the three texts are Earth's, the Moon's orbit's and the closest NEO's, in that order | want "Earth, 12,742 km across…" | "The Moon's orbit: 384,400 km, 1 lunar distance…" | "Closest today: (fixture far 1), 105 lunar distances…"
 PASS [moments phone far] at 1 s the Earth caption is on screen | earth
 PASS [moments phone far] at 12 s the closest NEO's caption is on screen | today
 PASS [moments phone far] the end: still at all of Today's NEOs, waiting | u 1; today
@@ -85,16 +88,17 @@ PASS [back phone far] the replay shows Earth, the Moon's orbit, then the closest
 PASS [main phone close] beat 1 at the Earth stop before the step | beat intro u 0.123
 PASS [main phone close] Next starts beat 2
 PASS [main phone close] the beat ends still at all of Today's NEOs | u 1 today 1
-PASS [main phone close] the pull-back takes 12 s, to within the frame gap before its arrival | 11.93 s; gap before arrival 0.02 s; frames 416
-PASS [main phone close] never two captions on screen at once (opacity > 0.05) | 0 of 416 frames
+PASS [main phone close] the pull-back takes 12 s, to within the frame gap before its arrival | 11.93 s; gap before arrival 0.03 s; frames 465
+PASS [main phone close] never two captions on screen at once (opacity > 0.05) | 0 of 465 frames
 PASS [main phone close] captions in order Earth, the Moon's orbit, the closest NEO, each once | earth,moon,today
 PASS [main phone close] the closest NEO's caption holds at the end, reading "Closest today: (fixture close 1), 0.3 lunar distances" and its NASA tag | Closest today: (fixture close 1), 0.3 lunar distancesNASA
 PASS [main phone close] the Earth caption is the first, on the beat's first three frames | frame 0 at 0.02 s
 PASS [main phone close] in every frame each caption is on the bottom edge above Skip and Next, on screen, never over Earth's disc | 0
 PASS [main phone close] the distance line never says "compressed" (the Scene's label says it) | 0 frames
-PASS [main phone close] while it shows, it counts in km and is one row above Skip and Next | 36 frames with the line (heights 14 px)
-PASS [main phone close] no distance line in any frame where the picture is drawn compressed (a NEO drawn more than 2% from its true place) | 370 compressed frames, 0 with the line; the most a NEO was moved in a frame with the line: 0.9%
+PASS [main phone close] while it shows, it counts in km and is one row above Skip and Next | 45 frames with the line (heights 14 px)
+PASS [main phone close] no distance line in any frame where the picture is drawn compressed (a NEO drawn more than 2% from its true place) | 411 compressed frames, 0 with the line; the most a NEO was moved in a frame with the line: 0.97%
 PASS [main phone close] the live region gets three non-empty texts, one per caption, none repeated | "Earth, 12,742 km across (NASA)" | "The Moon's orbit: 384,400 km, 1 lunar distance (NASA, worked from NASA's Miss distance)" | "Closest today: (fixture close 1), 0.3 lunar distances (NASA)"
+PASS [main phone close] the three texts are Earth's, the Moon's orbit's and the closest NEO's, in that order | want "Earth, 12,742 km across…" | "The Moon's orbit: 384,400 km, 1 lunar distance…" | "Closest today: (fixture close 1), 0.3 lunar distances…"
 PASS [moments phone close] at 1 s the Earth caption is on screen | earth
 PASS [moments phone close] at 12 s the closest NEO's caption is on screen | today
 PASS [moments phone close] the end: still at all of Today's NEOs, waiting | u 1; today
@@ -110,29 +114,67 @@ PASS [back phone close] ArrowUp at beat 3 steps back to beat 2 | first frame bea
 PASS [back phone close] no caption on the way back to Earth | 6 frames on the way, u 0.993 0.945 0.815 0.562 0.308 0.178
 PASS [back phone close] the camera went back to Earth | min u 0.1235 earth 0.1235
 PASS [back phone close] the replay shows Earth, the Moon's orbit, then the closest NEO, and ends at Today | earth,moon,today; u 1
-PASS [drag desktop far] a drag at 3 s: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 10 with the closest NEO's caption; beside 39, bottom edge 0; farthest beside 17.3 px
+PASS [drag desktop far] a drag at 3 s: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 10 with the closest NEO's caption; beside 39, bottom edge 0; farthest beside 15.9 px
 PASS [drag desktop far] the Scene stays turned (camera azimuth away from the track's) | azimuth -2.304 rad
-PASS [drag desktop far] at the end the closest NEO's caption is shown | placement beside, rect 567,243,823,293
+PASS [drag desktop far] at the end the closest NEO's caption is shown | placement beside, rect 566,243,822,293
 PASS [drag desktop far] the Moon's caption after the drag keeps one kind of place | beside
-INFO [drag desktop far] shot: gt02-desktop-far-after-drag-end.png (real clock; azimuth -1.85 rad; today beside 14.1 px from its thing); beat pullback waiting, u 1; closest NEO's caption beside
+INFO [drag desktop far] shot: gt02-desktop-far-after-drag-end.png (real clock; azimuth -1.92 rad; today beside 14.3 px from its thing); beat pullback waiting, u 1; closest NEO's caption beside
 PASS [drag-before desktop far] the drag was in beat 1, and turned the Scene | beat intro waiting (waiting after 1 frames), azimuth -1.899 rad
-PASS [drag-before desktop far] beat 2 after a drag in beat 1: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 10 with the closest NEO's caption; beside 40, bottom edge 0; farthest beside 16.2 px
+PASS [drag-before desktop far] beat 2 after a drag in beat 1: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 10 with the closest NEO's caption; beside 40, bottom edge 0; farthest beside 14.6 px
 PASS [drag-before desktop far] the Scene stays turned (camera azimuth away from the track's) | azimuth -2.348 rad
 PASS [drag-before desktop far] at the end the closest NEO's caption is shown | placement beside, 14.3 px from its marker
-INFO [drag-before desktop far] shot: gt02-desktop-far-drag-before-end.png (real clock; azimuth -2.28 rad; today beside 27 px from its thing); closest NEO's caption beside
+INFO [drag-before desktop far] shot: gt02-desktop-far-drag-before-end.png (real clock; azimuth -2.28 rad; today beside 18.5 px from its thing); closest NEO's caption beside
 PASS [replay desktop far] ArrowUp at beat 3 replays beat 2 | first frame beat pullback
-PASS [replay desktop far] the replay after a drag: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 150 frames, 46 with the closest NEO's caption; beside 123, bottom edge 0; farthest beside 15 px
+PASS [replay desktop far] the replay after a drag: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 150 frames, 46 with the closest NEO's caption; beside 123, bottom edge 0; farthest beside 14.8 px
 PASS [replay desktop far] the Scene stays turned (camera azimuth away from the track's) | azimuth -2.356 rad
 PASS [replay desktop far] at the end of the replay the closest NEO's caption is shown | placement beside, 13.8 px from its marker
 INFO [replay desktop far] no shot (the replay is not repeated on the real clock); closest NEO's caption beside
-PASS [size 1024x768 far] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 8 with the closest NEO's caption; beside 24, bottom edge 15; farthest beside 25.9 px
-PASS [size 1024x768 far] the Moon's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+INFO [size 1024x768 far] Distances setting 0; 0 of 48 frames drawn compressed (a NEO more than 2% from its true place)
+PASS [size 1024x768 far] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 8 with the closest NEO's caption; beside 39, bottom edge 0; farthest beside 25.9 px
+PASS [size 1024x768 far] the Moon's caption keeps one kind of place while it shows (250 ms frames) | beside
 PASS [size 1024x768 far] the closest NEO's caption keeps one kind of place while it shows (250 ms frames) | beside
+INFO [size 1024x768 far] the closest NEO's caption: beside; to its drawn marker 14 to 25.9 px
+PASS [size 1024x768 far] the Moon's caption is beside the ring for its whole showing | beside
+PASS [size 1024x768 far] the Moon's caption covers no NEO's name pill on screen | 0
 INFO [size 1024x768 far] shot: gt02-1024x768-far-end.png (real clock; azimuth 0 rad; today beside 25.6 px from its thing)
-PASS [size 800x600 far] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 8 with the closest NEO's caption; beside 21, bottom edge 18; farthest beside 26 px
-PASS [size 800x600 far] the Moon's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+INFO [size 800x600 far] Distances setting 0; 0 of 48 frames drawn compressed (a NEO more than 2% from its true place)
+PASS [size 800x600 far] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 8 with the closest NEO's caption; beside 36, bottom edge 3; farthest beside 26 px
+PASS [size 800x600 far] the Moon's caption keeps one kind of place while it shows (250 ms frames) | beside
 PASS [size 800x600 far] the closest NEO's caption keeps one kind of place while it shows (250 ms frames) | beside
+INFO [size 800x600 far] the closest NEO's caption: beside; to its drawn marker 13.6 to 26 px
+PASS [size 800x600 far] the Moon's caption is beside the ring for its whole showing | beside
+PASS [size 800x600 far] the Moon's caption covers no NEO's name pill on screen | 0
 INFO [size 800x600 far] shot: gt02-800x600-far-end.png (real clock; azimuth 0 rad; today beside 25.1 px from its thing)
+INFO [compressed 700x500 far] Distances setting 0.2777777777777778; 42 of 48 frames drawn compressed (a NEO more than 2% from its true place)
+PASS [compressed 700x500 far] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 9 with the closest NEO's caption; beside 0, bottom edge 32; farthest beside 0 px
+PASS [compressed 700x500 far] the Moon's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+PASS [compressed 700x500 far] the closest NEO's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+INFO [compressed 700x500 far] the closest NEO's caption: bottom-edge; to its drawn marker 185.8 to 186.3 px
+INFO [compressed 700x500 far] shot: gt02-compressed-700x500-far-end.png (real clock; azimuth 0 rad; today bottom-edge)
+INFO [compressed 820x1180-touch far] Distances setting 0.2777777777777778; 42 of 48 frames drawn compressed (a NEO more than 2% from its true place)
+PASS [compressed 820x1180-touch far] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 6 with the closest NEO's caption; beside 0, bottom edge 39; farthest beside 0 px
+PASS [compressed 820x1180-touch far] the Moon's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+PASS [compressed 820x1180-touch far] the closest NEO's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+INFO [compressed 820x1180-touch far] the closest NEO's caption: bottom-edge; to its drawn marker 423.7 to 423.7 px
+INFO [compressed 820x1180-touch far] shot: gt02-compressed-820x1180-touch-far-end.png (real clock; azimuth 0 rad; today bottom-edge)
+INFO [compressed 1180x820-touch far] Distances setting 0.2777777777777778; 42 of 48 frames drawn compressed (a NEO more than 2% from its true place)
+PASS [compressed 1180x820-touch far] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 9 with the closest NEO's caption; beside 5, bottom edge 35; farthest beside 14.4 px
+PASS [compressed 1180x820-touch far] the Moon's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+PASS [compressed 1180x820-touch far] the closest NEO's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+INFO [compressed 1180x820-touch far] the closest NEO's caption: bottom-edge; to its drawn marker 409 to 409.7 px
+INFO [compressed 1180x820-touch far] shot: gt02-compressed-1180x820-touch-far-end.png (real clock; azimuth 0 rad; today bottom-edge)
+INFO [compressed 1024x768-touch far] Distances setting 0.2777777777777778; 42 of 48 frames drawn compressed (a NEO more than 2% from its true place)
+PASS [compressed 1024x768-touch far] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 8 with the closest NEO's caption; beside 5, bottom edge 34; farthest beside 14.6 px
+PASS [compressed 1024x768-touch far] the Moon's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+PASS [compressed 1024x768-touch far] the closest NEO's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+INFO [compressed 1024x768-touch far] the closest NEO's caption: bottom-edge; to its drawn marker 348.6 to 349 px
+INFO [compressed 1024x768-touch far] shot: gt02-compressed-1024x768-touch-far-end.png (real clock; azimuth 0 rad; today bottom-edge)
+INFO [compressed desktop far] Distances setting 0; 0 of 48 frames drawn compressed (a NEO more than 2% from its true place)
+PASS [compressed desktop far] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 10 with the closest NEO's caption; beside 40, bottom edge 0; farthest beside 14.6 px
+PASS [compressed desktop far] the Moon's caption keeps one kind of place while it shows (250 ms frames) | beside
+PASS [compressed desktop far] the closest NEO's caption keeps one kind of place while it shows (250 ms frames) | beside
+INFO [compressed desktop far] the closest NEO's caption: beside; to its drawn marker 13.8 to 14.6 px
+INFO [compressed desktop far] shot: gt02-compressed-desktop-far-end.png (real clock; azimuth 0 rad; today beside 14.6 px from its thing)
 PASS [drag desktop close] a drag at 3 s: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 13 with the closest NEO's caption; beside 27, bottom edge 13; farthest beside 14.5 px
 PASS [drag desktop close] the Scene stays turned (camera azimuth away from the track's) | azimuth -2.304 rad
 PASS [drag desktop close] at the end the closest NEO's caption is shown | placement bottom-edge, rect 512,682,768,732
@@ -142,20 +184,74 @@ PASS [drag-before desktop close] the drag was in beat 1, and turned the Scene | 
 PASS [drag-before desktop close] beat 2 after a drag in beat 1: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 12 with the closest NEO's caption; beside 27, bottom edge 12; farthest beside 14.3 px
 PASS [drag-before desktop close] the Scene stays turned (camera azimuth away from the track's) | azimuth -2.348 rad
 PASS [drag-before desktop close] at the end the closest NEO's caption is shown | placement bottom-edge, 288.3 px from its marker
-INFO [drag-before desktop close] shot: gt02-desktop-close-drag-before-end.png (real clock; azimuth -2.24 rad; today bottom-edge); closest NEO's caption bottom-edge
+INFO [drag-before desktop close] shot: gt02-desktop-close-drag-before-end.png (real clock; azimuth -2.29 rad; today bottom-edge); closest NEO's caption bottom-edge
 PASS [replay desktop close] ArrowUp at beat 3 replays beat 2 | first frame beat pullback
 PASS [replay desktop close] the replay after a drag: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 150 frames, 52 with the closest NEO's caption; beside 71, bottom edge 52; farthest beside 14.5 px
 PASS [replay desktop close] the Scene stays turned (camera azimuth away from the track's) | azimuth -2.356 rad
 PASS [replay desktop close] at the end of the replay the closest NEO's caption is shown | placement bottom-edge, 288.3 px from its marker
 INFO [replay desktop close] no shot (the replay is not repeated on the real clock); closest NEO's caption bottom-edge
-PASS [size 1024x768 close] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 12 with the closest NEO's caption; beside 31, bottom edge 8; farthest beside 37.5 px
-PASS [size 1024x768 close] the Moon's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+INFO [size 1024x768 close] Distances setting 0; 0 of 48 frames drawn compressed (a NEO more than 2% from its true place)
+PASS [size 1024x768 close] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 12 with the closest NEO's caption; beside 39, bottom edge 0; farthest beside 37.5 px
+PASS [size 1024x768 close] the Moon's caption keeps one kind of place while it shows (250 ms frames) | beside
 PASS [size 1024x768 close] the closest NEO's caption keeps one kind of place while it shows (250 ms frames) | beside
+INFO [size 1024x768 close] the closest NEO's caption: beside; to its drawn marker 36.6 to 37.5 px
+PASS [size 1024x768 close] the Moon's caption is beside the ring for its whole showing | beside
+PASS [size 1024x768 close] the Moon's caption covers no NEO's name pill on screen | 0
 INFO [size 1024x768 close] shot: gt02-1024x768-close-end.png (real clock; azimuth 0 rad; today beside 37.2 px from its thing)
-PASS [size 800x600 close] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 12 with the closest NEO's caption; beside 27, bottom edge 12; farthest beside 37.6 px
-PASS [size 800x600 close] the Moon's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+INFO [size 800x600 close] Distances setting 0; 0 of 48 frames drawn compressed (a NEO more than 2% from its true place)
+PASS [size 800x600 close] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 12 with the closest NEO's caption; beside 35, bottom edge 4; farthest beside 37.6 px
+PASS [size 800x600 close] the Moon's caption keeps one kind of place while it shows (250 ms frames) | beside
 PASS [size 800x600 close] the closest NEO's caption keeps one kind of place while it shows (250 ms frames) | beside
+INFO [size 800x600 close] the closest NEO's caption: beside; to its drawn marker 36.6 to 37.6 px
+PASS [size 800x600 close] the Moon's caption is beside the ring for its whole showing | beside
+PASS [size 800x600 close] the Moon's caption covers no NEO's name pill on screen | 0
 INFO [size 800x600 close] shot: gt02-800x600-close-end.png (real clock; azimuth 0 rad; today beside 36.6 px from its thing)
+INFO [compressed 700x500 close] Distances setting 0.2777777777777778; 42 of 48 frames drawn compressed (a NEO more than 2% from its true place)
+PASS [compressed 700x500 close] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 12 with the closest NEO's caption; beside 0, bottom edge 29; farthest beside 0 px
+PASS [compressed 700x500 close] the Moon's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+PASS [compressed 700x500 close] the closest NEO's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+INFO [compressed 700x500 close] the closest NEO's caption: bottom-edge; to its drawn marker 157.7 to 157.7 px
+INFO [compressed 700x500 close] shot: gt02-compressed-700x500-close-end.png (real clock; azimuth 0 rad; today bottom-edge)
+INFO [compressed 820x1180-touch close] Distances setting 0.2777777777777778; 42 of 48 frames drawn compressed (a NEO more than 2% from its true place)
+PASS [compressed 820x1180-touch close] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 12 with the closest NEO's caption; beside 0, bottom edge 39; farthest beside 0 px
+PASS [compressed 820x1180-touch close] the Moon's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+PASS [compressed 820x1180-touch close] the closest NEO's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+INFO [compressed 820x1180-touch close] the closest NEO's caption: bottom-edge; to its drawn marker 518.1 to 518.1 px
+INFO [compressed 820x1180-touch close] shot: gt02-compressed-820x1180-touch-close-end.png (real clock; azimuth 0 rad; today bottom-edge)
+INFO [compressed 1180x820-touch close] Distances setting 0.2777777777777778; 42 of 48 frames drawn compressed (a NEO more than 2% from its true place)
+PASS [compressed 1180x820-touch close] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 12 with the closest NEO's caption; beside 5, bottom edge 34; farthest beside 14.5 px
+PASS [compressed 1180x820-touch close] the Moon's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+PASS [compressed 1180x820-touch close] the closest NEO's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+INFO [compressed 1180x820-touch close] the closest NEO's caption: bottom-edge; to its drawn marker 337.4 to 337.5 px
+INFO [compressed 1180x820-touch close] shot: gt02-compressed-1180x820-touch-close-end.png (real clock; azimuth 0 rad; today bottom-edge)
+INFO [compressed 1024x768-touch close] Distances setting 0.2777777777777778; 42 of 48 frames drawn compressed (a NEO more than 2% from its true place)
+PASS [compressed 1024x768-touch close] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 12 with the closest NEO's caption; beside 5, bottom edge 34; farthest beside 14.6 px
+PASS [compressed 1024x768-touch close] the Moon's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+PASS [compressed 1024x768-touch close] the closest NEO's caption keeps one kind of place while it shows (250 ms frames) | bottom-edge
+INFO [compressed 1024x768-touch close] the closest NEO's caption: bottom-edge; to its drawn marker 307.6 to 307.6 px
+INFO [compressed 1024x768-touch close] shot: gt02-compressed-1024x768-touch-close-end.png (real clock; azimuth 0 rad; today bottom-edge)
+INFO [compressed desktop close] Distances setting 0; 0 of 48 frames drawn compressed (a NEO more than 2% from its true place)
+PASS [compressed desktop close] the whole beat, unturned: in every frame each caption is beside the thing it names (data-placement "beside", within 40 px of it as drawn, nearer its own NEO than any other) or on the bottom edge above Skip (data-placement "bottom-edge"), never over Earth's disc | 48 frames, 12 with the closest NEO's caption; beside 39, bottom edge 0; farthest beside 37.5 px
+PASS [compressed desktop close] the Moon's caption keeps one kind of place while it shows (250 ms frames) | beside
+PASS [compressed desktop close] the closest NEO's caption keeps one kind of place while it shows (250 ms frames) | beside
+INFO [compressed desktop close] the closest NEO's caption: beside; to its drawn marker 36.5 to 37.5 px
+INFO [compressed desktop close] shot: gt02-compressed-desktop-close-end.png (real clock; azimuth 0 rad; today beside 37.4 px from its thing)
+PASS [long-frame 1024x768 far] after a long frame the closest NEO's caption is not over its own marker, and placed as the rule says | placement beside, 25.6 px from its marker; 
+PASS [long-frame 1024x768 far] and (fixture far 1)'s name pill is on screen | fx-far-1,fx-far-2,fx-far-3,fx-far-4
+PASS [long-frame 800x600 far] after a long frame the closest NEO's caption is not over its own marker, and placed as the rule says | placement beside, 25.1 px from its marker; 
+PASS [long-frame 800x600 far] and (fixture far 1)'s name pill is on screen | fx-far-1,fx-far-2,fx-far-3,fx-far-4
+PASS [earth 700x500 far] the Earth caption, sampled every 50 ms: once shown it moves at most once and is never hidden again | hidden → bottom-edge over 110 frames
+PASS [earth 700x500 far] and in every frame it is beside the disc (within 40 px) or on the bottom edge, never over the disc | 0
+PASS [earth 700x500 close] the Earth caption, sampled every 50 ms: once shown it moves at most once and is never hidden again | hidden → bottom-edge over 132 frames
+PASS [earth 700x500 close] and in every frame it is beside the disc (within 40 px) or on the bottom edge, never over the disc | 0
+PASS [earth 667x375 far] the Earth caption, sampled every 50 ms: once shown it moves at most once and is never hidden again | hidden → bottom-edge over 110 frames
+PASS [earth 667x375 far] and in every frame it is beside the disc (within 40 px) or on the bottom edge, never over the disc | 0
+PASS [earth 667x375 close] the Earth caption, sampled every 50 ms: once shown it moves at most once and is never hidden again | hidden → bottom-edge over 132 frames
+PASS [earth 667x375 close] and in every frame it is beside the disc (within 40 px) or on the bottom edge, never over the disc | 0
+PASS [earth 640x360 far] the Earth caption, sampled every 50 ms: once shown it moves at most once and is never hidden again | hidden → bottom-edge over 110 frames
+PASS [earth 640x360 far] and in every frame it is beside the disc (within 40 px) or on the bottom edge, never over the disc | 0
+PASS [earth 640x360 close] the Earth caption, sampled every 50 ms: once shown it moves at most once and is never hidden again | hidden → bottom-edge over 132 frames
+PASS [earth 640x360 close] and in every frame it is beside the disc (within 40 px) or on the bottom edge, never over the disc | 0
 INFO [reduced desktop far] shot: gt02-desktop-far-reduced-beat2.png
 PASS [reduced desktop far] the step cuts to all of Today's NEOs
 PASS [reduced desktop far] Earth, Moon and the closest NEO's captions shown as still lines | earth,moon,today
@@ -171,4 +267,5 @@ PASS [reduced phone far] no distance line: the picture is drawn compressed there
 PASS [reduced phone far] the still lines are read once, together | "Earth, 12,742 km across (NASA) The Moon's orbit: 384,400 km, 1 lunar distance (NASA, worked from NASA's Miss distance) Closest today: (fixture far 1), 105 lunar distances (NASA)"
 PASS [reduced phone far] the still lines sit above Skip and Next
 PASS [page] no page errors
-TOTAL 153 passed, 0 failed, 1301 s
+PASS [page] no console warning or error naming getServerSnapshot, on any page load (dev server)
+TOTAL 212 passed, 0 failed, 1627 s
