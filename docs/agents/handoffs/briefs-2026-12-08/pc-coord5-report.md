@@ -19,9 +19,7 @@ All panes in `wM` came back with new terminal ids, every agent `idle`, every bac
 
 ## Waits on the user
 
-- **Scratch folders for the user to delete**: `gt03-spec4` was refused its delete and left `/tmp/claude-1000/s/944897457341/scratchpad/` `probe/`, `check-copy/`, `old/`, `old.tar` (it says no `.env.local`). Not deleted by this coordinator.
-- 22:15 `gt03-std4` was `blocked` on the `Bash(grep *.env*)` card; answered before the restart (its pane shows it ran on). Nothing open.
-- The scratch folders under "Waits on the user" in pc-coord4's report: still the user's, untouched.
+- Nothing open. Cleared: `gt03-std4`'s `Bash(grep *.env*)` card (answered before the restart); `gt03-spec4`'s scratch folders and the three in pc-coord4's report (deleted by the user, per the chief of staff).
 
 ## Where the briefs are
 
