@@ -24,7 +24,7 @@ Cut 2026-12-07 by a researcher for the chief of staff, after the user's 21:18 an
 | # | Ticket | Blocked by | Status |
 |---|---|---|---|
 | 01 | [The tour's frame and beat 1: what are NEOs?](issues/01-tour-frame-and-beat-1.md) | - | done (2026-12-08, landed on `master` as `b8743ff`) |
-| 02 | [Beat 2: the 12-second pull-back, with words beside what they name](issues/02-beat-2-pull-back-and-captions.md) | 01 | ready-for-agent |
+| 02 | [Beat 2: the 12-second pull-back, with words beside what they name](issues/02-beat-2-pull-back-and-captions.md) | 01 | done (2026-12-09, landed on `master` as `e68d2f8`; follow-up ticket 16) |
 | 03 | [Free exploration as the HUD verdict asks: hidden names, one dim line, summoned numbers](issues/03-free-exploration-hud.md) | 01 | done (2026-12-09, landed on `master` as `c941f2a`; the last standards re-review had one blocking finding, landed over it on the user's word, follow-up ticket 15) |
 | 04 | [Beat 3: light crosses the rings while the camera holds still](issues/04-beat-3-light-crosses-the-rings.md) | 01, 02, 03, connected-system 17 | ready-for-agent |
 | 05 | [Beat 4: beside the closest rock, with Earth and the Moon in its sky](issues/05-beat-4-beside-a-rock.md) | 01, 03, connected-system 17 | ready-for-agent |
@@ -38,6 +38,7 @@ Cut 2026-12-07 by a researcher for the chief of staff, after the user's 21:18 an
 | 13 | [The canvas publishes its camera pose to the Scene store](issues/13-canvas-publishes-its-camera-pose-to-the-scene-store.md) | 02 | needs-triage |
 | 14 | ["+1 nearby" at 1024 by 768](issues/14-plus-one-nearby-at-1024-by-768.md) | 02 | needs-triage |
 | 15 | [Ticket 03's missing test net for the line's fit wiring, its standards notes, and More opening by itself after Skip on an iPad](issues/15-ticket-03-test-net-and-ipad-skip.md) | 03 | ready-for-agent |
+| 16 | [Ticket 02's non-blocking review notes: four unguarded or stale spots in the captions, and two gaps in its runtime check](issues/16-ticket-02-review-notes.md) | 02 | needs-triage |
 
 ## Problem Statement
 
