@@ -15,3 +15,17 @@ Models: chief of staff `claude` `claude-fable-5-2`, on the main PC; builder for 
 **Merge danger.** Not a one-way door: UI and pure logic, no key, no deploy, no stored data; `git revert` of the 14 commits undoes it. Blast radius: every visitor (the opening frame, all wheel, touch and key input during the tour, the HUD and label visibility, and the exit into free exploration).
 
 Next in this plan: ticket 02 (beat 2) and ticket 03 (free exploration's HUD) are both `ready-for-agent` and unblocked (wave 2, side by side in two panes); 04 and 05 wait for them (05 for 03 only). Connected-system 17, which they also wait for, is already on `master`.
+
+## 2026-12-09: ticket 03, free exploration as the HUD verdict asks, landed over one blocking standards finding
+
+Landed on `master` at `c941f2a` (6 commits, `52be46b` to `ad349c7`) and pushed, by a coordinator for the chief of staff (twenty-ninth session) with `./wf land guided-tour-03` on the main PC at about 11:22 EST. `./wf check` passed at landing (plans, agents, typecheck, lint, test: 59 files, 646 tests, build). The ticket took five fix rounds. **The last standards re-review (`ad349c7`) still had one blocking finding, and the user decided to land it anyway** (2026-12-09, about 11:25 EST, asked by the chief of staff: "Land + follow-up ticket (Recommended)"; "Land 03 as is. File one ticket for the missing tests and the iPad Skip glitch. The behavior is checked in the browser; only the test safety net is missing."). That overrides the finding for this landing only; it is not a standing rule.
+
+Models: builder `gt03`, `claude` `opus` (rung `trusted`); the last round's re-reviews, spec and standards, `claude` `sonnet` (`trusted`), run while the Gemini rows were paused; coordination by pc-coord5 and pc-coord6 (`claude` `opus`).
+
+**Summary.** Free exploration is the art piece the user asked for: the readout card, stops column, always-on legend and always-on name pills are gone. A NEO's or Earth's name shows on hover, keyboard focus, or a tap on a phone; every number is one tap away through the NEO's panel or "More" on one dim line along the bottom edge (stops, Light speed, Distances, View from a NEO, Start the tour again). The line folds by whether it fits, not by a breakpoint, and measuring never changes what the visitor holds.
+
+**Evidence.** Spec re-review of `ad349c7` passes with one non-blocking finding; its own runtime run is 550 passed, 0 failed, idle and under load. Standards re-review: 1 blocking (the item 1 wiring in `DimLine.tsx` `commitLineFit` is not guarded by `./wf check`: seven mutations, listed in ticket 15, pass all 646 tests), 2 non-blocking, 1 nit; it confirmed eight other mutations now fail a test. The standards reviewer did not rerun the runtime check. Not run: a real iPad or phone, a screen reader, a real GPU. The test-first order is the builder's word.
+
+**Merge danger.** Not a one-way door: UI and pure logic, no key, no deploy, no stored data; `git revert` of the 6 commits undoes it. Blast radius: every visitor (free exploration's HUD, label visibility, the line's keyboard and focus behavior). Open: [ticket 15](issues/15-ticket-03-test-net-and-ipad-skip.md) (the seven unguarded mutations, the standards notes, More opening by itself after Skip on a coarse pointer at 1024 px).
+
+Next in this plan: ticket 02 waits on its last re-review; 04 waits for 02; 05 waited for 03 only, so it is unblocked.

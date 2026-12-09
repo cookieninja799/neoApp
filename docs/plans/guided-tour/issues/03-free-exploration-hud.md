@@ -34,7 +34,7 @@ The audience is a visitor after the tour (or after Skip): the Scene should look 
 
 **Size:** M to L.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-09, landed on `master` as `c941f2a`; the last standards re-review had one blocking finding, landed over it on the user's word, follow-up ticket 15)
 
 Builder: the Assignment's `claude` `opus` builder row (the user: "the one that looks the best"; a larger ticket).
 
@@ -121,3 +121,4 @@ Files you own: `src/lib/scene/tourVisibility.ts` and its test (the `ended` branc
   - **The first measurement moves nothing.** Until measured, the line is drawn full. A first draft read the first measurement as a crossing of the fold point, so on every compact line More opened by itself after Skip, around "Start the tour again". The first full runtime run caught it (47 failed). Now the first measurement only finds the layout. A unit test and a mutation guard this.
   - **Decided without the user:** a click with no pointer type, after a press with none either (a synthetic click), counts as not a tap, as before.
   - Not chased, as the brief said: the 1086 px measured against 990.
+- 2026-12-09 (landing, by the coordinator for the chief of staff, twenty-ninth session): landed as `c941f2a` (6 commits, `./wf land guided-tour-03`; `./wf check` green: 59 files, 646 tests, build). **Landed over a blocking standards finding, on the user's decision of 2026-12-09 about 11:25 EST** (asked by the chief of staff; "Land + follow-up ticket (Recommended)": "Land 03 as is. File one ticket for the missing tests and the iPad Skip glitch. The behavior is checked in the browser; only the test safety net is missing."). That decision overrides the finding for this landing only. Round 5 was the last fix round. Re-reviews of `ad349c7`: spec passes (1 non-blocking: More opens by itself after Skip on a coarse pointer at 1024 px; runtime 550/0 idle and under load); standards 1 blocking (the item 1 wiring in `DimLine.tsx` `commitLineFit` is not guarded by `./wf check`: seven mutations pass all 646 tests), 2 non-blocking, 1 nit. All of it is in ticket 15. The acceptance boxes above were left as the builder set them.
