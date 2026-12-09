@@ -2,13 +2,18 @@
 
 What came before: [pc-coord6-report.md](pc-coord6-report.md).
 
-## State
+## Hand-over (13:57 EST, 2026-12-09; this session's job is done)
 
-| Pane | Tab | State | Next step |
+Guided-tour 02 is **ready to land at `f825735`** (local branch `guided-tour-02`, not pushed), and 03's runtime check passes 550/0 on it. **It waits on the user**: they look at 02-with-03 on a dev server from `~/projects/neoApp-guided-tour-02` first, and 02 lands only on their word. Told the user at 13:57 that it is ready to look at.
+
+| Pane | Tab | State at 13:57 | Next step |
 |---|---|---|---|
-| `wM:p8` `gt02` builder (Opus) | `wM:t5` | 13:14: rebased, `f825735`, checks clean; next running 03's runtime check against its worktree | Read its done line; write the result below. Leave the pane open. |
-| `wM:pZ` `gt02-spec5` (Sonnet) | — | **closed** 12:38 after its full report was read; no dev server of its own left listening | |
-| `wM:p16` pc-coord7 (this) | `wM:tD` | started 11:30; waits with `/tmp/claude-1000/s/033990014987/scratchpad/waitline3.sh` | |
+| `wM:p8` `gt02` builder (Opus) | `wM:t5` | idle at `f825735`, done | Leave open until 02 lands (the landing may need it). Its untracked try outputs in the 02 runtime-check folder are not part of the branch. |
+| `wM:pZ` `gt02-spec5` (Sonnet) | — | closed 12:38 after its full report was read | |
+| `wM:p16` pc-coord7 (this) | `wM:tD` | done | Close it. |
+| `wM:p1` | `wM:t1` | keep-alive shell | Leave. |
+
+Scratch for the user to delete (reviewers' deletes were refused): `/tmp/claude-1000/s/960822304483/scratchpad/rr5/` (gt02-spec5), and gt02-std5's in pc-coord5's report. Wait script: `/tmp/claude-1000/s/033990014987/scratchpad/waitline3.sh` (pc-coord6's was not executable; run it with `bash`).
 
 Checked: "(confirmed by the user, 2026-12-09: yes to both)" is on ticket 02 (line 89 in the gt02 worktree).
 
@@ -24,7 +29,7 @@ Checked: "(confirmed by the user, 2026-12-09: yes to both)" is on ticket 02 (lin
 
 **The user, 2026-12-09 about 13:20 EST: look before landing.** The user wants to see 02 with 03 on a dev server from the rebased 02 worktree (`npm run dev` in `~/projects/neoApp-guided-tour-02`) before 02 lands, after 03's runtime check against it is back. Do not land 02 until the user has looked and said so.
 
-**03's runtime check on the rebased 02 (`f825735`):** run 1, 13:15–13:36: "DONE builder gt02-check03: 548/2, measuring-copy: "the line measured itself on the resizes" and "every copy: aria-hidden, inert, …" (both pass when the section is rerun alone, twice: likely a flake under full-run load)". In the full run the check caught 0 measuring copies; 03's committed run caught 2. 02 touches neither the measuring copy nor the line it measures. Output: `/tmp/claude-1000/s/355979429676/scratchpad/gt03-check-on-gt02/`. 03's `check.mjs` has no label option and wrote over 03's committed `output.txt` and `shots/`; the builder restored them with `git checkout` (a ticket-15-sized nit: give it `--label` like 02's). Run 2 (full) asked for at 13:38.
+**03's runtime check on the rebased 02 (`f825735`):** run 1, 13:15–13:36: "DONE builder gt02-check03: 548/2, measuring-copy: "the line measured itself on the resizes" and "every copy: aria-hidden, inert, …" (both pass when the section is rerun alone, twice: likely a flake under full-run load)". In the full run the check caught 0 measuring copies; 03's committed run caught 2. 02 touches neither the measuring copy nor the line it measures. Output: `/tmp/claude-1000/s/355979429676/scratchpad/gt03-check-on-gt02/`. 03's `check.mjs` has no label option and wrote over 03's committed `output.txt` and `shots/`; the builder restored them with `git checkout` (a ticket-15-sized nit: give it `--label` like 02's). Run 2 (full, nothing alongside), 13:38–13:55: "DONE builder gt02-check03-run2: 550/0, none, output at /tmp/claude-1000/s/355979429676/scratchpad/gt03-check-on-gt02-run2/output.txt". So 03's check passes in full on 02-with-03; run 1's two failures were a flake. Afterwards: worktree at `f825735`, 03's files restored (only 02's untracked try outputs remain), no dev server listening.
 
 **Merge danger.** One-way doors: none. The diff (66 files, +5349 −6) touches `src/components/Scene/` and `src/lib/scene/` (UI and pure logic behind tests), the ticket, and the runtime-check folder (README, `check.mjs`, two outputs, 47 screenshots); no `package.json`, no env, no `NEXT_PUBLIC_`, no key, no history rewrite. Two-way: `git revert` undoes it. Blast radius: the guided tour's second beat (the pull-back and its captions), on the one screen.
 
@@ -34,7 +39,7 @@ Checked: "(confirmed by the user, 2026-12-09: yes to both)" is on ticket 02 (lin
 
 | Ticket | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|
-| guided-tour 02 | `f825735` (round 4 rebased) | `gt02-spec5`, 12:36: **0 blocking** (below) | `gt02-std5`: **0 blocking**, 4 nits (pc-coord5's report) | **Ready to land.** 03's runtime check on the rebased 02: pending. |
+| guided-tour 02 | `f825735` (round 4 rebased) | `gt02-spec5`, 12:36: **0 blocking** (below) | `gt02-std5`: **0 blocking**, 4 nits (pc-coord5's report) | **Ready to land**; 03's check on it 550/0 (run 2). Waits on the user's look on a dev server. |
 
 ### gt02-spec5's report (read from its pane)
 
