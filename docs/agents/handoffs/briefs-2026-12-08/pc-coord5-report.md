@@ -7,7 +7,7 @@ What came before: [pc-coord4-report.md](pc-coord4-report.md). Coordinator (Claud
 | Ticket | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|
 | guided-tour 02 | fix round 4 (`fix-gt02-4.md`) | `bf6ec3c` (round 3) | — | — | `gt02` (`wM:p8`) interrupted mid-round (see the restart below; `./wf check` had passed at 722 tests, mutation batches were running); told at 01:22 to go on, working |
-| guided-tour 03 | re-review of round 4 | `51bf361` | `gt03-spec4` (`wM:pR`), 01:27:28: "DONE spec-review gt03-rereview4: 4 findings (1 blocking: item 1 fixed only for the named cases, slider focus and fold lost, and a fold reopens, at 1024 px far and 1150 px close; 3 not blocking: pill needs `pointerType` touch so old iOS shows none, coarse-pointer readout fold slider 24 px and Closest today 33 px, Shift+Tab note); runtime check 499 passed, 0 failed". Blocking: crossing the fold point by the visitor's own PageDown/PageUp unmounts the open fold and drops focus to body; a hidden fold reopens by itself (`DimLine.tsx:486-489`). Notes: `/tmp/claude-1000/s/277778657204/scratchpad/gt03-spec4-findings.md`. Pane closed after its full report was read. | `gt03-std4` (`wM:pS`): the card was answered, it then ran until interrupted, no done line; told at 01:22 to go on | waits on both reviews |
+| guided-tour 03 | re-review of round 4 | `51bf361` | `gt03-spec4` (`wM:pR`), 01:27:28: "DONE spec-review gt03-rereview4: 4 findings (1 blocking: item 1 fixed only for the named cases, slider focus and fold lost, and a fold reopens, at 1024 px far and 1150 px close; 3 not blocking: pill needs `pointerType` touch so old iOS shows none, coarse-pointer readout fold slider 24 px and Closest today 33 px, Shift+Tab note); runtime check 499 passed, 0 failed". Blocking: crossing the fold point by the visitor's own PageDown/PageUp unmounts the open fold and drops focus to body; a hidden fold reopens by itself (`DimLine.tsx:486-489`). Notes: `/tmp/claude-1000/s/277778657204/scratchpad/gt03-spec4-findings.md`. Pane closed after its full report was read. | `gt03-std4` (`wM:pS`), 01:42 by its pane: "DONE standards-review: gt03-fix4: 5 findings (item 3 not fixed, blocking; the other four non-blocking); scratch copy not deleted, `rm -rf` refused". `./wf check` 634 green; items 1, 2, 5 fixed; item 4 works in the browser, no unit test. Blocking: eight mutations of the new rules (effect deps `[]`, `observe()` removed, `tappedAfterPick` call removed, `data-neo-id` removed, `scenePicks` unrecorded, `useCoarsePointer` false, copy never removed, copy not inert) all leave the 634 tests green; only `check.mjs` (outside `./wf check`) catches most. Pane closed after its full report was read. | **fix round 5 sent 02:42** (`/tmp/claude-1000/s/277778657204/scratchpad/briefs/fix-gt03-5.md`; 2 blocking: the fold crossing / focus rule, the eight mutations guarded inside `./wf check` with no new dependency; 3 not blocking: `pointerType` fallback, 44 px in the full line's fold on coarse pointers, `copy.remove()` in `finally`). `gt03` working. Round 6 would be the stop line. |
 
 ## Restart (seen 01:22 EST, 2026-12-09)
 
@@ -19,17 +19,23 @@ All panes in `wM` came back with new terminal ids, every agent `idle`, every bac
 
 ## Waits on the user
 
-- Nothing open. Cleared: `gt03-std4`'s `Bash(grep *.env*)` card (answered before the restart); `gt03-spec4`'s scratch folders and the three in pc-coord4's report (deleted by the user, per the chief of staff).
+- **A reviewer's scratch copy, for the user to delete**: `gt03-std4` was refused its `rm -rf` of `/tmp/claude-1000/s/487768237232/scratchpad/mut` (it says no `.env.local` in it). Not deleted by this coordinator.
+- Cleared: `gt03-std4`'s `Bash(grep *.env*)` card (answered before the restart); `gt03-spec4`'s scratch folders and the three in pc-coord4's report (deleted by the user, per the chief of staff).
 
 ## Where the briefs are
 
 `/tmp/claude-1000/s/277778657204/scratchpad/briefs/` (a copy of pc-coord4's, plus mine). Wait script: `/tmp/claude-1000/s/277778657204/scratchpad/waitline2.sh`.
 
-## Decided without the user
-
 ## To file
 
+## Decided without the user (pc-coord5)
+
+- 02:42, guided-tour 03 fix round 5, item 2: the tests asked for must not add a dependency (no jsdom, happy-dom or testing-library; the builder card: no new dependency without a ticket and the user's yes). The builder guards the rules with `react-dom/server` and injected-fake seams, or sends `NEEDS` naming the dependency it would need.
+- 02:42, item 1: when the layout changes under the visitor (their key press crosses the fold point, or a resize), the focused control stays focused with its container open in the new layout; a fold the layout hides is closed, not reopened later. From the ticket's keyboard criterion and round 4's rule.
+
 ## Friction
+
+- **My wait on `gt03-std4` missed its done line (found by the chief of staff at 02:42).** The line was `DONE standards-review: gt03-fix4: ...`; the wait script's pattern `^[[:space:]]*(● )?(DONE|NEEDS) [a-z-]+ ` needs a space after the role word, and here a colon came first, so it never matched and the script went back to waiting for `working`, which never came. Changed to `(DONE|NEEDS)[[:space:]:]` in `/tmp/claude-1000/s/277778657204/scratchpad/waitline2.sh`; the old wait stopped. The `gt02` wait still runs the old pattern; a builder line `DONE builder gt02: ...` matches it.
 
 - About 22:41 to 01:22 EST: a restart (machine or Herdr) killed every session's background runs; reviewers and the builder had to be prompted to go on, and lost runs are rerun.
 - `gt03-std4` tried `tail -f` on a background task's output and a Monitor with `until ... do sleep` loops; the one-command hook refused the Monitor forms. Told to wait for the completion notification instead.
