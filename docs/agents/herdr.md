@@ -12,7 +12,7 @@ The command syntax is Herdr's own: `herdr --help`, and the `herdr` skill its int
 
 `./wf dispatch <role> <name> <brief-file> --worktree <branch>` and nothing else; `./wf dispatch --help` says what it does, its flags and its statuses. Only status `prompted` means the agent has its brief.
 
-- **Lanes.** Builders working unrelated tickets in parallel each get a lane: `--lane A`, `--lane B`. A lane is a tab that holds that builder and its reviewers; the chief of staff and the coordinator stay in the first tab. The user, 2026-12-06 21:59 EST, after not finding a builder that had no lane: every builder gets a lane, also one that starts alone, and "the reviewer for them show live in the same lane as long as we label the panes right i won't be confused". Give two builders the same files and they will conflict: split by plan or by folder, and say in each brief what the other lane owns.
+- **Lanes.** Builders working unrelated tickets in parallel each get a lane: `--lane A`, `--lane B`. A lane is a tab that holds that builder and its reviewers; the chief of staff and the coordinator stay in the first tab. Every builder gets a lane, also one that starts alone ([permissions.md](permissions.md)). Give two builders the same files and they will conflict: split by plan or by folder, and say in each brief what the other lane owns.
 - **How many.** As many as the machine's `capacity` allows and the user can follow, usually two or three. `--force` is the user's call.
 
 ## Watch

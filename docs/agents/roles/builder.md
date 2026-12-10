@@ -35,7 +35,7 @@ Edits files, runs shell commands (the repo's own test commands, `./wf check`), c
 - `implement-ticket`: `.agents/skills/implement-ticket/SKILL.md` (the whole procedure).
 - `tdd`: `.agents/skills/tdd/SKILL.md`.
 - `code-review`: `.agents/skills/code-review/SKILL.md`.
-- `awwwards`: `.agents/skills/awwwards/NEOAPP.md` first, then the pages it says apply, on a ticket that changes what a visitor sees or feels (the user, 2026-12-08: "builders and spec reviewers should use it"). The Vision and the ticket win over the skill; no new dependency without a ticket and the user's yes.
+- `awwwards`: `.agents/skills/awwwards/NEOAPP.md` first, then the pages it says apply, on a ticket that changes what a visitor sees or feels ([permissions.md](../permissions.md)). The Vision and the ticket win over the skill; no new dependency without a ticket and the user's yes.
 - As the ticket needs: `diagnosing-bugs`, `codebase-design`, `domain-modeling`, `prototype`, `writing-for-agents` (each `.agents/skills/<name>/SKILL.md`).
 
 ## Who can fill it

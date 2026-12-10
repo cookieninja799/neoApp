@@ -37,7 +37,7 @@ Everything the Builder has, plus starting other agents (subagents, or Herdr pane
 
 - `code-review`: `.agents/skills/code-review/SKILL.md` (when it starts the reviews itself).
 - [merge-danger.md](../merge-danger.md) (Evidence and Merge danger, for RUNS.md).
-- `awwwards`: `.agents/skills/awwwards/NEOAPP.md` first. When the chief of staff sends it on a whole-app audit, the coordinator staffs the audit (a researcher for the measuring, in a pane) and files what it finds as tickets for triage (the user, 2026-12-08: "what if we allow coordinators run it too so cos can send a coordianator on it"; [permissions.md](../permissions.md)). It changes no app code and adds no dependency by this skill.
+- `awwwards`: `.agents/skills/awwwards/NEOAPP.md` first. When the chief of staff sends it on a whole-app audit, the coordinator staffs the audit (a researcher for the measuring, in a pane) and files what it finds as tickets for triage ([permissions.md](../permissions.md)). It changes no app code and adds no dependency by this skill.
 
 ## Who can fill it
 

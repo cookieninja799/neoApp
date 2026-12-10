@@ -19,7 +19,7 @@
   },
   "notes": {
     "routine.coordinator": "Also set in the routine's own settings, not only here: a swap updates both (models.md, the swap checklist). RUNS.md's \"Models:\" line shows a mismatch.",
-    "rungs": "Every local row carries a rung (workflow.md, \"Words\"; wiki/trust-ladder.md). Routine rows carry none: a scheduled routine is one provider and sits outside the ladder."
+    "rungs": "Every local row carries a rung (wiki/trust-ladder.md). Routine rows carry none: a scheduled routine is one provider and sits outside the ladder."
   },
   "contexts": {
     "routine": {
@@ -137,7 +137,7 @@
           "rung": "trial",
           "userPick": true,
           "when": "trial replays of landed tickets, on a replay branch, compared with the landed build and never landed, until the user moves the row; its first run replays guided-tour 01",
-          "note": "A Claude Code agent in a Herdr pane. The heaviest row (load weight 8): never the default. Added on the user's words of 2026-12-09 about 03:00 EST, \"can we try a fable builder on something\", then \"trial replay\" and, to guided-tour 01 as the replay, \"let try it the\" (permissions.md, \"A Fable builder row, at `trial`, replaying guided-tour 01\"). A move off trial is the user's."
+          "note": "A Claude Code agent in a Herdr pane. The heaviest row (load weight 8): never the default. Added on the user's yes (permissions.md, \"A Fable builder row, at `trial`, replaying guided-tour 01\"). A move off trial is the user's."
         }
       ],
       "standards-review": [
@@ -287,7 +287,7 @@
           "model": "gemini-4-hydrogen-medium",
           "effort": "medium",
           "rung": "trial",
-          "when": "research in a Herdr pane (an audit, a comparison of builds, a rendered-page pass) while Anthropic carries more of the running agents than Google; added on the user's yes of 2026-12-07 to take research load off Claude (wiki/provider-balance-2026-12-07.md)",
+          "when": "research in a Herdr pane (an audit, a comparison of builds, a rendered-page pass) while Anthropic carries more of the running agents than Google (permissions.md, \"A Gemini researcher row\")",
           "note": "Trial: the chief of staff reads its findings file against the sources before relying on it. Writes one file in docs/research/."
         },
         {
@@ -295,7 +295,7 @@
           "model": "sonnet",
           "effort": "default",
           "rung": "trial",
-          "when": "research in a Herdr pane that would go to the Hydrogen researcher row while Gemini is paused; added on the user's \"yes to both\" of 2026-12-08 (wiki/gemini-pause-2026-12-08.md)",
+          "when": "research in a Herdr pane that would go to the Hydrogen researcher row while Gemini is paused (permissions.md, \"A Sonnet researcher row, at `trial`\")",
           "note": "Trial: the chief of staff reads its findings file against the sources before relying on it. Writes one file in docs/research/."
         },
         {
@@ -311,7 +311,7 @@
           "model": "claude-fable-5-2",
           "effort": "default",
           "rung": "trial",
-          "when": "the user names it for a research job that needs the strongest judgment (a design audit of the whole app); added on the user's words of 2026-12-08, about the awwwards audit: \"send a fable researcher to it\"",
+          "when": "the user names it for a research job that needs the strongest judgment (a design audit of the whole app) (permissions.md, \"A Fable researcher for the awwwards audit\")",
           "note": "A Claude Code agent in a Herdr pane. The heaviest row (load weight 8): never the default. Rung set by the chief of staff at the starting rung for a new row; the user has not named one. Writes one file in docs/research/."
         }
       ]

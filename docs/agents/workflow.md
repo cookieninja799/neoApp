@@ -51,6 +51,5 @@ Fix a repeated finding in the strongest layer that can hold it, in this order: t
 
 Dated decisions still in force. Add a line when the user decides something about the workflow; move a superseded one to a wiki page and say so here.
 
-- 2026-12-06: the workflow was installed by `workflow-setup` (kit 0.1.0), carried over from the repo it was proven in. Its rules are this repo's own from now: change them here.
 - 2026-12-06: each role names the capabilities it needs; which model fills it is the Assignment. A candidate takes a role only if it does at least as well as the row it replaces on our own trial, at no needless extra cost. Trials cost real tokens and throw work away, so they run only when triggered: a new model or harness looks better than a role's row, or the row lets us down. The user approves every swap.
 - 2026-12-06: every ticket that changes code names its new test; before landing, the Coordinator checks that test fails on `master` and passes on the branch.

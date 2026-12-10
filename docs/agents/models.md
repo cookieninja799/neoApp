@@ -6,7 +6,7 @@ The rules for [the Assignment](assignment.json) that its loader (`.agents/workfl
 
 ## The starting Assignment
 
-`workflow-setup` carried over the starting Assignment from the repo this workflow was proven in; the user confirms or trims rows for the harnesses installed on this machine. With one provider, reviews run on a different model of that provider than the builder. Add a second provider as soon as there is one: a review on another provider catches what the builder's family misses, and spreading builders across subscriptions saves usage on each.
+With one provider, reviews run on a different model of that provider than the builder. Add a second provider as soon as there is one: a review on another provider catches what the builder's family misses, and spreading builders across subscriptions saves usage on each.
 
 To add a harness: pass the onboarding checklist in [wiki/trust-ladder.md](wiki/trust-ladder.md), add its rows at `trial`, and record the user's yes there.
 
