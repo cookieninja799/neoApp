@@ -16,6 +16,8 @@ import {
   NAME_ROW_REACH_PX,
   TRACK_VIEW,
   earthDiscRadiusPx,
+  lightBeatCaption,
+  lightClockLine,
   liveCaptionText,
   moonRingRadiusPx,
   neoScreenPoints,
@@ -488,7 +490,7 @@ describe("where the picture is drawn compressed (below 768 px wide, or touch)", 
     { name: "1180x820 touch", viewport: { width: 1180, height: 820 } },
     { name: "1024x768 touch", viewport: { width: 1024, height: 768 } },
   ] as const;
-  const SIZE_OF = { earth: { width: 215, height: 32 }, moon: { width: 256, height: 68 }, today: { width: 256, height: 50 } } as const;
+  const SIZE_OF = { earth: { width: 215, height: 32 }, moon: { width: 256, height: 68 }, today: { width: 256, height: 50 }, light: { width: 256, height: 58 } } as const;
 
   for (const day of DAYS) {
     for (const c of CASES) {
@@ -527,7 +529,7 @@ describe("a caption never covers Earth's disc, at any size", () => {
   ] as const;
   // Each caption at its measured size: Earth's one line, the Moon's three (with its note), the
   // closest NEO's two.
-  const SIZE_OF = { earth: { width: 215, height: 32 }, moon: { width: 256, height: 68 }, today: { width: 256, height: 50 } } as const;
+  const SIZE_OF = { earth: { width: 215, height: 32 }, moon: { width: 256, height: 68 }, today: { width: 256, height: 50 }, light: { width: 256, height: 58 } } as const;
 
   for (const day of DAYS) {
     for (const [width, height] of VIEWPORTS) {
@@ -766,5 +768,79 @@ describe("liveCaptionText: what the polite live region holds", () => {
     expect(text).toBe(
       "Earth, 12,742 km across (NASA) The Moon's orbit: 384,400 km, 1 lunar distance (NASA, worked from NASA's Miss distance) Closest today: (fixture far 1), 105 lunar distances (NASA)",
     );
+  });
+});
+
+describe("beat 3's caption and clock (guided-tour 04)", () => {
+  it("the jet line for the closest NEO of each fixture day, at 900 km/h, tagged and worked from NASA", () => {
+    const far = lightBeatCaption(closestOf(FAR_DAY));
+    expect(far).toEqual({
+      id: "light",
+      text: "Light takes 2 min 14 s to reach (fixture far 1). A passenger jet would take about 5.1 years.",
+      tag: "NASA",
+      note: "worked from NASA's Miss distance",
+    });
+    const close = lightBeatCaption(closestOf(CLOSE_PASS_DAY));
+    expect(close?.text).toBe(
+      "Light takes 0.38 s to reach (fixture close 1). A passenger jet would take about 5 days.",
+    );
+    // Prototype B's check: 5,478,003 km (14.25 lunar distances) is about 254 days.
+    expect(
+      lightBeatCaption({ name: "(2016 NV)", lunarDistances: 5_478_003 / 384_400 })?.text,
+    ).toBe("Light takes 18 s to reach (2016 NV). A passenger jet would take about 254 days.");
+    expect(lightBeatCaption(null)).toBeNull();
+  });
+
+  it("is read once with its tag and note", () => {
+    const caption = lightBeatCaption(closestOf(CLOSE_PASS_DAY));
+    expect(caption && liveCaptionText([caption])).toBe(
+      "Light takes 0.38 s to reach (fixture close 1). A passenger jet would take about 5 days. (NASA, worked from NASA's Miss distance)",
+    );
+  });
+
+  it("the clock line names the light time and the multiple, replacing the distance line", () => {
+    expect(lightClockLine({ traveledLightSeconds: 1.28, multiple: 1 })).toEqual({
+      heading: "Light time",
+      amount: "1.3 s · 1x light speed",
+      text: "Light time: 1.3 s · 1x light speed",
+    });
+    expect(lightClockLine({ traveledLightSeconds: 40, multiple: 30 }).amount).toBe(
+      "40 s · 30x light speed",
+    );
+  });
+
+  it("on the desktop it is placed beside the closest NEO where the picture is true, else on the bottom edge", () => {
+    const viewport = { width: 1280, height: 800 };
+    const track = trackFor(CLOSE_PASS_DAY, viewport);
+    const u = getTodayStop(track).trackPosition;
+    const placed = placePullbackCaption({
+      id: "light",
+      track,
+      u,
+      viewport,
+      size: { width: 256, height: 58 },
+      view: TRACK_VIEW,
+      distanceMode: 0,
+    });
+    expect(placed.kind).not.toBe("hidden");
+    if (placed.kind === "beside") {
+      const marker = neoScreenPoints(track, u, viewport).find((p) => p.closest)!;
+      const box = placed.box;
+      const gap = Math.hypot(
+        Math.max(box.x0 - marker.x, 0, marker.x - box.x1),
+        Math.max(box.y0 - marker.y, 0, marker.y - box.y1),
+      );
+      expect(gap).toBeLessThan(40);
+    }
+    const compressed = placePullbackCaption({
+      id: "light",
+      track,
+      u,
+      viewport,
+      size: { width: 256, height: 58 },
+      view: TRACK_VIEW,
+      distanceMode: 1,
+    });
+    expect(compressed.kind).toBe("bottom-edge");
   });
 });

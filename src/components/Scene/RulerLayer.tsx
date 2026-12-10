@@ -4,28 +4,38 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
 import * as THREE from "three";
+import { NASA_TAG, WORKED_FROM_NOTE, ringLabel } from "@/lib/scene/copy.ruler";
 import {
-  NASA_TAG,
-  WORKED_FROM_NOTE,
-  arrivalLine,
-  ringLabel,
-} from "@/lib/scene/copy.ruler";
+  ARRIVAL_REACHED_LINE,
+  arrivalCountdownLine,
+  arrivalStillLine,
+} from "@/lib/scene/copy.tourLight";
+import { effectiveLayout } from "@/lib/scene/compressedFit";
 import { ringCaptionGivesWay } from "@/lib/scene/labelLayout";
-import { distanceAtTrackPosition } from "@/lib/scene/readout";
 import {
   RING_LUNAR_DISTANCES,
-  reachedNeoIds,
-  ringRadiusEarthRadii,
+  arrivalState,
+  arrivalWanted,
+  compressedFarthestForStops,
+  drawnRadiusEarthRadii,
 } from "@/lib/scene/ruler";
 import { rulerController } from "@/lib/scene/rulerController";
+import {
+  PULSE_FEATHER_SHARE,
+  PULSE_FRAGMENT_SHADER,
+  PULSE_VERTEX_SHADER,
+} from "@/lib/scene/rulerPulse";
 import { sceneStore } from "@/lib/scene/sceneState";
 import {
+  EARTH_RADII_PER_LUNAR_DISTANCE,
   EARTH_RADIUS_KM,
   LIGHT_SECONDS_PER_LUNAR_DISTANCE,
-  deriveInventedValues,
+  MOON_ORBIT_RADIUS,
   lightTravelSeconds,
 } from "@/lib/scene/space";
 import type { CameraTrack } from "@/lib/scene/track";
+import { tourController } from "@/lib/scene/tourController";
+import { EARTH_TARGET, rulerHoldsLine } from "@/lib/scene/tourVisibility";
 import { useSceneTier } from "@/lib/scene/useSceneTier";
 import { SCENE_COLORS } from "./constants";
 import { sceneLabelShared } from "./SceneLabels";
@@ -33,13 +43,12 @@ import { sceneLabelShared } from "./SceneLabels";
 const RING_SEGMENTS = 128;
 /** A ring label shows once its ring is at least this many CSS pixels in radius. */
 const RING_LABEL_MIN_RADIUS_PX = 40;
-const PULSE_COLOR = "#9fc2f2";
 
 const LABEL_BASE =
   "pointer-events-none absolute left-0 top-0 z-[5] hidden whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px]";
 const RING_CLASS = `${LABEL_BASE} border-transparent bg-slate-950/70 text-slate-300`;
 const ARRIVAL_CLASS = `${LABEL_BASE} border-slate-700 bg-slate-950/70 text-slate-300 transition-colors duration-500`;
-const ARRIVAL_LIT_CLASS = `${LABEL_BASE} border-sky-300 bg-sky-950/90 text-sky-50 transition-colors duration-500`;
+const ARRIVAL_LIT_CLASS = `${LABEL_BASE} border-sky-300/70 bg-sky-950/90 text-sky-50 transition-colors duration-500`;
 
 function ringPoints(radius: number): [number, number, number][] {
   const points: [number, number, number][] = [];
@@ -54,16 +63,20 @@ const UNIT_RING = ringPoints(1);
 
 interface Label {
   readonly el: HTMLDivElement;
-  readonly world: THREE.Vector3;
   readonly kind: "ring" | "neo";
   /** The NEO's id, for a "neo" label. */
   readonly id: string;
-  /** Distance from Earth's center in Earth radii (a NEO's own). */
-  readonly distance: number;
+  /** Lunar distances from Earth: a ring's own, or the NEO's Miss distance. */
+  readonly lunar: number;
+  /** A NEO's light travel time, in seconds. */
+  readonly lightSeconds: number;
+  /** A NEO's words element (the countdown, "reached" or the still light time). */
+  readonly words: HTMLSpanElement | null;
   lit: boolean;
+  text: string;
   /** The label's width in CSS pixels, measured once it is first shown. */
   width: number;
-  /** Where a NEO label is on screen this frame, or null when it is not drawn. */
+  /** Where a ring label is on screen this frame, or null when it is not drawn. */
   rect: Rect | null;
 }
 
@@ -76,100 +89,113 @@ interface Rect {
 
 const LABEL_HALF_HEIGHT_PX = 11;
 
-interface PlaceInput {
-  readonly current: CameraTrack | null;
-  readonly trackPosition: number;
-  readonly trueLayout: boolean;
-  readonly engaged: boolean;
-  readonly showNeos: boolean;
+/** This frame's facts every label reads. */
+interface FrameFacts {
+  readonly layout: number;
+  readonly farthest: number;
+  readonly inNeoView: boolean;
+  /** Light time to count against, or null: each NEO shows its light time still. */
+  readonly countAgainst: number | null;
+  readonly inTourLightBeat: boolean;
+  readonly runHolds: boolean;
+  readonly revealed: string | null;
+  readonly showRingLabels: boolean;
 }
 
-/** Move each label to where its world position is on screen, and light the NEOs reached. */
-function placeLabels(
-  labels: readonly Label[],
+function setWords(label: Label, text: string): void {
+  if (!label.words || text === label.text) return;
+  label.text = text;
+  label.words.textContent = text;
+}
+
+/** A NEO's arrival line: its words, lit once reached, and whether the labels layer may show it. */
+function updateArrival(label: Label, facts: FrameFacts): void {
+  const state = arrivalState(label.lightSeconds, facts.countAgainst);
+  setWords(
+    label,
+    state.kind === "countdown"
+      ? arrivalCountdownLine(state.remainingSeconds)
+      : state.kind === "reached"
+        ? ARRIVAL_REACHED_LINE
+        : arrivalStillLine(state.seconds),
+  );
+  const lit = state.kind === "reached";
+  if (lit !== label.lit) {
+    label.lit = lit;
+    label.el.className = lit ? ARRIVAL_LIT_CLASS : ARRIVAL_CLASS;
+    label.el.setAttribute("data-lit", lit ? "true" : "false");
+  }
+  // Placed by the labels layer (ticket 14), under the NEO's name as one stack.
+  const handed = sceneLabelShared.arrivals.get(label.id);
+  if (handed) {
+    handed.wanted =
+      !facts.inNeoView &&
+      arrivalWanted(
+        {
+          inTourLightBeat: facts.inTourLightBeat,
+          runHolds: facts.runHolds,
+          revealed: facts.revealed,
+        },
+        label.id,
+      );
+  }
+}
+
+/** A ring's label at the far side of its drawn ring from the camera, once the ring is wide enough. */
+function placeRingLabel(
+  label: Label,
   scratch: THREE.Vector3,
   camera: THREE.Camera,
   size: { width: number; height: number },
-  input: PlaceInput,
+  facts: FrameFacts,
 ): void {
-  if (labels.length === 0 || !input.current) return;
-  const cameraDistance = distanceAtTrackPosition(
-    input.current,
-    input.trackPosition,
-  );
-  const reached = new Set(
-    input.engaged
-      ? reachedNeoIds(
-          labels
-            .filter((label) => label.kind === "neo")
-            .map((label) => ({ id: label.id, distance: label.distance })),
-          cameraDistance,
-        )
-      : [],
-  );
-  for (const label of labels) {
-    label.rect = null;
-    if (label.kind === "neo") {
-      // Placed by the labels layer (ticket 14), under the NEO's name as one
-      // stack; here it is only lit, and said to be wanted or not.
-      const lit = reached.has(label.id);
-      if (lit !== label.lit) {
-        label.lit = lit;
-        label.el.className = lit ? ARRIVAL_LIT_CLASS : ARRIVAL_CLASS;
-        label.el.setAttribute("data-lit", lit ? "true" : "false");
-      }
-      const handed = sceneLabelShared.arrivals.get(label.id);
-      if (handed) handed.wanted = input.showNeos;
-      continue;
-    }
-    if (!input.trueLayout) {
-      label.el.classList.add("hidden");
-      continue;
-    }
-    // A ring a few pixels wide is a dot on Earth: its label would sit on the
-    // others' and on Earth's label, so it waits until the ring is wider.
-    const fovRad = (((camera as THREE.PerspectiveCamera).fov ?? 45) * Math.PI) / 180;
-    const ringPx =
-      (label.distance * (size.height / 2)) /
-      (Math.max(camera.position.length(), 1e-9) * Math.tan(fovRad / 2));
-    if (ringPx < RING_LABEL_MIN_RADIUS_PX) {
-      label.el.classList.add("hidden");
-      continue;
-    }
-    // The far side of the ring from the camera: it sits above the ring on
-    // screen, clear of the HUD panels at the bottom.
-    const horizontal = Math.hypot(camera.position.x, camera.position.z);
-    if (horizontal > 1e-9) {
-      label.world.set(
-        (-camera.position.x / horizontal) * label.distance,
-        0,
-        (-camera.position.z / horizontal) * label.distance,
-      );
-    }
-    scratch.copy(label.world).project(camera);
-    if (scratch.z > 1 || scratch.z < -1) {
-      label.el.classList.add("hidden"); // behind the camera
-      continue;
-    }
-    const x = ((scratch.x + 1) / 2) * size.width;
-    const y = ((1 - scratch.y) / 2) * size.height;
-    label.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-    if (label.width === 0) label.width = label.el.offsetWidth;
-    label.rect = {
-      x0: x - label.width / 2,
-      y0: y - LABEL_HALF_HEIGHT_PX,
-      x1: x + label.width / 2,
-      y1: y + LABEL_HALF_HEIGHT_PX,
-    };
-    label.el.classList.remove("hidden");
+  label.rect = null;
+  if (!facts.showRingLabels || facts.inNeoView) {
+    label.el.classList.add("hidden");
+    return;
   }
-  declutter(labels);
+  const radius = drawnRadiusEarthRadii(label.lunar, facts.layout, facts.farthest);
+  // A ring a few pixels wide is a dot on Earth: its label would sit on the others' and on
+  // Earth's label, so it waits until the ring is wider.
+  const fovRad = (((camera as THREE.PerspectiveCamera).fov ?? 45) * Math.PI) / 180;
+  const ringPx =
+    (radius * (size.height / 2)) /
+    (Math.max(camera.position.length(), 1e-9) * Math.tan(fovRad / 2));
+  if (ringPx < RING_LABEL_MIN_RADIUS_PX) {
+    label.el.classList.add("hidden");
+    return;
+  }
+  // The far side of the ring from the camera: it sits above the ring on screen, clear of the
+  // controls on the bottom edge.
+  const horizontal = Math.hypot(camera.position.x, camera.position.z);
+  if (horizontal <= 1e-9) {
+    label.el.classList.add("hidden");
+    return;
+  }
+  scratch
+    .set(-camera.position.x / horizontal, 0, -camera.position.z / horizontal)
+    .multiplyScalar(radius)
+    .project(camera);
+  if (scratch.z > 1 || scratch.z < -1) {
+    label.el.classList.add("hidden"); // behind the camera
+    return;
+  }
+  const x = ((scratch.x + 1) / 2) * size.width;
+  const y = ((1 - scratch.y) / 2) * size.height;
+  label.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+  label.el.classList.remove("hidden");
+  if (label.width === 0) label.width = label.el.offsetWidth;
+  label.rect = {
+    x0: x - label.width / 2,
+    y0: y - LABEL_HALF_HEIGHT_PX,
+    x1: x + label.width / 2,
+    y1: y + LABEL_HALF_HEIGHT_PX,
+  };
 }
 
 /**
- * A ring's label fades where a NEO's name stack, or Earth's or the Moon's
- * label, covers it (where the labels layer put them on the last frame), and
- * comes back when the camera moves and it is clear.
+ * A ring's label fades where a NEO's name stack, or Earth's or the Moon's label, covers it (where
+ * the labels layer put them on the last frame), and comes back when it is clear.
  */
 function declutter(labels: readonly Label[]): void {
   const named = [...sceneLabelShared.stackRects, ...sceneLabelShared.namedRects];
@@ -186,20 +212,24 @@ const getTrack = () => sceneStore.getState().track;
 const getNoTrack = () => null;
 
 /**
- * The light ruler in the Scene (ticket 06). Each frame it advances the ruler
- * (the track position moves, so the camera, the readout and the slider follow).
- * It draws the rings at 10 and 100 lunar distances (the Moon's own ring is
- * `MoonOrbitRing`), their labels with the Moon's, the thin pulse at the
- * camera's travel distance while the ruler runs, and by each NEO a label with
- * its light travel time that lights quietly when the camera or the pulse
- * reaches it. Under reduced motion no pulse is drawn and nothing moves on its
- * own; the ring labels and light times are simply shown.
+ * The light ruler in the Scene (ticket 06; guided-tour 04). The camera holds still: each frame it
+ * advances the ruler's clock, and draws
  *
- * Labels are plain DOM elements over the canvas (real text, not canvas text;
- * drei's `Html` raises a React warning in development, as ticket 04 found),
- * moved each frame to where their world position is on screen. A NEO's light
- * time is handed to the labels layer (`SceneLabels`, ticket 14), which places
- * it under that NEO's name label as one stack and lays the stacks out together.
+ * - the rings at 10 and 100 lunar distances (the Moon's own ring is `MoonOrbitRing`) and their
+ *   labels with the Moon's, at their drawn radii in either layout;
+ * - while a run plays or is paused, prototype B's glowing pulse (`rulerPulse.ts`): its front at
+ *   the light's distance from Earth, drawn where that distance is drawn (`drawnRadiusEarthRadii`),
+ *   so it meets each NEO's drawn marker when the light meets the NEO;
+ * - by each NEO, its arrival line: a countdown to the light reaching it, then a quiet "light has
+ *   reached it"; with nothing to count against (reduced motion, a label at rest) its light time.
+ *
+ * Under reduced motion no pulse is drawn and nothing moves on its own; the ring labels and light
+ * times are simply shown.
+ *
+ * Labels are plain DOM elements over the canvas (real text, not canvas text; drei's `Html` raises
+ * a React warning in development, as ticket 04 found). A NEO's arrival line is handed to the
+ * labels layer (`SceneLabels`, ticket 14), which places it under that NEO's name and decides,
+ * with the tour's visibility rule, whether arrival lines show at all.
  */
 export function RulerLayer() {
   const { reducedMotion } = useSceneTier();
@@ -209,23 +239,29 @@ export function RulerLayer() {
   }, [reducedMotion]);
   const gl = useThree((state) => state.gl);
   const track = useSyncExternalStore(subscribeTrack, getTrack, getNoTrack);
+  const ringGroupsRef = useRef(new Map<number, THREE.Group>());
   const ringsRef = useRef<THREE.Group>(null);
-  const pulseRef = useRef<THREE.LineLoop>(null);
+  const pulseRef = useRef<THREE.Mesh>(null);
   const labelsRef = useRef<Label[]>([]);
+  const fitRef = useRef<{ track: CameraTrack; aspect: number; farthest: number } | null>(null);
   const projected = useMemo(() => new THREE.Vector3(), []);
 
   const pulseGeometry = useMemo(() => {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setFromPoints(UNIT_RING.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+    // A disc of radius 1 (with the feather past it) in the orbital plane, scaled to the front.
+    const side = 2 * (1 + PULSE_FEATHER_SHARE * 2);
+    const geometry = new THREE.PlaneGeometry(side, side);
+    geometry.rotateX(-Math.PI / 2);
     return geometry;
   }, []);
   const pulseMaterial = useMemo(
     () =>
-      new THREE.LineBasicMaterial({
-        color: PULSE_COLOR,
+      new THREE.ShaderMaterial({
+        vertexShader: PULSE_VERTEX_SHADER,
+        fragmentShader: PULSE_FRAGMENT_SHADER,
         transparent: true,
-        opacity: 0.4,
+        blending: THREE.AdditiveBlending,
         depthWrite: false,
+        side: THREE.DoubleSide,
       }),
     [],
   );
@@ -245,7 +281,6 @@ export function RulerLayer() {
     const made: Label[] = [];
 
     for (const lunar of RING_LUNAR_DISTANCES) {
-      const radius = ringRadiusEarthRadii(lunar);
       const el = document.createElement("div");
       el.setAttribute("data-testid", `ruler-ring-label-${lunar}`);
       el.className = RING_CLASS;
@@ -253,27 +288,26 @@ export function RulerLayer() {
       host.appendChild(el);
       made.push({
         el,
-        // Moved each frame to the ring's far side from the camera.
-        world: new THREE.Vector3(radius, 0, 0),
         kind: "ring",
         id: `ring-${lunar}`,
-        distance: radius,
+        lunar,
+        lightSeconds: lunar * LIGHT_SECONDS_PER_LUNAR_DISTANCE,
+        words: null,
         lit: false,
+        text: "",
         width: 0,
         rect: null,
       });
     }
 
     for (const stop of track.neoStops) {
-      const direction = deriveInventedValues(stop.neoId).direction;
       const el = document.createElement("div");
       el.setAttribute("data-testid", `ruler-arrival-${stop.neoId}`);
       el.setAttribute("data-lit", "false");
       el.title = WORKED_FROM_NOTE;
       el.className = ARRIVAL_CLASS;
-      el.append(
-        arrivalLine(lightTravelSeconds(stop.neoDistance * EARTH_RADIUS_KM)),
-      );
+      const words = document.createElement("span");
+      words.setAttribute("data-testid", `ruler-arrival-words-${stop.neoId}`);
       const tag = document.createElement("span");
       tag.className =
         "ml-1 rounded border border-sky-700 bg-sky-950 px-1 text-[9px] font-medium uppercase tracking-wide text-sky-200";
@@ -281,18 +315,18 @@ export function RulerLayer() {
       const note = document.createElement("span");
       note.className = "sr-only";
       note.textContent = ` ${stop.name}, ${WORKED_FROM_NOTE}`;
-      el.append(tag, note);
+      el.append(words, tag, note);
       host.appendChild(el);
       sceneLabelShared.arrivals.set(stop.neoId, { el, wanted: false });
       made.push({
         el,
-        world: new THREE.Vector3(direction.x, direction.y, direction.z)
-          .normalize()
-          .multiplyScalar(stop.neoDistance),
         kind: "neo",
         id: stop.neoId,
-        distance: stop.neoDistance,
+        lunar: stop.neoDistance / EARTH_RADII_PER_LUNAR_DISTANCE,
+        lightSeconds: lightTravelSeconds(stop.neoDistance * EARTH_RADIUS_KM),
+        words,
         lit: false,
+        text: "",
         width: 0,
         rect: null,
       });
@@ -310,37 +344,66 @@ export function RulerLayer() {
     };
   }, [gl, track]);
 
-  // Before the track's own frame hook (priority -2), so the camera is posed
-  // from the position set here.
+  // Before the track's own frame hook (priority -2) and the compressed view's (-1.5).
   useFrame((state, delta) => {
     rulerController.tick(delta);
     const scene = sceneStore.getState();
     const current = scene.track;
-    const engaged = rulerController.getState().status !== "idle";
-    // True layout only, and not from inside a NEO view (ticket 07), where the
-    // camera is the NEO view's and these labels would crowd it.
-    const trueLayout = scene.distanceMode === 0 && scene.neoViewTarget === null;
+    const ruler = rulerController.getState();
+    const tour = tourController.getState();
+    const inNeoView = scene.neoViewTarget !== null;
+    const reduced = reducedRef.current;
+    const engaged = ruler.status !== "idle";
+    const inTourLightBeat = tour.phase !== "ended" && tour.beat?.id === "light";
 
-    if (ringsRef.current) ringsRef.current.visible = trueLayout;
-    const pulse = pulseRef.current;
-    if (pulse) {
-      if (engaged && current && trueLayout) {
-        pulse.visible = true;
-        pulse.scale.setScalar(
-          distanceAtTrackPosition(current, scene.trackPosition),
-        );
-      } else {
-        pulse.visible = false;
-      }
+    const layout = current
+      ? effectiveLayout(current, scene.trackPosition, scene.distanceMode, scene.neoViewTarget)
+      : 0;
+    // The compressed fit the Scene draws by, for these NEOs and this aspect (`DistanceModeLayer`).
+    const aspect = state.size.height > 0 ? state.size.width / state.size.height : 16 / 9;
+    let fit = fitRef.current;
+    if (current && (!fit || fit.track !== current || Math.abs(fit.aspect - aspect) > 1e-4)) {
+      fit = { track: current, aspect, farthest: compressedFarthestForStops(current.neoStops, aspect) };
+      fitRef.current = fit;
+    }
+    const farthest = fit?.farthest ?? MOON_ORBIT_RADIUS;
+
+    // The rings, at their drawn radii; not inside a NEO view (ticket 07), where the camera is the
+    // NEO view's and they would crowd it.
+    if (ringsRef.current) ringsRef.current.visible = !inNeoView;
+    for (const [lunar, group] of ringGroupsRef.current) {
+      group.scale.setScalar(drawnRadiusEarthRadii(lunar, layout, farthest));
     }
 
-    placeLabels(labelsRef.current, projected, state.camera, state.size, {
-      current,
-      trackPosition: scene.trackPosition,
-      trueLayout,
-      engaged,
-      showNeos: trueLayout && (engaged || reducedRef.current),
-    });
+    const pulse = pulseRef.current;
+    if (pulse) {
+      const lunar = ruler.traveledLightSeconds / LIGHT_SECONDS_PER_LUNAR_DISTANCE;
+      const radius = drawnRadiusEarthRadii(lunar, layout, farthest);
+      const show = engaged && !reduced && !inNeoView && current !== null && radius > 0;
+      pulse.visible = show;
+      if (show) pulse.scale.setScalar(radius);
+    }
+
+    const revealed = sceneLabelShared.visibility?.revealed ?? null;
+    const facts: FrameFacts = {
+      layout,
+      farthest,
+      inNeoView,
+      countAgainst: reduced
+        ? null
+        : engaged || inTourLightBeat
+          ? ruler.traveledLightSeconds
+          : null,
+      inTourLightBeat,
+      runHolds: rulerHoldsLine(ruler),
+      revealed: revealed === EARTH_TARGET ? null : revealed,
+      showRingLabels: sceneLabelShared.visibility?.showRulerRingLabels ?? true,
+    };
+    for (const label of labelsRef.current) {
+      if (label.kind === "neo") updateArrival(label, facts);
+      else placeRingLabel(label, projected, state.camera, state.size, facts);
+    }
+    declutter(labelsRef.current);
   }, -3);
 
   return (
@@ -348,25 +411,34 @@ export function RulerLayer() {
       <group ref={ringsRef} name="ruler-rings">
         {RING_LUNAR_DISTANCES.filter((lunar) => lunar > 1).map((lunar) => (
           // The Moon's own ring (1 lunar distance) is drawn by MoonOrbitRing.
-          <Line
+          <group
             key={lunar}
-            name={`ruler-ring-${lunar}`}
-            points={ringPoints(ringRadiusEarthRadii(lunar))}
-            color={SCENE_COLORS.moonOrbitRing}
-            lineWidth={1}
-            transparent
-            opacity={0.28}
-            depthWrite={false}
-          />
+            ref={(group) => {
+              if (group) ringGroupsRef.current.set(lunar, group);
+              else ringGroupsRef.current.delete(lunar);
+            }}
+          >
+            <Line
+              name={`ruler-ring-${lunar}`}
+              points={UNIT_RING}
+              color={SCENE_COLORS.moonOrbitRing}
+              lineWidth={1}
+              transparent
+              opacity={0.28}
+              depthWrite={false}
+            />
+          </group>
         ))}
       </group>
       {!reducedMotion && (
-        <lineLoop
+        <mesh
           ref={pulseRef}
           name="ruler-pulse"
           geometry={pulseGeometry}
           material={pulseMaterial}
           visible={false}
+          frustumCulled={false}
+          renderOrder={2}
         />
       )}
     </group>

@@ -14,7 +14,15 @@
  *   It never covers Earth's disc or the Earth label under it, and keeps clear of the title card,
  *   the list button and Skip and Next. On a phone every caption sits on the bottom edge.
  */
+import { WORKED_FROM_NOTE } from "@/lib/scene/copy";
 import { READOUT_HEADING, closestTodayLine } from "@/lib/scene/copy.opening";
+import {
+  LIGHT_CLOCK_HEADING,
+  jetCaption,
+  tourClockAmount,
+  tourClockLine,
+} from "@/lib/scene/copy.tourLight";
+import { LUNAR_DISTANCE_KM, lightTravelSeconds } from "@/lib/scene/space";
 import { captionSpokenText, distanceAmountLine } from "@/lib/scene/copy.tourPullback";
 import { effectiveLayout } from "@/lib/scene/compressedFit";
 import { captionAt } from "@/lib/scene/opening";
@@ -27,7 +35,8 @@ import {
   type NeoViewStop,
 } from "@/lib/scene/track";
 
-export type PullbackCaptionId = "earth" | "moon" | "today";
+/** "light" is beat 3's one caption, the jet line beside the closest NEO (guided-tour 04). */
+export type PullbackCaptionId = "earth" | "moon" | "today" | "light";
 
 export interface PullbackCaption {
   readonly id: PullbackCaptionId;
@@ -441,7 +450,8 @@ export function placePullbackCaption(input: PlaceCaptionInput): CaptionPlacement
     if (c && Number.isFinite(c.box.x0)) return { kind: "beside", ...c, place: k! };
     return bottomEdgeAt(input, u);
   }
-  if (!besideAllThrough(input)) return bottomEdgeAt(input, u);
+  // Beat 3 holds the camera still: its caption is placed for where the camera is, not a stretch.
+  if (id !== "light" && !besideAllThrough(input)) return bottomEdgeAt(input, u);
   const beside = besideAt(input, u);
   return beside ? { kind: "beside", ...beside } : bottomEdgeAt(input, u);
 }
@@ -715,7 +725,9 @@ function candidatesAt(
         fits: (box) => inFrameAndClear(box) && !rows.some((row) => intersects(box, row)),
       };
     }
-    case "today": {
+    // Beat 3's jet line names the closest NEO too: it is placed as the Today caption is.
+    case "today":
+    case "light": {
       if (!input.view) return null;
       const points = neoScreenPoints(track, u, viewport, input.view);
       const marker = points.find((p) => p.closest);
@@ -799,6 +811,47 @@ export function pullbackDistanceLine(
   return {
     heading: READOUT_HEADING,
     amount: distanceAmountLine(readout.kilometers, readout.lunarDistances),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Beat 3: the jet line and the clock (guided-tour 04)
+// ---------------------------------------------------------------------------
+
+/**
+ * Beat 3's one caption, the beat's "how far" lesson for the closest NEO: its light time and a
+ * passenger jet's (900 km/h), worked from NASA's Miss distance. None on a day with no NEOs.
+ */
+export function lightBeatCaption(closest: ClosestNeo | null): PullbackCaption | null {
+  if (!closest) return null;
+  const kilometers = closest.lunarDistances * LUNAR_DISTANCE_KM;
+  return {
+    id: "light",
+    text: jetCaption(closest.name, lightTravelSeconds(kilometers), kilometers),
+    tag: "NASA",
+    note: WORKED_FROM_NOTE,
+  };
+}
+
+export interface LightClockLine {
+  readonly heading: string;
+  readonly amount: string;
+  /** The whole line, as read: "Light time: 1.3 s · 1x light speed". */
+  readonly text: string;
+}
+
+/**
+ * Beat 3's clock on the bottom edge, in place of beat 2's distance line: the light time traveled
+ * and the rate's multiple, named at every rate.
+ */
+export function lightClockLine(ruler: {
+  readonly traveledLightSeconds: number;
+  readonly multiple: number;
+}): LightClockLine {
+  return {
+    heading: LIGHT_CLOCK_HEADING,
+    amount: tourClockAmount(ruler.traveledLightSeconds, ruler.multiple),
+    text: tourClockLine(ruler.traveledLightSeconds, ruler.multiple),
   };
 }
 

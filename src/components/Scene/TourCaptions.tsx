@@ -3,7 +3,10 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { effectiveLayout } from "@/lib/scene/compressedFit";
 import { sceneStore as sharedSceneStore, type SceneStore } from "@/lib/scene/sceneState";
+import { useRulerState } from "@/lib/scene/useRulerState";
 import {
+  lightBeatCaption,
+  lightClockLine,
   liveCaptionText,
   pullbackCaptionAt,
   pullbackDistanceLine,
@@ -74,6 +77,8 @@ export interface TourCaptionsViewProps {
   /** Reduced motion: the still lines of beat 2's final frame, with no fade. */
   readonly still: boolean;
   readonly distance: PullbackDistanceLine | null;
+  /** What the line on the bottom edge is: beat 2's distance line, or beat 3's light clock. */
+  readonly lineKind?: "distance" | "clock";
   /** The polite live region's text (`liveCaptionText`). */
   readonly liveText: string;
   readonly slotRef?: (id: PullbackCaptionId, el: HTMLParagraphElement | null) => void;
@@ -93,6 +98,7 @@ export function TourCaptionsView({
   shownIds,
   still,
   distance,
+  lineKind = "distance",
   liveText,
   slotRef,
   distanceRef,
@@ -137,7 +143,7 @@ export function TourCaptionsView({
       ref={distanceRef}
       role="group"
       aria-labelledby={headingId}
-      data-testid="tour-distance-line"
+      data-testid={lineKind === "clock" ? "tour-light-clock" : "tour-distance-line"}
       className={
         phone
           ? "pointer-events-none flex max-w-full items-baseline justify-center gap-1.5 whitespace-nowrap leading-tight"
@@ -151,7 +157,7 @@ export function TourCaptionsView({
         {distance.heading}
       </span>
       <span
-        data-testid="tour-distance-amount"
+        data-testid={lineKind === "clock" ? "tour-light-clock-amount" : "tour-distance-amount"}
         className={`${phone ? "text-[11px]" : "text-xs"} tabular-nums text-slate-200`}
       >
         {distance.amount}
@@ -209,9 +215,13 @@ export function TourCaptions({
   const phone = forcePhone ?? matchedPhone;
   const titleBottom = useTitleCardBottom();
   const tour = useTourState(controller);
+  const ruler = useRulerState();
   const inBeat2 = tour.phase !== "ended" && tour.beat?.id === "pullback";
-  // The plan gives beat 2 no timed part under reduced motion: it cuts to its final still frame.
-  const still = inBeat2 && (tour.beat?.durationSec ?? 0) <= 0;
+  // Beat 3 (guided-tour 04): the jet line beside the closest NEO, the light clock on the bottom edge.
+  const inBeat3 = tour.phase !== "ended" && tour.beat?.id === "light";
+  const inCaptionBeat = inBeat2 || inBeat3;
+  // The plan gives a beat no timed part under reduced motion: it cuts to its final still frame.
+  const still = inCaptionBeat && (tour.beat?.durationSec ?? 0) <= 0;
 
   const track = useSyncExternalStore(store.subscribe, () => store.getState().track, () => null);
   const closest = useSyncExternalStore(
@@ -219,11 +229,11 @@ export function TourCaptions({
     () => store.getState().closestNeo,
     () => null,
   );
-  // Only beat 2 follows the camera every frame; null where the track position is not known (off
-  // beat 2, and on the server: a null sentinel, since React compares server snapshots with ===).
+  // Beats 2 and 3 follow the camera; null where the track position is not known (off them, and on
+  // the server: a null sentinel, since React compares server snapshots with ===).
   const u = useSyncExternalStore<number | null>(
     store.subscribe,
-    () => (inBeat2 ? store.getState().trackPosition : null),
+    () => (inCaptionBeat ? store.getState().trackPosition : null),
     () => null,
   );
   const drawnCompressed = useSyncExternalStore(
@@ -236,11 +246,11 @@ export function TourCaptions({
   const [startedSeq, setStartedSeq] = useState<number | null>(null);
   const atEarth = inBeat2 && track !== null && u !== null && pullbackHasStarted(track, u);
   if (atEarth && startedSeq !== tour.stepSeq) setStartedSeq(tour.stepSeq);
-  const started = atEarth || startedSeq === tour.stepSeq;
+  const started = inBeat3 || atEarth || startedSeq === tour.stepSeq;
 
   // The desktop captions are placed by `pullbackCaptionLayout`, from which way the camera looks
   // (read from the camera itself: a drag turns it and it stays turned, whenever the drag was).
-  const placing = inBeat2 && !still && !phone && track !== null;
+  const placing = inCaptionBeat && !still && !phone && track !== null;
   const layoutRef = useRef<PullbackCaptionLayout | null>(null);
   const lastInput = useRef<LayoutInput | null>(null);
   // Captions with no clear place on screen yet (a small window at the Earth stop): not shown and
@@ -263,12 +273,17 @@ export function TourCaptions({
     };
   }, [placing, track, store]);
 
-  const words = useMemo(
+  const pullbackWords = useMemo(
     () => (track ? pullbackStillLines(track, closest) : []),
     [track, closest],
   );
-  const atU =
-    inBeat2 && !still && started && track && u !== null ? pullbackCaptionAt(track, u, closest) : null;
+  const lightCaption = useMemo(() => lightBeatCaption(closest), [closest]);
+  const words = inBeat3 ? (lightCaption ? [lightCaption] : []) : pullbackWords;
+  const atU = inBeat3
+    ? lightCaption
+    : inBeat2 && !still && started && track && u !== null
+      ? pullbackCaptionAt(track, u, closest)
+      : null;
   const current = atU && !(placing && notDrawn.has(atU.id)) ? atU : null;
   const shownIds: PullbackCaptionId[] = still
     ? words.map((caption) => caption.id)
@@ -276,8 +291,14 @@ export function TourCaptions({
       ? [current.id]
       : [];
   const liveText = still ? liveCaptionText(words) : current ? liveCaptionText([current]) : "";
-  const distance =
-    inBeat2 && track && u !== null && Number.isFinite(u) ? pullbackDistanceLine(track, u, drawnCompressed) : null;
+  // Beat 3's clock replaces the distance line; under reduced motion no clock runs (06's rule).
+  const distance = inBeat3
+    ? still
+      ? null
+      : lightClockLine(ruler)
+    : inBeat2 && track && u !== null && Number.isFinite(u)
+      ? pullbackDistanceLine(track, u, drawnCompressed)
+      : null;
 
   // Place each caption on screen beside its thing, from its measured size, before paint. A
   // caption fading out is placed too, so it stays with its thing as the camera moves on.
@@ -300,10 +321,11 @@ export function TourCaptions({
   return (
     <TourCaptionsView
       phone={phone}
-      captions={inBeat2 ? words : []}
+      captions={inCaptionBeat ? words : []}
       shownIds={shownIds}
       still={still}
       distance={distance}
+      lineKind={inBeat3 ? "clock" : "distance"}
       liveText={liveText}
       slotRef={(id, el) => {
         if (el) slots.current.set(id, el);

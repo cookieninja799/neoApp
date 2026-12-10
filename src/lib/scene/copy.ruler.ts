@@ -34,8 +34,9 @@ export function arrivalLine(seconds: number): string {
   return lightTravelTimeLine(seconds);
 }
 
-// On a ring: "10 lunar distances · 12.8 s of light travel"
+// On a ring: "10 lunar distances · 13 s of light travel"; the Moon's ring names the Moon,
+// "1 lunar distance · Moon · 1.28 s of light travel".
 export function ringLabel(lunarDistances: number, seconds: number): string {
-  const noun = lunarDistances === 1 ? "lunar distance" : "lunar distances";
+  const noun = lunarDistances === 1 ? "lunar distance · Moon" : "lunar distances";
   return `${formatMultiple(lunarDistances)} ${noun} · ${formatDuration(seconds)} of light travel`;
 }

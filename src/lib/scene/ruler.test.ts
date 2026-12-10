@@ -1,23 +1,33 @@
 import { describe, expect, it } from "vitest";
+import { fitCompressedOverview, tightenedCompressedDistance } from "@/lib/scene/compressedFit";
 import {
   DAY_CROSSING_SECONDS,
   LIGHT_SPEED_RATES,
+  RUN_END_PAST_FARTHEST,
+  TOUR_LIGHT_ONE_X_LIMIT_SECONDS,
+  arrivalState,
+  arrivalWanted,
+  compressedFarthestForStops,
   dayPaceMultiple,
+  drawnRadiusEarthRadii,
+  lightSecondsAtEarthRadii,
   lightSecondsTraveled,
-  reachedNeoIds,
+  multipleAtTraveled,
+  pulseRadiusEarthRadii,
   ringRadiusEarthRadii,
   rulerRates,
+  runEndLightSeconds,
   stepTraveled,
-  trackPositionAtDistance,
+  tourLightRatePlan,
   travelDistanceEarthRadii,
   travelDistanceLunar,
 } from "@/lib/scene/ruler";
-import { distanceAtTrackPosition } from "@/lib/scene/readout";
+import { CLOSE_PASS_DAY, FAR_DAY } from "@/lib/scene/space.fixtures";
 import {
   EARTH_RADII_PER_LUNAR_DISTANCE,
   LIGHT_SECONDS_PER_LUNAR_DISTANCE,
+  MOON_ORBIT_RADIUS,
 } from "@/lib/scene/space";
-import { createCameraTrack } from "@/lib/scene/track";
 
 describe("travel distance", () => {
   it("at 1x passes one lunar distance in 1.2822 s, within 0.001", () => {
@@ -71,27 +81,6 @@ describe("light time traveled", () => {
   });
 });
 
-describe("reached NEOs", () => {
-  const neos = [
-    { id: "a", distance: 10 },
-    { id: "b", distance: 100 },
-    { id: "c", distance: 1000 },
-  ];
-
-  it("lists the NEOs the camera distance has passed", () => {
-    expect(reachedNeoIds(neos, 5)).toEqual([]);
-    expect(reachedNeoIds(neos, 10)).toEqual(["a"]);
-    expect(reachedNeoIds(neos, 500)).toEqual(["a", "b"]);
-    expect(reachedNeoIds(neos, 1e9)).toEqual(["a", "b", "c"]);
-  });
-
-  it("handles zero, NaN and an empty day", () => {
-    expect(reachedNeoIds(neos, 0)).toEqual([]);
-    expect(reachedNeoIds(neos, Number.NaN)).toEqual([]);
-    expect(reachedNeoIds([], 100)).toEqual([]);
-  });
-});
-
 describe("rates", () => {
   it("has 1x and 20x among the presets, labeled by multiple", () => {
     expect(LIGHT_SPEED_RATES[0]).toBe(1);
@@ -133,27 +122,169 @@ describe("rings", () => {
   });
 });
 
-describe("track position at a distance", () => {
-  const track = createCameraTrack({
-    aspect: 16 / 9,
-    neos: [
-      { id: "n1", distance: 30, radius: 1e-5 },
-      { id: "n2", distance: 9000, radius: 1e-5 },
-    ],
+describe("the pulse (guided-tour 04)", () => {
+  it("its radius is the light distance traveled from Earth, not the camera's distance", () => {
+    expect(pulseRadiusEarthRadii(0)).toBe(0);
+    expect(pulseRadiusEarthRadii(LIGHT_SECONDS_PER_LUNAR_DISTANCE)).toBeCloseTo(
+      EARTH_RADII_PER_LUNAR_DISTANCE,
+      6,
+    );
+    expect(pulseRadiusEarthRadii(10 * LIGHT_SECONDS_PER_LUNAR_DISTANCE)).toBeCloseTo(
+      10 * EARTH_RADII_PER_LUNAR_DISTANCE,
+      6,
+    );
+    expect(pulseRadiusEarthRadii(Number.NaN)).toBe(0);
   });
 
-  it("inverts distanceAtTrackPosition", () => {
-    for (const u of [0, 0.25, 0.5, 0.9, 1]) {
-      const distance = distanceAtTrackPosition(track, u);
-      expect(trackPositionAtDistance(track, distance)).toBeCloseTo(u, 9);
+  it("light seconds to a distance and back agree", () => {
+    expect(lightSecondsAtEarthRadii(EARTH_RADII_PER_LUNAR_DISTANCE)).toBeCloseTo(
+      LIGHT_SECONDS_PER_LUNAR_DISTANCE,
+      9,
+    );
+    expect(pulseRadiusEarthRadii(lightSecondsAtEarthRadii(1234))).toBeCloseTo(1234, 6);
+    expect(lightSecondsAtEarthRadii(-1)).toBe(0);
+  });
+
+  it("a run ends once the front has passed the farthest NEO, and never before the Moon's orbit", () => {
+    const farthest = 123.78 * EARTH_RADII_PER_LUNAR_DISTANCE;
+    const end = runEndLightSeconds([30, farthest, 500]);
+    expect(end).toBeGreaterThan(lightSecondsAtEarthRadii(farthest));
+    expect(end).toBeCloseTo(lightSecondsAtEarthRadii(farthest) * RUN_END_PAST_FARTHEST, 6);
+    // A day with no NEOs: the light runs to the Moon's orbit only.
+    expect(runEndLightSeconds([])).toBeCloseTo(
+      LIGHT_SECONDS_PER_LUNAR_DISTANCE * RUN_END_PAST_FARTHEST,
+      6,
+    );
+    expect(runEndLightSeconds([1.5])).toBeCloseTo(
+      LIGHT_SECONDS_PER_LUNAR_DISTANCE * RUN_END_PAST_FARTHEST,
+      6,
+    );
+  });
+});
+
+describe("the tour's light rate: 1x, then the day pace", () => {
+  const farthestSeconds = (neos: readonly { missDistanceLunar: number }[]) =>
+    Math.max(...neos.map((neo) => neo.missDistanceLunar)) * LIGHT_SECONDS_PER_LUNAR_DISTANCE;
+
+  it("on the close-pass day 1x reaches the farthest NEO within 12 s, so it stays 1x", () => {
+    const plan = tourLightRatePlan({
+      farthestNeoLightSeconds: farthestSeconds(CLOSE_PASS_DAY),
+      dayMultiple: 20,
+    });
+    expect(plan.initial).toBe(1);
+    expect(plan.stepAtLightSeconds).toBeNull();
+    for (const traveled of [0, 1, 1.3, 5, 10.5, 12]) {
+      expect(multipleAtTraveled(plan, traveled)).toBe(1);
     }
   });
 
-  it("clamps to the track and stays finite", () => {
-    expect(trackPositionAtDistance(track, 0)).toBe(0);
-    expect(trackPositionAtDistance(track, -3)).toBe(0);
-    expect(trackPositionAtDistance(track, Number.NaN)).toBe(0);
-    expect(trackPositionAtDistance(track, 1e300)).toBe(1);
-    expect(trackPositionAtDistance(track, Number.POSITIVE_INFINITY)).toBe(1);
+  it("on the far day it is 1x until the front passes the Moon's orbit, then the day pace", () => {
+    const day = dayPaceMultiple(300 * EARTH_RADII_PER_LUNAR_DISTANCE);
+    const plan = tourLightRatePlan({
+      farthestNeoLightSeconds: farthestSeconds(FAR_DAY),
+      dayMultiple: day,
+    });
+    expect(plan.initial).toBe(1);
+    expect(plan.stepAtLightSeconds).toBeCloseTo(LIGHT_SECONDS_PER_LUNAR_DISTANCE, 9);
+    expect(plan.stepTo).toBe(day);
+    expect(multipleAtTraveled(plan, 0)).toBe(1);
+    expect(multipleAtTraveled(plan, 1.28)).toBe(1);
+    expect(multipleAtTraveled(plan, 1.29)).toBe(day);
+    expect(multipleAtTraveled(plan, 150)).toBe(day);
+  });
+
+  it("the limit is about 12 s at 1x", () => {
+    expect(TOUR_LIGHT_ONE_X_LIMIT_SECONDS).toBe(12);
+    const at = (seconds: number) =>
+      tourLightRatePlan({ farthestNeoLightSeconds: seconds, dayMultiple: 50 }).stepAtLightSeconds;
+    expect(at(11.9)).toBeNull();
+    expect(at(12.1)).not.toBeNull();
+    // A day pace no faster than light keeps 1x.
+    expect(
+      tourLightRatePlan({ farthestNeoLightSeconds: 200, dayMultiple: 1 }).stepAtLightSeconds,
+    ).toBeNull();
+  });
+});
+
+describe("drawn radii (the compressed view)", () => {
+  it("in the true layout a ring and the pulse sit at their true radius", () => {
+    for (const lunar of [0.3, 1, 10, 100]) {
+      expect(drawnRadiusEarthRadii(lunar, 0, 12)).toBeCloseTo(ringRadiusEarthRadii(lunar), 9);
+    }
+  });
+
+  it("in the compressed layout they sit where the NEOs and the Moon's ring are drawn", () => {
+    const farthest = 12;
+    // The Moon's ring is drawn at 6 Earth radii compressed (DistanceModeLayer's scale).
+    expect(drawnRadiusEarthRadii(1, 1, farthest)).toBeCloseTo(MOON_ORBIT_RADIUS, 9);
+    for (const neo of [...FAR_DAY, ...CLOSE_PASS_DAY]) {
+      expect(drawnRadiusEarthRadii(neo.missDistanceLunar, 1, farthest)).toBeCloseTo(
+        tightenedCompressedDistance(neo.missDistanceLunar, farthest),
+        9,
+      );
+    }
+    // Halfway, the same straight blend the NEOs are placed by.
+    expect(drawnRadiusEarthRadii(10, 0.5, farthest)).toBeCloseTo(
+      (ringRadiusEarthRadii(10) + tightenedCompressedDistance(10, farthest)) / 2,
+      9,
+    );
+  });
+
+  it("the drawn front keeps the order of the light distances at every layout", () => {
+    for (const layout of [0, 0.4, 1]) {
+      let last = -Infinity;
+      for (const lunar of [0, 0.3, 1, 1.8, 10, 104.59, 123.78, 1000]) {
+        const r = drawnRadiusEarthRadii(lunar, layout, 15);
+        expect(Number.isFinite(r)).toBe(true);
+        expect(r).toBeGreaterThanOrEqual(last);
+        last = r;
+      }
+    }
+  });
+
+  it("the compressed fit is the one the Scene draws by (same NEOs, same aspect)", () => {
+    const stops = [
+      { neoCenter: { x: 104.59 * EARTH_RADII_PER_LUNAR_DISTANCE, y: 0, z: 0 } },
+      { neoCenter: { x: 0, y: 0, z: -123.78 * EARTH_RADII_PER_LUNAR_DISTANCE } },
+    ];
+    const farthest = compressedFarthestForStops(stops, 16 / 10);
+    const fit = fitCompressedOverview({
+      neos: [
+        { missDistanceLunar: 104.59, direction: { x: 1, y: 0, z: 0 } },
+        { missDistanceLunar: 123.78, direction: { x: 0, y: 0, z: -1 } },
+      ],
+      aspect: 16 / 10,
+    });
+    expect(farthest).toBeCloseTo(fit.farthest, 9);
+    expect(farthest).toBeGreaterThanOrEqual(MOON_ORBIT_RADIUS);
+  });
+});
+
+describe("arrival labels", () => {
+  it("count down before the front and read reached after it", () => {
+    expect(arrivalState(13.7, 0)).toEqual({ kind: "countdown", remainingSeconds: 13.7 });
+    const mid = arrivalState(13.7, 10);
+    expect(mid.kind).toBe("countdown");
+    expect(mid.kind === "countdown" && mid.remainingSeconds).toBeCloseTo(3.7, 9);
+    expect(arrivalState(13.7, 13.7)).toEqual({ kind: "reached" });
+    expect(arrivalState(13.7, 200)).toEqual({ kind: "reached" });
+  });
+
+  it("with no light run to count against, give the light time still", () => {
+    expect(arrivalState(13.7, null)).toEqual({ kind: "still", seconds: 13.7 });
+  });
+
+  it("are wanted on every NEO in the tour's light beat and while a run holds the line", () => {
+    const base = { inTourLightBeat: false, runHolds: false, revealed: null };
+    expect(arrivalWanted({ ...base, inTourLightBeat: true }, "a")).toBe(true);
+    expect(arrivalWanted({ ...base, runHolds: true }, "a")).toBe(true);
+    expect(arrivalWanted(base, "a")).toBe(false);
+  });
+
+  it("otherwise only on the revealed NEO (hover, focus or a tap)", () => {
+    const rest = { inTourLightBeat: false, runHolds: false };
+    expect(arrivalWanted({ ...rest, revealed: "a" }, "a")).toBe(true);
+    expect(arrivalWanted({ ...rest, revealed: "a" }, "b")).toBe(false);
+    expect(arrivalWanted({ ...rest, revealed: "earth" }, "a")).toBe(false);
   });
 });

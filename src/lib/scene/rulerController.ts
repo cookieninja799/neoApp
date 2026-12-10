@@ -1,25 +1,32 @@
 /**
- * The light ruler's controller: a small store of its own (status, multiple,
- * light time traveled) that moves the shared track position while it runs.
- * Pure: no DOM, no `three`; the frame time is passed to `tick`.
+ * The light ruler's controller: a small store of its own (status, multiple, light time
+ * traveled). Pure: no DOM, no `three`; the frame time is passed to `tick`.
  *
- * Any input stops it (spec Slice 10, rule 1); the HUD wires that. Under
- * reduced motion nothing travels on its own: `play` does nothing.
+ * The camera holds still while light leaves Earth (guided-tour 04, reversal 1): a run never moves
+ * the track position. Its pulse's radius is the light time traveled (`pulseRadiusEarthRadii`), and
+ * it ends once the front has passed the farthest NEO (`runEndLightSeconds`).
+ *
+ * Two ways to start: `play`, the visitor's run from the dim line at the rate they picked, and
+ * `playTour`, the tour's light beat (1x, then the day pace; `tourLightRatePlan`).
+ *
+ * Any input stops a visitor's run (spec Slice 10, rule 1); the HUD wires that. Under reduced
+ * motion nothing travels on its own: neither starts.
  */
-import { distanceAtTrackPosition } from "@/lib/scene/readout";
 import {
+  dayPaceMultiple,
+  lightSecondsAtEarthRadii,
+  multipleAtTraveled,
+  runEndLightSeconds,
   stepTraveled,
-  trackPositionAtDistance,
-  travelDistanceEarthRadii,
+  tourLightRatePlan,
+  type LightRatePlan,
 } from "@/lib/scene/ruler";
 import { sceneStore, type SceneStore } from "@/lib/scene/sceneState";
+import { getTodayStop } from "@/lib/scene/track";
 import { sceneController } from "@/lib/scene/trackController";
 
 /** A frame longer than this (a hidden tab) counts as this long. */
 export const MAX_FRAME_SECONDS = 0.1;
-
-/** At or past this track position, Play starts again from Earth. */
-const AT_END = 0.999;
 
 export type RulerStatus = "idle" | "running" | "paused";
 
@@ -42,11 +49,16 @@ export interface RulerController {
   subscribe(listener: () => void): () => void;
   setReducedMotion(reduced: boolean): void;
   setMultiple(multiple: number): void;
+  /** The visitor's run, at the rate they picked; the camera holds still where it is. */
   play(): void;
+  /** The tour's light beat: 1x, then the day pace when 1x would be too slow for the day. */
+  playTour(): void;
   pause(): void;
   /** Space: pauses a run, resumes a pause, does nothing when idle. */
   toggle(): void;
   stop(): void;
+  /** Leave the tour's run: idle, the clock at zero, the visitor's own rate back. */
+  reset(): void;
   /** Advance by one frame's real seconds. */
   tick(frameSeconds: number): void;
 }
@@ -57,8 +69,12 @@ export function createRulerController(
 ): RulerController {
   let state = INITIAL_RULER_STATE;
   let reducedMotion = false;
-  /** Camera distance from Earth at Play, in Earth radii. */
-  let startDistance = 0;
+  /** The light time at which this run ends. */
+  let endLightSeconds = Infinity;
+  /** The tour's rate plan while the tour runs; null for the visitor's run. */
+  let tourPlan: LightRatePlan | null = null;
+  /** The rate the visitor picked (the tour's run changes the multiple only for itself). */
+  let visitorMultiple = INITIAL_RULER_STATE.multiple;
   const listeners = new Set<() => void>();
 
   function update(patch: Partial<RulerState>): void {
@@ -73,6 +89,16 @@ export function createRulerController(
   /** Back to idle; the last reading stays until the next Play. */
   function stop(): void {
     update({ status: "idle" });
+  }
+
+  /** Whether a run may start: a track, no NEO view (its camera is not the track's), motion allowed. */
+  function canRun(): boolean {
+    const scene = store.getState();
+    return !reducedMotion && scene.track !== null && scene.neoViewTarget === null;
+  }
+
+  function neoDistances(): number[] {
+    return store.getState().track?.neoStops.map((stop) => stop.neoDistance) ?? [];
   }
 
   return {
@@ -90,23 +116,31 @@ export function createRulerController(
     },
 
     setMultiple(multiple) {
-      if (Number.isFinite(multiple) && multiple > 0) update({ multiple });
+      if (!(Number.isFinite(multiple) && multiple > 0)) return;
+      visitorMultiple = multiple;
+      update({ multiple });
     },
 
     play() {
-      const track = store.getState().track;
-      // In a NEO view the camera is not posed from the track position.
-      if (reducedMotion || !track || store.getState().neoViewTarget !== null) {
-        return;
-      }
+      if (!canRun()) return;
       interruptTrack();
-      const fromEnd = store.getState().trackPosition >= AT_END;
-      if (fromEnd) store.setTrackPosition(0);
-      startDistance = distanceAtTrackPosition(
-        track,
-        store.getState().trackPosition,
-      );
-      update({ status: "running", traveledLightSeconds: 0 });
+      tourPlan = null;
+      endLightSeconds = runEndLightSeconds(neoDistances());
+      update({ status: "running", traveledLightSeconds: 0, multiple: visitorMultiple });
+    },
+
+    playTour() {
+      if (!canRun()) return;
+      const track = store.getState().track!;
+      const distances = neoDistances();
+      const farthest = distances.length > 0 ? Math.max(...distances) : 0;
+      tourPlan = tourLightRatePlan({
+        farthestNeoLightSeconds: lightSecondsAtEarthRadii(farthest),
+        dayMultiple:
+          track.trackStops.length > 0 ? dayPaceMultiple(getTodayStop(track).distance) : 1,
+      });
+      endLightSeconds = runEndLightSeconds(distances);
+      update({ status: "running", traveledLightSeconds: 0, multiple: tourPlan.initial });
     },
 
     pause() {
@@ -120,10 +154,14 @@ export function createRulerController(
 
     stop,
 
+    reset() {
+      tourPlan = null;
+      update({ status: "idle", traveledLightSeconds: 0, multiple: visitorMultiple });
+    },
+
     tick(frameSeconds) {
       if (state.status !== "running") return;
-      const track = store.getState().track;
-      if (!track || store.getState().neoViewTarget !== null) {
+      if (!store.getState().track || store.getState().neoViewTarget !== null) {
         stop();
         return;
       }
@@ -131,17 +169,12 @@ export function createRulerController(
         Number.isFinite(frameSeconds) && frameSeconds > 0 ? frameSeconds : 0,
         MAX_FRAME_SECONDS,
       );
-      const traveled = stepTraveled(
-        state.traveledLightSeconds,
-        frame,
-        state.multiple,
-      );
-      const distance = startDistance + travelDistanceEarthRadii(traveled, 1);
-      const u = trackPositionAtDistance(track, distance);
-      store.setTrackPosition(u);
+      const traveled = stepTraveled(state.traveledLightSeconds, frame, state.multiple);
       update({
         traveledLightSeconds: traveled,
-        ...(u >= 1 ? { status: "idle" as const } : {}),
+        // The clock names the new multiple from the moment the rate steps.
+        ...(tourPlan ? { multiple: multipleAtTraveled(tourPlan, traveled) } : {}),
+        ...(traveled >= endLightSeconds ? { status: "idle" as const } : {}),
       });
     },
   };

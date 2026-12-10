@@ -40,6 +40,7 @@ import {
   type TourController,
   type TourState,
 } from "@/lib/scene/tourController";
+import { rulerController } from "@/lib/scene/rulerController";
 import { planTour } from "@/lib/scene/tourPlan";
 import { tourVisibility } from "@/lib/scene/tourVisibility";
 import { sceneController, type TrackController } from "@/lib/scene/trackController";
@@ -157,6 +158,25 @@ export function applyTourTransition(input: {
       return planMode(exitMode, leaveDelay(exitMode));
     }
   }
+}
+
+/**
+ * Whether beat 3's framing has settled, so the light may leave Earth with the camera still for the
+ * whole run (guided-tour 04): the camera at the beat's stop and the layout at the beat's.
+ */
+export function lightFramingSettled(input: {
+  readonly tween: LayoutTween;
+  readonly trackPosition: number;
+  readonly stopPosition: number | null;
+  readonly distanceMode: number;
+  readonly beatMode: 0 | 1;
+}): boolean {
+  return (
+    input.tween.targetMode === null &&
+    input.stopPosition !== null &&
+    Math.abs(input.trackPosition - input.stopPosition) <= 1e-6 &&
+    Math.abs(input.distanceMode - input.beatMode) <= 1e-4
+  );
 }
 
 /** The layout tween between beats and into free exploration: a target and a wait before it. */
@@ -460,6 +480,58 @@ export function TourHud({
     };
   }, [showingBeat1, day.neos.length, phone, viewport.height, viewport.width, glossInList]);
 
+  // Beat 3 (guided-tour 04): the light leaves Earth once the beat's framing has settled (the
+  // camera at its stop, the layout tween done), so the camera holds still for the whole run. The
+  // tour's run is the ruler's own (`playTour`); any other transition leaves it (`reset`).
+  const lightPendingRef = useRef(false);
+  const tourLightRunRef = useRef(false);
+  const startLightWhenSettled = (state: TourState) => {
+    if (!lightPendingRef.current) return;
+    const beat = state.beat;
+    if (state.phase === "ended" || state.phase === "held" || beat?.id !== "light") return;
+    const scene = sceneStore.getState();
+    const stopKind = beat.cameraTarget.kind === "stop" ? beat.cameraTarget.stopKind : "today";
+    const stop = scene.track?.trackStops.find((s) => s.id === stopKind) ?? null;
+    if (
+      !lightFramingSettled({
+        tween: tweenRef.current,
+        trackPosition: scene.trackPosition,
+        stopPosition: stop?.trackPosition ?? null,
+        distanceMode: scene.distanceMode,
+        beatMode: beat.layout === "compressed" ? 1 : 0,
+      })
+    ) {
+      return;
+    }
+    lightPendingRef.current = false;
+    tourLightRunRef.current = true;
+    rulerController.playTour();
+  };
+  const startLightRef = useRef(startLightWhenSettled);
+  useEffect(() => {
+    startLightRef.current = startLightWhenSettled;
+  });
+
+  // The ruler's reduced-motion rule while the tour runs (its controls, which also set it, are
+  // not mounted until free exploration).
+  useEffect(() => {
+    rulerController.setReducedMotion(tier.reducedMotion);
+  }, [tier.reducedMotion]);
+
+  // A panel held over beat 3 holds the light where it is; closing it lets the light go on.
+  const heldLightRef = useRef(false);
+  useEffect(() => {
+    if (tour.phase === "held" && tour.beat?.id === "light") {
+      if (tourLightRunRef.current && rulerController.getState().status === "running") {
+        rulerController.pause();
+        heldLightRef.current = true;
+      }
+    } else if (heldLightRef.current) {
+      heldLightRef.current = false;
+      if (rulerController.getState().status === "paused") rulerController.toggle();
+    }
+  }, [tour.phase, tour.beat?.id]);
+
   // Drive the tour's clock (timed beats, the first step by itself once Earth is ready) and the
   // layout tween, until the end has settled the layout.
   const clockRuns =
@@ -494,6 +566,7 @@ export function TourHud({
           if (after.phase === "ended" && after.layoutSettling && next.tween.targetMode === null) {
             controller.layoutSettled();
           }
+          startLightRef.current(after);
         }
         last = now;
       }
@@ -532,6 +605,15 @@ export function TourHud({
     if (tour.phase === "ended" && tweenRef.current.targetMode === null) {
       controller.layoutSettled();
     }
+
+    // Beat 3: leave any earlier light run, and arm this one to start once the framing settles.
+    if (tourLightRunRef.current || lightPendingRef.current) {
+      rulerController.reset();
+      tourLightRunRef.current = false;
+    }
+    lightPendingRef.current =
+      tour.phase !== "ended" && tour.beat?.id === "light" && !tierRef.current.reducedMotion;
+    heldLightRef.current = false;
   }, [controller, phone, tier.phone, tour, trackReady]);
 
   // The window listeners, attached once on mount, before the Scene's own (the dynamic canvas

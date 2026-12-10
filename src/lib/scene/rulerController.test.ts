@@ -1,12 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
 import { createSceneStore } from "@/lib/scene/sceneState";
 import { createRulerController, MAX_FRAME_SECONDS } from "@/lib/scene/rulerController";
-import { distanceAtTrackPosition } from "@/lib/scene/readout";
+import {
+  RUN_END_PAST_FARTHEST,
+  dayPaceMultiple,
+  lightSecondsAtEarthRadii,
+  pulseRadiusEarthRadii,
+} from "@/lib/scene/ruler";
+import { CLOSE_PASS_DAY, FAR_DAY } from "@/lib/scene/space.fixtures";
 import {
   EARTH_RADII_PER_LUNAR_DISTANCE,
   LIGHT_SECONDS_PER_LUNAR_DISTANCE,
+  TRUE_LAYOUT,
+  mapNeosToSpace,
 } from "@/lib/scene/space";
-import { createCameraTrack } from "@/lib/scene/track";
+import { createCameraTrack, getTodayStop, type CameraTrack } from "@/lib/scene/track";
+import { toTrackInput } from "@/lib/scene/trackAdapter";
+import type { Neo } from "@/lib/neo/types";
 
 const track = createCameraTrack({
   aspect: 16 / 9,
@@ -16,49 +26,74 @@ const track = createCameraTrack({
   ],
 });
 
-function setup(reduced = false) {
+function dayTrack(neos: readonly Neo[]): CameraTrack {
+  return createCameraTrack(toTrackInput(mapNeosToSpace(neos, TRUE_LAYOUT), 16 / 10));
+}
+
+function setup(reduced = false, at: CameraTrack = track) {
   const store = createSceneStore();
-  store.setTrack(track);
-  store.setTrackPosition(0);
+  store.setTrack(at);
+  store.setTrackPosition(0.42);
   const interrupt = vi.fn();
   const ruler = createRulerController(store, interrupt);
   ruler.setReducedMotion(reduced);
   return { store, ruler, interrupt };
 }
 
-describe("ruler controller", () => {
+/** Run frames of `frame` seconds until the run stops (or `limit` seconds). */
+function runFor(ruler: ReturnType<typeof setup>["ruler"], seconds: number, frame = 1 / 60) {
+  for (let t = 0; t < seconds; t += frame) ruler.tick(frame);
+}
+
+describe("ruler controller: a still camera (guided-tour 04)", () => {
   it("starts idle at the 1x multiple and nothing runs until Play", () => {
     const { ruler, store } = setup();
     expect(ruler.getState().status).toBe("idle");
     ruler.tick(1);
-    expect(store.getState().trackPosition).toBe(0);
+    expect(store.getState().trackPosition).toBe(0.42);
+    expect(ruler.getState().traveledLightSeconds).toBe(0);
   });
 
-  it("play runs the camera at the multiple and stops a pull-back", () => {
-    const { ruler, store, interrupt } = setup();
+  it("the camera's pose is the same at every tick of a run", () => {
+    const { ruler, store } = setup();
+    const setPosition = vi.spyOn(store, "setTrackPosition");
     ruler.setMultiple(20);
     ruler.play();
-    expect(interrupt).toHaveBeenCalled();
-    const start = distanceAtTrackPosition(track, 0);
-    ruler.tick(0.05);
-    const after = distanceAtTrackPosition(track, store.getState().trackPosition);
-    // 0.05 s at 20x is 1 light-second: about 0.78 lunar distance.
-    expect(after - start).toBeCloseTo(
-      (1 / LIGHT_SECONDS_PER_LUNAR_DISTANCE) * EARTH_RADII_PER_LUNAR_DISTANCE,
-      3,
-    );
-    expect(ruler.getState().traveledLightSeconds).toBeCloseTo(1, 9);
+    for (let i = 0; i < 30; i += 1) {
+      ruler.tick(0.05);
+      expect(store.getState().trackPosition).toBe(0.42);
+    }
+    expect(setPosition).not.toHaveBeenCalled();
   });
 
-  it("pause holds the camera and the clock; toggle resumes", () => {
-    const { ruler, store } = setup();
+  it("the pulse's radius is the light distance traveled at the rate, not the camera's distance", () => {
+    const { ruler } = setup();
+    ruler.setMultiple(20);
+    ruler.play();
+    ruler.tick(0.05);
+    // 0.05 s at 20x is 1 light-second: about 0.78 lunar distance from Earth.
+    expect(ruler.getState().traveledLightSeconds).toBeCloseTo(1, 9);
+    expect(pulseRadiusEarthRadii(ruler.getState().traveledLightSeconds)).toBeCloseTo(
+      (1 / LIGHT_SECONDS_PER_LUNAR_DISTANCE) * EARTH_RADII_PER_LUNAR_DISTANCE,
+      6,
+    );
+  });
+
+  it("play stops a pull-back (the camera stays where it is)", () => {
+    const { ruler, interrupt } = setup();
+    ruler.play();
+    expect(interrupt).toHaveBeenCalled();
+  });
+
+  it("pause holds the clock; toggle resumes", () => {
+    const { ruler } = setup();
     ruler.setMultiple(20);
     ruler.play();
     ruler.tick(0.05);
     ruler.pause();
-    const u = store.getState().trackPosition;
+    const traveled = ruler.getState().traveledLightSeconds;
     ruler.tick(1);
-    expect(store.getState().trackPosition).toBe(u);
+    expect(ruler.getState().traveledLightSeconds).toBe(traveled);
     expect(ruler.getState().status).toBe("paused");
     ruler.toggle();
     expect(ruler.getState().status).toBe("running");
@@ -66,12 +101,11 @@ describe("ruler controller", () => {
     expect(ruler.getState().status).toBe("paused");
   });
 
-  it("stop returns to idle, keeps the last reading and leaves the camera where it is", () => {
-    const { ruler, store } = setup();
+  it("stop returns to idle and keeps the last reading until the next Play", () => {
+    const { ruler } = setup();
     ruler.setMultiple(200);
     ruler.play();
     ruler.tick(0.05);
-    const u = store.getState().trackPosition;
     const traveled = ruler.getState().traveledLightSeconds;
     expect(traveled).toBeGreaterThan(0);
     ruler.stop();
@@ -79,31 +113,29 @@ describe("ruler controller", () => {
     expect(ruler.getState().traveledLightSeconds).toBe(traveled);
     ruler.play();
     expect(ruler.getState().traveledLightSeconds).toBe(0);
-    ruler.stop();
-    expect(store.getState().trackPosition).toBe(u);
   });
 
-  it("a rate change keeps the camera and the clock", () => {
-    const { ruler, store } = setup();
+  it("a rate change keeps the clock", () => {
+    const { ruler } = setup();
     ruler.setMultiple(20);
     ruler.play();
     ruler.tick(0.05);
-    const u = store.getState().trackPosition;
     const traveled = ruler.getState().traveledLightSeconds;
     ruler.setMultiple(200);
-    expect(store.getState().trackPosition).toBe(u);
     expect(ruler.getState().traveledLightSeconds).toBe(traveled);
     expect(ruler.getState().multiple).toBe(200);
     expect(ruler.getState().status).toBe("running");
   });
 
-  it("runs on to the end of the track and then stops", () => {
-    const { ruler, store } = setup();
+  it("ends once the front has passed the farthest NEO, keeping its reading", () => {
+    const { ruler } = setup();
     ruler.setMultiple(1e6);
     ruler.play();
     ruler.tick(MAX_FRAME_SECONDS);
-    expect(store.getState().trackPosition).toBe(1);
     expect(ruler.getState().status).toBe("idle");
+    expect(ruler.getState().traveledLightSeconds).toBeGreaterThanOrEqual(
+      lightSecondsAtEarthRadii(9000) * RUN_END_PAST_FARTHEST,
+    );
   });
 
   it("caps a long frame so a hidden tab does not jump", () => {
@@ -111,28 +143,17 @@ describe("ruler controller", () => {
     ruler.setMultiple(20);
     ruler.play();
     ruler.tick(60);
-    expect(ruler.getState().traveledLightSeconds).toBeCloseTo(
-      MAX_FRAME_SECONDS * 20,
-      9,
-    );
-  });
-
-  it("play from the end of the track starts again from Earth", () => {
-    const { ruler, store } = setup();
-    store.setTrackPosition(1);
-    ruler.setMultiple(20);
-    ruler.play();
-    ruler.tick(0.05);
-    expect(store.getState().trackPosition).toBeLessThan(0.5);
+    expect(ruler.getState().traveledLightSeconds).toBeCloseTo(MAX_FRAME_SECONDS * 20, 9);
   });
 
   it("under reduced motion nothing runs on its own", () => {
     const { ruler, store } = setup(true);
     ruler.play();
+    ruler.playTour();
     ruler.toggle();
     ruler.tick(1);
     expect(ruler.getState().status).toBe("idle");
-    expect(store.getState().trackPosition).toBe(0);
+    expect(store.getState().trackPosition).toBe(0.42);
   });
 
   it("turning reduced motion on stops a run", () => {
@@ -148,20 +169,18 @@ describe("ruler controller", () => {
     ruler.play();
     expect(ruler.getState().status).toBe("idle");
     store.setNeoViewTarget(null);
-    ruler.setMultiple(20);
     ruler.play();
     expect(ruler.getState().status).toBe("running");
     store.setNeoViewTarget("n1");
-    const u = store.getState().trackPosition;
     ruler.tick(0.05);
     expect(ruler.getState().status).toBe("idle");
-    expect(store.getState().trackPosition).toBe(u);
   });
 
   it("does nothing without a track", () => {
     const store = createSceneStore();
     const ruler = createRulerController(store, () => {});
     ruler.play();
+    ruler.playTour();
     expect(ruler.getState().status).toBe("idle");
   });
 
@@ -182,5 +201,44 @@ describe("ruler controller", () => {
     ruler.setMultiple(-5);
     ruler.setMultiple(0);
     expect(ruler.getState().multiple).toBe(1);
+  });
+});
+
+describe("ruler controller: the tour's light beat", () => {
+  it("on the close-pass day runs at 1x the whole way, camera still", () => {
+    const { ruler, store } = setup(false, dayTrack(CLOSE_PASS_DAY));
+    ruler.playTour();
+    expect(ruler.getState().multiple).toBe(1);
+    runFor(ruler, 1.3);
+    expect(ruler.getState().traveledLightSeconds).toBeGreaterThan(LIGHT_SECONDS_PER_LUNAR_DISTANCE);
+    runFor(ruler, 12);
+    expect(ruler.getState().multiple).toBe(1);
+    expect(ruler.getState().status).toBe("idle");
+    expect(store.getState().trackPosition).toBe(0.42);
+  });
+
+  it("on the far day runs at 1x through the Moon's orbit, then at the day pace, and ends within 12 s", () => {
+    const at = dayTrack(FAR_DAY);
+    const { ruler, store } = setup(false, at);
+    ruler.playTour();
+    runFor(ruler, 1.2);
+    expect(ruler.getState().multiple).toBe(1);
+    runFor(ruler, 0.2);
+    expect(ruler.getState().multiple).toBe(dayPaceMultiple(getTodayStop(at).distance));
+    runFor(ruler, 12 - 1.4);
+    expect(ruler.getState().status).toBe("idle");
+    const farthest = Math.max(...at.neoStops.map((stop) => stop.neoDistance));
+    expect(ruler.getState().traveledLightSeconds).toBeGreaterThan(lightSecondsAtEarthRadii(farthest));
+    expect(store.getState().trackPosition).toBe(0.42);
+  });
+
+  it("reset leaves the tour's run: idle, the clock at zero, the visitor's rate back", () => {
+    const { ruler } = setup(false, dayTrack(FAR_DAY));
+    ruler.setMultiple(200);
+    ruler.playTour();
+    runFor(ruler, 2);
+    expect(ruler.getState().multiple).not.toBe(200);
+    ruler.reset();
+    expect(ruler.getState()).toEqual({ status: "idle", multiple: 200, traveledLightSeconds: 0 });
   });
 });
