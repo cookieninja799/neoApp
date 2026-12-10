@@ -28,21 +28,29 @@ import {
   DEFAULT_MOON_ORBIT_RADIUS,
   DEFAULT_NEO_NEAR_FRONT_FRACTION,
   DEFAULT_NEO_STANDOFF_RADII,
-  DEFAULT_NEO_VIEW_SHARE,
   DEFAULT_PULLBACK_DURATION_SEC,
   DEFAULT_STOP_MERGE_FACTOR,
   DEFAULT_TODAY_STOP_MODE,
-  NEO_VIEW_CARD_BUDGET_PX,
+  NEO_VIEW_CAPTION_LAYOUT,
   NEO_VIEW_DEPTH_STRATEGY,
   NEO_VIEW_ROCK_REACH,
-  neoViewPlacement,
+  NEO_VIEW_SHARE,
+  NEO_VIEW_SUN_DIRECTION,
+  neoViewCaptionBox,
+  neoViewLayouts,
+  placeNeoViewCamera,
   type CameraPose,
   type NeoViewStop,
   type TrackInput,
   type TrackVec3,
 } from "@/lib/scene/track";
 import { buildRockGeometry } from "@/components/Scene/rockGeometry";
-import { mapNeosToSpace } from "@/lib/scene/space";
+import { SUN_DIRECTION } from "@/components/Scene/earthShaders";
+import {
+  apparentAngularDiameter,
+  EARTH_RADIUS_KM,
+  mapNeosToSpace,
+} from "@/lib/scene/space";
 import { CLOSE_PASS_DAY, FAR_DAY } from "@/lib/scene/space.fixtures";
 import { toTrackInput } from "@/lib/scene/trackAdapter";
 
@@ -142,7 +150,8 @@ describe("track module constants", () => {
     expect(DEFAULT_NEO_STANDOFF_RADII).toBe(4);
     expect(DEFAULT_NEO_NEAR_FRONT_FRACTION).toBeGreaterThan(0);
     expect(DEFAULT_NEO_NEAR_FRONT_FRACTION).toBeLessThan(1);
-    expect(DEFAULT_NEO_VIEW_SHARE).toBeCloseTo(1 / 3, 10);
+    // Guided tour 05 (prototype C): the rock fills about half the frame (was a third).
+    expect(NEO_VIEW_SHARE).toBe(0.5);
     expect(NEO_VIEW_DEPTH_STRATEGY).toBe("logarithmic-depth-buffer");
     expect(DEFAULT_PULLBACK_DURATION_SEC).toBe(6);
     expect(DEFAULT_STOP_MERGE_FACTOR).toBe(1.5);
@@ -150,17 +159,26 @@ describe("track module constants", () => {
     expect(DEFAULT_MAX_DEPTH_RATIO).toBeGreaterThan(0);
   });
 
-  it("pins the NEO view card's budget in CSS pixels at 1280 by 800 and 390 by 844 (ticket 18)", () => {
-    // Chosen from the running app: the card at its natural closed height (163 and 187), rounded up
-    // a little so it never scrolls closed; its top edge as measured with the control and readout
-    // under it. Change these with the card, not to make a test pass.
-    expect(NEO_VIEW_CARD_BUDGET_PX).toEqual({
-      phone: { width: 390, height: 844, cardHeight: 190, cardTopFromBottom: 557, clearOfTop: 164 },
-      desktop: { width: 1280, height: 800, cardHeight: 166, cardTopFromBottom: 497, clearOfTop: 12 },
+  it("pins the caption's place at a NEO view (guided tour 05: a column beside the rock, the bottom edge on a phone)", () => {
+    // Chosen from master's tour at 1280 by 800 and 390 by 844 (title card bottom 94, Skip and Next
+    // from 740): the column starts under the title card and ends above the tour's buttons.
+    expect(NEO_VIEW_CAPTION_LAYOUT).toEqual({
+      desktop: { insetX: 0.0125, width: 0.3, topPx: 112, bottomPx: 88 },
+      phone: { topFraction: 0.62, insetPx: 12, bottomPx: 72 },
     });
-    for (const size of Object.values(NEO_VIEW_CARD_BUDGET_PX)) {
-      expect(size.cardTopFromBottom).toBeGreaterThan(size.cardHeight);
-    }
+    expect(neoViewCaptionBox("left", 1280, 800)).toEqual({ left: 16, right: 400, top: 112, bottom: 712 });
+    expect(neoViewCaptionBox("right", 1280, 800)).toEqual({ left: 880, right: 1264, top: 112, bottom: 712 });
+    const phone = neoViewCaptionBox("bottom", 390, 844);
+    expect(phone.left).toBe(12);
+    expect(phone.right).toBe(378);
+    expect(phone.top).toBeCloseTo(523.28, 6);
+    expect(phone.bottom).toBe(772);
+  });
+
+  it("copies the Scene's sun direction (lib imports nothing from components)", () => {
+    expect([NEO_VIEW_SUN_DIRECTION.x, NEO_VIEW_SUN_DIRECTION.y, NEO_VIEW_SUN_DIRECTION.z]).toEqual([
+      ...SUN_DIRECTION,
+    ]);
   });
 });
 
@@ -765,17 +783,13 @@ describe("NEO views and apparent angular size", () => {
       expect(cameraToNeoDist).toBeCloseTo(expectedStandOff, 10);
       expect(stop.standOffDistance).toBeCloseTo(expectedStandOff, 12);
 
-      // Changed in ticket 07: the look direction points at the NEO, a little below its center so the
-      // rock rides high in the frame (it used to point at Earth's center, which left the rock about 53
-      // degrees off axis and out of frame). Earth is off axis.
+      // Changed in guided tour 05: the look direction is solved so the rock and Earth both fall at
+      // their layout points (tested in "the rock and Earth in frame at a NEO view"); here only that
+      // the rock is within the field of view and Earth is not on the axis.
       const lookDir = normalize(sub(stop.pose.lookAt, stop.pose.position));
       const toNeoDir = normalize(sub(neoCenter, stop.pose.position));
-      expect(Math.acos(Math.min(1, dot(lookDir, toNeoDir)))).toBeCloseTo(
-        Math.atan(
-          neoViewPlacement(DESKTOP_ASPECT).centerY *
-            Math.tan((DEFAULT_CAMERA_FOV_DEG * Math.PI) / 360)
-        ),
-        3
+      expect(Math.acos(Math.min(1, dot(lookDir, toNeoDir)))).toBeLessThan(
+        (DEFAULT_CAMERA_FOV_DEG * Math.PI) / 360
       );
       expect(stop.neoCenter.x).toBeCloseTo(neoCenter.x, 9);
       expect(stop.neoCenter.y).toBeCloseTo(neoCenter.y, 9);
@@ -868,6 +882,9 @@ interface RockProjection {
   readonly centerY: number;
   /** Projected diameter over the shorter viewport side, from a sampled sphere. */
   readonly shareOfShorterSide: number;
+  /** The silhouette's leftmost and rightmost points in NDC (-1 left edge, 1 right edge). */
+  readonly minX: number;
+  readonly maxX: number;
   /** The silhouette's lowest and highest points in NDC (-1 bottom edge, 1 top edge). */
   readonly minY: number;
   readonly maxY: number;
@@ -927,90 +944,192 @@ function projectSphere(
     centerX: (minX + maxX) / 2,
     centerY: (minY + maxY) / 2,
     shareOfShorterSide: aspect >= 1 ? heightShare : widthShare,
+    minX,
+    maxX,
     minY,
     maxY,
     allInFront,
   };
 }
 
-describe("the rock is in frame at a NEO view", () => {
-  const VIEWPORTS = [
-    { label: "1280 by 800", aspect: 1280 / 800 },
-    { label: "390 by 844", aspect: 390 / 844 },
+// Measured (guided tour 05): the close-pass day's NEO views from which the Moon's whole orbit is in
+// frame. The orbit spans about 2 asin(1 / lunar distances) of sky about Earth: from fx-close-1 (0.3),
+// fx-close-2 and fx-close-3 (13 degrees each side) that is wider than the room between Earth and the
+// frame's edge at any size, and from fx-close-4 (7 degrees) wider than it on the phone.
+const EXPECTED_CLOSE_DAY_WHOLE_ORBIT_IN_FRAME: string[] = [
+  "close-pass day 1280 by 800 neo:fx-close-4",
+  "close-pass day 1877 by 1057 neo:fx-close-4",
+];
+
+describe("the rock and Earth in frame at a NEO view (guided tour 05)", () => {
+  const SIZES = [
+    { label: "1280 by 800", width: 1280, height: 800 },
+    { label: "390 by 844", width: 390, height: 844 },
+    // The user's screenshot of 2026-12-08 ("neo is so far up on the screen and is really dark").
+    { label: "1877 by 1057", width: 1877, height: 1057 },
   ];
   const DAYS = [
     { label: "far day", day: FAR_DAY },
     { label: "close-pass day", day: CLOSE_PASS_DAY },
   ];
-  // The projected diameter is within 0.01 of a third of the shorter side (the silhouette is exact,
-  // so the slack is only the sampling).
-  const SHARE_TOLERANCE = 0.01;
+  // The tour's title card ends at row 94 at both sizes (master, 2026-12-10); the rock keeps 8 px below it.
+  const TITLE_CARD_BOTTOM_PX = 94;
+  const GAP_PX = 8;
+  // The rock's projected diameter is within 0.02 of half the shorter side (the scale is solved for a
+  // sphere off the axis, the silhouette sampled).
+  const SHARE_TOLERANCE = 0.02;
+  // Where a point lands against its layout point, in normalized device coordinates.
+  const POINT_TOLERANCE = 0.01;
 
-  it("puts the rock's projected center inside the viewport and its diameter at the share the card's budget leaves (a third at most), for every NEO of both fixture days at both viewports", () => {
-    for (const { label: dayLabel, day } of DAYS) {
-      for (const { label: viewportLabel, aspect } of VIEWPORTS) {
-        const track = createCameraTrack(toTrackInput(mapNeosToSpace(day), aspect));
-        expect(track.neoStops.length, dayLabel).toBe(day.length);
-        for (const stop of track.neoStops) {
-          const where = `${dayLabel} ${viewportLabel} ${stop.id}`;
-          const projection = projectSphere(
-            stop.pose,
-            stop.neoCenter,
-            stop.neoRadius * stop.viewingScale,
-            DEFAULT_CAMERA_FOV_DEG,
-            aspect
-          );
-          expect(projection.allInFront, where).toBe(true);
-          expect(Math.abs(projection.centerX), where).toBeLessThan(1);
-          expect(Math.abs(projection.centerY), where).toBeLessThan(1);
-          // And where the pose puts it: on the vertical middle line, high in the frame.
-          expect(Math.abs(projection.centerX), where).toBeLessThan(0.01);
-          // `neoViewPlacement` (ticket 18): the rock's place and share follow the card's budget.
-          const placement = neoViewPlacement(aspect);
-          expect(placement.share, where).toBeLessThanOrEqual(DEFAULT_NEO_VIEW_SHARE);
-          expect(Math.abs(projection.centerY - placement.centerY), where).toBeLessThan(0.03);
-          expect(projection.shareOfShorterSide, where).toBeGreaterThan(
-            placement.share - SHARE_TOLERANCE
-          );
-          expect(projection.shareOfShorterSide, where).toBeLessThan(
-            placement.share + SHARE_TOLERANCE
-          );
-        }
-      }
-    }
+  const toPx = (ndcX: number, ndcY: number, width: number, height: number) => ({
+    x: ((ndcX + 1) / 2) * width,
+    y: ((1 - ndcY) / 2) * height,
   });
 
-  it("keeps the whole rock above the card's top edge budget and below the title card, for every NEO of both fixture days at both sizes (ticket 18)", () => {
+  function eachStop(
+    visit: (stop: NeoViewStop, where: string, size: (typeof SIZES)[number], aspect: number) => void
+  ) {
     for (const { label: dayLabel, day } of DAYS) {
-      for (const [sizeLabel, size] of Object.entries(NEO_VIEW_CARD_BUDGET_PX)) {
+      for (const size of SIZES) {
         const aspect = size.width / size.height;
         const track = createCameraTrack(toTrackInput(mapNeosToSpace(day), aspect));
         expect(track.neoStops.length, dayLabel).toBe(day.length);
         for (const stop of track.neoStops) {
-          const where = `${dayLabel} ${sizeLabel} ${stop.id}`;
-          const projection = projectSphere(
-            stop.pose,
-            stop.neoCenter,
-            // The sphere the scale is solved for, grown to the farthest point a spinning rock reaches.
-            stop.neoRadius * stop.viewingScale * NEO_VIEW_ROCK_REACH,
-            DEFAULT_CAMERA_FOV_DEG,
-            aspect
-          );
-          // NDC to CSS pixel rows from the top of the viewport.
-          const lowestRow = ((1 - projection.minY) / 2) * size.height;
-          const highestRow = ((1 - projection.maxY) / 2) * size.height;
-          const cardTopRow = size.height - size.cardTopFromBottom;
-          expect(lowestRow, `${where} lowest row ${lowestRow.toFixed(1)} vs card top ${cardTopRow}`).toBeLessThanOrEqual(
-            cardTopRow
-          );
-          expect(highestRow, `${where} highest row ${highestRow.toFixed(1)}`).toBeGreaterThanOrEqual(
-            size.clearOfTop
-          );
+          visit(stop, `${dayLabel} ${size.label} ${stop.id}`, size, aspect);
         }
       }
     }
+  }
+
+  it("puts Earth's center in frame at the layout's point for every NEO of both fixture days at every size, never moved from its true direction", () => {
+    eachStop((stop, where, size, aspect) => {
+      // Earth stays at the Scene's origin: only the camera turns, so this is its true direction.
+      const earth = projectSphere(stop.pose, { x: 0, y: 0, z: 0 }, 1e-9, DEFAULT_CAMERA_FOV_DEG, aspect);
+      expect(earth.allInFront, where).toBe(true);
+      expect(Math.abs(earth.centerX), where).toBeLessThan(1);
+      expect(Math.abs(earth.centerY), where).toBeLessThan(1);
+      expect(Math.abs(earth.centerX - (2 * stop.layout.earth.x - 1)), where).toBeLessThan(POINT_TOLERANCE);
+      expect(Math.abs(earth.centerY - (1 - 2 * stop.layout.earth.y)), where).toBeLessThan(POINT_TOLERANCE);
+      // Not under the caption, the title card, or the rock's reach.
+      const px = toPx(earth.centerX, earth.centerY, size.width, size.height);
+      const box = neoViewCaptionBox(stop.layout.captionSide, size.width, size.height);
+      const inBox = px.x >= box.left && px.x <= box.right && px.y >= box.top && px.y <= box.bottom;
+      expect(inBox, `${where} Earth at ${px.x.toFixed(0)}, ${px.y.toFixed(0)}`).toBe(false);
+      expect(px.y, where).toBeGreaterThan(TITLE_CARD_BOTTOM_PX + GAP_PX);
+      const rock = projectSphere(
+        stop.pose,
+        stop.neoCenter,
+        stop.neoRadius * stop.viewingScale * NEO_VIEW_ROCK_REACH,
+        DEFAULT_CAMERA_FOV_DEG,
+        aspect
+      );
+      const overRock =
+        earth.centerX >= rock.minX && earth.centerX <= rock.maxX &&
+        earth.centerY >= rock.minY && earth.centerY <= rock.maxY;
+      expect(overRock, `${where} Earth behind the rock`).toBe(false);
+    });
   });
 
+  it("draws Earth at the space module's true apparent size from the rock", () => {
+    eachStop((stop, where) => {
+      const km = stop.neoDistance * EARTH_RADIUS_KM;
+      expect(stop.earthAngularDiameterRad, where).toBeCloseTo(apparentAngularDiameter(EARTH_RADIUS_KM, km), 12);
+    });
+  });
+
+  it("has the Moon in frame wherever its whole orbit is, on the far day; on the close-pass day only where the orbit is small enough in the sky", () => {
+    // The Moon is drawn on a decorative orbit (`MoonOrbitRing`), not at a true place, so it moves
+    // across the frame during a view; it is in frame at every moment only where every point of its
+    // orbit (a sphere of the orbit's radius about Earth, whatever the ring's tilt) projects inside
+    // the frame. Elsewhere (`EXPECTED_CLOSE_DAY_WHOLE_ORBIT_IN_FRAME`) the Moon is in frame only at
+    // some moments (it is labeled while it is).
+    const wholeOrbitInFrame: string[] = [];
+    eachStop((stop, where, _size, aspect) => {
+      const orbit = projectSphere(
+        stop.pose,
+        { x: 0, y: 0, z: 0 },
+        DEFAULT_MOON_ORBIT_RADIUS,
+        DEFAULT_CAMERA_FOV_DEG,
+        aspect
+      );
+      const inside =
+        orbit.allInFront && orbit.minX > -1 && orbit.maxX < 1 && orbit.minY > -1 && orbit.maxY < 1;
+      if (inside) wholeOrbitInFrame.push(where);
+    });
+    for (const size of SIZES) {
+      for (const stop of mapNeosToSpace(FAR_DAY)) {
+        expect(wholeOrbitInFrame, `far day ${size.label} neo:${stop.id}`).toContain(
+          `far day ${size.label} neo:${stop.id}`
+        );
+      }
+    }
+    const closeIn = wholeOrbitInFrame.filter((w) => w.startsWith("close-pass day"));
+    expect(closeIn).toEqual(EXPECTED_CLOSE_DAY_WHOLE_ORBIT_IN_FRAME);
+  });
+
+  it("puts the rock's center at the layout's point and its diameter at about half the shorter side, for every NEO of both fixture days at every size", () => {
+    eachStop((stop, where, _size, aspect) => {
+      const projection = projectSphere(
+        stop.pose,
+        stop.neoCenter,
+        stop.neoRadius * stop.viewingScale,
+        DEFAULT_CAMERA_FOV_DEG,
+        aspect
+      );
+      expect(projection.allInFront, where).toBe(true);
+      expect(Math.abs(projection.centerX - (2 * stop.layout.rock.x - 1)), where).toBeLessThan(0.02);
+      expect(Math.abs(projection.centerY - (1 - 2 * stop.layout.rock.y)), where).toBeLessThan(0.02);
+      expect(projection.shareOfShorterSide, where).toBeGreaterThan(NEO_VIEW_SHARE - SHARE_TOLERANCE);
+      expect(projection.shareOfShorterSide, where).toBeLessThan(NEO_VIEW_SHARE + SHARE_TOLERANCE);
+    });
+  });
+
+  it("keeps the rock's whole reach clear of the caption's box and the title card, in frame, at every size (ticket 18's budget measured again)", () => {
+    eachStop((stop, where, size, aspect) => {
+      const reach = projectSphere(
+        stop.pose,
+        stop.neoCenter,
+        // The sphere the scale is solved for, grown to the farthest point a spinning rock reaches.
+        stop.neoRadius * stop.viewingScale * NEO_VIEW_ROCK_REACH,
+        DEFAULT_CAMERA_FOV_DEG,
+        aspect
+      );
+      const topLeft = toPx(reach.minX, reach.maxY, size.width, size.height);
+      const bottomRight = toPx(reach.maxX, reach.minY, size.width, size.height);
+      const box = neoViewCaptionBox(stop.layout.captionSide, size.width, size.height);
+      const clear =
+        bottomRight.x + GAP_PX <= box.left ||
+        topLeft.x - GAP_PX >= box.right ||
+        bottomRight.y + GAP_PX <= box.top ||
+        topLeft.y - GAP_PX >= box.bottom;
+      expect(
+        clear,
+        `${where} rock ${topLeft.x.toFixed(0)}..${bottomRight.x.toFixed(0)} by ${topLeft.y.toFixed(0)}..${bottomRight.y.toFixed(0)}, caption ${box.left.toFixed(0)}..${box.right.toFixed(0)} by ${box.top.toFixed(0)}..${box.bottom.toFixed(0)}`
+      ).toBe(true);
+      expect(topLeft.y, where).toBeGreaterThanOrEqual(TITLE_CARD_BOTTOM_PX + GAP_PX);
+      expect(topLeft.x, where).toBeGreaterThanOrEqual(0);
+      expect(bottomRight.x, where).toBeLessThanOrEqual(size.width);
+    });
+  });
+
+  it("keeps the layout whose camera faces the sun more (the user: Earth wins; the lit side second)", () => {
+    const sun = normalize(NEO_VIEW_SUN_DIRECTION);
+    eachStop((stop, where, _size, aspect) => {
+      const facing = (position: TrackVec3) => dot(normalize(sub(position, stop.neoCenter)), sun);
+      const layouts = neoViewLayouts(aspect);
+      expect(layouts.length, where).toBe(2);
+      expect(layouts, where).toContainEqual(stop.layout);
+      const best = Math.max(
+        ...layouts.map((layout) =>
+          facing(
+            placeNeoViewCamera(stop.neoCenter, stop.standOffDistance, DEFAULT_CAMERA_FOV_DEG, aspect, layout)
+              .position
+          )
+        )
+      );
+      expect(facing(stop.pose.position), where).toBeCloseTo(best, 9);
+    });
+  });
   it("holds the reach the rule keeps clear: no drawn rock of either fixture day, at either tier, reaches past NEO_VIEW_ROCK_REACH radii", () => {
     for (const { label: dayLabel, day } of DAYS) {
       for (const object of mapNeosToSpace(day)) {
@@ -1033,41 +1152,13 @@ describe("the rock is in frame at a NEO view", () => {
     }
   });
 
-  it("keeps the rock in frame while Earth is off axis: the look axis is near the rock, and Earth is outside the frame", () => {
-    for (const { label: dayLabel, day } of DAYS) {
-      for (const { aspect } of VIEWPORTS) {
-        const track = createCameraTrack(toTrackInput(mapNeosToSpace(day), aspect));
-        for (const stop of track.neoStops) {
-          const forward = normalize(sub(stop.pose.lookAt, stop.pose.position));
-          const toRock = normalize(sub(stop.neoCenter, stop.pose.position));
-          // The look axis is within the field of view of the rock (a tilt under half the field).
-          expect(
-            Math.acos(Math.min(1, dot(forward, toRock))),
-            `${dayLabel} ${stop.id}`
-          ).toBeLessThan((DEFAULT_CAMERA_FOV_DEG * Math.PI) / 360);
-          const earth = projectSphere(
-            stop.pose,
-            { x: 0, y: 0, z: 0 },
-            DEFAULT_EARTH_RADIUS,
-            DEFAULT_CAMERA_FOV_DEG,
-            aspect
-          );
-          // Earth is a few degrees off axis at most 53 degrees: outside a 45 degree field of view.
-          const outside =
-            Math.abs(earth.centerX) > 1 || Math.abs(earth.centerY) > 1 || !earth.allInFront;
-          expect(outside, `${dayLabel} ${stop.id} earth outside frame`).toBe(true);
-        }
-      }
-    }
-  });
-
   it("derives the viewing scale only from the NEO's stand-off, the field of view and the viewport", () => {
     const base = createCameraTrack(toTrackInput(mapNeosToSpace(CLOSE_PASS_DAY), 1280 / 800));
     const phone = createCameraTrack(toTrackInput(mapNeosToSpace(CLOSE_PASS_DAY), 390 / 844));
     for (let i = 0; i < base.neoStops.length; i++) {
       const a: NeoViewStop = base.neoStops[i];
       const b: NeoViewStop = phone.neoStops[i];
-      // Narrower shorter side means a smaller scale to hold a third of it.
+      // Narrower shorter side means a smaller scale to hold half of it.
       expect(b.viewingScale).toBeLessThan(a.viewingScale);
       // The scale never grows the rock past the point where its front reaches the near plane.
       expect(a.viewingScale * a.neoRadius).toBeLessThan(a.standOffDistance - a.pose.near);

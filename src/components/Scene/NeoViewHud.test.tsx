@@ -1,13 +1,26 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { NeoViewCard } from "@/components/Scene/NeoViewHud";
+import { NeoViewCaptionFrame, NeoViewCard } from "@/components/Scene/NeoViewHud";
 import { WORKED_FROM_NOTE } from "@/lib/scene/copy";
+import {
+  classificationLine,
+  DISC_EARTH_LABEL,
+  DISC_MOON_LABEL,
+  NASA_WATCH_LABEL,
+  NASA_WATCH_URL,
+  passLine,
+  twoDiscsDescription,
+} from "@/lib/scene/copy.tourRock";
 import { WHAT_IS_DRAWN_LABEL, viewingScaleNote } from "@/lib/scene/copy.view";
 import { registerNeos } from "@/lib/scene/neoViewControl";
-import { mapNeosToSpace } from "@/lib/scene/space";
+import {
+  apparentRatioToFullMoon,
+  EARTH_RADII_PER_LUNAR_DISTANCE,
+  mapNeosToSpace,
+} from "@/lib/scene/space";
 import { FAR_DAY } from "@/lib/scene/space.fixtures";
-import { createCameraTrack, NEO_VIEW_CARD_BUDGET_PX } from "@/lib/scene/track";
+import { createCameraTrack, NEO_VIEW_CAPTION_LAYOUT } from "@/lib/scene/track";
 import { toTrackInput } from "@/lib/scene/trackAdapter";
 
 // The card tags a number NASA's only when the day is known; register it before anything renders.
@@ -34,9 +47,9 @@ describe("the NEO view card, closed (ticket 18)", () => {
     expect(count(html, "NASA")).toBe(3);
   });
 
-  it("shows every drawn tag: the view's shape and spin, and the rock's size", () => {
+  it("shows every drawn tag: the view's shape and spin, the rock's size, and the drawn line", () => {
     expect(html).toContain("View, shape and spin:");
-    expect(count(html, "drawn")).toBe(2);
+    expect(count(html, "drawn")).toBe(3);
     expect(html).toContain('data-testid="neo-view-scale"');
   });
 
@@ -48,21 +61,69 @@ describe("the NEO view card, closed (ticket 18)", () => {
     expect(toggle![0]).toContain(WHAT_IS_DRAWN_LABEL);
   });
 
-  it("does not show the Earth sentence or the long prose, and leaves the step buttons", () => {
+  // Changed in guided tour 05: the drawn line moved out of the fold (the ticket shows it beside the
+  // rock, tagged `drawn`); the Earth sentence and the working note stay behind the toggle.
+  it("does not show the Earth sentence or the working note, shows the drawn line, and leaves the step buttons", () => {
     expect(html).not.toContain("neo-view-earth-direction");
-    expect(html).not.toContain("neo-view-drawn-note");
-    expect(html).not.toContain(viewingScaleNote(stop.viewingScale));
+    expect(html).toContain("neo-view-drawn-note");
+    expect(html.split(viewingScaleNote(stop.viewingScale)).length - 1).toBe(1);
     expect(html).not.toContain(WORKED_FROM_NOTE);
     expect(html).toContain('data-testid="neo-view-prev"');
     expect(html).toContain('data-testid="neo-view-next"');
     expect(html).toContain('data-testid="neo-view-back"');
   });
 
-  it("sizes the card from the written budget at each viewport", () => {
-    expect(html).toContain(`--neo-card-h-phone:${NEO_VIEW_CARD_BUDGET_PX.phone.cardHeight}px`);
-    expect(html).toContain(`--neo-card-h-desktop:${NEO_VIEW_CARD_BUDGET_PX.desktop.cardHeight}px`);
-    expect(html).toContain("h-[var(--neo-card-h-phone)]");
-    expect(html).toContain("sm:h-[var(--neo-card-h-desktop)]");
+  // Changed in guided tour 05: the card no longer has the fixed budget height (ticket 18); it fills
+  // at most the caption's box, which the pose keeps clear of the rock.
+  it("caps the card at the caption's box and scrolls inside it", () => {
+    expect(html).toContain("max-h-full");
+    expect(html).toContain("overflow-y-auto");
+    expect(html).toContain(`data-caption-side="${stop.layout.captionSide}"`);
+  });
+});
+
+describe("the caption beside the rock (guided tour 05)", () => {
+  const html = render(false);
+  const moonRatio = apparentRatioToFullMoon(stop.earthAngularDiameterRad);
+
+  it("places the caption in the pose's box: the bottom edge on a phone, a column beside the rock on a desktop", () => {
+    const phone = renderToStaticMarkup(<NeoViewCaptionFrame side="bottom">x</NeoViewCaptionFrame>);
+    expect(phone).toContain(`top:${NEO_VIEW_CAPTION_LAYOUT.phone.topFraction * 100}%`);
+    expect(phone).toContain(`bottom:${NEO_VIEW_CAPTION_LAYOUT.phone.bottomPx}px`);
+    const left = renderToStaticMarkup(<NeoViewCaptionFrame side="left">x</NeoViewCaptionFrame>);
+    expect(left).toContain(`left:${NEO_VIEW_CAPTION_LAYOUT.desktop.insetX * 100}%`);
+    expect(left).toContain(`width:${NEO_VIEW_CAPTION_LAYOUT.desktop.width * 100}%`);
+    const right = renderToStaticMarkup(<NeoViewCaptionFrame side="right">x</NeoViewCaptionFrame>);
+    expect(right).toContain(`right:${NEO_VIEW_CAPTION_LAYOUT.desktop.insetX * 100}%`);
+  });
+
+  it("draws the two discs as one image with a text equivalent, their labels not read twice", () => {
+    const figure = html.match(/<div role="img" aria-label="([^"]*)" data-testid="neo-view-two-discs"/);
+    expect(figure).not.toBeNull();
+    expect(figure![1]).toBe(twoDiscsDescription(moonRatio).replaceAll("'", "'"));
+    expect(html).toMatch(/data-testid="neo-view-two-discs"[^>]*><span aria-hidden="true"/);
+    expect(count(html, DISC_MOON_LABEL)).toBe(1);
+    expect(count(html, DISC_EARTH_LABEL)).toBe(1);
+  });
+
+  it("states how far it passes against the Moon's distance, NASA's classification, and the link out, each once", () => {
+    const lunar = stop.neoDistance / EARTH_RADII_PER_LUNAR_DISTANCE;
+    expect(count(html, passLine(lunar))).toBe(1);
+    expect(html.split(classificationLine(false)).length - 1).toBe(1);
+    expect(html).toContain(`href="${NASA_WATCH_URL}"`);
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(count(html, NASA_WATCH_LABEL)).toBe(1);
+    expect(html).not.toContain("neo-view-pha-badge");
+  });
+
+  it("shows the gold badge and the classification's meaning for a Potentially hazardous rock", () => {
+    const hazardous = track.neoStops.find((s) => s.neoId === "fx-far-2")!;
+    const markup = renderToStaticMarkup(<NeoViewCard track={track} stop={hazardous} />).replaceAll(
+      "&#x27;",
+      "'"
+    );
+    expect(markup).toContain('data-testid="neo-view-pha-badge"');
+    expect(markup).toContain(classificationLine(true));
   });
 });
 

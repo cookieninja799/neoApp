@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useId, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 import { viewFromNeoSentence, WORKED_FROM_NOTE } from "@/lib/scene/copy";
 import {
   BACK_TO_EARTH_DESCRIPTION,
@@ -37,9 +45,21 @@ import {
   LUNAR_DISTANCE_KM,
 } from "@/lib/scene/space";
 import {
+  classificationLine,
+  DISC_EARTH_LABEL,
+  DISC_MOON_LABEL,
+  NASA_WATCH_LABEL,
+  NASA_WATCH_URL,
+  passLine,
+  PHA_BADGE_LABEL,
+  twoDiscsDescription,
+} from "@/lib/scene/copy.tourRock";
+import { TWO_DISCS_LARGER_PX, twoDiscSizes } from "@/lib/scene/neoView";
+import {
   getTodayStop,
-  NEO_VIEW_CARD_BUDGET_PX,
+  NEO_VIEW_CAPTION_LAYOUT,
   type CameraTrack,
+  type NeoViewCaptionSide,
   type NeoViewStop,
 } from "@/lib/scene/track";
 import { AT_POSITION_EPSILON } from "@/lib/scene/trackController";
@@ -80,6 +100,7 @@ function describeNeo(stop: NeoViewStop) {
   const kilometers = neo?.missDistanceKm ?? lunar * LUNAR_DISTANCE_KM;
   return {
     known: neo !== undefined,
+    isPotentiallyHazardous: neo?.isPotentiallyHazardous ?? false,
     name: neo?.name ?? stop.name,
     lunar,
     kilometers,
@@ -169,12 +190,18 @@ export function NeoViewHud({
   }
 
   if (tourMode) {
-    return <NeoViewCard track={track} stop={stop} tourMode />;
+    return (
+      <NeoViewCaptionFrame side={stop.layout.captionSide}>
+        <NeoViewCard track={track} stop={stop} tourMode />
+      </NeoViewCaptionFrame>
+    );
   }
 
   return (
     <>
-      <NeoViewCard track={track} stop={stop} />
+      <NeoViewCaptionFrame side={stop.layout.captionSide}>
+        <NeoViewCard track={track} stop={stop} />
+      </NeoViewCaptionFrame>
 
       {/* On a phone "Back to Earth" is a pill at the top, clear of the bottom sheet's thumb zone. */}
       <div className="pointer-events-auto fixed right-3 top-[3.5rem] z-20 sm:hidden">
@@ -192,13 +219,115 @@ export function NeoViewHud({
   );
 }
 
+const subscribeNever = () => () => {};
+
 /**
- * The card beside a NEO (ticket 07, sized and folded in ticket 18). Always shown: the caption, the
- * name, Miss distance and speed with their `NASA` tags, the `drawn` tags, and the step buttons. The
- * longer prose (the Earth sentence, "What is drawn here", the working note) sits behind one toggle,
- * closed at first. Its height is capped at the written budget (`NEO_VIEW_CARD_BUDGET_PX`), so open
- * text scrolls inside the card and never pushes the card's top edge up over the rock. `initialOpen`
- * is for tests.
+ * Where the caption sits at a NEO view (guided tour 05): beside the rock, in the box the pose kept
+ * clear (`NEO_VIEW_CAPTION_LAYOUT`, the same numbers the pose is solved against). On a desktop a
+ * column on the left or right, the card centered in it beside the rock; on a phone the bottom
+ * edge. Rendered into `document.body` once on the client, so the HUDs' bottom-center wrappers
+ * (`SceneHud`, `TourHud`) do not hold it; on the server, in place.
+ */
+export function NeoViewCaptionFrame({
+  side,
+  children,
+}: {
+  side: NeoViewCaptionSide;
+  children: ReactNode;
+}) {
+  const onClient = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false
+  );
+  const { desktop, phone } = NEO_VIEW_CAPTION_LAYOUT;
+  const style: CSSProperties =
+    side === "bottom"
+      ? {
+          left: `${phone.insetPx}px`,
+          right: `${phone.insetPx}px`,
+          top: `${phone.topFraction * 100}%`,
+          bottom: `${phone.bottomPx}px`,
+        }
+      : {
+          [side]: `${desktop.insetX * 100}%`,
+          width: `${desktop.width * 100}%`,
+          top: `${desktop.topPx}px`,
+          bottom: `${desktop.bottomPx}px`,
+        };
+  const frame = (
+    <div
+      data-testid="neo-view-caption-frame"
+      data-caption-side={side}
+      style={style}
+      className={`pointer-events-none fixed z-20 flex flex-col ${
+        side === "bottom" ? "justify-end" : "justify-center"
+      }`}
+    >
+      {children}
+    </div>
+  );
+  return onClient ? createPortal(frame, document.body) : frame;
+}
+
+/**
+ * Prototype C's two-disc picture: the full Moon as seen from Earth beside Earth as seen from here,
+ * at their true ratio (audit row 6). The larger is a fixed size, the smaller exactly the ratio of
+ * it; one under 2 px gets a thin ring so it can be found. Read as one image with a text equivalent.
+ */
+function TwoDiscs({ moonRatio }: { moonRatio: number }) {
+  const desktop = twoDiscSizes(moonRatio, TWO_DISCS_LARGER_PX.desktop);
+  const phone = twoDiscSizes(moonRatio, TWO_DISCS_LARGER_PX.phone);
+  const disc = (
+    kind: "moon" | "earth",
+    color: string
+  ) => {
+    const ringed = kind === "moon" ? desktop.moonNeedsRing : desktop.earthNeedsRing;
+    return (
+      <span className="flex flex-col items-center gap-1">
+        <span className="relative flex h-7 w-7 items-center justify-center sm:h-10 sm:w-10">
+          {ringed && (
+            <span className="absolute h-3 w-3 rounded-full border border-slate-400/70" />
+          )}
+          <span
+            data-testid={`neo-view-disc-${kind}`}
+            className={`block rounded-full ${color} h-[var(--d-phone)] w-[var(--d-phone)] sm:h-[var(--d-desktop)] sm:w-[var(--d-desktop)]`}
+            style={
+              {
+                "--d-phone": `${kind === "moon" ? phone.moonPx : phone.earthPx}px`,
+                "--d-desktop": `${kind === "moon" ? desktop.moonPx : desktop.earthPx}px`,
+              } as CSSProperties
+            }
+          />
+        </span>
+        <span className="text-[10px] leading-tight text-slate-300">
+          {kind === "moon" ? DISC_MOON_LABEL : DISC_EARTH_LABEL}
+        </span>
+      </span>
+    );
+  };
+  return (
+    <div
+      role="img"
+      aria-label={twoDiscsDescription(moonRatio)}
+      data-testid="neo-view-two-discs"
+      className="mt-1.5 flex items-end gap-4"
+    >
+      <span aria-hidden="true" className="contents">
+        {disc("moon", "bg-slate-200")}
+        {disc("earth", "bg-sky-400")}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The caption beside a NEO (ticket 07, folded in ticket 18, moved beside the rock in guided tour
+ * 05). Always shown: 07's sentence, the two discs, the drawn line, the name, Miss distance and speed
+ * with their `NASA` tags, how far it passes against the Moon's distance, NASA's classification, and
+ * the link out; outside the tour, the step buttons. The Earth sentence and the working note sit
+ * behind one toggle, closed at first. Its height is capped by the caption's box, so open text
+ * scrolls inside it and never runs over the rock. `initialOpen` is for tests.
  */
 export function NeoViewCard({
   track,
@@ -226,17 +355,8 @@ export function NeoViewCard({
       <section
         aria-label={VIEW_REGION_LABEL}
         data-testid="neo-view-hud"
-        style={
-          {
-            "--neo-card-h-phone": `${NEO_VIEW_CARD_BUDGET_PX.phone.cardHeight}px`,
-            "--neo-card-h-desktop": `${NEO_VIEW_CARD_BUDGET_PX.desktop.cardHeight}px`,
-          } as CSSProperties
-        }
-        className={`pointer-events-auto w-full max-w-2xl overflow-y-auto rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-[11px] text-slate-100 backdrop-blur-md sm:px-4 sm:py-2 sm:text-xs ${
-          tourMode
-            ? "max-h-[var(--neo-card-h-phone)] sm:max-h-[var(--neo-card-h-desktop)]"
-            : "h-[var(--neo-card-h-phone)] sm:h-[var(--neo-card-h-desktop)]"
-        }`}
+        data-caption-side={stop.layout.captionSide}
+        className="pointer-events-auto max-h-full w-full overflow-y-auto rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-[11px] text-slate-100 backdrop-blur-md sm:px-4 sm:py-2 sm:text-xs"
       >
         {/* Opened, the text comes first: the card has a fixed height, so text placed after the
             facts would open below the visible area, behind the buttons. Here it shows at once
@@ -251,7 +371,6 @@ export function NeoViewCard({
               {earthSentence}
               {!earth.inFrame && <Tag kind="drawn" />}
             </p>
-            <p data-testid="neo-view-drawn-note">{viewingScaleNote(stop.viewingScale)}</p>
             <p data-testid="neo-view-worked-note">
               The distance and the Moon comparison are {WORKED_FROM_NOTE}
             </p>
@@ -264,6 +383,40 @@ export function NeoViewCard({
           >
             {viewFromNeoSentence(info.lunar, info.kilometers, info.moonRatio)}
             {info.known && <Tag kind="NASA" />}
+          </p>
+          <TwoDiscs moonRatio={info.moonRatio} />
+          <p data-testid="neo-view-drawn-note" className="mt-1 leading-snug text-slate-300">
+            {viewingScaleNote(stop.viewingScale)}
+            <Tag kind="drawn" />
+          </p>
+        </div>
+
+        <div
+          data-testid="neo-view-context"
+          className="mt-1 space-y-0.5 border-t border-slate-800 pt-1 leading-snug text-slate-100"
+        >
+          <p data-testid="neo-view-pass-line">{passLine(info.lunar)}</p>
+          <p data-testid="neo-view-classification">
+            {info.isPotentiallyHazardous && (
+              <span
+                data-testid="neo-view-pha-badge"
+                className="mr-1.5 inline-flex items-center rounded border border-amber-500/70 bg-amber-950 px-1.5 py-px text-[10px] font-medium text-amber-200"
+              >
+                {PHA_BADGE_LABEL}
+              </span>
+            )}
+            {classificationLine(info.isPotentiallyHazardous)}
+          </p>
+          <p>
+            <a
+              data-testid="neo-view-nasa-link"
+              href={NASA_WATCH_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sky-300 underline underline-offset-2 hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+            >
+              {NASA_WATCH_LABEL}
+            </a>
           </p>
         </div>
 

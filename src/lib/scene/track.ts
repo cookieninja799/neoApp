@@ -34,27 +34,109 @@ export const DEFAULT_NEO_STANDOFF_RADII = 4;
 export const DEFAULT_NEO_NEAR_FRONT_FRACTION = 0.5;
 
 /**
- * The most the rock takes of the frame's shorter side at a NEO view (spec Slice 5: about a third).
- * Where the clear band above the card is too small for that, `neoViewPlacement` gives less.
+ * The rock's share of the frame's shorter side at a NEO view (guided tour 05, prototype C: about
+ * half; it was a third).
  */
-export const DEFAULT_NEO_VIEW_SHARE = 1 / 3;
+export const NEO_VIEW_SHARE = 0.5;
 
 /**
- * The HUD's card at a NEO view and what sits over the frame (ticket 18), in CSS pixels, read off
- * the running app at each size (screenshots under `docs/plans/connected-system/runtime-checks/`),
- * for the two reference sizes the frame's aspect picks between (portrait is the phone). The stack
- * under the card is the Distances control and the readout; `cardTopFromBottom` is how far the
- * card's top edge sits above the bottom of the viewport. `clearOfTop` is the row under which the
- * title card ends (it overlaps the rock's column only on the phone). When the card, the control or
- * the readout grow or shrink, these two numbers move with them (the test pins that the rock clears).
+ * Where the caption sits at a NEO view (guided tour 05), the one source the pose and the HUD both
+ * read. On a desktop (aspect 1 or wider) a column beside the rock, `insetX` from the frame's side
+ * and `width` wide (fractions of the viewport's width), from `topPx` (under the tour's title card,
+ * whose bottom is row 94) to `bottomPx` above the foot (over the tour's Skip and Next, from row 740
+ * at 1280 by 800). On a phone the bottom edge, from `topFraction` of the height down to `bottomPx`
+ * above the foot, `insetPx` from each side. Chosen from `master`'s tour at 1280 by 800 and 390 by 844.
  */
-export const NEO_VIEW_CARD_BUDGET_PX = {
-  phone: { width: 390, height: 844, cardHeight: 190, cardTopFromBottom: 557, clearOfTop: 164 },
-  desktop: { width: 1280, height: 800, cardHeight: 166, cardTopFromBottom: 497, clearOfTop: 12 },
+export const NEO_VIEW_CAPTION_LAYOUT = {
+  desktop: { insetX: 0.0125, width: 0.3, topPx: 112, bottomPx: 88 },
+  phone: { topFraction: 0.62, insetPx: 12, bottomPx: 72 },
 } as const;
 
-/** The clear space kept between the rock's reach and the card's top edge, and the title card's bottom, in CSS pixels. */
-export const NEO_VIEW_CARD_GAP_PX = 8;
+/** Which side the caption takes at a NEO view: a column on the left or right, or the phone's bottom edge. */
+export type NeoViewCaptionSide = "left" | "right" | "bottom";
+
+/** A point on the screen as fractions of the viewport: `x` from the left edge, `y` from the top. */
+export interface ScreenPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Where the rock's center and Earth's center go on the screen at a NEO view, and the caption's side. */
+export interface NeoViewLayout {
+  readonly captionSide: NeoViewCaptionSide;
+  readonly rock: ScreenPoint;
+  readonly earth: ScreenPoint;
+}
+
+/** The caption's box in CSS pixels for a viewport of `width` by `height`. */
+export function neoViewCaptionBox(
+  side: NeoViewCaptionSide,
+  width: number,
+  height: number
+): { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number } {
+  if (side === "bottom") {
+    const { topFraction, insetPx, bottomPx } = NEO_VIEW_CAPTION_LAYOUT.phone;
+    return { left: insetPx, right: width - insetPx, top: topFraction * height, bottom: height - bottomPx };
+  }
+  const { insetX, width: share, topPx, bottomPx } = NEO_VIEW_CAPTION_LAYOUT.desktop;
+  const near = insetX * width;
+  const far = (insetX + share) * width;
+  return side === "left"
+    ? { left: near, right: far, top: topPx, bottom: height - bottomPx }
+    : { left: width - far, right: width - near, top: topPx, bottom: height - bottomPx };
+}
+
+// Desktop: the rock's center sits at least this far across (or the caption column, a gap and its
+// half reach, whichever is farther), a little below the middle; Earth high on the far side. Phone:
+// the rock in the middle above the caption, Earth high to one side, so the Moon's swing about it
+// (about 75 px at 14 lunar distances) clears the title card and the Back to Earth pill.
+const NEO_VIEW_DESKTOP_ROCK_MIN_X = 0.56;
+const NEO_VIEW_DESKTOP_GAP_X = 0.0125;
+const NEO_VIEW_DESKTOP_ROCK_Y = 0.52;
+const NEO_VIEW_DESKTOP_EARTH: ScreenPoint = { x: 0.86, y: 0.24 };
+const NEO_VIEW_PHONE_ROCK: ScreenPoint = { x: 0.5, y: 0.45 };
+const NEO_VIEW_PHONE_EARTH: ScreenPoint = { x: 0.3, y: 0.23 };
+
+/**
+ * The two layouts a NEO view can take for a viewport of `aspect`: on a desktop the caption on the
+ * left (rock right of it, Earth top right) or the mirror of that; on a phone the caption on the
+ * bottom edge with Earth top left or top right. `buildNeoViewStop` keeps the one whose camera sees
+ * more of the rock's lit side.
+ */
+export function neoViewLayouts(aspect: number): readonly NeoViewLayout[] {
+  const mirror = (layout: NeoViewLayout, side: NeoViewCaptionSide): NeoViewLayout => ({
+    captionSide: side,
+    rock: { x: 1 - layout.rock.x, y: layout.rock.y },
+    earth: { x: 1 - layout.earth.x, y: layout.earth.y },
+  });
+  if (Number.isFinite(aspect) && aspect < 1) {
+    const phone: NeoViewLayout = {
+      captionSide: "bottom",
+      rock: NEO_VIEW_PHONE_ROCK,
+      earth: NEO_VIEW_PHONE_EARTH,
+    };
+    return [phone, mirror(phone, "bottom")];
+  }
+  const safeAspect = Number.isFinite(aspect) && aspect >= 1 ? aspect : 1;
+  const { insetX, width } = NEO_VIEW_CAPTION_LAYOUT.desktop;
+  // The rock's half reach as a fraction of the width: half its diameter (a share of the height) times the reach.
+  const halfReach = (NEO_VIEW_SHARE * NEO_VIEW_ROCK_REACH) / 2 / safeAspect;
+  const left: NeoViewLayout = {
+    captionSide: "left",
+    rock: {
+      x: Math.max(NEO_VIEW_DESKTOP_ROCK_MIN_X, insetX + width + NEO_VIEW_DESKTOP_GAP_X + halfReach),
+      y: NEO_VIEW_DESKTOP_ROCK_Y,
+    },
+    earth: NEO_VIEW_DESKTOP_EARTH,
+  };
+  return [left, mirror(left, "right")];
+}
+
+/**
+ * The sun's direction in the Scene, a copy of `earthShaders.ts`'s `SUN_DIRECTION` (lib code imports
+ * nothing from components; a test pins the two equal). Not a unit vector.
+ */
+export const NEO_VIEW_SUN_DIRECTION: TrackVec3 = { x: 16, y: 12, z: 26 };
 
 /**
  * How far the drawn rock's surface can reach past the sphere the viewing scale is solved for, in
@@ -63,37 +145,6 @@ export const NEO_VIEW_CARD_GAP_PX = 8;
  * some moment. The rock is kept clear of the card with this reach, so no turn of it touches the card.
  */
 export const NEO_VIEW_ROCK_REACH = 1.25;
-
-/** The smallest share the rock is given, however little room there is above the card. */
-const NEO_VIEW_MIN_SHARE = 0.15;
-
-/**
- * Where the rock goes in the frame at a NEO view, for a viewport of this `aspect`: its share of the
- * shorter side (a third at most) and the height of its center in normalized device coordinates
- * (0 is the middle, 1 the top edge). A pure rule over `NEO_VIEW_CARD_BUDGET_PX`: the rock's whole
- * reach is centered in the band between the top clearance and the card's top edge, and is made
- * smaller than a third only when the band is too short for a third.
- */
-export function neoViewPlacement(aspect: number): {
-  readonly share: number;
-  readonly centerY: number;
-} {
-  const budget =
-    Number.isFinite(aspect) && aspect < 1
-      ? NEO_VIEW_CARD_BUDGET_PX.phone
-      : NEO_VIEW_CARD_BUDGET_PX.desktop;
-  const shorter = Math.min(budget.width, budget.height);
-  const top = budget.clearOfTop + NEO_VIEW_CARD_GAP_PX;
-  const bottom = budget.height - budget.cardTopFromBottom - NEO_VIEW_CARD_GAP_PX;
-  const band = Math.max(bottom - top, 0);
-  const diameter = Math.min(
-    DEFAULT_NEO_VIEW_SHARE * shorter,
-    band / NEO_VIEW_ROCK_REACH
-  );
-  const share = Math.max(diameter / shorter, NEO_VIEW_MIN_SHARE);
-  const centerRow = top + band / 2;
-  return { share, centerY: 1 - (2 * centerRow) / budget.height };
-}
 
 /**
  * The drawn rock's front surface is never closer than `near / this`, so the viewing scale cannot
@@ -250,10 +301,12 @@ export interface NeoViewStop {
   readonly neoCenter: TrackVec3;
   /**
    * The viewing scale (drawn): the factor on the NEO's true radius that makes the rock fill
-   * `neoViewPlacement(aspect).share` of the shorter side of the viewport at this pose. Below 1 means the
+   * `NEO_VIEW_SHARE` of the shorter side of the viewport at this pose. Below 1 means the
    * rock is drawn smaller than its true size from this stand-off; above 1, larger.
    */
   readonly viewingScale: number;
+  /** Where the pose puts the rock and Earth on the screen, and so which side the caption takes. */
+  readonly layout: NeoViewLayout;
   /** Earth's apparent angular diameter in radians seen from this NEO. */
   readonly earthAngularDiameterRad: number;
   /** True when `pose.far / pose.near` exceeds `DEFAULT_MAX_DEPTH_RATIO` and requires the log-depth path. */
@@ -299,17 +352,10 @@ export interface CameraTrack {
 const ORIGIN: TrackVec3 = { x: 0, y: 0, z: 0 };
 const DEFAULT_NEO_DIRECTION: TrackVec3 = { x: 1, y: 0, z: 0 };
 
-// Unit weights (0.6^2 + 0.8^2 = 1) placing the camera beside the NEO and a little outward of it. The camera
-// looks at the NEO, so Earth (about straight inward of the NEO) sits acos(0.6) = 53 degrees off the look
-// axis: outside a 45 degree field of view, which is why the view draws an edge marker toward Earth.
-const NEO_STANDOFF_OUTWARD_WEIGHT = 0.6;
-const NEO_STANDOFF_SIDE_WEIGHT = 0.8;
-
 // Named internal sanitization and near/far framing factors.
 const DEFAULT_ASPECT_FALLBACK = 16 / 9;
 const MIN_CAMERA_FOV_DEG = 1;
 const MAX_CAMERA_FOV_DEG = 179;
-const POLE_ALIGNMENT_THRESHOLD = 0.99;
 
 const ON_TRACK_FAR_CAMERA_MULTIPLIER = 4;
 const ON_TRACK_FAR_SCENE_MARGIN = 1.1;
@@ -349,17 +395,6 @@ function normalizeVec3(v: TrackVec3 | undefined, fallback: TrackVec3): TrackVec3
   const len = Math.hypot(v.x, v.y, v.z);
   if (!Number.isFinite(len) || len === 0) return fallback;
   return { x: v.x / len, y: v.y / len, z: v.z / len };
-}
-
-function perpendicularUnit(dir: TrackVec3): TrackVec3 {
-  const ref: TrackVec3 =
-    Math.abs(dir.y) > POLE_ALIGNMENT_THRESHOLD
-      ? { x: 0, y: 0, z: 1 }
-      : { x: 0, y: 1, z: 0 };
-  const cx = dir.y * ref.z - dir.z * ref.y;
-  const cy = dir.z * ref.x - dir.x * ref.z;
-  const cz = dir.x * ref.y - dir.y * ref.x;
-  return normalizeVec3({ x: cx, y: cy, z: cz }, { x: 0, y: 0, z: 1 });
 }
 
 /**
@@ -422,44 +457,109 @@ function computeViewingScale(
   return Math.sqrt(Math.max(rhoSquared, 0)) / radius;
 }
 
-/**
- * The point the camera looks at so the rock (at `center`) rides `centerY` of the way up the frame
- * (`neoViewPlacement`): the rock's center moved down, in the camera's own up direction, by that share
- * of the visible half height at the rock's distance. Camera up is +Y, as `three`'s `lookAt` builds it.
- */
-function computeViewLookAt(
-  position: TrackVec3,
-  center: TrackVec3,
-  fovDeg: number,
-  centerY: number
-): TrackVec3 {
-  const toCenter = {
-    x: center.x - position.x,
-    y: center.y - position.y,
-    z: center.z - position.z,
-  };
-  const distance = Math.hypot(toCenter.x, toCenter.y, toCenter.z);
-  // right = forward x (0, 1, 0), which has no y part; it is undefined when looking straight up or down.
-  const rightLength = Math.hypot(toCenter.x, toCenter.z);
-  if (!(distance > 0) || !(rightLength > 1e-9 * distance)) return center;
-  const r = { x: -toCenter.z / rightLength, y: 0, z: toCenter.x / rightLength };
-  const forward = {
-    x: toCenter.x / distance,
-    y: toCenter.y / distance,
-    z: toCenter.z / distance,
-  };
-  // up = right x forward
-  const up = {
-    x: r.y * forward.z - r.z * forward.y,
-    y: r.z * forward.x - r.x * forward.z,
-    z: r.x * forward.y - r.y * forward.x,
-  };
+/** The camera's axes, with no roll (up is +Y as `three`'s `lookAt` builds it). */
+interface CameraFrame {
+  readonly forward: TrackVec3;
+  readonly right: TrackVec3;
+  readonly up: TrackVec3;
+}
+
+// Short of straight up or down, where a camera with +Y up has no defined yaw.
+const NEO_VIEW_MAX_PITCH_RAD = Math.PI / 2 - 0.01;
+// The camera's place moves by about 1e-4 of the distance between rounds, so a few rounds settle it.
+const NEO_VIEW_SOLVE_ROUNDS = 6;
+
+function rotateAboutY(v: TrackVec3, angle: number): TrackVec3 {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  return { x: v.x * c + v.z * s, y: v.y, z: -v.x * s + v.z * c };
+}
+
+/** The tangent-plane offsets of a screen point: (x, y) on the plane one unit in front of the camera. */
+function screenTangents(point: ScreenPoint, fovDeg: number, aspect: number): { X: number; Y: number } {
   const tanHalfV = Math.tan((fovDeg * Math.PI) / 360);
-  const drop = centerY * tanHalfV * distance;
+  return { X: (2 * point.x - 1) * tanHalfV * aspect, Y: (1 - 2 * point.y) * tanHalfV };
+}
+
+/**
+ * The camera frame with no roll that sees the world direction `target` (a unit vector) at the
+ * screen point `point`. Pitch θ solves Y cos θ + sin θ = n sin ε, where (X, Y) are the point's
+ * tangents, n = |(X, Y, 1)| and ε the target's elevation; then a turn about +Y matches the azimuths.
+ */
+function frameThrough(target: TrackVec3, point: ScreenPoint, fovDeg: number, aspect: number): CameraFrame {
+  const { X, Y } = screenTangents(point, fovDeg, aspect);
+  const n = Math.hypot(X, Y, 1);
+  const amplitude = Math.hypot(Y, 1);
+  const sinTarget = clamp((n * target.y) / amplitude, -1, 1);
+  const pitch = clamp(
+    Math.asin(sinTarget) - Math.atan2(Y, 1),
+    -NEO_VIEW_MAX_PITCH_RAD,
+    NEO_VIEW_MAX_PITCH_RAD
+  );
+  // At yaw 0 the camera looks along -Z: right = forward x up = +X.
+  const forward0 = { x: 0, y: Math.sin(pitch), z: -Math.cos(pitch) };
+  const right0 = { x: 1, y: 0, z: 0 };
+  const up0 = { x: 0, y: Math.cos(pitch), z: Math.sin(pitch) };
+  const ray0 = {
+    x: X * right0.x + Y * up0.x + forward0.x,
+    y: X * right0.y + Y * up0.y + forward0.y,
+    z: X * right0.z + Y * up0.z + forward0.z,
+  };
+  const yaw = Math.atan2(target.x, target.z) - Math.atan2(ray0.x, ray0.z);
   return {
-    x: center.x - up.x * drop,
-    y: center.y - up.y * drop,
-    z: center.z - up.z * drop,
+    forward: rotateAboutY(forward0, yaw),
+    right: rotateAboutY(right0, yaw),
+    up: rotateAboutY(up0, yaw),
+  };
+}
+
+/** The world direction of the camera ray through a screen point. */
+function rayThrough(frame: CameraFrame, point: ScreenPoint, fovDeg: number, aspect: number): TrackVec3 {
+  const { X, Y } = screenTangents(point, fovDeg, aspect);
+  return normalizeVec3(
+    {
+      x: X * frame.right.x + Y * frame.up.x + frame.forward.x,
+      y: X * frame.right.y + Y * frame.up.y + frame.forward.y,
+      z: X * frame.right.z + Y * frame.up.z + frame.forward.z,
+    },
+    frame.forward
+  );
+}
+
+/**
+ * Where the camera stands and looks at a NEO view (guided tour 05): `standOff` from the rock's
+ * `center`, turned so Earth's center (the Scene's origin, never moved) falls at `layout.earth` and
+ * the rock's center at `layout.rock`. Solved, not searched: the frame that puts Earth at its point
+ * fixes the ray to the rock's point, the camera steps back along that ray, and a few rounds settle
+ * the small change in Earth's direction that the step makes.
+ */
+export function placeNeoViewCamera(
+  center: TrackVec3,
+  standOff: number,
+  fovDeg: number,
+  aspect: number,
+  layout: NeoViewLayout
+): { readonly position: TrackVec3; readonly lookAt: TrackVec3 } {
+  let position = center;
+  let frame = frameThrough(normalizeVec3({ x: -center.x, y: -center.y, z: -center.z }, DEFAULT_NEO_DIRECTION), layout.earth, fovDeg, aspect);
+  for (let round = 0; round < NEO_VIEW_SOLVE_ROUNDS; round++) {
+    const toEarth = normalizeVec3({ x: -position.x, y: -position.y, z: -position.z }, DEFAULT_NEO_DIRECTION);
+    frame = frameThrough(toEarth, layout.earth, fovDeg, aspect);
+    const toRock = rayThrough(frame, layout.rock, fovDeg, aspect);
+    position = {
+      x: center.x - toRock.x * standOff,
+      y: center.y - toRock.y * standOff,
+      z: center.z - toRock.z * standOff,
+    };
+  }
+  const reach = standOff > 0 ? standOff : 1;
+  return {
+    position,
+    lookAt: {
+      x: position.x + frame.forward.x * reach,
+      y: position.y + frame.forward.y * reach,
+      z: position.z + frame.forward.z * reach,
+    },
   };
 }
 
@@ -471,7 +571,6 @@ function buildNeoViewStop(
   aspect: number
 ): NeoViewStop {
   const dir = normalizeVec3(neo.direction, DEFAULT_NEO_DIRECTION);
-  const side = perpendicularUnit(dir);
   const standOff = DEFAULT_NEO_STANDOFF_RADII * neo.radius;
   const neoCenter: TrackVec3 = {
     x: dir.x * neo.distance,
@@ -479,21 +578,34 @@ function buildNeoViewStop(
     z: dir.z * neo.distance,
   };
 
-  const position: TrackVec3 = {
-    x:
-      dir.x * (neo.distance + standOff * NEO_STANDOFF_OUTWARD_WEIGHT) +
-      side.x * (standOff * NEO_STANDOFF_SIDE_WEIGHT),
-    y:
-      dir.y * (neo.distance + standOff * NEO_STANDOFF_OUTWARD_WEIGHT) +
-      side.y * (standOff * NEO_STANDOFF_SIDE_WEIGHT),
-    z:
-      dir.z * (neo.distance + standOff * NEO_STANDOFF_OUTWARD_WEIGHT) +
-      side.z * (standOff * NEO_STANDOFF_SIDE_WEIGHT),
-  };
+  // Earth in frame first, the lit side second (the user, 2026-12-07: "earth wins"): of the two
+  // layouts, both with Earth and the rock at their points, keep the one whose camera faces the sun more.
+  const sun = normalizeVec3(NEO_VIEW_SUN_DIRECTION, DEFAULT_NEO_DIRECTION);
+  let layout: NeoViewLayout | null = null;
+  let placed: { position: TrackVec3; lookAt: TrackVec3 } | null = null;
+  let bestFacing = -Infinity;
+  for (const candidate of neoViewLayouts(aspect)) {
+    const pose = placeNeoViewCamera(neoCenter, standOff, fovDeg, aspect, candidate);
+    const side = normalizeVec3(
+      {
+        x: pose.position.x - neoCenter.x,
+        y: pose.position.y - neoCenter.y,
+        z: pose.position.z - neoCenter.z,
+      },
+      DEFAULT_NEO_DIRECTION
+    );
+    const facing = side.x * sun.x + side.y * sun.y + side.z * sun.z;
+    if (facing > bestFacing) {
+      bestFacing = facing;
+      layout = candidate;
+      placed = pose;
+    }
+  }
+  const { position, lookAt } = placed!;
 
-  // A near plane clips by depth along the view axis, not by straight-line distance. The camera looks a little
-  // below the rock's center (`neoViewPlacement`'s `centerY`, about 10 degrees), so the rock's front is about
-  // `standOff * cos(tilt) - radius * viewingScale` deep along the axis; near sits `DEFAULT_NEO_NEAR_FRONT_FRACTION`
+  // A near plane clips by depth along the view axis, not by straight-line distance. The rock sits a
+  // little off the axis (its layout point), so its front is about `standOff * cos(offset) - radius *
+  // viewingScale` deep along the axis; near sits `DEFAULT_NEO_NEAR_FRONT_FRACTION`
   // of the way to `standOff - radius`, well short of that (the test measures the real depth along the look
   // axis). Far reaches past Earth and the Moon's orbit; this gives up the
   // 1e5 standard-buffer ratio cap and requires the logarithmic depth buffer path (signaled via
@@ -503,8 +615,6 @@ function buildNeoViewStop(
     frontDepth > 0
       ? frontDepth * DEFAULT_NEO_NEAR_FRONT_FRACTION
       : MIN_NEO_SAFE_NEAR;
-  const placement = neoViewPlacement(aspect);
-  const lookAt = computeViewLookAt(position, neoCenter, fovDeg, placement.centerY);
   // Never let the viewing scale push the drawn rock's front into the near plane.
   const viewingScale =
     neo.radius > 0
@@ -516,7 +626,7 @@ function buildNeoViewStop(
             lookAt,
             fovDeg,
             aspect,
-            placement.share
+            NEO_VIEW_SHARE
           ),
           (standOff - near / NEO_VIEW_FRONT_MARGIN) / neo.radius
         )
@@ -540,6 +650,7 @@ function buildNeoViewStop(
     standOffDistance: standOff,
     neoCenter,
     viewingScale,
+    layout: layout!,
     earthAngularDiameterRad: computeApparentAngularDiameterRad(
       earthRadius,
       neo.distance

@@ -11,6 +11,7 @@ import {
 } from "@/lib/scene/neoView";
 import { neoViewControl, registerNeo } from "@/lib/scene/neoViewControl";
 import { EARTH_MARKER_LABEL, earthMarkerDescription } from "@/lib/scene/copy.view";
+import { EARTH_LABEL, MOON_LABEL } from "@/lib/scene/copy.tourRock";
 import { distanceAtTrackPosition } from "@/lib/scene/readout";
 import { sceneStore } from "@/lib/scene/sceneState";
 import {
@@ -35,6 +36,8 @@ const PHONE_WIDTH_PX = 640;
 const MARKER_BOTTOM_RESERVE_PX = 250;
 const MARKER_HUD_GAP_PX = 24;
 const MARKER_SIDE_PAD_PX = 8;
+/** How far under Earth's or the Moon's center its label sits, in CSS pixels (clear of the Earth pip's ring). */
+const SKY_LABEL_DROP_PX = 10;
 
 const ORIGIN: TrackVec3 = { x: 0, y: 0, z: 0 };
 
@@ -119,10 +122,13 @@ export function NeoViewLayer() {
   const markerRef = useRef<{
     root: HTMLDivElement;
     arrow: SVGSVGElement;
+    earthLabel: HTMLDivElement;
+    moonLabel: HTMLDivElement;
   } | null>(null);
   const scratch = useRef({
     forward: new THREE.Vector3(),
     ahead: new THREE.Vector3(),
+    moon: new THREE.Vector3(),
   });
 
   // Development only: add the fixture NEOs to what the HUD knows, so a runtime check of
@@ -331,9 +337,24 @@ export function NeoViewLayer() {
       "rounded border border-slate-600 bg-slate-900 px-1 py-px text-[10px] font-medium uppercase tracking-wide text-slate-200";
     root.append(arrow, label, tag);
     host.appendChild(root);
-    markerRef.current = { root, arrow };
+    // Guided tour 05: Earth and the Moon in the rock's sky, labeled where they are (at the far
+    // day's distances Earth is under a pixel, so the label is how a visitor finds it).
+    const skyLabel = (testId: string, text: string) => {
+      const element = document.createElement("div");
+      element.setAttribute("data-testid", testId);
+      element.className =
+        "pointer-events-none absolute left-0 top-0 z-[6] hidden whitespace-nowrap text-xs font-medium text-sky-100 [text-shadow:0_1px_2px_rgb(2_6_23)]";
+      element.textContent = text;
+      host.appendChild(element);
+      return element;
+    };
+    const earthLabel = skyLabel("neo-view-earth-label", EARTH_LABEL);
+    const moonLabel = skyLabel("neo-view-moon-label", MOON_LABEL);
+    markerRef.current = { root, arrow, earthLabel, moonLabel };
     return () => {
       root.remove();
+      earthLabel.remove();
+      moonLabel.remove();
       markerRef.current = null;
     };
   }, [gl]);
@@ -403,8 +424,8 @@ export function NeoViewLayer() {
       return;
     }
 
-    // Settled beside a NEO: hold the look-at the view was built with (the rock a little above the
-    // middle of the frame); the camera itself is the visitor's.
+    // Settled beside a NEO: hold the look-at the view was built with (the rock and Earth at their
+    // layout points, guided tour 05); the camera itself is the visitor's.
     const settled = findStop(track, store.neoViewTarget);
     if (settled && orbit) {
       orbit.target.set(settled.pose.lookAt.x, settled.pose.lookAt.y, settled.pose.lookAt.z);
@@ -473,17 +494,39 @@ export function NeoViewLayer() {
       haloRef.current.delete(id);
     }
 
-    // The Earth edge marker, only while settled beside a NEO and Earth is off the screen.
+    // While settled beside a NEO: Earth and the Moon labeled where they are in frame, and the Earth
+    // edge marker only when Earth is off the screen (after a drag, ticket 20).
     const marker = markerRef.current;
     if (!marker) return;
+    const show = (element: HTMLElement, visible: boolean, shown = "block") => {
+      element.classList.toggle("hidden", !visible);
+      element.classList.toggle(shown, visible);
+    };
     const settledStop = move ? undefined : findStop(track, store.neoViewTarget);
     if (!settledStop) {
-      marker.root.classList.add("hidden");
-      marker.root.classList.remove("flex");
+      show(marker.root, false, "flex");
+      show(marker.earthLabel, false);
+      show(marker.moonLabel, false);
       return;
     }
     const camera = state.camera as THREE.PerspectiveCamera;
-    const { forward, ahead } = scratch.current;
+    const { forward, ahead, moon } = scratch.current;
+    const { width: viewWidth, height: viewHeight } = state.size;
+    // A label sits just under its body, centered on it.
+    const placeLabel = (element: HTMLElement, ndcX: number, ndcY: number) => {
+      const x = ((ndcX + 1) / 2) * viewWidth;
+      const y = ((1 - ndcY) / 2) * viewHeight;
+      element.style.transform = `translate(${x}px, ${y + SKY_LABEL_DROP_PX}px) translate(-50%, 0)`;
+    };
+    const moonBody = state.scene.getObjectByName("moon");
+    let moonInFrame = false;
+    if (moonBody) {
+      moonBody.getWorldPosition(moon);
+      moon.project(camera);
+      moonInFrame = moon.z < 1 && Math.abs(moon.x) <= 1 && Math.abs(moon.y) <= 1;
+      if (moonInFrame) placeLabel(marker.moonLabel, moon.x, moon.y);
+    }
+    show(marker.moonLabel, moonInFrame);
     forward.set(0, 0, -1).applyQuaternion(camera.quaternion);
     ahead.copy(camera.position).add(forward);
     const earth = earthDirectionFromPose(
@@ -496,30 +539,32 @@ export function NeoViewLayer() {
       camera.fov,
       state.size.width / Math.max(state.size.height, 1)
     );
+    show(marker.earthLabel, earth.inFrame);
     if (earth.inFrame) {
-      marker.root.classList.add("hidden");
-      marker.root.classList.remove("flex");
+      placeLabel(marker.earthLabel, earth.ndc.x, earth.ndc.y);
+      show(marker.root, false, "flex");
       return;
     }
     marker.root.setAttribute(
       "aria-label",
       earthMarkerDescription(earth.degreesOffAxis, earth.screenAngleRad)
     );
-    marker.root.classList.remove("hidden");
-    marker.root.classList.add("flex");
+    show(marker.root, true, "flex");
     const { width, height } = state.size;
     const half = marker.root.offsetWidth / 2;
     const x = Math.min(
       Math.max(((earth.edge.x + 1) / 2) * width, half + MARKER_SIDE_PAD_PX),
       Math.max(width - half - MARKER_SIDE_PAD_PX, half + MARKER_SIDE_PAD_PX)
     );
-    // Keep the marker clear of the title above and of the caption below (whose top is read live).
+    // Keep the marker clear of the title above and of the caption below (whose top is read live);
+    // beside the rock (a column, guided tour 05) the caption is not below, so only the foot's reserve.
     const topLimit = width < PHONE_WIDTH_PX ? MARKER_TOP_RESERVE_PHONE_PX : MARKER_TOP_RESERVE_PX;
     const hud = document.querySelector('[data-testid="neo-view-hud"]');
     const host = gl.domElement.getBoundingClientRect();
-    const bottomLimit = hud
-      ? hud.getBoundingClientRect().top - host.top - MARKER_HUD_GAP_PX
-      : height - MARKER_BOTTOM_RESERVE_PX;
+    const bottomLimit =
+      hud && settledStop.layout.captionSide === "bottom"
+        ? hud.getBoundingClientRect().top - host.top - MARKER_HUD_GAP_PX
+        : height - MARKER_BOTTOM_RESERVE_PX;
     const y = Math.min(
       Math.max(((1 - earth.edge.y) / 2) * height, topLimit),
       Math.max(bottomLimit, topLimit)

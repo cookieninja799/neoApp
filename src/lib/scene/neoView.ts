@@ -72,6 +72,11 @@ export interface EarthDirection {
    * when `inFrame` is false.
    */
   readonly edge: { readonly x: number; readonly y: number };
+  /**
+   * Where Earth's center projects, in normalized device coordinates (-1 to 1, +y up), where its
+   * label goes. Only meaningful when `inFrame` is true.
+   */
+  readonly ndc: { readonly x: number; readonly y: number };
 }
 
 /**
@@ -121,6 +126,43 @@ export function earthDirectionFromPose(
     degreesOffAxis,
     screenAngleRad,
     edge: { x: (t * cos) / aspect, y: t * sin },
+    ndc: zc > 0 ? { x: xc / zc / tanHalfH, y: yc / zc / tanHalfV } : { x: 0, y: 0 },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// The two discs beside the rock (guided tour 05)
+// ---------------------------------------------------------------------------
+
+/** The larger of the two discs, in CSS pixels; the smaller is drawn at the true ratio to it. */
+export const TWO_DISCS_LARGER_PX = { desktop: 40, phone: 28 } as const;
+
+/** Under this many CSS pixels across, a disc gets a thin ring around it so a visitor sees where it is. */
+const DISC_RING_BELOW_PX = 2;
+
+/**
+ * The two discs' diameters in CSS pixels: the full Moon as seen from Earth, and Earth as seen from
+ * the rock, at their true ratio (`ratioToFullMoon`, Earth's apparent width over the full Moon's).
+ * The larger is `largerPx`; the smaller is exactly that times the ratio, never clamped, so the
+ * ratio is true even where the smaller is under a pixel (then it needs a ring to be found).
+ */
+export function twoDiscSizes(
+  ratioToFullMoon: number,
+  largerPx: number
+): {
+  readonly moonPx: number;
+  readonly earthPx: number;
+  readonly moonNeedsRing: boolean;
+  readonly earthNeedsRing: boolean;
+} {
+  const ratio = Number.isFinite(ratioToFullMoon) && ratioToFullMoon > 0 ? ratioToFullMoon : 0;
+  const moonPx = ratio > 1 ? largerPx / ratio : largerPx;
+  const earthPx = ratio > 1 ? largerPx : largerPx * ratio;
+  return {
+    moonPx,
+    earthPx,
+    moonNeedsRing: moonPx < DISC_RING_BELOW_PX,
+    earthNeedsRing: earthPx < DISC_RING_BELOW_PX,
   };
 }
 

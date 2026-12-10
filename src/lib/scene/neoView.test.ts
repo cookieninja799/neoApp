@@ -4,8 +4,14 @@ import {
   earthDirectionFromPose,
   EARTH_MARKER_INSET,
   trackPositionForDistance,
+  TWO_DISCS_LARGER_PX,
+  twoDiscSizes,
 } from "@/lib/scene/neoView";
-import { mapNeosToSpace } from "@/lib/scene/space";
+import {
+  apparentRatioToFullMoon,
+  mapNeosToSpace,
+  MOON_APPARENT_DIAMETER_DEG,
+} from "@/lib/scene/space";
 import { CLOSE_PASS_DAY, FAR_DAY } from "@/lib/scene/space.fixtures";
 import {
   createCameraTrack,
@@ -25,15 +31,18 @@ function distance(a: TrackVec3, b: TrackVec3): number {
 }
 
 describe("earthDirectionFromPose", () => {
-  it("puts Earth about 53 degrees (45 to 65 once the camera tilts to lift the rock) off the look axis at every NEO view, outside the frame, on both fixture days and both viewports", () => {
+  // Changed in guided tour 05: it said Earth sat 45 to 65 degrees off the axis, out of frame (the
+  // edge marker as the usual case). Now Earth is in frame at every default NEO view pose, where the
+  // layout puts it, and `ndc` is where its label goes.
+  it("finds Earth in frame at every default NEO view, at the layout's point, on both fixture days and both viewports", () => {
     for (const day of [FAR_DAY, CLOSE_PASS_DAY]) {
       for (const aspect of [DESKTOP, PHONE]) {
         const track = createCameraTrack(toTrackInput(mapNeosToSpace(day), aspect));
         for (const stop of track.neoStops) {
           const earth = earthDirectionFromPose(stop.pose, DEFAULT_CAMERA_FOV_DEG, aspect);
-          expect(earth.degreesOffAxis, stop.id).toBeGreaterThan(45);
-          expect(earth.degreesOffAxis, stop.id).toBeLessThan(65);
-          expect(earth.inFrame, stop.id).toBe(false);
+          expect(earth.inFrame, stop.id).toBe(true);
+          expect(earth.ndc.x, stop.id).toBeCloseTo(2 * stop.layout.earth.x - 1, 4);
+          expect(earth.ndc.y, stop.id).toBeCloseTo(1 - 2 * stop.layout.earth.y, 4);
         }
       }
     }
@@ -199,5 +208,31 @@ describe("trackPositionForDistance", () => {
         expect(u).toBeLessThan(1);
       }
     }
+  });
+});
+
+describe("the two discs beside the rock (guided tour 05)", () => {
+  it("draws the full Moon from Earth and Earth from the rock at their true ratio, the larger at a fixed size, the smaller never clamped", () => {
+    const fullMoon = (MOON_APPARENT_DIAMETER_DEG * Math.PI) / 180;
+    for (const day of [FAR_DAY, CLOSE_PASS_DAY]) {
+      for (const object of mapNeosToSpace(day)) {
+        const earthFromRock = object.earthAngularDiameterRad;
+        const ratio = apparentRatioToFullMoon(earthFromRock);
+        for (const larger of [TWO_DISCS_LARGER_PX.desktop, TWO_DISCS_LARGER_PX.phone]) {
+          const discs = twoDiscSizes(ratio, larger);
+          expect(Math.max(discs.moonPx, discs.earthPx), object.id).toBe(larger);
+          expect(discs.earthPx / discs.moonPx, object.id).toBeCloseTo(earthFromRock / fullMoon, 9);
+        }
+      }
+    }
+  });
+
+  it("keeps a disc under a pixel at its true size and says so, so a ring can show where it is", () => {
+    const discs = twoDiscSizes(0.0035, 40);
+    expect(discs.earthPx).toBeCloseTo(0.14, 9);
+    expect(discs.earthNeedsRing).toBe(true);
+    expect(twoDiscSizes(0.25, 40).earthNeedsRing).toBe(false);
+    expect(twoDiscSizes(3.4, 40)).toMatchObject({ earthPx: 40, moonNeedsRing: false });
+    expect(TWO_DISCS_LARGER_PX).toEqual({ desktop: 40, phone: 28 });
   });
 });

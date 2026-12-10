@@ -118,5 +118,5 @@ export function viewingScaleNote(scale: number): string {
   if (safe > LARGER_THAN_LIFE_ABOVE) {
     return DRAWN_NOTE;
   }
-  return "The rock is drawn at a size chosen to fill a third of the frame; Earth and the Moon are at their true apparent size";
+  return "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent size";
 }
