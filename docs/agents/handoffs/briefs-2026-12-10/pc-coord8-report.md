@@ -7,7 +7,7 @@ Coordinator `pc-coord8`, Claude Opus 5.5, `supervised`, pane `wM:p19`. Brief: [c
 | Ticket | Builder (pane, model) | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
 | 04 beat 3 | `gt04`, `wM:p1A`, lane A, Opus (rung `trusted`) | 1 | – | – | – | building since 18:16 EST |
-| 05 beat 4 | `gt05`, `wM:p1B`, lane B, Opus (rung `trusted`) | 1 | – | – | – | building since 18:17 EST |
+| 05 beat 4 | `gt05`, `wM:p1C`, lane B, Opus (rung `trusted`), second session | 1 | design only: `d998add` | – | – | building since 18:26 EST |
 
 Both dispatches returned `prompted` on the first try; dispatch did not refuse the second Opus builder for provider balance.
 
@@ -27,7 +27,7 @@ Nothing yet.
 
 ## Friction
 
-None yet.
+- 18:25 EST: the first gt05 session (`wM:p1B`) stopped after about 8 minutes with no code. A session hook told it its context (about 223k tokens) was past its limit. It saved its design under the ticket's `## Comments` as `d998add` on `guided-tour-05` and ended `NEEDS builder gt05: start a fresh builder session on guided-tour-05 to build ticket 05 from the design in its Comments (commit d998add)?`. I answered it myself, since it is a staffing call: I closed `wM:p1B` and dispatched a fresh `gt05` (Opus, `--cwd` the existing worktree, lane B, pane `wM:p1C`). Its brief (`briefs/gt05-builder-2.md`) says to build from the design, to delegate heavy reads to subagents, and, if context runs low again, to commit what it has and end with a NEEDS line.
 
 ## Models that ran
 
