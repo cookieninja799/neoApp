@@ -16,14 +16,13 @@ Build one ticket on its own branch, test-first, have it reviewed, and commit it.
 
 ## Done signal
 
-Before asking the user a design question, apply the [product-question test](../workflow.md) (**Product question for the user**). When it fails, decide from the closest existing pattern and log one `Decided without the user:` line under the ticket's `## Comments`. Ask, with your recommended answer, only when the test passes, then wait.
+Before asking the user a design question, apply the [product-question test](../workflow.md) (**Product question for the user**). Ask, with your recommended answer, only when it passes, then wait.
 
 The [done line](README.md#the-done-line). The one line names the ticket, the branch and the tests, or the question when that test passes and the ticket leaves the decision open.
 
 ## May not touch
 
 - The [guardrails](README.md#guardrails). The Coordinator lands: this role leaves `master` and the remote alone.
-- After the first commit, `git log -1 --format='%an <%ae>'` names the user (the commit-author guardrail).
 - **The ticket's `Status:` line and checkboxes, and its row in the spec's table, in a local flow:** the chief of staff or Coordinator sets them at merge. Write your notes under the ticket's `## Comments`. A brief may say otherwise, and the routine's builder sets them itself (how: `implement-ticket`, "Finish the ticket file").
 - **The strength of a check.** Never weaken a test, a lint rule, a gate script or a formal model to make a build pass. A change to one is named in the report and reviewed as such.
 
@@ -41,7 +40,7 @@ Edits files, runs shell commands (the repo's own test commands, `./wf check`), c
 
 ## Who can fill it
 
-Any harness with a row in the Assignment (`claude`, `agy`, `grok`, `codex`, `cursor`), or a human. Today's rows: the Assignment's `builder`.
+The Assignment's `builder` rows, or a human.
 
 ## Rungs
 

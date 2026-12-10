@@ -4,50 +4,15 @@ Issues and specs for this repo live as markdown files in `docs/plans/`. `./wf ch
 
 ## Conventions
 
-- One feature (a **plan**) per directory: `docs/plans/<feature-slug>/`
-- The spec is `docs/plans/<feature-slug>/spec.md`. It carries a ticket table whose header has a `#` column and a `Status` column, Status last:
-
-  ```
-  | # | Ticket | Blocked by | Status |
-  |---|---|---|---|
-  | 01 | [What the ticket does](issues/01-what-the-ticket-does.md) | - | ready-for-agent |
-  ```
-
-- Implementation issues are one file per ticket at `docs/plans/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file. Every ticket has a row in its spec's table, and the row's Status cell is the ticket's status word alone.
-- Triage state is a `Status:` line (`**Status:** ready-for-agent`). The status words are in `triage-labels.md`. The status word is the first word, so a done ticket records the date and where it landed after it (`done (2026-01-31, merged to master as abc1234)`).
+- A plan is `docs/plans/<feature-slug>/`: a `spec.md` with the ticket table, and one file per ticket at `issues/<NN>-<slug>.md`. Start from the templates: [spec.md](templates/plan/spec.md), [issues/01-example.md](templates/plan/issues/01-example.md). `./wf check:plans` says what's wrong.
 - A `Blocked by:` line names tickets that must land before this one can start (`None`, numbers in this plan, or `<other-plan> NN`).
 - A `Stops at:` line names a later ticket that owns the missing piece of a pass through this one. This ticket can still be built, and its own checks can pass. `Stops at: None` means a pass of this ticket can be finished.
-- A `**Where:**` line says where the ticket is built: `routine`, `local`, or `local (<machine>)` with a machine from the Assignment's `machines`. A reason follows `. ` or `: ` (`**Where:** local (desktop). The runtime check runs only there.`). `./wf plan:next` picks only `routine` tickets for a routine run and lists the `local` ones it skipped: a skipped ticket is not waiting on anyone.
+- A `**Where:**` line says where the ticket is built (`routine`, `local`, or `local (<machine>)`).
 - A `Removes:` line says what the ticket takes off the screen or out of the code, or `Nothing`. A ticket that adds a control, a concept or a module names what it replaces there, so additions do not pile up. The builder deletes what the line names and says so in its report.
 - Checkboxes are the acceptance criteria. Each ticket that changes code names its new test.
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading.
 - A plan the queue builds has a `HANDOFF.md` ([template](templates/plan/HANDOFF.md)) and gets a `RUNS.md`: one dated `## ` entry per run, newest last, with a `Models:` line ([models.md](models.md), "Say which model ran").
 - Commit messages start with the ticket's name as its plan writes it: `<Plan> NN: what changed`.
-
-A ticket file, in outline ([template](templates/plan/issues/01-example.md)):
-
-```
-# NN: Title
-
-Parent spec: [../spec.md](../spec.md).
-
-## What to build
-
-**Blocked by:** None.
-
-**Stops at:** None.
-
-**Where:** routine.
-
-**Removes:** Nothing.
-
-**Status:** ready-for-agent
-
-- [ ] Tests first: <the new test, seen failing>.
-- [ ] <acceptance criterion>
-
-## Comments
-```
 
 ## The open question line
 
@@ -59,7 +24,7 @@ A question for the user, in any ticket including Comments, is one line that star
 
 Ask in the words a person using the product would use, with one worked example, and code names only in a trailing parenthesis.
 
-Writing one leaves that ticket at `needs-info`, whichever ticket you are building. A note the user can override is still a question: write it this way. When the user answers, the line starts `Answered (user, YYYY-MM-DD):` with the answer, and the ticket returns to `ready-for-agent`. A ticket the plan check flags stays until that finding is gone; `./wf plan:next` moves on to another ticket.
+The ticket goes to `needs-info` (`./wf check:plans` holds that). A note the user can override is still a question: write it this way. When the user answers, the line starts `Answered (user, YYYY-MM-DD):` with the answer, and the ticket returns to `ready-for-agent`.
 
 ## When a skill says "publish to the issue tracker"
 

@@ -59,13 +59,6 @@ Said by the user on 2026-12-06 and found again by a researcher (`docs/research/2
 
 Left out as one-time answers, not standing: "push it when the retro is done", "recs are fine go ahead", "Both: commands plus a short skill", "yes add the rule to 17, stop the prototype dev server. but bring up the actual dev server".
 
-## Written in the workflow's own files, not quoted from the user
-
-These came with the workflow when it was installed on 2026-12-06. They are rules agents follow, listed here so they are in one place. The user has not restated them in this repo.
-
-- A chief of staff on the Fable row lands a reviewed ticket that is not a one-way door without asking ([assignment.json](assignment.json), that row's note).
-- The chief of staff may pick the Sonnet builder row without asking ([models.md](models.md), "Picking a local builder").
-
 ## Still the user's
 
 - A one-way door ([merge-danger.md](merge-danger.md)).

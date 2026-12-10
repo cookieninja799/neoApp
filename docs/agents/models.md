@@ -1,8 +1,6 @@
 # Models per role
 
-Which harness, model and effort fill each role, in a scheduled routine (context `routine`) or a local chief-of-staff session (context `local`), is in **[the Assignment](assignment.json)**. Each role's first row is its default, and a further row says `when` it applies. `./wf dispatch` reads it through `.agents/workflow/assignment.ts`. Per-machine capacity lives under `machines`. The [role cards](roles/README.md) say what each role does; the Assignment says who does it; this page holds the rules the loader cannot.
-
-**Who fills a role** is that role's row in the Assignment. "Provider" is the company that makes the model (Anthropic, Google, xAI, OpenAI), not the app that runs it. A local row the loader refuses is wrong; the error says why.
+The rules for [the Assignment](assignment.json) that its loader (`.agents/workflow/assignment.ts`) cannot hold.
 
 **When no builder the order below allows has usage left, the chief of staff asks the user once for that batch.** The Assignment's rows stay as they are.
 
@@ -22,7 +20,7 @@ The chief of staff picks the first row in this order that has usage left, withou
 
 A row marked `userPick` is only the user's pick. In parallel work, don't stack one model: one builder up on a row means the next builder goes to another row when there is one. Narrow tickets go to the cheaper row; broad or risky tickets (a one-way door, a migration) go to the strongest. A builder already running is not swapped for this.
 
-Run `./wf balance` before staffing a batch; a `balance` refusal is followed, not forced, unless the ticket needs the heavier row (a one-way door), and that reason goes in `--balance-ok`.
+Dispatch runs the `balance` check itself. Override its refusal (`--balance-ok "<reason>"`) only when the ticket needs the heavier row (a one-way door).
 
 A fix commit is reviewed: when a fix round commits code after a build's reviews, that commit gets one more review before landing, on a different model than the builder. A fix that changes only docs or comments is exempt.
 
@@ -30,21 +28,15 @@ A chief of staff's own general-purpose subagents default to the cheaper model of
 
 ## Pausing a row
 
-When the user pauses a provider or a model, its rows get `pausedUntil` (a date, `YYYY-MM-DD`). The rows stay in place.
+When the user pauses a provider or a model, its rows get `pausedUntil` (`YYYY-MM-DD`, local date; the row runs again on that day) and stay in place. Remove it after the date. What dispatch and balance do with a paused row, and with a same-provider review while others are paused: `./wf dispatch --help`.
 
-- **The date.** It is a calendar date read in the machine's local time zone. The row is paused through the end of the day before it and runs again on the date itself: `"pausedUntil": "2026-12-13"` means paused to the end of 2026-12-12. The loader refuses a value that is not a real date.
-- **Dispatch.** `./wf dispatch` skips a paused row when it picks a role's default and takes the next row that is not paused, in order. A paused row named with `--row` or `--model` is refused with its date (exit 2, nothing made). The row listing in a refusal and in `./wf dispatch --help` marks a paused row `(paused until <date>)`. `--dry-run` shows the row dispatch would pick and starts nothing.
-- **Balance.** `./wf balance` and dispatch's balance check never suggest a paused row, and the next-start line tests the first row that is not paused. A pane started before the pause still counts toward its provider's load.
-- **The builder during a pause.** The default builder becomes the next row in order that is not paused, which can be a `chiefMayPick` row rather than the strongest one. To build on a `userPick` row, the chief of staff names it with `--model`. The rows are not reordered for a pause.
-- **Out of usage** is still the words "out of usage" in a row's `when` text, not a field. Dispatch and balance treat it like a pause for the rule below and for alternatives.
-- **A review from the builder's own provider.** A review row may list its own provider in `reviews` only with `"sameProviderWhenOthersPaused": true`; the loader refuses it otherwise. Dispatch checks it when `--builder-provider` names the row's own provider: the review is refused unless the row carries the marker and every row of that review role from another provider is paused or out of usage. When it is allowed, dispatch prints `dispatch: same-provider review: <model> reviews a build from its own provider (<provider>) because ...`, naming the paused rows with their date and the rows out of usage, and puts the same in `sameProviderReview` in its JSON for the handoff to log. Balance never suggests a same-provider review.
-- **Ending a pause.** Nothing has to change on the date. Remove `pausedUntil` from the rows afterwards, and the marker once no pause needs it.
+- **Out of usage** is still the words "out of usage" in a row's `when` text, not a field. Dispatch and balance treat it like a pause for a same-provider review and for alternatives; dispatch's default pick does not skip it.
 
 ## Swapping a model (the swap checklist)
 
 Trials and the user's yes before a swap follow [workflow.md](workflow.md), "Decided".
 
-1. Edit the role's row in [assignment.json](assignment.json). Nothing else in the repo names the model for that role: `./wf check:agents` fails when a role card names a model. A local review row's `reviews` list, and `userPick: true` or `chiefMayPick: true` on a local builder row whose provider matches the chief of staff's, move with the model: the loader refuses a row that fails its provider checks, and `./wf check` runs the loader.
+1. Edit the role's row in [assignment.json](assignment.json); `./wf check:agents` runs the loader and says what else must move with the model.
 2. For a routine's Coordinator only: update the routine's own settings too, then read them back and compare ([wiki/carried-over-lessons.md](wiki/carried-over-lessons.md), "Cloud and scheduled routines").
 3. The next run's RUNS.md "Models:" line ("Say which model ran", below) shows any mismatch between the Assignment and what ran.
 

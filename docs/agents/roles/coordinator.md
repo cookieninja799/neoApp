@@ -41,7 +41,7 @@ Everything the Builder has, plus starting other agents (subagents, or Herdr pane
 
 ## Who can fill it
 
-The harness the scheduled routine runs in, or locally a chief of staff, or the user. Today's rows: the Assignment's `coordinator` (routine) and `chief-of-staff` (local).
+The Assignment's `coordinator` (routine) and `chief-of-staff` (local) rows, or the user.
 
 ## Rungs
 

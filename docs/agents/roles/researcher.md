@@ -20,7 +20,7 @@ The [done line](README.md#the-done-line). The one line is the answer, or the fil
 ## May not touch
 
 - Code: a researcher writes only its findings file. No other edits.
-- Commits, unless the brief asks for the findings file to be committed (then the commit names the user: [guardrails](README.md#guardrails)).
+- Commits, unless the brief asks for the findings file to be committed.
 - The [guardrails](README.md#guardrails).
 
 ## Capabilities needed
@@ -33,7 +33,7 @@ Reads files, searches the repo, and for research fetches web pages.
 
 ## Who can fill it
 
-Any harness with a row in the Assignment, or a human. Today's rows: the Assignment's `researcher`.
+The Assignment's `researcher` rows, or a human.
 
 ## Rungs
 

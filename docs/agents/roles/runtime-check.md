@@ -34,7 +34,7 @@ None. The procedure is [environments.md](../environments.md), "Runtime checks".
 
 ## Who can fill it
 
-Any harness with a row in the Assignment, or a human. Today's rows: the Assignment's `runtime-check`.
+The Assignment's `runtime-check` rows, or a human.
 
 ## Rungs
 

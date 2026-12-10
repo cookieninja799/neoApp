@@ -37,7 +37,7 @@ Reads files and runs read-only commands (`git diff`, `git log`, search).
 
 ## Who can fill it
 
-Any harness with a row in the Assignment, or a human. Today's rows: the Assignment's `standards-review`.
+The Assignment's `standards-review` rows, or a human.
 
 ## Rungs
 

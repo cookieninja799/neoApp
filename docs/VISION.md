@@ -1,6 +1,6 @@
 # Vision
 
-Settled with the user in a `/grill-with-docs` session on 2026-12-06. Agents read it before planning a feature or a redesign, and say so when a plan goes against it. Domain terms are defined in `GLOSSARY.md`.
+Settled with the user in a `/grill-with-docs` session on 2026-12-06.
 
 ## What this is
 

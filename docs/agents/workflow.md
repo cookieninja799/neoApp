@@ -1,6 +1,6 @@
 # Workflow: roles, harnesses and models
 
-How neoApp's development work is split so that no part of it depends on one model, provider or harness. These words are about building the project, not the project itself: the project's own language is `GLOSSARY.md` (see [domain.md](domain.md)).
+How neoApp's development work is split so that no part of it depends on one model, provider or harness.
 
 ## How work moves
 
@@ -13,31 +13,11 @@ How neoApp's development work is split so that no part of it depends on one mode
 
 ## Words
 
-**Role**:
-A fixed piece of the development workflow with a stated purpose and the capabilities it needs: Chief of staff, Coordinator, Builder, Standards review, Spec review, Runtime check, Researcher. Each has a card in [roles/](roles/README.md), which any agent or a human can fill it from.
-_Avoid_: job (in prose), agent
-
-**Harness**:
-The program that runs a model with tools: Claude Code, Antigravity (`agy`), Grok Build (`grok`), Codex CLI.
-_Avoid_: tool (a harness has tools), agent
-
-**Model**:
-The LLM together with its effort setting.
-
-**Provider**:
-The company behind a model. Matters for cost and for keeping a review independent of the build.
-
-**Assignment**:
-Which harness and model fill a role today ([assignment.json](assignment.json)). The only part that changes when a better one comes out.
-_Avoid_: setup, config
+Role ([roles/](roles/README.md)), harness, provider, Assignment ([assignment.json](assignment.json)) and rung are defined where they live. _Avoid_: job or agent for a role, tool for a harness, setup or config for the Assignment, level or tier for a rung.
 
 **Trust ladder**:
 For each local role, how much checking an Assignment row's work needs before it counts. What is trusted is the row (harness and model together, within this repo's environment), not a model on its own ([wiki/trust-ladder.md](wiki/trust-ladder.md)).
 _Avoid_: trust (alone): that also names **Workspace Trust**, the harness dialog dispatch answers when it opens a worktree
-
-**Rung**:
-A row's place on the trust ladder, from least to most trusted: Trial, Supervised, Standard, Trusted. A rung says which work the row may take, which reviews it gets and whether it may run unwatched.
-_Avoid_: level, tier
 
 **Working session**:
 A local chief-of-staff session in which at least one builder or reviewer ran. It is the unit the finish line counts. A session with no agents to coordinate, and any scheduled routine run, is not one.
@@ -72,6 +52,5 @@ Fix a repeated finding in the strongest layer that can hold it, in this order: t
 Dated decisions still in force. Add a line when the user decides something about the workflow; move a superseded one to a wiki page and say so here.
 
 - 2026-12-06: the workflow was installed by `workflow-setup` (kit 0.1.0), carried over from the repo it was proven in. Its rules are this repo's own from now: change them here.
-- 2026-12-06: `AGENTS.md` holds the repo instructions; `CLAUDE.md` only points to it.
 - 2026-12-06: each role names the capabilities it needs; which model fills it is the Assignment. A candidate takes a role only if it does at least as well as the row it replaces on our own trial, at no needless extra cost. Trials cost real tokens and throw work away, so they run only when triggered: a new model or harness looks better than a role's row, or the row lets us down. The user approves every swap.
 - 2026-12-06: every ticket that changes code names its new test; before landing, the Coordinator checks that test fails on `master` and passes on the branch.

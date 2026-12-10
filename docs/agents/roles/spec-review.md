@@ -35,7 +35,7 @@ Reads files and runs read-only commands (`git diff`, `git log`, search).
 
 ## Who can fill it
 
-Any harness with a row in the Assignment, or a human. A one-way door gets at least the Assignment's row for it. Today's rows: the Assignment's `spec-review`.
+The Assignment's `spec-review` rows, or a human. A one-way door gets at least the Assignment's row for it.
 
 ## Rungs
 
