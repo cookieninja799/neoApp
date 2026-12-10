@@ -1,0 +1,49 @@
+# Runtime check: guided-tour 04 (beat 3, light crosses the rings while the camera holds still), 2026-12-10
+
+Build `097d134` on branch `guided-tour-04`. `npx next dev --webpack -p 3000`, Playwright's Chromium (headless, SwiftShader: **software WebGL**, so frame rates here say nothing about a device), fixture days `?fixture=far` and `?fixture=close` (the page's own date reads 2026-12-06). Sizes: 1280x800 ("desktop") and 390x844 touch/mobile ("phone"). Real clock throughout.
+
+Run: `node check.mjs --label run1` (about 8 min), writing `output-run1.txt` and `shots/run1/`. A later run uses another label and never overwrites this one. `--only=beat3,fps,reduced,free` picks sections.
+
+## How it reads the page
+
+`window.__tour` (getTour, getScene), `window.__scene.get()` (camera, the mesh `ruler-pulse`), and the DOM: `tour-light-clock`, `ruler-arrival-*`, `ruler-ring-label-*`, `tour-caption-light` (`data-placement`), `tour-captions-live` (a MutationObserver), `tour-compressed-label`, `tour-skip`, `tour-next`. The ruler's own state is not on window, so the light's start is the first change of the clock text after the step into beat 3. The camera is read as `trackPosition`, `distanceMode` and the camera's position and quaternion (equal within 1e-9). On the desktop, SwiftShader draws 2 frames a second, so a timed reading can land late; each INFO line gives the actual time it was read.
+
+## Scenarios
+
+- `beat3` (both days, both sizes): readings and a shot at about 0.5, 1.3, 5 and 12 s after the light starts, then the end (every arrival lit); the delay from the step to the clock moving; the clock text and rate; arrival lines; ring labels; jet caption text, placement and line count; compressed label; pulse mesh; overlapping boxes. Also: the camera at all five moments (scenario 2); phone: caption and clock above Skip and Next (3); the live region (6).
+- `fps` (both days, both sizes): rAF callbacks from 1 s to 4 s after the light starts, on an idle page.
+- `reduced` (both days, both sizes): beat 3's still frame.
+- `free` (close day, both sizes): Skip, wait for the camera to stop, dim line (More first on the phone) then "Light speed", "Run at light speed"; arrival lines while running and paused (Space); resume at the top rate until the end, arrivals hide; camera unchanged; then hover (desktop) or tap (phone) the closest NEO at rest.
+
+## Results, run1: 56 passed, 9 failed (the failures are findings, below)
+
+**Held**
+- The clock starts about 0.1 to 1.9 s after the step into beat 3 (phone 119 to 219 ms for it to show, about 150 to 220 ms to move; desktop 0.6 to 1.9 s, slow frames).
+- Close day: 1x throughout (clock rates seen: only "1x light speed"). Far day: 1x at 0.5 s, then 79x (desktop) and 160x (phone) once past the Moon's orbit.
+- The camera does not move in beat 3: `trackPosition` 1, `distanceMode` 1 and camera pose identical at 5 moments, on both days, both sizes (desktop 0,13.1664,9.2179; phone 0,26.7622,18.7364).
+- Every run ends: all four arrivals `data-lit="true"` reading "light has reached it" (desktop 33 s far / 43 s close after the start, phone about 14 s).
+- Jet caption text: "Light takes 2 min 14 s to reach (fixture far 1). A passenger jet would take about 5.1 years." (close: "0.38 s ... about 5 days"), on the bottom edge (`data-placement="bottom-edge"`) at both sizes. Lines: desktop 4 to 5 measured (caption about 256 px wide), phone 3. Phone clock: 1 line, caption bottom 756, clock bottom 776, Skip top 788: both above Skip and Next.
+- Live region: exactly one non-empty text in beat 3, the jet caption (with its NASA source tag), on all four runs.
+- Pulse mesh `ruler-pulse` present and visible while the light runs; gone once the run ends (far day: before the 5 s reading).
+- Reduced motion: no pulse mesh, no clock; 3 ring labels and the jet caption shown.
+- Free exploration (close day): the strip opens with "Run at light speed"; the camera does not move (desktop u 1, phone u 1, same pose before and after); arrivals show while running and while paused; all hide when the run ends (within 0.5 s of the end). Desktop paused showed 2 of 4 where running showed 3 of 4 (the others had been reached or were off the drawn view; not chased).
+- Frame rate: phone 14.3 fps (far) and 12.0 fps (close); desktop 2.0 and 1.7 fps (software WebGL, 1280x800).
+
+**Did not hold**
+1. **Arrival lines are never shown in beat 3**, on any day or size, at any moment, including the end state. All four `[data-testid^="ruler-arrival-"]` elements keep the `hidden` class (`display:none`), though their text is right ("light has reached it", `data-lit="true"` at the end). So no NEO gets a "light reaches it in N s" line, the phone shows 0/4 arrival labels, and the "shown arrival elements are in the page, not display:none" check has nothing to find. In `RulerLayer.tsx` the lines are handed to the labels layer (`sceneLabelShared.arrivals`, a file outside this ticket) and `hidden` is added unless it wants them; that decision looks like the cause. Free run shows them.
+2. **Reduced motion: the NEOs' still light times are not shown** ("light takes 13.7 s to reach it" is in the DOM in `ruler-arrival-words-*` but under `hidden`): 0 of 4 on every run. Same cause as 1.
+3. **Close-pass day at 1280x800: "Distances compressed" is shown** (`[data-testid="tour-compressed-label"]`) and the Scene is `distanceMode` 1 throughout beat 3. The brief expects true proportion there, with no label.
+4. **Ring labels overlap each other.** Compressed rings sit close together, so the three labels (`ruler-ring-label-1`, `-10`, `-100`) overlap in boxes and text: desktop close (shots t1_3, t5, end: "100 lunar distances" over "1 lunar distance · Moon"), phone far and close. Phone far: `ring-10` and `ring-100` overlap the `neo-label-fx-far-4` pill. Desktop far (rings well spread) has no overlap.
+5. Desktop reduced close: the jet caption overlaps the `fx-close-4` name pill.
+
+**Not seen**
+- Pulse uniforms (the material exposes no numeric uniforms), so the front's distance is not checked against the light's. Its scale grows (far desktop 2.49 to 9.26; close 2.66 to 6.3) and it is drawn.
+- Real-device frame rate, motion between frames (desktop frames 0.5 s apart), live NASA days.
+- The 1.3 s reading on slow desktop frames was taken at 9 s (far) and 8 s (close) after the start; the far-day 1.3 s moment already is past the Moon's orbit there (79x). The phone's 1.3 s reading was at 2.2 to 2.4 s.
+- Free-run hover/tap: the name pill shows for the NEO at rest, **no arrival line shows with it** (0 arrivals), as the brief expected for now. The tap on the phone did not open the NEO view (beat "ended" still).
+
+## What the shots show (read by eye)
+
+- Against prototype B (`full-proto-b-1280_01-t5.png`, `run-proto-b-light-1280_03-pulse-20x-4s.png`): the glow is the same idea, a wide soft light ring with a bright rim that sweeps out, and it reads as a glowing expanding wave. Here it is paler and hazier (grey-blue, less saturated, rim less bright) than B's saturated blue-white, and in the compressed view it fills most of the screen on the close day (clipped at the bottom edge by Skip/Next). B shows NEO boxes with ETAs and a side panel; this build in beat 3 shows no NEO name or arrival label at all on the desktop (no pills, no arrival lines), only dots and trails, so the "who is the light reaching" reading B has is missing.
+- Against master "before" (`full-master-light-1280_01-light-3s.png`, `..._03-light-20s.png`): the camera used to travel with panels and a slider; now the camera is still and only the light moves, which is the point of the ticket. The light visibly crosses the Moon's ring and the outer rings with the camera held (far day t0_5 to t1_3: the pulse grows past the ring labelled "1 lunar distance"). On the close day the rings are nearly stacked, so the light crossing the rings is hard to read.
+- Wrong-looking: ring labels stacked on each other at the top of the picture (close day desktop); the Scene compressed at 1280x800 on the close day; pulse over Earth? No: the disc is dark in the middle and Earth is clear. Jet caption sits on the bottom edge, not beside the closest NEO, at both sizes; it does not cover a stack of labels but a four-line box sits just above Skip and Next.

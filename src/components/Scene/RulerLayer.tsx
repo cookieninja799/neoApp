@@ -198,10 +198,14 @@ function placeRingLabel(
  * the labels layer put them on the last frame), and comes back when it is clear.
  */
 function declutter(labels: readonly Label[]): void {
-  const named = [...sceneLabelShared.stackRects, ...sceneLabelShared.namedRects];
+  const named: Rect[] = [...sceneLabelShared.stackRects, ...sceneLabelShared.namedRects];
+  // Rings inward first: where drawn rings sit close (the compressed view), an outer ring's label
+  // gives way to an inner one's rather than stacking on it.
   for (const label of labels) {
     if (label.kind !== "ring" || !label.rect) continue;
-    label.el.classList.toggle("opacity-0", ringCaptionGivesWay(label.rect, named));
+    const givesWay = ringCaptionGivesWay(label.rect, named);
+    label.el.classList.toggle("opacity-0", givesWay);
+    if (!givesWay) named.push(label.rect);
   }
 }
 
