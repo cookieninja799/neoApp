@@ -9,11 +9,7 @@ Reasons and gotchas that `./wf preflight`, `./wf push --dry-run` and `./wf land 
 
 ## Checks
 
-`./wf check` runs the plan check, the agent files check, then this repo's own steps from `.agents/workflow/config.json` (`check.steps`), and ends with one line naming what failed and the saved output file under `.agents/workflow/check-results/`. Today's steps:
-
-- `typecheck`: `npx tsc --noEmit -p .` (also in the pre-commit hook, when code is staged)
-- `lint`: `npm run lint` (also in the pre-commit hook, when code is staged)
-- `build`: `npm run build`
+`./wf check` runs the plan check, the agent files check, then this repo's own steps from `.agents/workflow/config.json` (`check.steps`), and ends with one line naming what failed and the saved output file under `.agents/workflow/check-results/`.
 
 A step that is missing or wrong is fixed in the config, not worked around: every role and the pre-commit hook run the same list.
 
@@ -21,7 +17,7 @@ A step that is missing or wrong is fixed in the config, not worked around: every
 
 How to run this project for real and look at it (a dev server and a browser, a device, a CLI session). The Runtime check role ([roles/runtime-check.md](roles/runtime-check.md)) follows this section.
 
-- **Needs:** dependencies (`npm ci`) and `.env.local` in the repo root with `NASA_API_KEY` (the README's "Getting Started"; the key is free at api.nasa.gov). The server fetches `api.nasa.gov`, so a check needs network access. There is no `.env.local.example` in the repo, although the README names one.
+- **Needs:** dependencies (`npm ci`) and `.env.local` in the repo root with `NASA_API_KEY` (the README's "Getting Started"; the key is free at api.nasa.gov). The server fetches `api.nasa.gov`, so a check needs network access.
 - **Start:** `npm run dev`, as a background command. It prints `Local: http://localhost:3000` when ready. If 3000 is busy Next picks the next port: read the line, do not assume.
 - **Look at:** open `/` in a real browser. The page is one screen: the dashboard (summary and the day's NEO list, `src/components/Dashboard/`) and the 3D Scene (`src/components/Scene/`). The Scene is WebGL, so `curl` only proves the status code; a check that says the Scene works needs a browser screenshot.
 - **Stop:** end the `npm run dev` process you started, then confirm port 3000 is free.
@@ -48,9 +44,8 @@ linux, 4 CPUs, 7.6 GiB RAM. First session here: 2026-12-06.
 
 - Harnesses found on the PATH: `claude`, `agy`, `grok`, `cursor`. Herdr: yes.
 - Herdr hooks: current for `claude`, `antigravity-cli`, `cursor`, `codex`; **none for `grok`** (`herdr integration install grok`). `codex` is not on the PATH. The Herdr workspace `neoApp` exists.
-- Can run: Node v26, `npm`, the three check steps, `next dev` on port 3000. A small machine (4 CPUs, 7.6 GiB): one heavy job at a time, and `next build` is the heavy one here.
+- Can run: Node v26, `npm`, the check steps, `next dev` on port 3000. A small machine (4 CPUs, 7.6 GiB): one heavy job at a time, and `next build` is the heavy one here.
 - Cannot run yet: the app with data, since there is no `.env.local` on this machine (2026-12-06). `./wf preflight` warns about it.
-- Trap: `eslint` is pinned to `^8` on purpose (2026-12-06). `eslint-config-next@14` and `next lint` do not support eslint 9: with `^9`, `npm ci` fails with `ERESOLVE` and lint fails on removed options. Raise it only together with Next.
 - Trap: on Claude Code a hook refuses a Bash call that chains commands (`;`, `&&`, a pipe): one command per call.
 
 ### desktop-2o35kmv (the main PC)
