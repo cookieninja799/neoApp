@@ -9,7 +9,7 @@ Briefs: `/private/tmp/claude-501/s/415707889042/scratchpad/briefs/` on the Mac m
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
 | 29 | `wt29`, Opus, `w6:pW`, lane C, worktree `~/projects/neoApp-workflow-tooling-29` | 3 | `92e22cb` (rebased) | round 3: 1 minor | round 3: 3 judgement calls | landed (`7405d8e`..`63c3559`) |
-| 30 | `wt30`, Opus, `w6:p1B`, lane C, worktree `~/projects/neoApp-workflow-tooling-30` | 1 | `1ff9fad` | round 1 running | | reviews |
+| 30 | `wt30`, Opus, `w6:p1B`, lane C, worktree `~/projects/neoApp-workflow-tooling-30` | fix 1 | `1ff9fad` | round 1: 1 (main PC gate) | round 1: 1 blocking (stub), 2 minor | fix round 1 sent |
 | 32 | Opus (to come) | | | | | waits on 30 |
 | 31 | Opus (to come) | | | | | waits on 32 |
 
@@ -49,6 +49,8 @@ Briefs: `/private/tmp/claude-501/s/415707889042/scratchpad/briefs/` on the Mac m
 - 11:06 EST: `DONE spec-review wt30-spec1: 1 finding (the new gate step likely fails ./wf check on the main PC, per ticket 20); the ticket's requirements are otherwise met`. `config.json:29-32` adds `./wf selftest` to every `./wf check`; ticket 20 (`needs-triage`) records 27 failing self-test names on the main PC (WSL2, git 2.25), mostly `git init -b` (`preflight.test.ts:24`, `:205`), so `./wf check` (and `./wf land`'s check) would go red there unless git was upgraded. Otherwise: `.claude/` unchanged; both context-size tests match the ticket and the real settings (Edit and Write ask rules for all 11 `.git/` targets, `.git/briefs/**` in allow; `./wf land` prompts as the ticket says, not on `--dry-run` or `-x`); h2h-judge fix is `realpathSync` on both sides only (`h2h-judge.test.ts:238-239`), logged as `Decided without the user:`; gate is a `workflow` step after test, before build, not pre-commit; scratch-branch logs agree with Comments. Its runs: selftest pass; `./wf check` all but build (899 tests). Pane closed.
 - 11:07 EST: 29 has landed on `origin/master` (`7405d8e`, `f61632a`, `810bee2`, `63c3559`).
 - 11:07 EST: `wt30-std1` (Sonnet) `prompted` first try, `w6:p1D`, moved into lane C; same-provider line as above. Plan: one fix round after it, which also makes the `git init -b` calls portable (ticket 20's item 1, tests only).
+- 11:10 EST: `DONE standards-review wt30-std1: 3 findings (1 blocking under the stub-checker rule, 2 minor)`. (1) Blocking: `config.json:31`, the `workflow` step passes a stub that exits 0 with empty output ("Check OK: … workflow (0.1s)"); `check.mjs` judges by exit code alone (predates the branch). (2) `context-size.test.ts:41` comment says the tests assert only on deny and ask; the new one asserts on allow (`:125`). (3) `cli.mjs:5-6` says self-tests "pass whatever this repo's config says"; `check.test.ts:157-159` reads the real `config.json`. No test weakened (per-folder `.git/` rules check more; `--dry-run`/`-x` reversed correctly, traced to `6e161ea`). Scratch: a broken self-test fails `./wf check` at `workflow` and names it; dropping `Write(.git/hooks/**)` fails `context-size.test.ts:122`. Selftest 16.3 s; adds about 16 s to check. Scratch copy deleted. Pane closed.
+- 11:12 EST: fix round 1 sent to `wt30` (`--resume`, Opus, `…/briefs/wt30-fix1.md`): rebase onto `origin/master` first (29 landed), the stub-proof workflow step, `git init -b` made portable (`preflight.test.ts:24`, `:205`, as `push.test.ts:79` does), the two comments. Fix rounds: 1 of 6.
 
 ## Waits on the user
 
@@ -57,6 +59,7 @@ None new. Carried: `mac-coord5`'s list. New scratch copies a reviewer could not 
 ## Decided without the user
 
 - 10:54 EST: a fix round 2 on 29 for non-blocking findings, since the `--lane` refusal for a coordinator would otherwise tell the reader the wrong tab. The Opus floor stays at Opus 5 and up plus Fable (Opus 4.x refused); the ticket and grant name no version, and refusing is the safe side.
+- 11:12 EST: 30's fix round makes the self-tests' `git init -b` calls portable (ticket 20's item 1, still `needs-triage`), because 30 puts the self-tests in `./wf check` and the main PC's git 2.25 lacks the flag. Ticket 20's triage question (fix tests or upgrade git) is the chief of staff's; this answers only the part 30's gate needs, in tests only.
 
 ## To file
 
