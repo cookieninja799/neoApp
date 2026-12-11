@@ -81,6 +81,7 @@
         },
         {
           "harness": "agy",
+          "pausedUntil": "2026-12-13T00:16:00-05:00",
           "model": "gemini-4-neon-medium",
           "effort": "medium",
           "rung": "supervised",
@@ -91,6 +92,7 @@
       "builder": [
         {
           "harness": "agy",
+          "pausedUntil": "2026-12-13T00:16:00-05:00",
           "model": "gemini-4-neon-medium",
           "effort": "medium",
           "rung": "standard",
@@ -116,6 +118,7 @@
         },
         {
           "harness": "agy",
+          "pausedUntil": "2026-12-13T00:16:00-05:00",
           "model": "gemini-4-neon-low",
           "effort": "low",
           "rung": "supervised",
@@ -170,6 +173,7 @@
         },
         {
           "harness": "agy",
+          "pausedUntil": "2026-12-13T00:16:00-05:00",
           "model": "gemini-4-hydrogen-low",
           "effort": "low",
           "rung": "supervised",
@@ -183,6 +187,7 @@
         },
         {
           "harness": "agy",
+          "pausedUntil": "2026-12-13T00:16:00-05:00",
           "model": "gemini-4-hydrogen-medium",
           "effort": "medium",
           "rung": "supervised",
@@ -238,6 +243,7 @@
         },
         {
           "harness": "agy",
+          "pausedUntil": "2026-12-13T00:16:00-05:00",
           "model": "gemini-4-hydrogen-low",
           "effort": "low",
           "rung": "supervised",
@@ -251,6 +257,7 @@
         },
         {
           "harness": "agy",
+          "pausedUntil": "2026-12-13T00:16:00-05:00",
           "model": "gemini-4-hydrogen-medium",
           "effort": "medium",
           "rung": "supervised",
@@ -287,6 +294,7 @@
         },
         {
           "harness": "agy",
+          "pausedUntil": "2026-12-13T00:16:00-05:00",
           "model": "gemini-4-hydrogen-medium",
           "effort": "medium",
           "rung": "trial",

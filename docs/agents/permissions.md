@@ -33,6 +33,8 @@ Superseded and used-up grants, and how the grants came about: [permissions-histo
 
 - **A Fable builder row, at `trial`, replaying guided-tour 01.** The user, 2026-12-09 about 03:00 EST (twenty-eighth chief-of-staff session): "can we try a fable builder on something". Asked how Fable should start (a trial replay, or a real ticket at standard or supervised): "trial replay but what are the best canidates for which one we choose to replay is wt19 the best one for trial?". Offered guided-tour 01 (recommended), connected-system 14 or workflow-tooling 19: "let try it the". Reading (the chief of staff's): a yes to a `builder` / `claude` / `claude-fable-5-2` row at `trial`, and to its first run being a replay of guided-tour 01 in its own worktree, compared with Opus's landed build and never landed. A move off `trial` is still the user's.
 
+- **A 48-hour Antigravity pause.** The user, 2026-12-11 about 00:15 EST (thirty-fourth chief-of-staff session): "hey we need to stop agy usage for 48hrs plz". Reading: `pausedUntil: "2026-12-13T00:16:00-05:00"` on every `agy` row of the Assignment; work that would go to those rows moves to the next row, as with the 2026-12-08 Gemini pause.
+
 ## Found by the 2026-12-07 sweep
 
 Said by the user on 2026-12-06 and found again by a researcher (`docs/research/2026-12-07-standing-permissions/findings.md` on the branch `research-permissions`). Each quote was checked against the source named, by a second model. The times are as the source gives them. The user has not been asked whether each still stands.
