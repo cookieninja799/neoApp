@@ -30,7 +30,19 @@ gt04's pane (`wM:p1A`) stays open. Nothing more is sent to it.
 | Ticket | Builder (pane, model) | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|
 | 04 beat 3 | `gt04`, `wM:p1A`, Opus | `dfd26e7` (round 1 fix) | round 2: `DONE spec-review gt04-spec2: 0 blocking, 4 other` | round 2: `DONE standards-review gt04-std2: 0 blocking, 3 other` | 00:18 EST: step 5 sent (`briefs/gt04-step5.md`). Now **ready to land at `a70b681`** (see above) |
-| 05 beat 4 | `gt05`, `wM:p1C`, Opus | `a1db13c` (`DONE builder gt05: 05 committed on guided-tour-05 at a1db13c, ./wf check green, runtime check run2`) | `gt05-spec1`, Sonnet, `wM:p1J` (lane B tab), working since 00:25 EST (`briefs/gt05-spec1.md`) | `gt05-std1`, Sonnet, after spec1 (`briefs/gt05-std1.md`) | round 1 reviews |
+| 05 beat 4 | `gt05`, `wM:p1C`, Opus | `a1db13c` (`DONE builder gt05: 05 committed on guided-tour-05 at a1db13c, ./wf check green, runtime check run2`) | `gt05-spec1`, Sonnet (`briefs/gt05-spec1.md`): `DONE spec-review gt05-spec1: 1 blocking, 6 other` (00:44 EST; pane closed; full report saved as `briefs/gt05-spec1-findings.md`) | `gt05-std1`, Sonnet, `wM:p1K` (lane B), working since 00:44 EST (`briefs/gt05-std1.md`) | round 1 reviews; the fix round waits for std1 |
+
+**gt05-spec1, in short.** The reviewer ran `./wf check` itself (784 tests, green) and the full runtime check with label `spec1` on port 3081 (448 passed, 0 failed). It added its own probes for the list drawer, the lighting and the phone overflow, because the check covers none of them.
+- **Blocking:** the beat-4 caption paints over the open Today's NEOs list. On the far day at 1280x800, `elementFromPoint` in the overlap returns the caption, and the phone does the same. NeoViewHud.tsx:260-270 portals the frame to `body` at z-20. The list is z-20 too (SceneLoader.tsx:451) and comes earlier in the DOM, so the caption wins. The NEO panel was not tested. Asked: the list, and the NEO panel, sit above the caption.
+- Other notes:
+  1. On the phone the lesson runs past the caption's edge with no scroll cue. The link is cut at 390x844, and the classification and link are hidden at 390x664. A swipe scrolls it.
+  2. The close day's beat 4 has no Moon in frame, yet the box for "Earth and the Moon on both days" is ticked.
+  3. The ticket's lighting numbers are not met: the sun-facing dot is below 0.5 for fx-far-2, fx-far-3, fx-far-4 and fx-close-3. fx-far-1 (0.93) reads flat grey.
+  4. Earth is hard to find on the far day; it has no locator ring like prototype C's.
+  5. In a short desktop window, the wheel may not scroll the caption (from tourInputListeners.ts:253-290; not reproduced).
+  6. The rock is drawn at 81% of true size on desktop and 38% on the phone. The caption says "a size chosen to fill about half of the frame", which differs from the ticket's string and is not recorded as a decision.
+- Vision tension 2 passes. The reviewer finds four of the builder's five decisions supported. "The phone caption scrolls in its box" it calls a product question (see "Waits on the user").
+- It left scratch scripts and screenshots in its own session scratchpad (`/tmp/claude-1000/s/580076163470/scratchpad/`), because its delete was refused. It made no repo copy. The worktree is clean.
 
 gt05's pane end, read by a subagent of mine: run2 had 448 passed, 0 failed. It said these were not seen: touch, a real GPU, a real screen reader, and live NASA data. It left these open: "Seen beside the prototype" is unticked, since a subagent compared only run1's shots and skipped the close-day and drag-right shots; on the phone the caption runs past the bottom, so "How NASA watches NEOs" scrolls inside its box; on the close day the Moon's orbit is wider than the frame, so the Moon and its label may be off screen; drag and wheel still leave the NEO view (ticket 20's); the far-day rock looks dull and grey (ticket 17's lighting); the new Moon-label test was not seen failing first; Vision tension 2 is unticked (the reviewer's box). Its four "Decided without the user" lines: the NASA link is science.nasa.gov/planetary-defense/; the layout points are as in the design, mirrored by the sun; the phone caption scrolls in its box; the Moon label goes above the Moon where it would overlap Earth's. It reads "earth wins" (the user, 2026-12-07) as superseding "17's sun-facing test stays green". All of this went to the spec reviewer to judge.
 
@@ -38,7 +50,7 @@ Dispatch accepted the same-provider Sonnet review: "same-provider review: sonnet
 
 ## Waits on the user
 
-Nothing.
+- **00:46 EST, 05, on the phone: is it fine for the beat-4 lesson to be partly hidden, so that the rock keeps half the frame?** The caption scrolls inside its own box. At 390x844 the NASA link is cut off; at 390x664 the classification and the link are hidden, with no scroll cue. The builder decided this without the user, and gt05-spec1 calls it a product question. It does not block 05. The fix round will ask for a visible scroll cue either way. If the user would rather the text always shows, even at the cost of a smaller rock, that is a later change.
 
 ## Decided without the user
 
