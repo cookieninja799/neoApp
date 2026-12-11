@@ -24,8 +24,8 @@ Running now:
 | workflow-tooling 26 | mac-coord5 | landed | `fc2c6fb`..`acf04c6` | — | — |
 | guided-tour 26 | mac-coord6 | **ready to land** (branch `guided-tour-26`, Mac worktree, not pushed; Opus spec and standards reviews 0 blocking). Edits `track.ts` (3 lines), connected-system 20's file: whichever lands second rebases; the reviewer says the change could move to the caller (`getKnownNeo(id)?.name`) if it conflicts | `5af0f7e` | chief of staff lands | land |
 | guided-tour 24 | mac-coord6 (handed over) | **stopped** at about 11:15: fill fix committed (branch `guided-tour-24`, Mac worktree, not reviewed); runtime check 69 pass, 4 fail, all at rocks the sun lights head-on | `6724bd9` | resume `gt24` (`w6:p14`) once the user answers and connected-system 20 lands (`track.ts`); then Opus spec and standards reviews | waits on the user, and on cs20 |
-| workflow-tooling 29 | mac-coord7 | fix round 2 at `a1b4829`; round-3 spec review 1 minor comment; round-3 standards review running | `a1b4829` | rebase, then ready to land | — |
-| workflow-tooling 30 | mac-coord7 | waits on 29 | — | Opus build after 29 | — |
+| workflow-tooling 29 | mac-coord7 | **ready to land** (branch `workflow-tooling-29`, Mac worktree, not pushed; round-3 reviews 0 blocking, rebased onto `7fa206b`). Land from the main PC: `./wf check`'s build fails in a Mac mini worktree | `92e22cb` | chief of staff lands | land |
+| workflow-tooling 30 | mac-coord7 | building on Opus (`wt30`, `w6:p1B`, lane C, since 10:59) | — | spec and standards reviews | — |
 | workflow-tooling 32 | mac-coord7 | queued after 30 (same test file) | — | Opus build after 30 | — |
 | workflow-tooling 31 | mac-coord7 | waits on 32 (order 29, 30, 32, 31) | — | Opus build after 32 | — |
 | connected-system 20 | pc-coord10 | built (Opus `cs20`); Sonnet spec and standards reviews running | `adebd21` | fix round or ready to land | — |
