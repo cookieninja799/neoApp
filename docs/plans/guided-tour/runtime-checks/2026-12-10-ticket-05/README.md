@@ -41,6 +41,10 @@ Run on the code after a1db13c: the caption at z-10 under the Today's NEOs list a
   - 390x664 far and close: scrollHeight 383, clientHeight 178, card box 12,411.7 to 378,592. Link starts at y 649.4-663.4. After scrolling (scrollTop 170) the link is at 479.4-493.4, inside the card and the viewport; the cue is hidden.
 - **Cue in the shots** (`far-phone-scroll-top.png`, `far-phone664-scroll-top.png` and the `-bottom` pair): "More below" with a down arrow is readable, centred at the card's foot over the clipped text, in both sizes. After scrolling it is gone and does not cover the NASA link, which sits fully in view with the miss-distance rows below it. At the top, the cue overlaps the last, partly clipped text line.
 
+## Result of run4 (after the rebase onto origin/master)
+
+Run on HEAD 4b1d73c, rebased onto origin/master (which added guided-tour 04's beat 3 before beat 4). `node check.mjs --label=run4`, every section: 478 passed, 0 failed (`output-run4.txt`, shots in `shots/run4/`). Same count as run3; no failures, so no numbers to report. Navigation to beat 4 (ArrowDown until beat id `rock`) still works unchanged, and `check.mjs` was not changed. Beat 4 far day, desktop: rock box 359.6,194.5 to 762.5,619.6, caption card 880,217.3 to 1264,606.8, Earth label 164.2,202 to 194.2,218, Moon label 173.4,166.2 to 207.4,182.2 (as in run2 and run3). The dev server on port 3055 was stopped afterwards and the port is free.
+
 ## What each section does
 
 - **beat4** (desktop and phone, both days): ArrowDown until `__tour.getTour().beat?.id === "rock"`, wait until the camera has not moved for 1.2 s over at least 3 frames, then measure and shoot.
