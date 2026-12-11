@@ -40,6 +40,7 @@ Built blockers-first. The build order and which tickets can run at once are unde
 | 28 | [The audit's other skills to delete, which the cards still name](issues/28-skills-the-cards-still-name.md) | 27 | needs-info |
 | 29 | [`./wf dispatch coordinator` starts a coordinator on Opus or stronger, in the first tab](issues/29-dispatch-starts-a-coordinator-on-opus.md) | - | ready-for-agent |
 | 30 | [Two self-tests fail on master, and `./wf check` does not run the self-tests](issues/30-selftest-fails-and-the-gate-does-not-run-it.md) | - | ready-for-agent |
+| 31 | [Dispatch's capacity check reads macOS memory correctly](issues/31-capacity-check-reads-macos-memory.md) | - | ready-for-agent |
 
 ## Problem Statement
 
