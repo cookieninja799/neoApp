@@ -73,6 +73,8 @@ The user kept this session up to watch the coordinators finish. Landed since: wo
 
 At 12:37 EST the user: "bet thats fine for next cos tho". Connected-system 20 is left for the next chief of staff: built at `d5db1e5` or later (check green, 938 tests), spec round 2 finishing its runtime run in `wS:p8`, standards round 2 not started; worktree `~/projects/neoApp-connected-system-20` on the main PC, not pushed. pc-coord11 (`wS:p7`) and lead-coord3 (`wS:p9`) were told to write their state and end. Next session: read pc-coord11's report, run the standards review, land, then close `wS`'s panes and remove the worktree. Then guided-tour 24 (side-lit, the user's yes) and 25 can go.
 
+At about 12:45 EST the user: "can we clean up?". cs20-spec2 was stopped mid runtime run (unfinished: both round-2 reviews are owed); pc-coord11 (`8c5d2d4`) and lead-coord3 (`6ce5a9e`) pushed their final state. Closed every pane in the main PC's `wS` and the Mac's `gt24` (`w6:p14`) and `wt33` (`w6:p1S`) builder panes (idle, empty prompts). Kept: the worktrees `~/projects/neoApp-connected-system-20` (main PC), `neoApp-guided-tour-24`, `neoApp-workflow-tooling-33` and `neoApp-scene-rebuild-12` (Mac); `w6:p1` is the user's. Resume each with a fresh builder on its branch. No leftover processes from cs20 on the main PC (a vivaspot Playwright server runs there: another project's).
+
 Interventions: staffing 1 · guidance 2 · product 2 · reserved 2 · counted yes
 
 - About 12:37 EST, guidance: "if i give a work until n time its should apply across all agents not just cos". Written in the chief-of-staff and coordinator cards.
