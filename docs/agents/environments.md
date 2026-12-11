@@ -66,7 +66,6 @@ Add a row when a session loses time to something that will happen again.
 
 | Quirk | What happens | Fix |
 |---|---|---|
-| A command sent to a Herdr pane hangs on `(END)` | `git log` (and other paged git commands) in a `herdr pane run` opens `less`; anything chained after it waits. | `git --no-pager …` in panes; `herdr pane send-keys <pane> q` to free one. |
 | The build fails with `window is not defined` while prerendering `/` | A browser-only library (Three.js, anything WebGL) was imported at the top of a module the server renders. `'use client'` does not prevent it. | Load it with `next/dynamic` and `ssr: false` inside a Client Component, as `src/components/Scene/SceneLoader.tsx` does. |
 | `next dev` answers 500 with `ENOENT … open '<a file that exists>'` under `./src/app/globals.css` | A stale error in the dev cache `.next/dev`; restarting does not clear it. | Stop the server, have the user delete `.next/dev`, start again. |
 | The Chrome extension's browser is on another machine | The connected Chrome is the main PC's: its `localhost:3000` is not omarchy's server, and by network address the Scene stays on "Loading" (`allowedDevOrigins`). | Check `list_connected_browsers`; from omarchy run `ssh -N -R 3000:localhost:3000 pc` in the background, then open `http://localhost:3000` there. |

@@ -52,7 +52,7 @@ import {
 } from './dispatch-core.ts';
 import { repoRoot as findRepoRoot } from './repo-root.mjs';
 import { localDate } from './row-state.ts';
-import { BALANCE, machineKey } from './settings.mjs';
+import { BALANCE, machineKey, PLANS_DIR } from './settings.mjs';
 
 // A row's pausedUntil is read against today's date in this machine's local time zone.
 const today = localDate(new Date());
@@ -189,6 +189,10 @@ try {
       depsCommand: { command: 'node', args: [WORKTREE_DEPS_SCRIPT] },
       ...(process.env.HERDR_PANE_ID ? { callerPaneId: process.env.HERDR_PANE_ID } : {}),
       readBrief: (file) => fs.readFileSync(file, 'utf8'),
+      readSplit: (feature) => {
+        const file = path.join(repoRoot, PLANS_DIR, feature, 'split.md');
+        return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined;
+      },
       slot,
       ...(agySettingsPath ? { agySettingsPath, agySettingsFor } : {}),
       ...(machineDispatch.trustSlotWaitMs !== undefined ? { slotWaitMs: machineDispatch.trustSlotWaitMs } : {}),

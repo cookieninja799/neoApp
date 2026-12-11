@@ -35,6 +35,7 @@ import {
   resolveAgySettings,
   ROLE_NAMES,
   selectRoleRow,
+  splitLanes,
   type CommandCall,
   type CommandRunner,
   type RoleConfig,
@@ -343,6 +344,8 @@ describe('dispatch: runner orchestration', () => {
       '--cwd',
       '/work/example-repo',
       '--no-focus',
+      '--env',
+      'GIT_PAGER=cat',
     ]);
     expect(calls[3].args).toEqual(['pane', 'rename', 'w5:p9', 'bcheck-1: runtime-check (fixture-grok)']);
     expect(calls[4].args).toEqual([
@@ -2330,7 +2333,7 @@ describe('dispatch: a builder pane in its lane\'s builders tab', () => {
       ['pane', 'get', 'wF:pX'],
       ['tab', 'list', '--workspace', 'wF'],
       ['pane', 'list', '--workspace', 'wF'],
-      ['pane', 'split', 'wF:p22', '--direction', 'right', '--cwd', '/work/example-repo-as-21', '--no-focus'],
+      ['pane', 'split', 'wF:p22', '--direction', 'right', '--cwd', '/work/example-repo-as-21', '--no-focus', '--env', 'GIT_PAGER=cat'],
       ['tab', 'rename', 'wF:tF', 'Lane A builders'],
       ['pane', 'rename', 'wF:p23', 'as-21: builder (fixture-grok)'],
     ]);
@@ -2354,7 +2357,7 @@ describe('dispatch: a builder pane in its lane\'s builders tab', () => {
     expect(herdr.slice(0, 5)).toEqual([
       ['pane', 'get', 'wF:pX'],
       ['tab', 'list', '--workspace', 'wF'],
-      ['tab', 'create', '--workspace', 'wF', '--cwd', '/work/example-repo-as-21', '--label', 'Lane B builders', '--no-focus'],
+      ['tab', 'create', '--workspace', 'wF', '--cwd', '/work/example-repo-as-21', '--label', 'Lane B builders', '--no-focus', '--env', 'GIT_PAGER=cat'],
       ['tab', 'rename', 'wF:tH', 'Lane B builders'],
       ['pane', 'rename', 'wF:p30', 'as-21: builder (fixture-grok)'],
     ]);
@@ -2367,7 +2370,7 @@ describe('dispatch: a builder pane in its lane\'s builders tab', () => {
     await dispatch(laneArgs('A'), { roles: ROLES, repoRoot: '/work/example-repo', runner, callerPaneId: 'wF:pX', delay: async () => {} });
     const herdr = calls.filter((c) => c.command === 'herdr').map((c) => c.args);
     expect(herdr.some((a) => a[0] === 'tab' && a[1] === 'create')).toBe(false);
-    expect(herdr).toContainEqual(['pane', 'split', 'wF:p22', '--direction', 'right', '--cwd', '/work/example-repo-as-21', '--no-focus']);
+    expect(herdr).toContainEqual(['pane', 'split', 'wF:p22', '--direction', 'right', '--cwd', '/work/example-repo-as-21', '--no-focus', '--env', 'GIT_PAGER=cat']);
   });
 
   it('records the lane pane in the trust slot, so a parallel dispatch waits on it', async () => {
@@ -2643,6 +2646,8 @@ describe('dispatch: the workspace is resolved before a pane is placed', () => {
       '--cwd',
       '/work/example-repo-as-42',
       '--no-focus',
+      '--env',
+      'GIT_PAGER=cat',
     ]);
   });
 
@@ -2715,6 +2720,8 @@ describe('dispatch: the workspace is resolved before a pane is placed', () => {
       '--cwd',
       '/work/example-repo-as-42',
       '--no-focus',
+      '--env',
+      'GIT_PAGER=cat',
     ]);
     expect(herdr.some((a) => a.includes('--current'))).toBe(false);
     assertPlacementsScoped(herdr, 'wJ');
@@ -2814,6 +2821,8 @@ describe('dispatch: the workspace is resolved before a pane is placed', () => {
       '--cwd',
       '/work/example-repo-as-42',
       '--no-focus',
+      '--env',
+      'GIT_PAGER=cat',
     ]);
     assertPlacementsScoped(herdr, 'wJ');
   });
@@ -2956,7 +2965,7 @@ describe('dispatch: a lane tab names its ticket', () => {
     const logs: string[] = [];
     await dispatch(args('B'), base(runner, logs));
     const herdr = calls.filter((c) => c.command === 'herdr').map((c) => c.args);
-    expect(herdr).toContainEqual(['pane', 'split', 'wF:p10', '--direction', 'right', '--cwd', '/work/example-repo-billing-35', '--no-focus']);
+    expect(herdr).toContainEqual(['pane', 'split', 'wF:p10', '--direction', 'right', '--cwd', '/work/example-repo-billing-35', '--no-focus', '--env', 'GIT_PAGER=cat']);
     expect(herdr).toContainEqual(['tab', 'rename', 'wF:tG', LABEL]);
     expect(logs.some((m) => m.includes('2 tabs') && m.includes('Lane B builders') && m.includes('lane b'))).toBe(true);
   });
@@ -3005,7 +3014,7 @@ describe('dispatch: every role of the Assignment, and the workspace label from t
         return { ok: true, stdout: '{}', stderr: '' };
       });
       const result = await dispatch(
-        { role, name: 'r1', briefFile: '/tmp/brief.md', cwd: '/work/example-repo', resume: false },
+        { role, name: 'r1', briefFile: '/tmp/brief.md', cwd: '/work/example-repo', resume: false, builderProvider: 'anthropic' },
         { roles, repoRoot: '/work/example-repo', runner, delay: async () => {} },
       );
       expect(result.role).toBe(role);
@@ -3202,7 +3211,7 @@ const claudeEnv = (runner: CommandRunner) => ({
   runner,
   delay: async () => {},
 });
-const claudeArgs = { role: 'standards-review', name: 'sr1', briefFile: '/tmp/brief.md', resume: false };
+const claudeArgs = { role: 'standards-review', name: 'sr1', briefFile: '/tmp/brief.md', resume: false, builderProvider: 'google' };
 
 describe('dispatch: Claude Code trust dialog', () => {
   it('matches Claude Code\'s dialog and its worktree variant, keeps the other harnesses\' wording, and ignores ordinary Claude text', () => {
@@ -3279,5 +3288,82 @@ describe('dispatch: Claude Code trust dialog', () => {
     expect(result.status).not.toBe('trust');
     expect(calls.some((c) => c.args[1] === 'prompt')).toBe(true);
     expect(worktrees.size).toBe(1);
+  });
+});
+
+describe('dispatch: lanes, the pager and the builder provider', () => {
+  const GROK = { kind: 'grok', model: 'fixture-grok', effort: 'medium' };
+  const roles = Object.fromEntries(ROLE_NAMES.map((r) => [r, GROK]));
+  const SPLIT = '# Split\n\n| Wave | Lane A | Lane B | Starts when |\n|---|---|---|---|\n| 1 | 01 | 02 | now |\n';
+  const runner = () =>
+    createFakeRunner(({ command, args }, index) => {
+      if (command !== 'herdr') return { ok: true, stdout: '', stderr: '' };
+      if (args[0] === 'pane' && args[1] === 'split') return { ok: true, stdout: JSON.stringify({ result: { pane: { pane_id: 'w5:p9' } } }), stderr: '' };
+      if (args[0] === 'tab' && args[1] === 'list') return { ok: true, stdout: JSON.stringify({ result: { tabs: [] } }), stderr: '' };
+      if (args[0] === 'tab' && args[1] === 'create') {
+        return { ok: true, stdout: JSON.stringify({ result: { tab: { tab_id: 'w5:t2' }, root_pane: { pane_id: 'w5:p9' } } }), stderr: '' };
+      }
+      if (args[0] === 'agent' && args[1] === 'get') {
+        return { ok: true, stdout: JSON.stringify({ result: { agent: { pane_id: 'w5:p9', state_change_seq: index } } }), stderr: '' };
+      }
+      if (args[0] === 'pane' && args[1] === 'read') return { ok: true, stdout: 'ready', stderr: '' };
+      return { ok: true, stdout: '{}', stderr: '' };
+    });
+  const env = (r: ReturnType<typeof runner>['runner'], split?: string) => ({
+    roles,
+    repoRoot: '/work/example-repo',
+    runner: r,
+    delay: async () => {},
+    readSplit: (feature: string) => (feature === 'guided-tour' ? split : undefined),
+    readBrief: () => 'Build docs/plans/guided-tour/issues/04-the-beat.md.',
+  });
+  const builder = { role: 'builder' as const, name: 'gt-04', briefFile: '/tmp/b.md', cwd: '/work/example-repo', resume: false };
+
+  it('splitLanes reads the lane columns of a split file', () => {
+    expect(splitLanes(SPLIT)).toEqual(['A', 'B']);
+    expect(splitLanes('| Wave | Lane A | Lane B | Lane C | Lane D |\n')).toEqual(['A', 'B', 'C', 'D']);
+    expect(splitLanes('# Split\n\nOne builder at a time.\n')).toEqual([]);
+  });
+
+  it('refuses a builder without --lane when its feature has a split file with lanes, before making anything', async () => {
+    const { runner: r, calls } = runner();
+    await expect(dispatch(builder, env(r, SPLIT))).rejects.toThrow(/docs\/plans\/guided-tour\/split\.md has lanes A, B: pass --lane/);
+    expect(calls).toEqual([]);
+    const fromBranch = runner();
+    await expect(
+      dispatch({ ...builder, cwd: undefined, worktree: 'guided-tour-04' }, { ...env(fromBranch.runner, SPLIT), readBrief: () => '' }),
+    ).rejects.toThrow(/pass --lane/);
+  });
+
+  it('refuses a lane the split file does not have, and starts one it has', async () => {
+    await expect(dispatch({ ...builder, lane: 'C' }, env(runner().runner, SPLIT))).rejects.toThrow(/lane C is not one of A, B/);
+    const result = await dispatch({ ...builder, lane: 'B' }, env(runner().runner, SPLIT));
+    expect(result.status).toBe('prompted');
+  });
+
+  it('needs no --lane when the feature has no split file, or one without lanes', async () => {
+    expect((await dispatch(builder, env(runner().runner, undefined))).status).toBe('prompted');
+    expect((await dispatch(builder, env(runner().runner, '# Split\n\nOne at a time.\n'))).status).toBe('prompted');
+  });
+
+  it('sets GIT_PAGER=cat in every pane it makes', async () => {
+    const split = runner();
+    await dispatch(builder, env(split.runner, undefined));
+    const tab = runner();
+    await dispatch({ ...builder, lane: 'A' }, env(tab.runner, SPLIT));
+    const made = [...split.calls, ...tab.calls]
+      .map((c) => c.args)
+      .filter((a) => (a[0] === 'pane' && a[1] === 'split') || (a[0] === 'tab' && a[1] === 'create'));
+    expect(made.length).toBe(2);
+    for (const args of made) expect(args.join(' ')).toContain('--env GIT_PAGER=cat');
+  });
+
+  it('refuses a review without --builder-provider, even a dry run, and not a resume', async () => {
+    for (const role of ['standards-review', 'spec-review'] as const) {
+      const args = { role, name: 'r1', briefFile: '/tmp/b.md', cwd: '/work/example-repo', resume: false };
+      await expect(dispatch(args, env(runner().runner))).rejects.toThrow(/needs --builder-provider/);
+      await expect(dispatch({ ...args, dryRun: true }, env(runner().runner))).rejects.toThrow(/needs --builder-provider/);
+      expect((await dispatch({ ...args, builderProvider: 'anthropic' }, env(runner().runner))).status).toBe('prompted');
+    }
   });
 });

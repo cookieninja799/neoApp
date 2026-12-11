@@ -483,6 +483,8 @@ export function dispatchHelp(listing?: { roles: Partial<Record<Role, readonly Ro
     '--model <slug>    The one row of <role> whose model slug matches. Does not edit the Assignment.',
     '--lane <A|B|...>  Builder only. The pane goes in that lane\'s tab (made if missing).',
     '                  Refused with --resume, and refused for any other role (that pane stays in the chiefs\' tab).',
+    '                  Required when the ticket\'s feature (from --worktree <feature>-NN or the brief\'s ticket path) has a',
+    '                  docs/plans/<feature>/split.md with lanes, and then it must be one of them.',
     '--workspace <id|label>',
     '                  Place the pane in this Herdr workspace. Without a caller pane and without this flag,',
     `                  dispatch uses the one workspace labeled ${WORKSPACE_LABEL}, or the one whose panes sit under`,
@@ -491,7 +493,7 @@ export function dispatchHelp(listing?: { roles: Partial<Record<Role, readonly Ro
     '--balance-ok <reason>',
     '                  Bypass a provider-balance refusal and record <reason> in the JSON output.',
     '--builder-provider <provider>',
-    '                  For a review role, name the builder\'s provider (anthropic, google, xai, openai) so balance knows which review rows may take the work.',
+    '                  Required for a review role (but --resume): the builder\'s provider (anthropic, google, xai, openai), so balance knows which review rows may take the work.',
     '                  A review row from that same provider is refused (exit 2) unless it is marked sameProviderWhenOthersPaused',
     '                  and every other provider\'s row of that review role is paused or out of usage; then dispatch prints',
     '                  "same-provider review: ..." and puts sameProviderReview in its JSON.',
@@ -734,6 +736,8 @@ export interface DispatchEnv {
   agySettingsFor?: (cwd: string) => string;
   /** The pane dispatch runs from (`HERDR_PANE_ID`). Its workspace is the first place a new pane is put. */
   callerPaneId?: string;
+  /** Reads `docs/plans/<feature>/split.md` (undefined when there is none), so a builder of a split feature needs `--lane`. */
+  readSplit?: (feature: string) => string | undefined;
   /** Reads the brief file, so a lane tab can name its ticket; without it, only `--worktree` names it. */
   readBrief?: (briefFile: string) => string | undefined;
   delay?: (ms: number) => Promise<void>;
@@ -907,13 +911,16 @@ function parseResultList(stdout: string, key: string): Record<string, unknown>[]
   throw new Error(`could not parse ${key} from herdr output: ${stdout.trim()}`);
 }
 
+/** The environment every pane dispatch makes starts with: git prints instead of opening a pager the agent cannot quit. */
+const PANE_ENV = ['--env', 'GIT_PAGER=cat'];
+
 /**
  * Splits `target` (a pane id in the resolved workspace) right, unfocused, in `cwd`; returns the new pane.
  * Herdr's `pane split` rejects `--workspace` (`unknown option`). The pane id is workspace-qualified (`wJ:p1`),
  * which is what keeps the split in that workspace.
  */
 async function splitRight(runner: CommandRunner, target: string, cwd: string): Promise<string> {
-  const res = await runOrThrow(runner, 'herdr', ['pane', 'split', target, '--direction', 'right', '--cwd', cwd, '--no-focus']);
+  const res = await runOrThrow(runner, 'herdr', ['pane', 'split', target, '--direction', 'right', '--cwd', cwd, '--no-focus', ...PANE_ENV]);
   return parsePaneId(res.stdout);
 }
 
@@ -1103,6 +1110,7 @@ async function placeInLaneTab(
       '--label',
       label,
       '--no-focus',
+      ...PANE_ENV,
     ]);
     paneId = parsePaneId(createRes.stdout);
     tabId = parseCreatedTabId(createRes.stdout);
@@ -1507,7 +1515,53 @@ async function acquireTrustSlot(
   }
 }
 
+/**
+ * The lanes a split file names: the `Lane <X>` cells of its tables' header rows, in order. Empty when it has none.
+ */
+export function splitLanes(text: string): string[] {
+  const lanes: string[] = [];
+  for (const line of text.split('\n')) {
+    if (!line.trim().startsWith('|')) continue;
+    for (const cell of line.split('|')) {
+      const lane = /^\s*Lane ([A-Za-z0-9]+)\s*$/.exec(cell)?.[1]?.toUpperCase();
+      if (lane !== undefined && !lanes.includes(lane)) lanes.push(lane);
+    }
+  }
+  return lanes;
+}
+
+/** The feature a builder works on: a `--worktree` branch `<feature>-NN`, else the brief's ticket path. */
+export function ticketFeature(source: { worktree?: string; brief?: string }): string | undefined {
+  return (
+    source.worktree?.match(/^(.+)-\d+$/)?.[1] ?? source.brief?.match(/docs\/plans\/([^/\s]+)\/issues\/\d+-[^/\s]*\.md/)?.[1]
+  );
+}
+
+/**
+ * The refusals that need no Herdr: a review without the builder's provider (dispatch could not refuse a review on
+ * the builder's own provider), and a builder with no lane, or an unknown one, for a feature whose split file has lanes.
+ */
+function checkStartArgs(args: ParsedDispatchArgs, env: DispatchEnv): void {
+  if (args.resume) return;
+  if (isReviewRoleName(args.role) && args.builderProvider === undefined) {
+    throw new Error(
+      `refused: a ${args.role} needs --builder-provider <provider> (anthropic, google, xai, openai): the builder's provider, so a review never runs on it`,
+    );
+  }
+  if (args.role !== 'builder' || !env.readSplit) return;
+  const feature = ticketFeature({ worktree: args.worktree, brief: readBriefText(env, args.briefFile) });
+  if (feature === undefined) return;
+  const lanes = splitLanes(env.readSplit(feature) ?? '');
+  if (lanes.length === 0) return;
+  const split = `docs/plans/${feature}/split.md`;
+  if (args.lane === undefined) {
+    throw new Error(`refused: ${split} has lanes ${lanes.join(', ')}: pass --lane <lane>, the ticket's lane there`);
+  }
+  if (!lanes.includes(args.lane)) throw new Error(`refused: lane ${args.lane} is not one of ${lanes.join(', ')} in ${split}`);
+}
+
 export async function dispatch(args: ParsedDispatchArgs, env: DispatchEnv): Promise<DispatchResult> {
+  checkStartArgs(args, env);
   const today = env.today ?? localDate(new Date(env.now?.() ?? Date.now()));
   const selection = selectRoleRowDetail(
     args.role,
@@ -1626,12 +1680,6 @@ async function startSelected(args: ParsedDispatchArgs, env: DispatchEnv, selecti
         if (!env.readBalanceAgents || !env.decideBalance) return null;
         const roleRows = env.balanceRoleRows?.[args.role];
         if (!roleRows || roleRows.length === 0) return null;
-        if ((args.role === 'standards-review' || args.role === 'spec-review') && args.builderProvider === undefined) {
-          env.log?.(
-            `dispatch: balance check did not apply for ${args.role}: pass --builder-provider <provider> so dispatch knows which lighter review rows may review that builder`,
-          );
-          return null;
-        }
         // The balance rows are the same Assignment rows, in the same order, as the ones dispatch selected from.
         const selectedRowIndex = selection.index;
         if (selectedRowIndex >= roleRows.length) return null;
