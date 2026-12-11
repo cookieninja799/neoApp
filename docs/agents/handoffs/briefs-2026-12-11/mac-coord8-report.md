@@ -9,7 +9,7 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/828006073717/
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
 | workflow-tooling 30 | `wt30`, Opus, `w6:p1B`, lane C, `~/projects/neoApp-workflow-tooling-30` | fix 1 | `ecf3f94` | round 2: none | round 2: none | **ready to land** (selftest on the main PC first) |
-| workflow-tooling 32 | `wt32`, Opus, `w6:p1H`, lane C, `~/projects/neoApp-workflow-tooling-32` | build | `5d77557` (on `workflow-tooling-30`) | round 1: none | round 1 running | in review |
+| workflow-tooling 32 | `wt32`, Opus, `w6:p1H`, lane C, `~/projects/neoApp-workflow-tooling-32` | fix 1 | `5d77557` (on `workflow-tooling-30`) | round 1: none | round 1: 1 blocking (tests reach real `herdr`) | fix round 1 |
 | workflow-tooling 31 | Opus (to come) | | | | | waits on 32 |
 | guided-tour 24 | `gt24`, Sonnet, `w6:p14`, lane A, `~/projects/neoApp-guided-tour-24` | build 1 | `6724bd9` | | | held: the user's answer and connected-system 20 landing |
 
@@ -41,12 +41,16 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/828006073717/
 - 11:34 EST: `wt32-spec1` (Sonnet) `prompted` first try, `w6:p1J`, beside `wt32` in lane C (`w6:t8`); same-provider line as above.
 - 11:34 EST: `DONE spec-review wt32-spec1: no findings`. All seven end-to-end cases run the hook script; cos label and the hanging stub (32 ms without the fix, under the 1.5 s floor; 2.04 s with it) fail first; the five hand-over cases cannot fail first (the broken hook always printed the hand-over line), and the ticket asks only for the cos case and the amend test. Amend test follows `AUTHOR_NAME`/`AUTHOR_EMAIL` from the config the module reads (`WF_CONFIG`), passed with the repo's config, the fixture config with other `GIT_AUTHOR_*` set, and a third author. Test file 26/26; selftest 897/0; `./wf check` all but the known build failure. Pane closed.
 - 11:35 EST: `wt32-std1` (Sonnet) `prompted` first try, `w6:p1K`, beside `wt32`; same-provider line as above.
+- 11:37 EST: `DONE standards-review wt32-std1: 1 finding (blocking: older hook tests reach the real herdr and 4 fail in a chief-of-staff pane)`. `context-size.test.ts:15`: `ENV` copies `process.env` (`HERDR_PANE_ID`, real PATH); with the import fixed, `run()` asks the real `herdr`. With `HERDR_PANE_ID` set and a cos stub: 22 pass, 4 fail (rounded size past 150k, last 256KB window, keeps previous count on api error, forgets count at compact boundary). Since 30 puts self-tests in `./wf check`, a chief of staff's check would go red on a correct tree. Fix: drop `HERDR_PANE_ID` from `ENV`. Mutations: import removed → 2 fail; `paneIsChiefOfStaff` always true → 6; label check always true → 6; timeout removed → hanging test fails (10.1 s). New tests isolated, temp dirs removed; amend test not weakened. Selftest 897/0; `./wf check` all but the known build failure. Scratch deleted. Pane closed.
+- 11:38 EST: fix round 1 sent to `wt32` (`--resume`, Opus, `…/briefs/wt32-fix1.md`): test first in a cos-labelled stub pane, then drop `HERDR_PANE_ID` from `ENV`. Fix rounds: 1 of 6. Round-2 review: standards only (`wt32-std2.md`); spec had none and the fix is test isolation only.
 
 ## Waits on the user
 
 Carried: `mac-coord7`'s and `mac-coord6`'s lists (guided-tour 24's camera layout question is there). New scratch copies a reviewer could not delete (`wt30-std2`): `/private/tmp/claude-501/s/111711910728/scratchpad/wt30-copy`, `…/wt30.tar`, `…/mutate.py`.
 
 ## Decided without the user
+
+- 11:38 EST: 32's fix round 1 gets a standards re-review only, not a spec one: spec review 1 had no findings and the fix changes only the test file's environment.
 
 ## To file
 
