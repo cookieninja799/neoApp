@@ -11,7 +11,7 @@ Running now:
 | Machine | Coordinator | Pane | Tickets |
 |---|---|---|---|
 | Main PC, `wS` | `pc-coord10` | `wS:p1` | connected-system 20 |
-| Mac, `w6` | `mac-coord9` | `w6:p1P` (tab `w6:tG`) | workflow-tooling 32, 31, 33; guided-tour 24 (held). Took over `mac-coord8` at about 11:55 |
+| Mac, `w6` | `mac-coord9` | `w6:p1P` (tab `w6:tG`) | **done** (about 11:58, wrapped up on the user's word): 31 and 32 ready to land, 33 stopped, 34 filed, guided-tour 24 held |
 
 ## Tickets
 
@@ -22,17 +22,18 @@ Running now:
 | guided-tour 27 | mac-coord6 | landed | `ff312ce`..`862f98f` | — | — |
 | workflow-tooling 26 | mac-coord5 | landed | `fc2c6fb`..`acf04c6` | — | — |
 | guided-tour 26 | mac-coord6 | landed | `8950a5d`..`8bd9ee1` | — | — |
-| guided-tour 24 | mac-coord9 (held) | **stopped** at about 10:58: fill fix committed (branch `guided-tour-24`, Mac worktree, not reviewed); runtime check 69 pass, 4 fail, all at rocks the sun lights head-on | `6724bd9` | resume `gt24` (`w6:p14`) once the user answers and connected-system 20 lands (`track.ts`); then Opus spec and standards reviews | waits on the user, and on cs20 |
+| guided-tour 24 | mac-coord9 (held, done) | **held**: fill fix at `6724bd9`; the user answered "Yes, side-lit layout" (logged at `f2d140f` on branch `guided-tour-24`, Mac worktree, not pushed) | `f2d140f` | after connected-system 20 lands: rebase, `--resume gt24` (Sonnet, `w6:p14`) with the side-lit layout at head-on rocks, then Opus spec and standards reviews. Not started (wrap-up) | waits on cs20 |
 | workflow-tooling 29 | mac-coord7 | landed | `7405d8e`..`63c3559` | — | — |
 | workflow-tooling 30 | mac-coord8 | landed (by cos37). Main-PC selftest at `4022d04`: 890 passed, 4 failed (filed as 33) | `77cfeae`..`4022d04` | — | — |
-| workflow-tooling 32 | mac-coord9 | fix round 1 at `50026bc`; round-2 standards review `wt32-std2` (`w6:p1M`) running again (cos37 answered its approval card) | `50026bc` | then rebase onto master, `./wf check`, `./wf selftest`, ready to land | — |
-| workflow-tooling 31 | mac-coord9 | building on Opus (`wt31`, `w6:p1N`, since 11:40) | — | spec and standards reviews | — |
-| workflow-tooling 33 | mac-coord9 | filed (`d70fc71`, `ready-for-agent`): the 4 self-test failures left on the main PC | — | Opus build after 31; review on the main PC | — |
+| workflow-tooling 32 | mac-coord9 | **ready to land** (rebased onto `origin/master` about 11:57; selftest 897/897). Land from the main PC (Mac worktree build fails) | `d69bcbf` | chief of staff lands | land |
+| workflow-tooling 31 | mac-coord9 | **ready to land** (rebased onto `origin/master` about 11:57; selftest 898/898). Land from the main PC | `22f5e86` | chief of staff lands | land |
+| workflow-tooling 33 | mac-coord9 | **stopped**: the Mac cannot `ssh pc`; branch `workflow-tooling-33` at `8d584ce` holds only notes (likely causes). Builder recommends a builder on the main PC from those notes | `8d584ce` | a builder on the main PC (rewrite brief `wt33-builder.md`), or an ssh key from the Mac to the PC (the user only) | builder on the main PC |
+| workflow-tooling 34 | mac-coord9 | filed (`ready-for-agent`, after 33, Sonnet); not started | — | after 33 | — |
 | connected-system 20 | pc-coord10 | spec review 1: 0 blocking; standards review 1: 1 blocking; fix round 1 at `a51889d`, the last part still running on Opus `cs20` (more tests, trackpad pinch as strong as on the track, ignore only the click that ends a drag, then rebase onto guided-tour 26 and rerun the checks). Two filed: the card's Earth sentence after a turn (high), Earth under the phone caption on the far-pass day | `adebd21` | round-2 reviews, then ready to land | — |
 
 ## Waits on the user
 
-- **Guided-tour 24 (rock lighting at a NEO view).** Once connected-system 20 lands, may `track.ts` pick the other, more side-lit camera layout at the rocks the sun lights head-on? On desktop the sun angle then goes from 21° to 57° at `fx-far-1`, and from 33-45° to 71-82° at `fx-close-1`, `-2` and `-4`. The cost: **`fx-far-1` stays nearly flat on phones** (36° → 43°), and on desktop the caption card moves to the other side at those views. The ticket's triage note makes this the user's call; the builder recommends yes. Detail: [mac-coord6-report.md](mac-coord6-report.md), "Waits on the user". Until then the chief of staff can land the fill fix (`6724bd9`) alone as a partial, or hold it.
+Nothing. (Guided-tour 24: the user answered "Yes, side-lit layout", logged on its branch at `f2d140f`.)
 
 ## Log
 
@@ -54,6 +55,7 @@ Running now:
 - 11:55 EST: workflow-tooling 30 landed (cos37); the main-PC selftest left 4 failures, filed as workflow-tooling 33. mac-coord8 handed over at about 155k after only about 25 minutes (`d70fc71`); wt32's round-2 standards review is held on an approval card that auto mode will not let a coordinator answer (see "Waits on the user"). Wrote [coordinate-mac-9.md](coordinate-mac-9.md) (`6d14054`) and started `mac-coord9` (Opus, supervised) in `w6:p1P`.
 - 12:00 EST: cos37 answered Yes on the `wt32-std2` card (`w6:p1M`); the reviewer is working again. Cleared from "Waits on the user". From cos37: when auto mode refuses send-keys to a card, put it in the NEEDS column as "approval card" with the pane id, and cos37 answers it.
 - 12:02 EST: **wrap-up.** The user (via cos37, 11:56 EST): "tell the coordinators to wrap up too and just finish up what they and their sub agents are working on and don't start new work". cos37 told pc-coord10 and mac-coord9 directly. lead-coord2 keeps this digest until both write their done lines, starts a successor only if one fills up before its in-flight work is done, starts nothing else, then pushes a final state and ends.
+- 12:15 EST: mac-coord9 done (`28194bf`): `DONE coordinator mac-coord9: 31 and 32 ready to land (22f5e86, d69bcbf); 33 stopped, NEEDS a builder on the main PC or an ssh key from the Mac; 34 filed; guided-tour 24 held for connected-system 20 (the user's answer logged); wrapped up on the user's word`. pc-coord10 is still finishing cs20's fix round 1 (builder working), then round-2 reviews.
 
 ## Friction (for a retro)
 
