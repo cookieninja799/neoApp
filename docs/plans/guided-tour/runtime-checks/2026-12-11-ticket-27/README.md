@@ -35,7 +35,7 @@ outside Earth's disc. On the phone's close day the row test passed before the fi
 were drawn but no line showed in the frame); there the "none of the three rings is drawn" check is
 the one that failed.
 
-Also checked on the GPU: at beat 4 (light) the 10 and 100 rings are still drawn at 0.28, and at the
+Also checked on the GPU: at beat 3 (light) the 10 and 100 rings are still drawn at 0.28, and at the
 Earth stop in free exploration there is no line and no label for a hidden ring.
 
 Shots kept: beat 1 for every case; the light beat and the Earth stop for a few.

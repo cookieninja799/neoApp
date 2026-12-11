@@ -185,7 +185,7 @@ for (const [renderer, launchArgs] of Object.entries(RENDERERS)) {
           JSON.stringify(s.rings),
         );
 
-        // The ruler still has its rings where the camera is far: beat 4, light.
+        // The ruler still has its rings where the camera is far: beat 3, light.
         if (renderer === "metal") {
           for (let i = 0; i < 2; i += 1) {
             await page.click('[data-testid="tour-next"]');
