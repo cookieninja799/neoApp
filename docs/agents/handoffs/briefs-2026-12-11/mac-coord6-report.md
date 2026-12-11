@@ -15,7 +15,7 @@ Unchanged from [mac-coord3-report.md](mac-coord3-report.md), "Ready to land". Pa
 | Ticket | Builder | Pane | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|---|
 | scene-rebuild 12 | claude opus (`sr12`) | `w6:p5` | final | `0d9fdcc` | 0 blocking (`sr12-spec2`) | 0 blocking (`sr12-std2`) | **ready to land** |
-| guided-tour 27 | claude sonnet (`gt27`), lane A, `~/projects/neoApp-guided-tour-27` | `w6:pZ` | build 1 | `c9487d0` | `gt27-spec1` (claude opus subagent) running since 10:25 EST | | `DONE builder gt27-builder: guided-tour 27 committed on guided-tour-27 (d553528, c9487d0), ./wf check 869 tests passed, runtime check 37/37; both reviews ran on the builder's own model (sonnet)`. Its own Sonnet reviews do not count (builder's model); fresh reviews on Opus |
+| guided-tour 27 | claude sonnet (`gt27`), lane A, `~/projects/neoApp-guided-tour-27` | `w6:pZ` | build 1 | `c9487d0` | `DONE spec-review gt27-spec1: 0 blocking findings, 5 non-blocking` (claude opus subagent). Non-blocking: (1) a light run started at the Earth stop shows no 10/100 rings (spec line 163); before, they showed only as the hairline; the builder logged it under Decided without the user; (2) tests and fix in one commit, "seen failing" rests on the builder's word; (3) spec table Status short form; (4) the ticket's "small Moon dot" not explained; (5) pre-existing beat-3 ring labels = ticket 18. Cause confirmed on ANGLE Metal (real GPU), not only SwiftShader | `gt27-std1` (claude opus subagent) running since about 10:30 EST | `DONE builder gt27-builder: guided-tour 27 committed on guided-tour-27 (d553528, c9487d0), ./wf check 869 tests passed, runtime check 37/37; both reviews ran on the builder's own model (sonnet)`. Its own Sonnet reviews do not count (builder's model); fresh reviews on Opus |
 | guided-tour 26 | claude sonnet (`gt26`), lane B, `~/projects/neoApp-guided-tour-26` | `w6:p0` | build 1 | | | | building |
 | guided-tour 24 | | | | | | | next, when lane A or B frees; brief `gt24-builder.md` written (Sonnet, port 3051, stop and say so if it needs `track.ts`) |
 
@@ -28,6 +28,10 @@ Nothing.
 - **Reviews of the Sonnet builds run as Claude Opus subagents of mine.** The Assignment's local review rows are haiku and sonnet only (agy paused, grok out of usage), so `--model opus` would be refused, and a review may not run on the builder's model. An Opus subagent is the strongest reviewer available, as `lead-coord1` suggested. Each writes its full report to `reviews/` in my scratchpad.
 - **gt27's own reviews set aside.** `gt27` ran a spec and a standards review on Sonnet, its own model; they are kept as notes, and fresh reviews run on Opus.
 - **Guided-tour 24 on the Sonnet builder row.** Size S to M, names its files and steps, with a test the ticket specifies (the 2026-12-11 grant). Its Where line says desktop-2o35kmv; the brief from `lead-coord1` sends it here.
+
+## For the user to hear (not blocking)
+
+- **Guided-tour 27: a light run started from the Earth stop no longer shows the 10 and 100 rings** (spec line 163 says the pulse crosses the rings as in beat 3). Before the fix they showed there only as the hairline this ticket removes. The builder decided it without the user (ticket Comments); `gt27-spec1` says the user should hear of it. A follow-up ticket could fade the rings in for the light run.
 
 ## To file
 
