@@ -4,6 +4,8 @@ By builder sr12, 2026-12-11, on the Mac mini (ai-server), against `next dev --we
 
 **Current result, after fix round 1: 91 passed, 0 failed** ([output-fix1.txt](output-fix1.txt), screenshots in [shots-fix1/](shots-fix1/)). The first run ([output.txt](output.txt), [shots/](shots/), 57 passed) is kept as it was; it ran an earlier `check.mjs`, whose phone tap check left out a NEO it could not open (see "Fix round 1" below).
 
+**After the rebase onto origin/master (run `final`, with guided-tour 05 in): 91 passed, 0 failed** ([output-final.txt](output-final.txt)). Its screenshots repeated fix1's and are not kept.
+
 Run again: `node check.mjs --base=http://localhost:<port> --label=<name>` (writes `output-<name>.txt` and `shots-<name>/`), with `--only=phone,tour` for some sections. Without `--label` it overwrites `output.txt` and `shots/`.
 
 ## What it shows
