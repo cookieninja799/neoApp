@@ -16,9 +16,11 @@ No Antigravity until 2026-12-13 00:16 EST: reviews of 20 run on Sonnet (`--model
 
 `briefs/cs20-build.md` in short: the ticket; 05's pose and Comments (wheel decided, the "Earth is off screen" sentence, NeoViewHud.tsx not its file); VariantC's OrbitControls and the drag shots by path; the runtime check at both sizes and both days with a `--label` check.mjs in `runtime-checks/2026-12-06-ticket-20/`; the builder sets Status and ticks boxes; no push.
 
+10:05 EST: the user's arrow-key answer sent to `cs20` (`briefs/cs20-arrows.md`, via `./wf dispatch --resume`): turning is click-drag only, no arrow key turns the view, ArrowUp/ArrowDown stay free for NEO stepping (guided-tour 25), the keys hint and the ticket's keyboard bullet and box are edited to match, with the user's words in Comments.
+
 ## Waits on the user
 
-Nothing yet.
+- **Answered, 2026-12-11 about 10:02 EST (relayed by cos37; permissions.md `da2ef90`):** arrow keys or drag to turn the NEO view? The user: "no it should be click drag like prototype." Sent to the builder at 10:05 EST.
 
 ## Decided without the user
 
