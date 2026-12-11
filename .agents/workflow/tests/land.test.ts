@@ -140,6 +140,7 @@ describe('land.mjs end-to-end', () => {
 
   describe('a branch that builds a ticket', () => {
     const TICKET = 'docs/plans/p/issues/02-two.md';
+    const STUB_FAIL = 'echo "fatal: stubbed failure" >&2; exit 128';
     const ticket = (status: string, box: string, note = '') => `# Two\n\n**Status:** ${status}\n\n- [${box}] Tests first\n\n## Comments\n${note}`;
 
     /** A `p-02` branch off main whose last commit sets ticket 02 to `status`; main has the ticket as ready. */
@@ -176,13 +177,12 @@ describe('land.mjs end-to-end', () => {
       expect(res.output).toContain(`${TICKET}:3`);
     });
 
-    /** Runs land with a `git` first on PATH whose `ls-tree` prints nothing (`empty`) or fails (`fail`); every other call is the real git. */
-    function runLandWithLsTree(mode: 'empty' | 'fail', args: string[]) {
+    /** Runs land with a `git` first on PATH that runs the shell `stub` for the git command `sub`; every other call is the real git. */
+    function runLandWithGitStub(sub: string, stub: string, args: string[]) {
       const realGit = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
       const bin = path.join(root, 'bin');
       fs.mkdirSync(bin, { recursive: true });
-      const onLsTree = mode === 'empty' ? 'exit 0' : 'echo "fatal: stubbed failure" >&2; exit 128';
-      fs.writeFileSync(path.join(bin, 'git'), `#!/bin/sh\nif [ "$1" = "ls-tree" ]; then ${onLsTree}; fi\nexec "${realGit}" "$@"\n`, { mode: 0o755 });
+      fs.writeFileSync(path.join(bin, 'git'), `#!/bin/sh\nif [ "$1" = "${sub}" ]; then ${stub}; fi\nexec "${realGit}" "$@"\n`, { mode: 0o755 });
       const r = spawnSync(process.execPath, [path.join(kit, 'land.mjs'), ...args], {
         cwd: clone,
         env: cleanEnv({ LAND_REPO_ROOT: clone, LAND_SKIP_WINDOW: '1', PATH: `${bin}:${process.env.PATH ?? ''}` }),
@@ -194,16 +194,49 @@ describe('land.mjs end-to-end', () => {
 
     it('refuses when the ticket lookup comes back empty, rather than read it as no ticket', () => {
       ticketBranch('ready-for-agent', ' ');
-      const res = runLandWithLsTree('empty', ['p-02', '--dry-run']);
+      const res = runLandWithGitStub('ls-tree', 'exit 0', ['p-02', '--dry-run']);
       expect(res.status).toBe(1);
       expect(res.output).toContain('docs/plans/p/issues');
     });
 
     it('refuses when the ticket lookup fails, rather than read it as no ticket', () => {
       ticketBranch('ready-for-agent', ' ');
-      const res = runLandWithLsTree('fail', ['p-02', '--dry-run']);
+      const res = runLandWithGitStub('ls-tree', STUB_FAIL, ['p-02', '--dry-run']);
       expect(res.status).toBe(1);
       expect(res.output).toContain('stubbed failure');
+    });
+
+    it('refuses when reading the issues folder fails for a reason other than its absence', () => {
+      ticketBranch('ready-for-agent', ' ');
+      const res = runLandWithGitStub('cat-file', STUB_FAIL, ['p-02', '--dry-run']);
+      expect(res.status).toBe(1);
+      expect(res.output).toContain('stubbed failure');
+      expect(res.output).toContain("can't be checked");
+    });
+
+    it('refuses when the issues folder is not a folder', () => {
+      ticketBranch('ready-for-agent', ' ');
+      const res = runLandWithGitStub('cat-file', 'echo blob; exit 0', ['p-02', '--dry-run']);
+      expect(res.status).toBe(1);
+      expect(res.output).toContain('not a folder');
+    });
+
+    it('refuses when listing the files of a commit comes back empty, rather than read the commit as docs-only', () => {
+      ticketBranch('ready-for-agent', ' ');
+      git(clone, 'branch', '-m', 'p-02', 'some-work');
+      const res = runLandWithGitStub('diff-tree', 'exit 0', ['some-work', '--dry-run']);
+      expect(res.status).toBe(1);
+      expect(res.output).toContain(`${TICKET}:3`);
+    });
+
+    it('lands a docs commit under a `<Plan> NN:` subject whose path is not ASCII', () => {
+      ticketBranch('ready-for-agent', ' ');
+      git(clone, 'checkout', '-q', '-b', 'research-note', 'main');
+      commitFile(clone, 'docs/research/café.md', 'P 02: a research note', 'note\n');
+      git(clone, 'checkout', '-q', 'main');
+      const res = runLand(['research-note', '--dry-run']);
+      expect(res.output).toContain('Dry run OK');
+      expect(res.status).toBe(0);
     });
 
     it('says so when the branch names a ticket the branch does not have, and lands as before', () => {

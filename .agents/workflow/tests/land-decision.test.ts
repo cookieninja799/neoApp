@@ -176,6 +176,16 @@ describe('ticketRefs', () => {
       { plan: 'workflow-tooling', number: '25' },
     ]);
   });
+
+  it('reads the ticket from a `<Plan> NN:` commit that changes code and docs together', () => {
+    expect(ticketRefs('feature', [commit('Guided tour 04: beat 3', ['docs/plans/guided-tour/issues/04-x.md', 'src/x.ts'])])).toEqual([
+      { plan: 'guided-tour', number: '04' },
+    ]);
+  });
+
+  it('reads the ticket from a `<Plan> NN:` commit that lists no files: an empty listing is not docs-only', () => {
+    expect(ticketRefs('feature', [commit('Guided tour 04: beat 3', [])])).toEqual([{ plan: 'guided-tour', number: '04' }]);
+  });
 });
 
 describe('ticketFileFor', () => {

@@ -6,8 +6,8 @@
 //   3. refuse inside a run window, as `push` does (windowDecision in push-decision.ts, shared);
 //   4. pick the branch to land (the local one, else <remote>/<branch>), and refuse when <remote>/<branch> has work the
 //      local one lacks, when the local trunk has unpushed commits, when a commit to land names another author, or when
-//      the branch builds a ticket (its name `<plan>-NN`, or a commit to land `<Plan> NN:` that changes a file outside
-//      docs/) whose Status on the branch is not done; a branch already on the remote trunk is a no-op;
+//      the branch builds a ticket (its name `<plan>-NN`, or a commit to land `<Plan> NN:` unless every file it lists
+//      is under docs/) whose Status on the branch is not done; a branch already on the remote trunk is a no-op;
 //   5. rebase it onto the remote trunk on a throwaway local branch `land/<branch>`; the branch and <remote>/<branch>
 //      are never moved. A conflict stops with the files and the commands to resume (`./wf land <branch> --continue`)
 //      or abandon, except one confined to a spec's ticket-table Status cells, which takes each row's status from its
@@ -218,7 +218,9 @@ if (!continuing) {
   const commits = toLandLines.map((row) => {
     const hash = row.slice(1).trim().split(/\s+/)[0];
     const [author, ...subject] = must(['log', '-1', '--format=%an <%ae>%n%s', hash], `reading the author of ${hash}`).split('\n');
-    const files = nonEmptyLines(must(['diff-tree', '--no-commit-id', '--name-only', '-r', '--root', hash], `listing the files of ${hash}`));
+    // -z: paths as they are, NUL-separated, so git does not quote a non-ASCII one (`"docs/caf\303\251.md"`).
+    const listed = must(['diff-tree', '-z', '--no-commit-id', '--name-only', '-r', '--root', hash], `listing the files of ${hash}`);
+    const files = listed.split('\0').filter(Boolean);
     return { author, subject: subject.join('\n'), files };
   });
   const authors = commits.map((c) => c.author);

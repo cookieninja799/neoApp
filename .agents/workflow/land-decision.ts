@@ -137,8 +137,9 @@ const DOCS = 'docs/';
 
 /**
  * The tickets a branch builds: the one its name gives (`<plan>-NN`) and each one named `<Plan> NN:` (the plan as
- * written, `Guided tour` for the folder `guided-tour`) by a commit to land that changes a file outside `docs/`. A
- * commit that changes only `docs/` (filing a ticket, recording the user's answer) names no ticket by its subject.
+ * written, `Guided tour` for the folder `guided-tour`) by a commit to land, unless every file that commit lists is
+ * under `docs/` (filing a ticket, recording the user's answer): such a commit names no ticket by its subject. A commit
+ * that lists no files is not docs-only: its subject counts.
  * Each ticket once; a ticket number written `4` and `04` is one ticket. Whether the plan and the ticket file exist is
  * the caller's to find out.
  */
@@ -150,7 +151,7 @@ export function ticketRefs(branch: string, commits: { subject: string; files: st
   const fromBranch = branch.match(TICKET_BRANCH);
   if (fromBranch) add(fromBranch[1], fromBranch[2]);
   for (const { subject, files } of commits) {
-    if (!files.some((f) => !f.startsWith(DOCS))) continue;
+    if (files.length > 0 && files.every((f) => f.startsWith(DOCS))) continue;
     const m = subject.match(TICKET_SUBJECT);
     if (m) add(m[1].trim().toLowerCase().replace(/[\s-]+/g, '-'), m[2]);
   }
