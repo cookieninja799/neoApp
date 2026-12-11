@@ -68,6 +68,22 @@ No test caught these mutations:
   - swallow only the one click after a drag's pointerup.
 - Then rebase onto `origin/master` (gt26), run `./wf check`, and run the runtime check `run7`.
 
+**Fix round 1 result.** `NEEDS builder cs20: committed at a51889d (not pushed; boxes ticked: tests-first, runtime, keyboard/screen reader, Slice 10; ./wf check open). A press early in the move into a NEO view leaves the rock a dot under the caption or off screen (run7), so which should the drag during the move in do: (a) keep the hold as it is, (b) let the move run on and turn where it arrives (my pick), or (c) hold only once the rock is in frame?`
+- B1 done: npm ci on a real `node_modules`. Typecheck, lint, 888 tests and build pass. Plans still fails, because Status says done while the check box is open.
+- B2 done in code: the press frame step is 0 px, against 1516 px the frame before. But an early press leaves the rock unseen. Run7: 158 passed, 1 failed (the close-day early hold: the rock is a sub-pixel dot).
+- B3 done: input handling moved into a pure `createNeoViewInput`. Every listed mutation now fails a test.
+- Pinch: uses the track's shared `wheelDeltaU` and `pinchDeltaU`.
+- Click: only the one click after a drag is dropped.
+- Rebased cleanly onto `1d44750`, with gt26 underneath.
+- No file outside the list was changed.
+
+**Decided without the user (by me), about 11:30 EST, sent as `briefs/cs20-fix1b.md`:** this is option (c). It fails the product-question test's part (c), because it is easy to walk back, and Slice 10 rule 1 together with the budget settles most of it.
+- A press during the move in holds the camera only when the held pose sits within the wheel's 2x range of the rock and the whole rock clears the caption.
+- Otherwise the move keeps its own timing, and the drag turns where it arrives.
+- Proof asked: run8, with early presses at both sizes on both days.
+
+Plans circularity: Status goes back to not done, then `./wf check` must be fully green, then the box is ticked and Status set to done, then the check runs once more.
+
 Dispatch, spec1: "same-provider review: sonnet reviews a build from its own provider (anthropic) because every other provider's spec-review row is paused or out of usage (paused: [2] gemini-4-hydrogen-low until 2026-12-13T00:16:00-05:00, [3] gemini-4-hydrogen-medium until 2026-12-13T00:16:00-05:00; out of usage: [4] grok-4.7)"
 
 `briefs/cs20-build.md` in short: the ticket; 05's pose and Comments (wheel decided, the "Earth is off screen" sentence, NeoViewHud.tsx not its file); VariantC's OrbitControls and the drag shots by path; the runtime check at both sizes and both days with a `--label` check.mjs in `runtime-checks/2026-12-06-ticket-20/`; the builder sets Status and ticks boxes; no push.
@@ -85,7 +101,7 @@ From lead-coord2, who took over from lead-coord1: guided-tour 26 landed on maste
 
 ## Decided without the user
 
-Nothing yet.
+- About 11:30 EST, ticket 20: a drag or wheel during the move into a NEO view holds the camera only when the hold leaves a usable view of the rock (within the wheel's 2x range, rock clear of the caption); otherwise the move runs on and the drag turns where it arrives. Builder's options were (a) always hold, (b) always run on, (c) this. Grounds: Slice 10 rule 1 plus ticket 18's budget; easy to walk back.
 
 ## To file
 
