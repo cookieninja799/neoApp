@@ -63,6 +63,7 @@ One page per session retro, newest last.
 - [retro-2026-12-08-twentythird-cos-session](retro-2026-12-08-twentythird-cos-session.md): same-provider reviews, clean.
 - [retro-2026-12-08-twentyfourth-cos-session](retro-2026-12-08-twentyfourth-cos-session.md): unopened dev URL, 5 asks.
 - [retro-2026-12-08-twentysixth-cos-session](retro-2026-12-08-twentysixth-cos-session.md): /clear blocked, no coordinator role.
+- [retro-2026-12-11-thirtyseventh-cos-session](retro-2026-12-11-thirtyseventh-cos-session.md): long haul; 7 landed; dead hook, land refusals.
 
 ## Running threads
 - [agy-sandbox-and-worktrees](agy-sandbox-and-worktrees.md): 2026-12-06, Antigravity's `.git` card, allow rules, node_modules trap, panes.
