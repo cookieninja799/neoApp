@@ -10,7 +10,7 @@ I stop here because my context is past about 150k tokens. Ticket 20 is **not rea
 
 | Pane | Agent | State | Next step |
 |---|---|---|---|
-| `wS:p2` (tab "Lane A: connected-system 20 (opus)") | `cs20`, builder, Opus | Working on `briefs/cs20-fix1c.md` | Wait for its done line. Then dispatch the round-2 reviews, one at a time, on Sonnet (details below the table). At 0 blocking, write ready to land. |
+| `wS:p2` (tab "Lane A: connected-system 20 (opus)") | `cs20`, builder, Opus | Idle after `DONE builder cs20: 20 committed on connected-system-20 at d5db1e5 (not pushed), ./wf check green end to end (938 tests, build included); all boxes ticked; the hold is unit-tested only` | Dispatch the round-2 reviews, one at a time, on Sonnet (details below the table). At 0 blocking, write ready to land. |
 
 Round-2 reviews:
 - `./wf dispatch spec-review cs20-spec2 <brief> --cwd ~/projects/neoApp-connected-system-20 --model sonnet --builder-provider anthropic`, then the same with `standards-review` as `cs20-std2`.
@@ -158,4 +158,4 @@ From lead-coord2, who took over from lead-coord1: guided-tour 26 landed on maste
 - Reviews of 20, round 1: `spec-review` and `standards-review` / `claude` / `sonnet`, same-provider (agy paused, grok out of usage).
 - Subagents that read panes: Sonnet.
 
-NEEDS coordinator pc-coord10: context past 150k; connected-system 20 at dc20248 with fix round 1c in progress in wS:p2 (scope kept, blend filed), round-2 Sonnet reviews and ready to land left to a successor
+NEEDS coordinator pc-coord10: context past 150k; connected-system 20 built at d5db1e5 (./wf check green, 938 tests, all boxes ticked, hold unit-tested only, blend filed); round-2 Sonnet reviews and ready to land left to a successor
