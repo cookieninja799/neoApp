@@ -31,7 +31,9 @@
       "Edit(~/projects/neoApp/.git/briefs/**)",
       "Write(~/projects/neoApp/.git/briefs/**)",
       "Edit(~/Projects/neoApp/.git/briefs/**)",
-      "Write(~/Projects/neoApp/.git/briefs/**)"
+      "Write(~/Projects/neoApp/.git/briefs/**)",
+      "Bash(herdr pane send-keys *)",
+      "Bash(ssh macadmin@100.88.49.9 \"zsh -lic 'herdr pane send-keys *'\")"
     ],
     "ask": [
       "Edit(.claude/settings.json)",
