@@ -237,6 +237,42 @@ console.log(JSON.stringify(commits === undefined ? null : [...commits].sort()));
   });
 });
 
+describe('check-plans.mjs on a fixture repo', () => {
+  it('flags a done ticket naming a sha the remote trunk lacks (done-commit-not-on-trunk gets the trunk commits)', () => {
+    const root = makeTempDir('wf-check-plans-trunk-');
+    try {
+      fs.cpSync(WORKFLOW_DIR, path.join(root, '.agents', 'workflow'), {
+        recursive: true,
+        filter: (src) => !['tests', 'check-results', 'node_modules'].includes(path.basename(src)),
+      });
+      const git = (...args: string[]) => {
+        const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+        if (r.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${r.stderr}`);
+      };
+      const issues = path.join(root, 'docs', 'plans', 'p', 'issues');
+      fs.mkdirSync(issues, { recursive: true });
+      fs.writeFileSync(path.join(issues, '03-ticket.md'), '# Three\n\n**Status:** done (2026-12-11, merged to main as 9999999)\n');
+      git('init', '-q');
+      git('add', '.');
+      git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', 'init');
+      git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+
+      const res = spawnSync(process.execPath, [path.join(root, '.agents', 'workflow', 'check-plans.mjs')], {
+        cwd: root,
+        env: { ...process.env, WF_CONFIG: CONFIG },
+        encoding: 'utf8',
+        timeout: 20000,
+      });
+
+      expect(res.stdout).toContain('p 03 done-commit-not-on-trunk');
+      expect(res.stdout).toContain('9999999');
+      expect(res.status).toBe(1);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('check-plans.mjs overall watchdog', () => {
   it('prints "check-plans timed out after N s" and exits non-zero on the plain path (no --baseline)', () => {
     const started = Date.now();

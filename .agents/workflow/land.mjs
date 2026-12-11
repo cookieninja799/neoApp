@@ -6,8 +6,8 @@
 //   3. refuse inside a run window, as `push` does (windowDecision in push-decision.ts, shared);
 //   4. pick the branch to land (the local one, else <remote>/<branch>), and refuse when <remote>/<branch> has work the
 //      local one lacks, when the local trunk has unpushed commits, when a commit to land names another author, or when
-//      the branch builds a ticket (its name `<plan>-NN`, or a commit to land `<Plan> NN:`) whose Status on the branch
-//      is not done; a branch already on the remote trunk is a no-op;
+//      the branch builds a ticket (its name `<plan>-NN`, or a commit to land `<Plan> NN:` that changes a file outside
+//      docs/) whose Status on the branch is not done; a branch already on the remote trunk is a no-op;
 //   5. rebase it onto the remote trunk on a throwaway local branch `land/<branch>`; the branch and <remote>/<branch>
 //      are never moved. A conflict stops with the files and the commands to resume (`./wf land <branch> --continue`)
 //      or abandon, except one confined to a spec's ticket-table Status cells, which takes each row's status from its
@@ -118,6 +118,27 @@ function dropTemp({ checkout = true } = {}) {
 }
 
 const refExists = (ref) => git(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).ok;
+
+/**
+ * The file names in a plan's issues folder as it is at `ref`, or undefined when git confirms the folder is not there.
+ * Stops on any other answer (a git failure, an empty listing of a folder git says exists), so a lookup that went wrong
+ * never passes for "no ticket".
+ */
+function issuesOnBranch(ref, issues) {
+  const cantCheck = `the Status of the ticket ${target} builds can't be checked`;
+  const type = git(['cat-file', '-t', `${ref}:${issues}`]);
+  if (!type.ok) {
+    if (/does not exist in|exists on disk, but not in/.test(type.err)) return undefined;
+    stop(`reading ${issues} on ${ref} failed (${type.err || type.out || 'git gave no reason'}): ${cantCheck}.`);
+  }
+  if (type.out !== 'tree') stop(`${issues} on ${ref} is a ${type.out || 'nothing'}, not a folder: ${cantCheck}.`);
+  const listed = git(['ls-tree', '--name-only', `${ref}:${issues}`]);
+  const names = nonEmptyLines(listed.out);
+  if (!listed.ok || names.length === 0) {
+    stop(`listing ${issues} on ${ref} failed (${listed.err || 'git listed nothing in a folder it has'}): ${cantCheck}.`);
+  }
+  return names;
+}
 const isAncestor = (a, b) => git(['merge-base', '--is-ancestor', a, b]).ok;
 const nonEmptyLines = (text) => text.split('\n').filter(Boolean);
 
@@ -197,7 +218,8 @@ if (!continuing) {
   const commits = toLandLines.map((row) => {
     const hash = row.slice(1).trim().split(/\s+/)[0];
     const [author, ...subject] = must(['log', '-1', '--format=%an <%ae>%n%s', hash], `reading the author of ${hash}`).split('\n');
-    return { author, subject: subject.join('\n') };
+    const files = nonEmptyLines(must(['diff-tree', '--no-commit-id', '--name-only', '-r', '--root', hash], `listing the files of ${hash}`));
+    return { author, subject: subject.join('\n'), files };
   });
   const authors = commits.map((c) => c.author);
   const plan = planLand({
@@ -217,12 +239,16 @@ if (!continuing) {
   }
   line('OK', 'branch', `${plan.source}: ${plan.toLand} commit(s) to land${plan.rebase ? `, behind ${ORIGIN_TRUNK}` : ''}`);
 
-  // The tickets the branch builds, read as they are on the branch; one whose plan or file isn't there is no ticket.
-  const tickets = ticketRefs(target, commits.map((c) => c.subject)).flatMap((ref) => {
+  // The tickets the branch builds, read as they are on the branch. A ticket is skipped only when git confirms its plan's
+  // issues folder, or its file in that folder, is not on the branch; any other git answer stops the land.
+  const tickets = ticketRefs(target, commits).flatMap((ref) => {
     const issues = `${PLANS_DIR}/${ref.plan}/issues`;
-    const listed = git(['ls-tree', '--name-only', `${plan.source}:${issues}`]);
-    const file = listed.ok ? ticketFileFor(ref.number, nonEmptyLines(listed.out)) : undefined;
-    if (file === undefined) return [];
+    const names = issuesOnBranch(plan.source, issues);
+    const file = names === undefined ? undefined : ticketFileFor(ref.number, names);
+    if (file === undefined) {
+      line('OK', 'ticket', `${target} names ${ref.plan} ${ref.number}, and ${issues}/${ref.number}-*.md is not on ${plan.source}: no ticket to check`);
+      return [];
+    }
     const ticketPath = `${issues}/${file}`;
     return [{ path: ticketPath, text: must(['show', `${plan.source}:${ticketPath}`], `reading ${ticketPath}`) }];
   });

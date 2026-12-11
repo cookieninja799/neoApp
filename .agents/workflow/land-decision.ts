@@ -132,19 +132,25 @@ const TICKET_BRANCH = /^([a-z][a-z0-9-]*?)-(\d+)$/;
 /** `<Plan> NN:` at the start of a commit subject (docs/agents/issue-tracker.md): `Guided tour 04: ...`. */
 const TICKET_SUBJECT = /^([A-Za-z][A-Za-z -]*?)\s+(\d+):/;
 
+/** The docs folder: a commit that changes only files under it files, notes or answers a ticket; it builds nothing. */
+const DOCS = 'docs/';
+
 /**
- * The tickets a branch builds: the one its name gives (`<plan>-NN`) and each one a commit to land names with
- * `<Plan> NN:` (the plan as written, `Guided tour` for the folder `guided-tour`). Each ticket once; a ticket number
- * written `4` and `04` is one ticket. Whether the plan and the ticket file exist is the caller's to find out.
+ * The tickets a branch builds: the one its name gives (`<plan>-NN`) and each one named `<Plan> NN:` (the plan as
+ * written, `Guided tour` for the folder `guided-tour`) by a commit to land that changes a file outside `docs/`. A
+ * commit that changes only `docs/` (filing a ticket, recording the user's answer) names no ticket by its subject.
+ * Each ticket once; a ticket number written `4` and `04` is one ticket. Whether the plan and the ticket file exist is
+ * the caller's to find out.
  */
-export function ticketRefs(branch: string, subjects: string[]): TicketRef[] {
+export function ticketRefs(branch: string, commits: { subject: string; files: string[] }[]): TicketRef[] {
   const refs: TicketRef[] = [];
   const add = (plan: string, number: string) => {
     if (!refs.some((r) => r.plan === plan && Number(r.number) === Number(number))) refs.push({ plan, number });
   };
   const fromBranch = branch.match(TICKET_BRANCH);
   if (fromBranch) add(fromBranch[1], fromBranch[2]);
-  for (const subject of subjects) {
+  for (const { subject, files } of commits) {
+    if (!files.some((f) => !f.startsWith(DOCS))) continue;
     const m = subject.match(TICKET_SUBJECT);
     if (m) add(m[1].trim().toLowerCase().replace(/[\s-]+/g, '-'), m[2]);
   }

@@ -140,20 +140,41 @@ describe('ticketRefs', () => {
     expect(ticketRefs('workflow-tooling-25', [])).toEqual([{ plan: 'workflow-tooling', number: '25' }]);
   });
 
+  /** A commit that changes code (`src/x.ts`), or only `files`. */
+  const commit = (subject: string, files = ['src/x.ts']) => ({ subject, files });
+
   it('reads the ticket from a `<Plan> NN:` commit subject, whatever the case and spacing of the plan', () => {
-    expect(ticketRefs('feature', ['Guided tour 04: beat 3', 'Connected system 7: fix'])).toEqual([
+    expect(ticketRefs('feature', [commit('Guided tour 04: beat 3'), commit('Connected system 7: fix')])).toEqual([
       { plan: 'guided-tour', number: '04' },
       { plan: 'connected-system', number: '7' },
     ]);
-    expect(ticketRefs('feature', ['workflow-tooling 18: add a check'])).toEqual([{ plan: 'workflow-tooling', number: '18' }]);
+    expect(ticketRefs('feature', [commit('workflow-tooling 18: add a check')])).toEqual([{ plan: 'workflow-tooling', number: '18' }]);
   });
 
   it('names each ticket once, the branch name and the commits agreeing', () => {
-    expect(ticketRefs('guided-tour-04', ['Guided tour 04: a', 'Guided tour 4: b'])).toEqual([{ plan: 'guided-tour', number: '04' }]);
+    expect(ticketRefs('guided-tour-04', [commit('Guided tour 04: a'), commit('Guided tour 4: b')])).toEqual([
+      { plan: 'guided-tour', number: '04' },
+    ]);
   });
 
   it('names no ticket for a chore or docs branch', () => {
-    expect(ticketRefs('feature', ['Fix a typo', 'Handoff 11a: notes', 'Workflow tooling 25-28: file tickets', '02: bare number'])).toEqual([]);
+    const subjects = ['Fix a typo', 'Handoff 11a: notes', 'Workflow tooling 25-28: file tickets', '02: bare number'];
+    expect(ticketRefs('feature', subjects.map((s) => commit(s)))).toEqual([]);
+  });
+
+  it('does not read a ticket from a `<Plan> NN:` commit that changes only docs/', () => {
+    const docs = ['docs/plans/workflow-tooling/issues/23-x.md', 'docs/plans/workflow-tooling/spec.md'];
+    expect(ticketRefs('feature', [commit('workflow-tooling 23: file needs-triage ticket', docs)])).toEqual([]);
+    expect(ticketRefs('feature', [commit("Workflow tooling 16: the user's answer", [docs[0]])])).toEqual([]);
+    expect(ticketRefs('feature', [commit('Guided tour 04: runtime check run2, ticket notes', docs), commit('Guided tour 04: beat 3')])).toEqual([
+      { plan: 'guided-tour', number: '04' },
+    ]);
+  });
+
+  it('reads the branch name whatever the commits change', () => {
+    expect(ticketRefs('workflow-tooling-25', [commit('Ticket notes', ['docs/plans/workflow-tooling/issues/25-x.md'])])).toEqual([
+      { plan: 'workflow-tooling', number: '25' },
+    ]);
   });
 });
 

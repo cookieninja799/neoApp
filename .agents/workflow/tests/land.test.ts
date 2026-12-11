@@ -175,6 +175,65 @@ describe('land.mjs end-to-end', () => {
       expect(res.status).toBe(1);
       expect(res.output).toContain(`${TICKET}:3`);
     });
+
+    /** Runs land with a `git` first on PATH whose `ls-tree` prints nothing (`empty`) or fails (`fail`); every other call is the real git. */
+    function runLandWithLsTree(mode: 'empty' | 'fail', args: string[]) {
+      const realGit = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
+      const bin = path.join(root, 'bin');
+      fs.mkdirSync(bin, { recursive: true });
+      const onLsTree = mode === 'empty' ? 'exit 0' : 'echo "fatal: stubbed failure" >&2; exit 128';
+      fs.writeFileSync(path.join(bin, 'git'), `#!/bin/sh\nif [ "$1" = "ls-tree" ]; then ${onLsTree}; fi\nexec "${realGit}" "$@"\n`, { mode: 0o755 });
+      const r = spawnSync(process.execPath, [path.join(kit, 'land.mjs'), ...args], {
+        cwd: clone,
+        env: cleanEnv({ LAND_REPO_ROOT: clone, LAND_SKIP_WINDOW: '1', PATH: `${bin}:${process.env.PATH ?? ''}` }),
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      return { status: r.status, output: `${r.stdout ?? ''}${r.stderr ?? ''}` };
+    }
+
+    it('refuses when the ticket lookup comes back empty, rather than read it as no ticket', () => {
+      ticketBranch('ready-for-agent', ' ');
+      const res = runLandWithLsTree('empty', ['p-02', '--dry-run']);
+      expect(res.status).toBe(1);
+      expect(res.output).toContain('docs/plans/p/issues');
+    });
+
+    it('refuses when the ticket lookup fails, rather than read it as no ticket', () => {
+      ticketBranch('ready-for-agent', ' ');
+      const res = runLandWithLsTree('fail', ['p-02', '--dry-run']);
+      expect(res.status).toBe(1);
+      expect(res.output).toContain('stubbed failure');
+    });
+
+    it('says so when the branch names a ticket the branch does not have, and lands as before', () => {
+      git(clone, 'checkout', '-q', '-b', 'p-07');
+      commitFile(clone, 'seven.txt', 'P 07: build it', 'seven\n');
+      git(clone, 'checkout', '-q', 'main');
+      const res = runLand(['p-07', '--dry-run']);
+      expect(res.status).toBe(0);
+      expect(res.output).toContain('p 07');
+      expect(res.output).toContain('no ticket');
+    });
+
+    it("lands a docs commit that records the user's answer under a `<Plan> NN:` subject (as 6ef69f0)", () => {
+      ticketBranch('needs-info', ' ');
+      git(clone, 'checkout', '-q', '-b', 'docs-note', 'main');
+      commitFile(clone, TICKET, "P 02: the user's answer", ticket('needs-info', ' ', "\nAnswered (user, 2026-12-11): yes.\n"));
+      git(clone, 'checkout', '-q', 'main');
+      const res = runLand(['docs-note', '--dry-run']);
+      expect(res.output).toContain('Dry run OK');
+      expect(res.status).toBe(0);
+    });
+
+    it('lands a docs commit that files a new ticket under a `<Plan> NN:` subject (as 785a150)', () => {
+      git(clone, 'checkout', '-q', '-b', 'file-it');
+      commitFile(clone, 'docs/plans/p/issues/09-nine.md', 'p 09: file needs-triage ticket for a new command', ticket('needs-triage', ' '));
+      git(clone, 'checkout', '-q', 'main');
+      const res = runLand(['file-it', '--dry-run']);
+      expect(res.output).toContain('Dry run OK');
+      expect(res.status).toBe(0);
+    });
   });
 
   it('a dry run of a branch that names no ticket passes as before', () => {
