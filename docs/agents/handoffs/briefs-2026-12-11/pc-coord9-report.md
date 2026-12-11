@@ -67,6 +67,19 @@ Still not holding, per the builder:
 - "A lit and a dark side" fails for fx-far-1, 2, 3 and 4 and for fx-close-3 (it calls this ticket 17's lighting).
 - The cue sits over a partly cut last line, as a fade.
 
+**gt05-spec2: `DONE spec-review gt05-spec2: 0 blocking, 6 other`** (about 02:05 EST; pane closed; full report saved as `briefs/gt05-spec2-findings.md`).
+- Both round-1 blockers are fixed. The list and the panel win 49 of 49 points. The tolerances are back to 0.01.
+- `./wf check`: 799 tests, green. Run `spec2`: 478 passed, 0 failed.
+- Other:
+  1. The close day has no Moon in frame. It is a question for the user (see "Waits on the user").
+  2. Some rocks are still very dark or flat (fx-close-3 on the phone, fx-far-1). That is lighting, outside row 05, so it is To file.
+  3. A white ring shows around the rock when the NEO panel is open at a NEO view. It comes from `NeoObject.tsx:245-257`, earlier than this branch, and did not reproduce on master. To file.
+  4. On the phone in free exploration, the cue's fade and "More below" print over the buttons, and the button row hides the hazardous badge until you scroll.
+  5. On the far day, Earth and the Moon read as two labels around a dash. A drawn locator ring would help.
+  6. On the close day, the Moon's disc in the two-disc picture is a barely visible dot.
+- Ticket: the boxes and Comments are honest. The Status line still names `4052d0e`. Vision tension 2 can be ticked. "Seen beside the prototype" stays unticked for a person to judge.
+- It left a copy of the check script and its output in `/tmp/claude-1000/s/883686116521/scratchpad/`. The worktree is clean.
+
 Round 2 started at 01:45 EST: `gt05-spec2`, Sonnet, `wM:p1M` (`briefs/gt05-spec2.md`). Then `gt05-std2` (`briefs/gt05-std2.md`).
 
 Earth's locator ring, the short-window wheel, the small disc's ring, SceneLabels' obstacle search and ticket 20's drag are left as notes. The rebase onto `e054981` comes after the re-review.
@@ -88,6 +101,8 @@ gt05's pane end, read by a subagent of mine: run2 had 448 passed, 0 failed. It s
 Dispatch accepted the same-provider Sonnet review: "same-provider review: sonnet reviews a build from its own provider (anthropic) because every other provider's spec-review row is paused or out of usage".
 
 ## Waits on the user
+
+- **02:06 EST, 05, close day: is beat 4 fine with Earth in frame but no Moon?** On the close-pass day the rock (fx-close-1) is 0.3 lunar distances from Earth. The Moon's place on its orbit is decorative, so the frame that keeps the rock at half shows Earth and not the Moon. The ticket's box asks for Earth and the Moon on both days. The builder unticked that box, and gt05-spec2 calls this a question for the user. It is not blocking, but it holds 05's ready-to-land line.
 
 - **Answered, 2026-12-11: "keep the rock at half, a scroll cue is fine".** The fix round asks for a visible scroll cue. The builder writes the user's answer under the ticket's `## Comments`, replacing its own "Decided without the user" line on this point.
 - (Asked) **00:46 EST, 05, on the phone: is it fine for the beat-4 lesson to be partly hidden, so that the rock keeps half the frame?** The caption scrolls inside its own box. At 390x844 the NASA link is cut off; at 390x664 the classification and the link are hidden, with no scroll cue. The builder decided this without the user, and gt05-spec1 calls it a product question. It does not block 05. The fix round will ask for a visible scroll cue either way. If the user would rather the text always shows, even at the cost of a smaller rock, that is a later change.
