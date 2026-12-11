@@ -8,7 +8,7 @@ Brief: [coordinate-lead-1.md](coordinate-lead-1.md); the 12:00 stop is lifted (c
 |---|---|---|---|---|---|
 | guided-tour 15 | mac-coord3 | landed | `d7d0b01` | — | — |
 | scene-rebuild 12 | mac-coord6 (from mac-coord3) | **ready to land** (branch `scene-rebuild-12`, Mac worktree, not pushed; 896 tests, runtime 92/92; all reviews 0 blocking) | `0d9fdcc` | chief of staff lands | land |
-| guided-tour 27 | mac-coord6 | building on Sonnet (`gt27`, `w6:pZ`) | — | spec, then standards review (not on Sonnet without a reason) | — |
+| guided-tour 27 | mac-coord6 | built (Sonnet `gt27`); spec review running (Opus subagent) | — | standards review | — |
 | guided-tour 26 | mac-coord6 | building on Sonnet (`gt26`, `w6:p0`) | — | as 27 | — |
 | guided-tour 24 | mac-coord6 | not started | — | dispatch when lane A or B frees | — |
 | workflow-tooling 26 | mac-coord5 | landed | `fc2c6fb`..`acf04c6` | — | — |
@@ -29,3 +29,4 @@ Nothing.
 - 10:06 EST: on the Mac, mac-coord5 left its report edit (26 landed) uncommitted in the shared clone, which refused mac-coord3's `./wf push`; prompted mac-coord5 to commit its file by path and push. On the main PC, pc-coord10's `commit -am` had taken my digest lines into `aeb873d` (nothing lost); both sides now stage by path.
 - 10:10 EST: both shared-clone blockages cleared (mac-coord5 `c1f8c5c`, `5fa6c35`; pc-coord10 `19b7309`).
 - 10:21 EST: mac-coord3 handed over at about 150k (`04a7a83`): scene-rebuild 12 ready to land at `0d9fdcc`, guided-tour 27 and 26 building, 24 not started. Wrote [coordinate-mac-6.md](coordinate-mac-6.md) and started `mac-coord6` (Opus, supervised) on the Mac.
+- 10:24 EST: `mac-coord6` working in `w6:p11` (tab `w6:tD`); closed mac-coord3's pane `w6:pD` (handed over).
