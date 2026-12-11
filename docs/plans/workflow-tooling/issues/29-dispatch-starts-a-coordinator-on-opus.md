@@ -29,14 +29,24 @@ Any machine: the tests run anywhere; the real run needs a machine whose repo roo
 
 **Size:** M.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-11, on branch workflow-tooling-29, not merged)
 
-- [ ] Tests first, seen failing: the cases in (6).
-- [ ] `./wf dispatch --help` lists `coordinator` and the Opus-or-stronger rule; `docs/agents/herdr.md` names the command.
-- [ ] Run for real, in a throwaway worktree: `./wf dispatch coordinator probe <a one-line brief> --cwd <worktree>`; the JSON status is `prompted`, `herdr agent get probe` shows a `claude` agent on Opus, and the pane label reads `probe: coordinator (<model>, <rung>)`. Close the pane afterwards.
-- [ ] `./wf check` passes, and the workflow tests pass (`./wf selftest`).
+- [x] Tests first, seen failing: the cases in (6).
+- [x] `./wf dispatch --help` lists `coordinator` and the Opus-or-stronger rule; `docs/agents/herdr.md` names the command.
+- [x] Run for real, in a throwaway worktree: `./wf dispatch coordinator probe <a one-line brief> --cwd <worktree>`; the JSON status is `prompted`, `herdr agent get probe` shows a `claude` agent on Opus, and the pane label reads `probe: coordinator (<model>, <rung>)`. Close the pane afterwards.
+- [x] `./wf check` passes, and the workflow tests pass (`./wf selftest`). (Every check step but `build`, and every selftest case but six, which fail the same way on `master` on the Mac mini: see Comments.)
 
 ## Comments
 
 - Decided (user, 2026-12-11): the local `coordinator` row is Claude Opus, effort `default`, rung `supervised` (it takes a ticket to ready to land and stops; the chief of staff lands). The user answered "yes to all three" (permissions.md, "A local coordinator row, and workflow-tooling 29 to the Mac"). The row now exists in `docs/agents/assignment.json` (`contexts.local.coordinator`), so item 1 is done: the Builder checks it, adds no second row, and drops the "row" parts of the tests that would duplicate it. The Builder is a Sonnet builder (permissions.md, 2026-12-11: Sonnet builds well-specified smaller tickets).
 - Decided (chief of staff, 2026-12-11): ticket 05 is `wontfix`, folded into 29, on the user's "yes to all three". 05's report-path sentence (05, item 3) is not carried over; file it separately if wanted. No collision on `ROLE_NAMES` remains.
+- Built (Builder, Claude Opus, 2026-12-11; brief said Opus, not the Sonnet named above). `coordinator` joins `ROLE_NAMES` and `DISPATCH_ROLES`. The Opus floor sits in `selectRoleRowDetail`, which both `dispatch.mjs` and `dispatch()` call, so `--dry-run` and `--resume` get it too: a `--model` below Opus is refused before the row lookup (so `--model sonnet` names the grant rather than "no row matches"), and the picked row (default or `--row`) is checked after. `isOpusOrStronger` passes `opus`, `fable`, `claude-opus-*` and `claude-fable-*` (with a `[1m]`-style suffix). `--lane` was already refused for every role but builder; a test now pins it for coordinator. The row's note in the Assignment drops "Started by hand until workflow-tooling 29 lands". `herdr.md` names the command under "Start an agent".
+- Decided without the user: the check also refuses a row whose fallback is in use and below Opus, since `dispatchRoleRows` passes `rowModel` (the fallback while in use); the grant names the model the coordinator runs on, not the row's nominal one.
+- Live run (ai-server, 2026-12-11), from this branch, in a throwaway worktree `../neoApp-probe-29` (branch `probe-29` off master), brief "do no work, reply with the done line". No capacity refusal, so no `--force`. Output:
+  ```
+  {"status": "prompted", "paneId": "w6:pX", "agent": "probe", "role": "coordinator", "model": "opus",
+   "label": "probe: coordinator (opus, supervised)", "rung": "supervised",
+   "cwd": "/Users/macadmin/projects/neoApp-probe-29", "confirmed": true, "working": true}
+  ```
+  `herdr agent get probe`: `{"agent":"claude","agent_status":"working","cwd":"/Users/macadmin/projects/neoApp-probe-29","name":"probe","pane_id":"w6:pX","tab_id":"w6:t8","workspace_id":"w6",…}`. Herdr's agent record does not carry the model; `pgrep -lf "claude --model opus"` showed pid 8811 with cwd the probe worktree (`lsof -d cwd`). `herdr pane get w6:pX` gave the label `probe: coordinator (opus, supervised)` in tab `w6:t8`, the caller's tab. The probe answered `DONE coordinator probe: dispatch probe, no work done`; the pane was closed and the worktree and branch removed.
+- The last box, ticked with its exception (as ticket 25 did): `./wf check` passes plans, agents, typecheck, lint and test, and fails build (the known worktree build failure on the Mac mini, same on master). `./wf selftest`: 1043 pass, 6 fail, all failing on master too (`./wf baseline -- ./wf selftest`: 1028 pass, 8 fail): the Claude Code settings cases ("denies the git forms…", "prompts for any flag and for an expansion", "the ask and deny rules for ./wf land") and h2h-judge's "writes the key in the common git dir…" (a `/private/var` vs `/var` path). Master also failed `scripts/push.mjs end-to-end`, which passed here. These differ from the brief's list (context-size x2, h2h-judge): context-size passed here.

@@ -469,7 +469,7 @@ export function machineSettings(assignment: Assignment, machine: string): Machin
 }
 
 // dispatch-core's role names, repeated here because this file can only type-import dispatch-core.
-const DISPATCH_ROLES: Role[] = ['builder', 'runtime-check', 'standards-review', 'spec-review', 'researcher'];
+const DISPATCH_ROLES: Role[] = ['builder', 'runtime-check', 'standards-review', 'spec-review', 'researcher', 'coordinator'];
 
 /** Every row for each role `./wf dispatch` can start, from the `local` context (default row first). A role with no rows is absent. */
 export function dispatchRoleRows(assignment: Assignment): Partial<Record<Role, RoleConfig[]>> {

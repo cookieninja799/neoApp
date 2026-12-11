@@ -13,10 +13,10 @@ import type { CapacityDecision, CapacitySnapshot, CapacityThresholds } from './c
 import { clockDay, isCalendarDate, isOutOfUsageOn, isPausedOn, modelProvider, type Clock } from './row-state.ts';
 import { ROLES_DIR, TRUNK, WORKSPACE_LABEL } from './settings.mjs';
 
-export type Role = 'builder' | 'runtime-check' | 'standards-review' | 'spec-review' | 'researcher';
+export type Role = 'builder' | 'runtime-check' | 'standards-review' | 'spec-review' | 'researcher' | 'coordinator';
 
 /** The roles dispatch can start; their harness and model come from the Assignment. */
-export const ROLE_NAMES: Role[] = ['builder', 'runtime-check', 'standards-review', 'spec-review', 'researcher'];
+export const ROLE_NAMES: Role[] = ['builder', 'runtime-check', 'standards-review', 'spec-review', 'researcher', 'coordinator'];
 
 /** The deps step for a new worktree: the kit's own worktree-deps.mjs, beside this file. */
 export const WORKTREE_DEPS_SCRIPT = fileURLToPath(new URL('./worktree-deps.mjs', import.meta.url));
@@ -77,6 +77,22 @@ export interface RowSelectionContext {
 
 function isReviewRoleName(role: Role): boolean {
   return role === 'standards-review' || role === 'spec-review';
+}
+
+/** Claude Opus or a stronger Claude model (Fable): the floor for a coordinator. */
+export function isOpusOrStronger(model: string): boolean {
+  return /^(?:claude-)?(?:opus|fable)(?:$|[-[])/.test(model);
+}
+
+/**
+ * A coordinator runs on Claude Opus or stronger, never Sonnet, Haiku or another provider's model (the user's grant of
+ * 2026-12-08 in docs/agents/permissions.md). Throws for any other model.
+ */
+function checkCoordinatorModel(model: string): void {
+  if (isOpusOrStronger(model)) return;
+  throw new Error(
+    `refused: a coordinator runs on Claude Opus or stronger (Opus, Fable), not ${model}: the user's grant in docs/agents/permissions.md, 2026-12-08 ("no coodinator need to be smart opus and up")`,
+  );
 }
 
 /**
@@ -149,6 +165,7 @@ export function selectRoleRowDetail(
   if (selector.row !== undefined && selector.model !== undefined) {
     throw new Error('cannot combine --row and --model');
   }
+  if (role === 'coordinator' && selector.model !== undefined) checkCoordinatorModel(selector.model);
 
   let index: number;
   if (selector.row !== undefined) {
@@ -179,6 +196,7 @@ export function selectRoleRowDetail(
   }
 
   const selected = rows[index];
+  if (role === 'coordinator') checkCoordinatorModel(selected.model);
   if (isPausedOn(selected.pausedUntil, today)) {
     throw new Error(
       `row [${index}] ${selected.kind} ${selected.model} of role "${role}" is paused until ${selected.pausedUntil} (it runs again ${isCalendarDate(selected.pausedUntil) ? 'on that day' : 'at that moment'}); pick another row:\n${formatRoleRows(rows, today)}`,
@@ -472,6 +490,8 @@ export function dispatchHelp(listing?: { roles: Partial<Record<Role, readonly Ro
     'refused with the date (exit 2, nothing made). A row with outOfUsageUntil (same forms) counts as out of usage before',
     'it for a same-provider review and for balance\'s alternatives; the default does not skip it.',
     'The JSON on stdout names that row\'s when and, when the row has one, its rung.',
+    'A coordinator runs on Claude Opus or stronger (Opus, Fable; permissions.md, 2026-12-08): a coordinator row, --row or',
+    '--model on Sonnet, Haiku or another provider\'s model is refused (exit 2, nothing made). Its pane goes in the chiefs\' tab.',
     'Dispatch sets the pane label (ticket or agent, role, model, rung). It does not answer approval cards, and closes a pane only for a claude row stopped at Claude Code\'s trust dialog in a worktree it made.',
     '',
     '--cwd <dir>       Work in this directory. Workspace Trust stays the user\'s to answer.',

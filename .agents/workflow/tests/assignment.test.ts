@@ -327,7 +327,7 @@ describe("the kit's default Assignment (assignment.json)", () => {
   it('gives dispatch only roles it can start', () => {
     if (!kitHas) return skipNote();
     const assignment = loadAssignment(KIT_ASSIGNMENT);
-    const allowed = ['builder', 'runtime-check', 'standards-review', 'spec-review', 'researcher'];
+    const allowed = ['builder', 'runtime-check', 'standards-review', 'spec-review', 'researcher', 'coordinator'];
     for (const role of Object.keys(dispatchRoleRows(assignment))) expect(allowed).toContain(role);
   });
 });
@@ -337,10 +337,11 @@ describe('dispatch roles', () => {
   const researcher = { harness: 'claude', model: 'sonnet', effort: 'default', rung: 'standard' };
   const review = { harness: 'grok', model: 'grok-4.7', effort: 'medium', rung: 'supervised', reviews: ['anthropic'] };
 
-  it('starts builder, runtime-check, standards-review, spec-review and researcher rows when the Assignment has them', () => {
+  it('starts builder, runtime-check, standards-review, spec-review, researcher and coordinator rows when the Assignment has them', () => {
     const data = assignmentWith({
       local: {
         'chief-of-staff': [chief],
+        coordinator: [{ harness: 'claude', model: 'opus', effort: 'default', rung: 'supervised' }],
         builder: [{ harness: 'grok', model: 'grok-4.7', effort: 'high', rung: 'supervised' }],
         'runtime-check': [{ harness: 'agy', model: 'gemini-4-neon-low', effort: 'low', rung: 'standard' }],
         'standards-review': [review],
@@ -350,9 +351,22 @@ describe('dispatch roles', () => {
       },
     });
     const rows = dispatchRoleRows(parseAssignment(data));
-    expect(Object.keys(rows).sort()).toEqual(['builder', 'researcher', 'runtime-check', 'spec-review', 'standards-review']);
+    expect(Object.keys(rows).sort()).toEqual(['builder', 'coordinator', 'researcher', 'runtime-check', 'spec-review', 'standards-review']);
+    expect(rows.coordinator).toEqual([{ kind: 'claude', model: 'opus', rung: 'supervised' }]);
     expect(rows.builder).toEqual([{ kind: 'grok', model: 'grok-4.7', effort: 'high', rung: 'supervised' }]);
     expect(rows.researcher).toEqual([{ kind: 'claude', model: 'sonnet', rung: 'standard' }]);
+  });
+
+  it('refuses a local coordinator row with no rung, naming the row', () => {
+    const data = assignmentWith({
+      local: { 'chief-of-staff': [chief], coordinator: [{ harness: 'claude', model: 'opus', effort: 'default' }] },
+    });
+    expect(() => parseAssignment(data)).toThrow('contexts.local.coordinator[0]: a local row needs a "rung"');
+  });
+
+  it("gives dispatch the repo's local coordinator row: Claude Opus at supervised", () => {
+    const repo = path.join(HERE, '..', '..', '..', 'docs', 'agents', 'assignment.json');
+    expect(dispatchRoleRows(loadAssignment(repo)).coordinator).toEqual([{ kind: 'claude', model: 'opus', rung: 'supervised' }]);
   });
 
   it('leaves out a role that has no rows, and refuses a human-filled one', () => {

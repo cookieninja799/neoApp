@@ -11,6 +11,7 @@ How this repo runs local agents in Herdr panes, one per agent, each in its own w
 `./wf dispatch <role> <name> <brief-file> --worktree <branch>` and nothing else; `./wf dispatch --help` says what it does, its flags and its statuses. Only status `prompted` means the agent has its brief.
 
 - **Lanes.** Builders working unrelated tickets in parallel each get a lane: `--lane A`, `--lane B`. A lane is a tab that holds that builder and its reviewers; the chief of staff and the coordinator stay in the first tab. Every builder gets a lane, also one that starts alone ([permissions.md](permissions.md)). Give two builders the same files and they will conflict: split by plan or by folder, and say in each brief what the other lane owns.
+- **A coordinator.** `./wf dispatch coordinator <name> <brief-file>`, never `herdr tab create`, `herdr agent start` and `herdr agent prompt` by hand. Its pane goes in the first tab (no `--lane`), on Claude Opus or stronger: dispatch refuses a Sonnet, Haiku or other provider's row, `--row` or `--model` ([permissions.md](permissions.md), 2026-12-08).
 - **How many.** As many as the machine's `capacity` allows and the user can follow, usually two or three. `--force` is the user's call.
 
 ## Watch

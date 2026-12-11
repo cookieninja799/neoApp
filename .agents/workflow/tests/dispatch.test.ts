@@ -54,6 +54,7 @@ const FIXTURE_ROLES: Record<string, RoleConfig> = {
   'standards-review': { kind: 'claude', model: 'sonnet' },
   'spec-review': { kind: 'claude', model: 'sonnet' },
   researcher: { kind: 'claude', model: 'sonnet' },
+  coordinator: { kind: 'claude', model: 'opus', rung: 'supervised' },
 };
 // Dispatch refuses cursor rows while `agent`/`cursor-agent` start Grok CLI, so orchestration
 // tests use grok rows.
@@ -68,8 +69,8 @@ describe('dispatch: role staffing and brief composition', () => {
     expect(paneLabel('bc', 'runtime-check', 'm')).toBe('bc: runtime-check (m)');
   });
 
-  it('knows exactly the five roles of the Assignment that dispatch can start', () => {
-    expect(ROLE_NAMES).toEqual(['builder', 'runtime-check', 'standards-review', 'spec-review', 'researcher']);
+  it('knows exactly the six roles of the Assignment that dispatch can start', () => {
+    expect(ROLE_NAMES).toEqual(['builder', 'runtime-check', 'standards-review', 'spec-review', 'researcher', 'coordinator']);
     expect(Object.keys(FIXTURE_ROLES)).toEqual(ROLE_NAMES);
   });
 
@@ -3376,5 +3377,130 @@ describe('dispatch: lanes, the pager and the builder provider', () => {
       await expect(dispatch({ ...args, dryRun: true }, env(runner().runner))).rejects.toThrow(/needs --builder-provider/);
       expect((await dispatch({ ...args, builderProvider: 'anthropic' }, env(runner().runner))).status).toBe('prompted');
     }
+  });
+});
+
+describe('dispatch: a coordinator on Opus or stronger, in the chiefs\' tab', () => {
+  const COORDINATOR_ROLES: Record<string, RoleConfig> = {
+    ...ROLES,
+    coordinator: { kind: 'claude', model: 'opus', rung: 'supervised' },
+  };
+
+  function coordinatorRunner() {
+    let reads = 0;
+    let gets = 0;
+    return createFakeRunner(({ command, args }) => {
+      if (command === 'herdr' && args[0] === 'pane' && args[1] === 'split') {
+        return { ok: true, stdout: JSON.stringify({ result: { pane: { pane_id: 'w5:p7' } } }), stderr: '' };
+      }
+      if (command === 'herdr' && args[0] === 'pane' && args[1] === 'read') {
+        reads += 1;
+        return { ok: true, stdout: reads === 1 ? 'ready' : 'working on brief-coord.md', stderr: '' };
+      }
+      if (command === 'herdr' && args[0] === 'agent' && args[1] === 'get') {
+        gets += 1;
+        return {
+          ok: true,
+          stdout: JSON.stringify({ result: { agent: { name: 'mac-coord9', pane_id: 'w5:p7', state_change_seq: gets } } }),
+          stderr: '',
+        };
+      }
+      return { ok: true, stdout: '{}', stderr: '' };
+    });
+  }
+
+  const coordinatorArgs = (extra: Partial<Parameters<typeof dispatch>[0]> = {}) => ({
+    role: 'coordinator' as const,
+    name: 'mac-coord9',
+    briefFile: '/tmp/brief-coord.md',
+    cwd: '/work/example-repo',
+    resume: false,
+    ...extra,
+  });
+
+  const env = (runner: CommandRunner, roles: Record<string, RoleConfig | RoleConfig[]> = COORDINATOR_ROLES) => ({
+    roles,
+    repoRoot: '/work/example-repo',
+    runner,
+    delay: async () => {},
+  });
+
+  it('parses a coordinator start and refuses --lane for it', () => {
+    expect(parseDispatchArgs(['coordinator', 'mac-coord9', 'brief.md'])).toEqual({
+      role: 'coordinator',
+      name: 'mac-coord9',
+      briefFile: 'brief.md',
+      resume: false,
+    });
+    expect(() => parseDispatchArgs(['coordinator', 'mac-coord9', 'brief.md', '--lane', 'A'])).toThrow(/chiefs' tab/);
+  });
+
+  it('starts claude with --model opus in a pane split beside the caller, labeled with role, model and rung, with the pane env', async () => {
+    const { runner, calls } = coordinatorRunner();
+    const result = await dispatch(coordinatorArgs(), env(runner));
+
+    expect(result.status).toBe('prompted');
+    expect(result.label).toBe('mac-coord9: coordinator (opus, supervised)');
+    expect(result.rung).toBe('supervised');
+    const split = calls.find((c) => c.command === 'herdr' && c.args[0] === 'pane' && c.args[1] === 'split');
+    expect(split?.args).toEqual([
+      'pane', 'split', 'w5:p1', '--direction', 'right', '--cwd', '/work/example-repo', '--no-focus',
+      '--env', 'GIT_PAGER=cat', '--env', 'CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false',
+    ]);
+    expect(calls.some((c) => c.command === 'herdr' && c.args[0] === 'tab')).toBe(false);
+    expect(calls.find((c) => c.args[0] === 'pane' && c.args[1] === 'rename')?.args).toEqual([
+      'pane', 'rename', 'w5:p7', 'mac-coord9: coordinator (opus, supervised)',
+    ]);
+    expect(calls.find((c) => c.args[0] === 'agent' && c.args[1] === 'start')?.args).toEqual([
+      'agent', 'start', 'mac-coord9', '--kind', 'claude', '--pane', 'w5:p7', '--', '--model', 'opus',
+    ]);
+    const prompt = calls.find((c) => c.args[0] === 'agent' && c.args[1] === 'prompt');
+    expect(prompt?.args[3]).toContain('docs/agents/roles/coordinator.md');
+  });
+
+  it('accepts a Fable row as stronger than Opus', async () => {
+    const roles = { ...COORDINATOR_ROLES, coordinator: { kind: 'claude', model: 'claude-fable-5-2', rung: 'supervised' as const } };
+    const result = await dispatch(coordinatorArgs({ dryRun: true }), env(coordinatorRunner().runner, roles));
+    expect(result.status).toBe('dry-run');
+    expect(result.model).toBe('claude-fable-5-2');
+  });
+
+  it.each(['sonnet', 'haiku'])('refuses --model %s for a coordinator, naming the grant, and starts nothing', async (model) => {
+    const { runner, calls } = coordinatorRunner();
+    await expect(dispatch(coordinatorArgs({ model }), env(runner))).rejects.toThrow(
+      /coordinator runs on Claude Opus or stronger.*permissions\.md.*2026-12-08/,
+    );
+    expect(calls).toEqual([]);
+  });
+
+  it.each([
+    { kind: 'claude', model: 'sonnet' },
+    { kind: 'claude', model: 'haiku' },
+    { kind: 'agy', model: 'gemini-4-neon-low' },
+    { kind: 'grok', model: 'grok-4.7' },
+  ])('refuses a coordinator row (or --row) on $model, naming the grant', async (row) => {
+    const weak: RoleConfig = { ...row, rung: 'supervised' };
+    const { runner, calls } = coordinatorRunner();
+    await expect(
+      dispatch(coordinatorArgs({ row: 1 }), env(runner, { ...COORDINATOR_ROLES, coordinator: [COORDINATOR_ROLES.coordinator, weak] })),
+    ).rejects.toThrow(/coordinator runs on Claude Opus or stronger.*permissions\.md.*2026-12-08/);
+    await expect(dispatch(coordinatorArgs(), env(runner, { ...COORDINATOR_ROLES, coordinator: weak }))).rejects.toThrow(
+      /Opus or stronger/,
+    );
+    expect(calls).toEqual([]);
+  });
+
+  it('leaves a builder on a Sonnet row alone', async () => {
+    const roles = { ...COORDINATOR_ROLES, builder: { kind: 'claude', model: 'sonnet', rung: 'standard' as const } };
+    const { runner, calls } = coordinatorRunner();
+    const result = await dispatch({ ...coordinatorArgs(), role: 'builder', name: 'b-1' }, env(runner, roles));
+    expect(result.status).toBe('prompted');
+    expect(calls.find((c) => c.args[0] === 'agent' && c.args[1] === 'start')?.args.slice(-2)).toEqual(['--model', 'sonnet']);
+  });
+
+  it('--help lists the coordinator role and the Opus-or-stronger rule', () => {
+    const help = dispatchHelp();
+    expect(help).toContain('coordinator');
+    expect(help).toMatch(/coordinator.*Opus or stronger/s);
   });
 });
