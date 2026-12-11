@@ -1,12 +1,9 @@
-// Whether an Assignment row may run today: paused until a date (`pausedUntil`), or out of usage by its `when` text.
-// Also a model's provider. No imports but types, so assignment.ts, balance-core.ts and dispatch-core.ts can all use it
-// (dispatch-core only type-imports the loader).
-// Written in erasable TypeScript only, so Node runs it directly without a build step.
+// Whether an Assignment row may run today: paused until a date (`pausedUntil`), or out of usage until a date
+// (`outOfUsageUntil`). A date that has come or passed means the row runs again. Also a model's provider. No imports but
+// types, so assignment.ts, balance-core.ts and dispatch-core.ts can all use it (dispatch-core only type-imports the
+// loader). Written in erasable TypeScript only, so Node runs it directly without a build step.
 
 import type { Provider } from './assignment.ts';
-
-/** A row is out of usage while its `when` says so. A text match, not a field (models.md, "Pausing a row"). */
-const OUT_OF_USAGE = /\bout of usage\b/i;
 
 const CALENDAR_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -34,8 +31,9 @@ export function isPausedOn(pausedUntil: string | undefined, today: string): bool
   return pausedUntil !== undefined && today < pausedUntil;
 }
 
-export function isOutOfUsage(when: string | undefined): boolean {
-  return when !== undefined && OUT_OF_USAGE.test(when);
+/** A row with `outOfUsageUntil` is out of usage while `today` is before that date, as `isPausedOn`. */
+export function isOutOfUsageOn(outOfUsageUntil: string | undefined, today: string): boolean {
+  return outOfUsageUntil !== undefined && today < outOfUsageUntil;
 }
 
 // `opus` / `sonnet` / `haiku` are the Claude family names the Assignment already uses; the prefixed slugs are the other families.

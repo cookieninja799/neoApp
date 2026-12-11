@@ -1,5 +1,6 @@
 // The Assignment's loader (docs/agents/assignment.json: which harness, model and effort fill each role, per context,
-// plus per-machine settings). Validates the shape and returns a role's row for a context.
+// plus per-machine settings). Checks the file against the JSON Schema it names (docs/agents/assignment.schema.json),
+// then the rules across rows, and returns a role's row for a context.
 // Written in erasable TypeScript only, so Node runs it directly without a build step. dispatch-core.ts only
 // type-imports this file, so dispatch.mjs loads the file and passes the result in.
 
@@ -8,6 +9,7 @@ import path from 'node:path';
 
 import { ASSIGNMENT_FILE } from './settings.mjs';
 import type { Role, RoleConfig } from './dispatch-core.ts';
+import { validateSchema } from './json-schema.ts';
 import { isCalendarDate, modelProvider } from './row-state.ts';
 
 export { modelProvider };
@@ -53,8 +55,10 @@ export interface RoleRow {
   userPick?: boolean;
   /** The chief of staff may pick this same-provider builder without the user. The loader refuses it on a row whose model is the chief of staff's own. */
   chiefMayPick?: boolean;
-  /** A local `YYYY-MM-DD` date: the row is paused through the day before it and runs again on it (models.md, "Pausing a row"). */
+  /** A local `YYYY-MM-DD` date: the row is paused through the day before it and runs again on it. */
   pausedUntil?: string;
+  /** A local `YYYY-MM-DD` date: the row's harness has no usage left through the day before it, and has again on it. */
+  outOfUsageUntil?: string;
   /**
    * A review row whose `reviews` holds its own provider: it may review that provider's build only while every other
    * provider's row of its review role is paused or out of usage. The loader refuses an own-provider `reviews` entry without it.
@@ -249,13 +253,14 @@ function parseRow(raw: unknown, where: string, needsWhen: boolean, context: stri
     if (typeof o.chiefMayPick !== 'boolean') throw new Error(`${where}: "chiefMayPick" must be true or false`);
     row.chiefMayPick = o.chiefMayPick;
   }
-  if (o.pausedUntil !== undefined) {
-    if (!isCalendarDate(o.pausedUntil)) {
+  for (const key of ['pausedUntil', 'outOfUsageUntil'] as const) {
+    if (o[key] === undefined) continue;
+    if (!isCalendarDate(o[key])) {
       throw new Error(
-        `${where}: "pausedUntil" must be a date written YYYY-MM-DD, the local day the row runs again (got ${JSON.stringify(o.pausedUntil)})`,
+        `${where}: "${key}" must be a date written YYYY-MM-DD, the local day the row runs again (got ${JSON.stringify(o[key])})`,
       );
     }
-    row.pausedUntil = o.pausedUntil;
+    row[key] = o[key];
   }
   if (o.sameProviderWhenOthersPaused !== undefined) {
     if (typeof o.sameProviderWhenOthersPaused !== 'boolean') {
@@ -363,10 +368,30 @@ export function loadAssignment(filePath: string): Assignment {
     throw new Error(`cannot read the Assignment at ${filePath}: ${error instanceof Error ? error.message : error}`);
   }
   try {
+    checkAgainstSchema(data, filePath);
     return parseAssignment(data);
   } catch (error) {
     throw new Error(`${filePath}: ${error instanceof Error ? error.message : error}`);
   }
+}
+
+/**
+ * When the Assignment names a local `$schema` (a path relative to it), its data must conform; any break throws,
+ * every break listed. A file with no `$schema` (a test fixture) is checked by `parseAssignment` alone.
+ */
+function checkAgainstSchema(data: unknown, filePath: string): void {
+  const ref = isObj(data) ? data.$schema : undefined;
+  if (ref === undefined) return;
+  if (typeof ref !== 'string' || /^[a-z]+:\/\//i.test(ref)) throw new Error('"$schema" must be a path to a local schema file');
+  const schemaPath = path.resolve(path.dirname(filePath), ref);
+  let schema: unknown;
+  try {
+    schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
+  } catch (error) {
+    throw new Error(`cannot read its schema ${schemaPath}: ${error instanceof Error ? error.message : error}`);
+  }
+  const errors = validateSchema(obj(schema, 'the schema'), data);
+  if (errors.length > 0) throw new Error(errors.join('; '));
 }
 
 /** Every row for a role in a context, the default first. */
@@ -425,6 +450,7 @@ export function dispatchRoleRows(assignment: Assignment): Partial<Record<Role, R
       ...(row.when !== undefined ? { when: row.when } : {}),
       ...(row.rung !== undefined ? { rung: row.rung } : {}),
       ...(row.pausedUntil !== undefined ? { pausedUntil: row.pausedUntil } : {}),
+      ...(row.outOfUsageUntil !== undefined ? { outOfUsageUntil: row.outOfUsageUntil } : {}),
       ...(row.reviews !== undefined ? { reviews: row.reviews } : {}),
       ...(row.sameProviderWhenOthersPaused !== undefined
         ? { sameProviderWhenOthersPaused: row.sameProviderWhenOthersPaused }

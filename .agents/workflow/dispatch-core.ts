@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import type { Provider, RoleRow, Rung } from './assignment.ts';
 import type { AgentPane, BalanceDecision, BalanceThresholds, DecideBalanceParams } from './balance-core.ts';
 import type { CapacityDecision, CapacitySnapshot, CapacityThresholds } from './capacity-check.ts';
-import { isOutOfUsage, isPausedOn, localDate, modelProvider } from './row-state.ts';
+import { isOutOfUsageOn, isPausedOn, localDate, modelProvider } from './row-state.ts';
 import { ROLES_DIR, TRUNK, WORKSPACE_LABEL } from './settings.mjs';
 
 export type Role = 'builder' | 'runtime-check' | 'standards-review' | 'spec-review' | 'researcher';
@@ -33,6 +33,8 @@ export interface RoleConfig {
   rung?: Rung;
   /** The row's `pausedUntil` (a local `YYYY-MM-DD`): dispatch skips or refuses the row before that day. */
   pausedUntil?: string;
+  /** The row's `outOfUsageUntil` (a local `YYYY-MM-DD`): before that day it counts as out of usage for a same-provider review. */
+  outOfUsageUntil?: string;
   /** A review row's `reviews` (the builder providers it may review). */
   reviews?: Provider[];
   /** A review row that may review its own provider's build while every other provider's row of its role is paused or out of usage. */
@@ -44,7 +46,7 @@ export function formatRoleRows(rows: readonly RoleConfig[], today?: string): str
   return rows
     .map(
       (r, i) =>
-        `  [${i}] ${r.kind} ${r.model}${r.effort && r.effort !== 'default' ? ` (${r.effort})` : ''}${r.when !== undefined ? ` (when: ${r.when})` : ' (default)'}${today !== undefined && isPausedOn(r.pausedUntil, today) ? ` (paused until ${r.pausedUntil})` : ''}`,
+        `  [${i}] ${r.kind} ${r.model}${r.effort && r.effort !== 'default' ? ` (${r.effort})` : ''}${r.when !== undefined ? ` (when: ${r.when})` : ' (default)'}${today !== undefined && isPausedOn(r.pausedUntil, today) ? ` (paused until ${r.pausedUntil})` : ''}${today !== undefined && isOutOfUsageOn(r.outOfUsageUntil, today) ? ` (out of usage until ${r.outOfUsageUntil})` : ''}`,
     )
     .join('\n');
 }
@@ -102,7 +104,7 @@ function checkSameProviderReview(
     if (provider === undefined || provider === builderProvider) return;
     if (isPausedOn(other.pausedUntil, today)) {
       pausedRows.push({ row: i, model: other.model, pausedUntil: other.pausedUntil as string });
-    } else if (isOutOfUsage(other.when)) {
+    } else if (isOutOfUsageOn(other.outOfUsageUntil, today)) {
       outOfUsageRows.push({ row: i, model: other.model });
     } else {
       live.push(`[${i}] ${other.model}`);
@@ -466,7 +468,8 @@ export function dispatchHelp(listing?: { roles: Partial<Record<Role, readonly Ro
     `Roles: ${ROLE_NAMES.join(', ')}. The role card is read from ${ROLES_DIR}/<role>.md.`,
     'Start the Assignment\'s local row for <role> (its first row not paused, unless --row or --model) in a labeled Herdr pane.',
     'A row with pausedUntil (YYYY-MM-DD, local time) is paused through the day before that date: the default skips it,',
-    'and --row or --model naming it is refused with the date (exit 2, nothing made).',
+    'and --row or --model naming it is refused with the date (exit 2, nothing made). A row with outOfUsageUntil (same form)',
+    'counts as out of usage before that date for a same-provider review and for balance\'s alternatives; the default does not skip it.',
     'The JSON on stdout names that row\'s when and, when the row has one, its rung.',
     'Dispatch sets the pane label (ticket or agent, role, model, rung). It does not answer approval cards, and closes a pane only for a claude row stopped at Claude Code\'s trust dialog in a worktree it made.',
     '',

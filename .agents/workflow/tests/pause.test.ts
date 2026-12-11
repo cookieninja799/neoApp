@@ -12,7 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from './_jest.mjs';
 import { dispatchRoleRows, parseAssignment, type RoleRow } from '../assignment.ts';
 import { decideBalance, formatBalanceReport, roleBalanceGuidance, rowMayTakeWork, type AgentPane } from '../balance-core.ts';
 import { dispatch, dispatchHelp, parseDispatchArgs, selectRoleRow, selectRoleRowDetail, type RoleConfig } from '../dispatch-core.ts';
-import { isPausedOn, localDate } from '../row-state.ts';
+import { isOutOfUsageOn, isPausedOn, localDate } from '../row-state.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURE_CONFIG = path.join(HERE, 'fixtures', 'config.json');
@@ -20,7 +20,7 @@ const FIXTURE_CONFIG = path.join(HERE, 'fixtures', 'config.json');
 const PAUSE = '2026-12-13';
 const PAUSED_DAY = '2026-12-12';
 const LIVE_DAY = '2026-12-13';
-const OUT = 'out of usage until 2026-12-15 11:41 AM ET';
+const OUT_UNTIL = '2026-12-15';
 
 /** A small local Assignment shaped like the real one during the Gemini pause. */
 function fixture(): Record<string, any> {
@@ -45,7 +45,7 @@ function fixture(): Record<string, any> {
         builder: [
           { harness: 'agy', model: 'gemini-4-neon-medium', effort: 'medium', rung: 'standard', pausedUntil: PAUSE },
           { harness: 'claude', model: 'sonnet', effort: 'default', rung: 'standard', chiefMayPick: true, when: 'fallback' },
-          { harness: 'grok', model: 'grok-4.7', effort: 'medium', rung: 'supervised', when: `narrow tickets; ${OUT}` },
+          { harness: 'grok', model: 'grok-4.7', effort: 'medium', rung: 'supervised', when: 'narrow tickets', outOfUsageUntil: OUT_UNTIL },
           { harness: 'agy', model: 'gemini-4-neon-low', effort: 'low', rung: 'supervised', when: 'small', pausedUntil: PAUSE },
           { harness: 'claude', model: 'opus', effort: 'medium', rung: 'trusted', userPick: true, when: 'the user picks it' },
         ],
@@ -75,7 +75,8 @@ function fixture(): Record<string, any> {
             effort: 'low',
             rung: 'supervised',
             reviews: ['anthropic', 'google', 'openai'],
-            when: `a lightweight review; ${OUT}`,
+            when: 'a lightweight review',
+            outOfUsageUntil: OUT_UNTIL,
           },
         ],
       },
@@ -104,6 +105,50 @@ describe('pause: the local calendar date', () => {
     expect(isPausedOn(PAUSE, LIVE_DAY)).toBe(false);
     expect(isPausedOn(PAUSE, '2027-01-01')).toBe(false);
     expect(isPausedOn(undefined, PAUSED_DAY)).toBe(false);
+  });
+
+  it('holds a row out of usage through the day before `outOfUsageUntil`, and frees it on and after that date', () => {
+    expect(isOutOfUsageOn(OUT_UNTIL, '2026-12-14')).toBe(true);
+    expect(isOutOfUsageOn(OUT_UNTIL, OUT_UNTIL)).toBe(false);
+    expect(isOutOfUsageOn(OUT_UNTIL, '2027-01-01')).toBe(false);
+    expect(isOutOfUsageOn(undefined, '2026-12-14')).toBe(false);
+  });
+});
+
+describe('out of usage: a date field, not words', () => {
+  it('the loader takes `outOfUsageUntil` and hands it to dispatch', () => {
+    expect(assignmentRows().builder[2].outOfUsageUntil).toBe(OUT_UNTIL);
+    expect(dispatchRows().builder?.[2]).toMatchObject({ model: 'grok-4.7', outOfUsageUntil: OUT_UNTIL });
+  });
+
+  it('refuses an `outOfUsageUntil` that is not a YYYY-MM-DD calendar date', () => {
+    for (const bad of ['2026-12-32', '2026-12-15 11:41 AM ET', 20261215, '']) {
+      const data = fixture();
+      data.contexts.local.builder[2].outOfUsageUntil = bad;
+      expect(() => parseAssignment(data)).toThrow(/contexts\.local\.builder\[2\]: "outOfUsageUntil" must be a date written YYYY-MM-DD/);
+    }
+  });
+
+  it('the words "out of usage" in `when` no longer take a row out', () => {
+    const data = fixture();
+    data.contexts.local['spec-review'].splice(2, 1);
+    delete data.contexts.local['spec-review'][2].outOfUsageUntil;
+    data.contexts.local['spec-review'][2].when = 'a lightweight review; out of usage until 2026-12-15 11:41 AM ET';
+    expect(() =>
+      selectRoleRow('spec-review', dispatchRows(data)['spec-review'], { model: 'sonnet' }, { today: LIVE_DAY, builderProvider: 'anthropic' }),
+    ).toThrow(/live: \[2\] grok-4\.7/);
+    expect(rowMayTakeWork(assignmentRows(data)['spec-review'][2], 'spec-review', { builderProvider: 'anthropic', today: LIVE_DAY })).toBe(true);
+  });
+
+  it('a row whose date has passed is usable again', () => {
+    const data = fixture();
+    data.contexts.local['spec-review'].splice(2, 1);
+    expect(() =>
+      selectRoleRow('spec-review', dispatchRows(data)['spec-review'], { model: 'sonnet' }, { today: OUT_UNTIL, builderProvider: 'anthropic' }),
+    ).toThrow(/live: \[2\] grok-4\.7/);
+    const grok = assignmentRows()['builder'][2];
+    expect(rowMayTakeWork(grok, 'builder', { today: '2026-12-14' })).toBe(false);
+    expect(rowMayTakeWork(grok, 'builder', { today: OUT_UNTIL })).toBe(true);
   });
 });
 
@@ -224,6 +269,8 @@ describe('pause: dispatch picks a row', () => {
     expect(help).toContain('pausedUntil');
     expect(help).toContain('sameProviderWhenOthersPaused');
     expect(help).toContain('[0] agy gemini-4-neon-medium (default) (paused until 2026-12-13)');
+    expect(help).toContain('outOfUsageUntil');
+    expect(help).toContain('[2] grok grok-4.7 (medium) (when: narrow tickets) (out of usage until 2026-12-15)');
     expect(dispatchHelp()).not.toContain('paused until 2026');
   });
 });

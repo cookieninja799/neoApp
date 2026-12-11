@@ -26,12 +26,6 @@ A fix commit is reviewed: when a fix round commits code after a build's reviews,
 
 A chief of staff's subagents run on its harness's cheaper model unless their purpose gives a reason. A fork runs on the chief's own model with its whole context, so the retro and handoff go to a cheap subagent with pointers, or the chief writes them itself.
 
-## Pausing a row
-
-When the user pauses a provider or a model, its rows get `pausedUntil` (`YYYY-MM-DD`, local date; the row runs again on that day) and stay in place. Remove it after the date. What dispatch and balance do with a paused row, and with a same-provider review while others are paused: `./wf dispatch --help`.
-
-- **Out of usage** is still the words "out of usage" in a row's `when` text, not a field. Dispatch and balance treat it like a pause for a same-provider review and for alternatives; dispatch's default pick does not skip it.
-
 ## Swapping a model (the swap checklist)
 
 Trials and the user's yes before a swap follow [workflow.md](workflow.md), "Decided".

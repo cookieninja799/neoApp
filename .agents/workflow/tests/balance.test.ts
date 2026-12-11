@@ -52,7 +52,8 @@ const BUILDER_ROWS: RoleRow[] = [
     model: 'grok-4.7',
     effort: 'medium',
     rung: 'supervised',
-    when: 'narrow tickets; out of usage until 2026-12-15 11:41 AM ET',
+    when: 'narrow tickets',
+    outOfUsageUntil: '2099-01-01',
   },
   {
     harness: 'agy',
@@ -110,7 +111,8 @@ const STANDARDS_REVIEW_ROWS: RoleRow[] = [
     effort: 'low',
     rung: 'supervised',
     reviews: ['anthropic', 'google', 'openai'],
-    when: 'out of usage until 2026-12-15 11:41 AM ET',
+    when: 'a lightweight review',
+    outOfUsageUntil: '2099-01-01',
   },
 ];
 

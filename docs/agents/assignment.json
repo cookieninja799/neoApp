@@ -1,5 +1,5 @@
 {
-  "$comment": "The Assignment: which harness, model and effort fill each role, per context, plus per-machine settings. A role's first row is its default; any further row says `when` it applies. Field rules: the loader, .agents/workflow/assignment.ts, whose errors say what is wrong. Rules for using it: models.md.",
+  "$schema": "./assignment.schema.json",
   "families": [
     "opus",
     "sonnet",
@@ -110,8 +110,9 @@
           "model": "grok-4.7",
           "effort": "medium",
           "rung": "supervised",
-          "when": "narrow tickets that name exact files and steps; out of usage until 2026-12-15 11:41 AM ET (a headless grok-4.7 call on omarchy on 2026-12-06 was refused with \"You're out of usage\"; wiki/grok-and-cursor-agent.md)",
-          "note": "Supervised: checked by the strongest review row plus an extra adversarial reviewer."
+          "when": "narrow tickets that name exact files and steps",
+          "outOfUsageUntil": "2026-12-15",
+          "note": "Supervised: checked by the strongest review row plus an extra adversarial reviewer. Out of usage: wiki/grok-and-cursor-agent.md."
         },
         {
           "harness": "agy",
@@ -203,8 +204,9 @@
             "google",
             "openai"
           ],
-          "when": "a lightweight review of a build from another provider; its findings count only next to a Standard-or-above reviewer's; out of usage until 2026-12-15 11:41 AM ET (a headless grok-4.7 call on omarchy on 2026-12-06 was refused with \"You're out of usage\"; wiki/grok-and-cursor-agent.md)",
-          "note": "Headless and read-only (models.md, \"How to set the model\")."
+          "when": "a lightweight review of a build from another provider; its findings count only next to a Standard-or-above reviewer's",
+          "outOfUsageUntil": "2026-12-15",
+          "note": "Headless and read-only (models.md, \"How to set the model\"). Out of usage: wiki/grok-and-cursor-agent.md."
         }
       ],
       "spec-review": [
@@ -270,8 +272,9 @@
             "google",
             "openai"
           ],
-          "when": "a lightweight review of a build from another provider; its findings count only next to a Standard-or-above reviewer's; out of usage until 2026-12-15 11:41 AM ET (a headless grok-4.7 call on omarchy on 2026-12-06 was refused with \"You're out of usage\"; wiki/grok-and-cursor-agent.md)",
-          "note": "Headless and read-only (models.md, \"How to set the model\")."
+          "when": "a lightweight review of a build from another provider; its findings count only next to a Standard-or-above reviewer's",
+          "outOfUsageUntil": "2026-12-15",
+          "note": "Headless and read-only (models.md, \"How to set the model\"). Out of usage: wiki/grok-and-cursor-agent.md."
         }
       ],
       "researcher": [
@@ -303,8 +306,9 @@
           "model": "grok-4.7",
           "effort": "medium",
           "rung": "supervised",
-          "when": "web research that benefits from posts and discussion as well as primary sources, in a Herdr pane; out of usage until 2026-12-15 11:41 AM ET (a headless grok-4.7 call on omarchy on 2026-12-06 was refused with \"You're out of usage\"; wiki/grok-and-cursor-agent.md)",
-          "note": "Writes one file in docs/research/; posts are leads, cited as such, not primary sources."
+          "when": "web research that benefits from posts and discussion as well as primary sources, in a Herdr pane",
+          "outOfUsageUntil": "2026-12-15",
+          "note": "Writes one file in docs/research/; posts are leads, cited as such, not primary sources. Out of usage: wiki/grok-and-cursor-agent.md."
         },
         {
           "harness": "claude",

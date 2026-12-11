@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "assignment.schema.json",
+  "title": "The Assignment",
+  "description": "Which harness, model and effort fill each role, per context, plus per-machine settings. The loader (.agents/workflow/assignment.ts) checks this schema, then the rules across rows; its errors say what is wrong. Rules for using it: models.md.",
+  "type": "object",
+  "required": ["families", "retiredModels", "contexts"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "families": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "retiredModels": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "loadWeights": {
+      "description": "A model slug's weight in ./wf balance.",
+      "type": "object",
+      "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "notes": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
+    "contexts": {
+      "description": "Per context (routine, local), per role, its rows.",
+      "type": "object",
+      "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/rows" } }
+    },
+    "machines": { "type": "object", "additionalProperties": { "$ref": "#/$defs/machine" } }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "date": {
+      "description": "A local YYYY-MM-DD date: the row is held through the day before it and runs again on it. A past date is inert; remove it when convenient.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "rows": {
+      "description": "A role's rows: one row, or a list whose first row is the default and whose every further row says `when` it applies.",
+      "oneOf": [
+        { "$ref": "#/$defs/row" },
+        { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/row" } }
+      ]
+    },
+    "row": {
+      "type": "object",
+      "required": ["harness", "model", "effort"],
+      "additionalProperties": false,
+      "properties": {
+        "harness": { "enum": ["claude", "cursor", "codex", "agy", "grok", "hermes", "human"] },
+        "model": { "description": "The model slug. Its prefix names the provider.", "$ref": "#/$defs/text" },
+        "effort": { "description": "An agy row's effort is its slug's suffix; a grok row has a bare slug and its effort here.", "$ref": "#/$defs/text" },
+        "when": { "description": "When the row applies, as the chief of staff reads it. Usage and pauses go in their date fields, never here.", "$ref": "#/$defs/text" },
+        "note": { "$ref": "#/$defs/text" },
+        "rung": { "description": "Trust-ladder rung; required on a local row but a cursor row, absent on routine rows.", "enum": ["trial", "supervised", "standard", "trusted"] },
+        "reviews": {
+          "description": "The builder providers a review row may review; required on a local review row.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["anthropic", "google", "xai", "openai"] }
+        },
+        "userPick": { "description": "Only the user picks this builder.", "type": "boolean" },
+        "chiefMayPick": { "description": "The chief of staff may pick this same-provider builder without asking.", "type": "boolean" },
+        "pausedUntil": { "description": "The user paused this row's provider or model.", "$ref": "#/$defs/date" },
+        "outOfUsageUntil": { "description": "The row's harness has no usage left until this date.", "$ref": "#/$defs/date" },
+        "sameProviderWhenOthersPaused": {
+          "description": "A review row whose reviews hold its own provider: it reviews that provider's build only while every other provider's row of its role is paused or out of usage.",
+          "type": "boolean"
+        },
+        "fallback": {
+          "type": "object",
+          "required": ["model", "when"],
+          "additionalProperties": false,
+          "properties": {
+            "model": { "$ref": "#/$defs/text" },
+            "when": { "$ref": "#/$defs/text" },
+            "inUse": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "machine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "note": { "$ref": "#/$defs/text" },
+        "dispatch": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "trustSlotWaitMs": { "type": "number", "minimum": 0 },
+            "trustingTimeoutMs": { "type": "number", "minimum": 0 }
+          }
+        },
+        "capacity": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "minAvailableAfterStartGiB": { "type": "number", "minimum": 0 },
+            "maxLoadPerCpu": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    }
+  }
+}

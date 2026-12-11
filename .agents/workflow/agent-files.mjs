@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { parseAllowed } from './agent-files-check.ts';
-import { parseAssignment } from './assignment.ts';
+import { loadAssignment } from './assignment.ts';
 import { ASSIGNMENT_FILE, HANDOFFS_DIR, ROLES_DIR, WIKI_DIR, WORKFLOW_DIR } from './settings.mjs';
 
 /** The allowed list's path under a repo root. */
@@ -95,7 +95,7 @@ function readRolesReadme(root) {
 
 function readAssignmentRoles(root) {
   try {
-    const assignment = parseAssignment(JSON.parse(fs.readFileSync(path.join(root, ASSIGNMENT_FILE), 'utf8')));
+    const assignment = loadAssignment(path.join(root, ASSIGNMENT_FILE));
     return { roles: Object.entries(assignment.contexts).flatMap(([context, roles]) => Object.keys(roles).map((role) => ({ context, role }))) };
   } catch (err) {
     return { error: err.message };

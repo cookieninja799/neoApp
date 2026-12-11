@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -7,7 +8,10 @@ import {
   assignmentPath,
   dispatchRoleRows,
   dispatchRoles,
+  HARNESSES,
   loadAssignment,
+  PROVIDERS,
+  RUNGS,
   machineSettings,
   parseAssignment,
   reviewRowsForBuilder,
@@ -240,6 +244,62 @@ describe('Grok Build (grok) rows: bare slug plus separate effort', () => {
     expect(() => parseAssignment(data)).toThrow(
       'contexts.local.runtime-check: a grok row uses a bare model slug plus a separate "effort" field (use model "grok-4.7" with effort "medium", not "grok-4.7-medium")',
     );
+  });
+});
+
+describe("the repo's Assignment and its JSON Schema", () => {
+  const REPO_ASSIGNMENT = path.join(HERE, '..', '..', '..', 'docs', 'agents', 'assignment.json');
+  const SCHEMA = path.join(path.dirname(REPO_ASSIGNMENT), 'assignment.schema.json');
+  const repoData = (): Record<string, any> => JSON.parse(fs.readFileSync(REPO_ASSIGNMENT, 'utf8'));
+  const loadVariant = (data: Record<string, any>) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'assignment-schema-'));
+    const file = path.join(dir, 'assignment.json');
+    fs.writeFileSync(file, JSON.stringify({ ...data, $schema: SCHEMA }));
+    try {
+      return loadAssignment(file);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  it('names its schema in place of a $comment, and passes it', () => {
+    const data = repoData();
+    expect(data.$schema).toBe('./assignment.schema.json');
+    expect(data.$comment).toBeUndefined();
+    expect(() => loadAssignment(REPO_ASSIGNMENT)).not.toThrow();
+  });
+
+  it("lists the loader's harnesses, rungs and providers", () => {
+    const row = JSON.parse(fs.readFileSync(SCHEMA, 'utf8')).$defs.row.properties;
+    expect(row.harness.enum).toEqual([...HARNESSES]);
+    expect(row.rung.enum).toEqual([...RUNGS]);
+    expect(row.reviews.items.enum).toEqual([...PROVIDERS]);
+  });
+
+  it('refuses a field the schema does not name, with its path', () => {
+    const data = repoData();
+    data.contexts.local.builder[2].outofUsageUntil = '2026-12-15';
+    expect(() => loadVariant(data)).toThrow(/contexts\.local\.builder\[2\]: unknown field "outofUsageUntil"/);
+  });
+
+  it('refuses a value of the wrong type or outside its enum, with its path', () => {
+    const typed = repoData();
+    typed.machines.omarchy.capacity.maxLoadPerCpu = 'one';
+    expect(() => loadVariant(typed)).toThrow(/machines\.omarchy\.capacity\.maxLoadPerCpu: must be a number/);
+    const listed = repoData();
+    listed.contexts.local.researcher[0].harness = 'emacs';
+    expect(() => loadVariant(listed)).toThrow(/contexts\.local\.researcher\[0\]\.harness: must be one of/);
+  });
+
+  it('refuses a missing schema file', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'assignment-schema-'));
+    const file = path.join(dir, 'assignment.json');
+    fs.writeFileSync(file, JSON.stringify({ ...repoData(), $schema: './nowhere.schema.json' }));
+    try {
+      expect(() => loadAssignment(file)).toThrow(/schema/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

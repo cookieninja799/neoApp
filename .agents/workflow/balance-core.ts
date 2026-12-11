@@ -2,7 +2,7 @@
 // Written in erasable TypeScript only, so Node runs it directly without a build step.
 
 import { isReviewRole, modelProvider, rowModel, type Provider, type RoleRow } from './assignment.ts';
-import { isOutOfUsage, isPausedOn, localDate } from './row-state.ts';
+import { isOutOfUsageOn, isPausedOn, localDate } from './row-state.ts';
 
 export const DEFAULT_MAX_SHARE = 0.6;
 export const DEFAULT_MIN_AGENTS = 3;
@@ -237,9 +237,9 @@ export function computeBalance(agents: readonly AgentPane[]): BalanceSummary {
 
 /**
  * Pure check for whether an Assignment row may take work as a lighter-provider alternative:
- * never `human`/`cursor`, never `userPick`, never a row paused today (`pausedUntil`), never a row whose `when` says
- * it is out of usage, and for a review role its `reviews` list must include `builderProvider` and the row must be
- * from another provider (a same-provider review is dispatch's call, made only when named; models.md, "Pausing a row").
+ * never `human`/`cursor`, never `userPick`, never a row paused (`pausedUntil`) or out of usage (`outOfUsageUntil`)
+ * today, and for a review role its `reviews` list must include `builderProvider` and the row must be from another
+ * provider (a same-provider review is dispatch's call, made only when named).
  */
 export function rowMayTakeWork(
   row: RoleRow,
@@ -248,8 +248,9 @@ export function rowMayTakeWork(
 ): boolean {
   if (row.harness === 'human' || row.harness === 'cursor') return false;
   if (row.userPick === true) return false;
-  if (isPausedOn(row.pausedUntil, options.today ?? localDate())) return false;
-  if (isOutOfUsage(row.when)) return false;
+  const today = options.today ?? localDate();
+  if (isPausedOn(row.pausedUntil, today)) return false;
+  if (isOutOfUsageOn(row.outOfUsageUntil, today)) return false;
   if (isReviewRole(role)) {
     if (options.builderProvider === undefined) return false;
     if (providerForAgent(row.harness, rowModel(row)) === options.builderProvider) return false;
