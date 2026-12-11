@@ -67,7 +67,15 @@ At 11:56 EST the user: "teel the coorinaters to wrap up too and just finsh up wh
 
 Asked "Any staffing or token calls I missed?": "None missed".
 
-Interventions: staffing 1 · guidance 1 · product 2 · reserved 2 · counted yes
+## After the wrap-up (12:00 to about 12:40 EST)
+
+The user kept this session up to watch the coordinators finish. Landed since: workflow-tooling 32 (`db3cfd9`) and 31 (`b67075f`); the Mac `--force` grant moved to the history. Housekeeping: the Mac and omarchy cleaned (landed worktrees, branches, done panes); kept on the Mac: `guided-tour-24` and `workflow-tooling-33` (unlanded, with panes `w6:p14`, `w6:p1S`), and `scene-rebuild-12`'s worktree (untracked spec-review shots in `docs/plans/scene-rebuild/runtime-checks/2026-12-11-ticket-12/shots-spec1/`: commit or drop, then remove). Main PC: lead-coord1 and lead-coord2 panes closed.
+
+At 12:37 EST the user: "bet thats fine for next cos tho". Connected-system 20 is left for the next chief of staff: built at `d5db1e5` or later (check green, 938 tests), spec round 2 finishing its runtime run in `wS:p8`, standards round 2 not started; worktree `~/projects/neoApp-connected-system-20` on the main PC, not pushed. pc-coord11 (`wS:p7`) and lead-coord3 (`wS:p9`) were told to write their state and end. Next session: read pc-coord11's report, run the standards review, land, then close `wS`'s panes and remove the worktree. Then guided-tour 24 (side-lit, the user's yes) and 25 can go.
+
+Interventions: staffing 1 · guidance 2 · product 2 · reserved 2 · counted yes
+
+- About 12:37 EST, guidance: "if i give a work until n time its should apply across all agents not just cos". Written in the chief-of-staff and coordinator cards.
 
 - About 10:00 EST, staffing: the noon staffing grant extended to session end (asked by the chief of staff).
 - About 10:00 EST, guidance: the long-haul shape (lead coordinator starts successors; the chief of staff stays past 150k), written in the cards and `wiki/long-haul-chief-of-staff-2026-12-11.md`.

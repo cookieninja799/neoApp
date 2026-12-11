@@ -8,6 +8,7 @@ Take one ticket from the queue to `master`: pick it, start the Builder, check it
 
 - The routine: [QUEUE.md](../../plans/QUEUE.md) ("Every run") and the plan's `HANDOFF.md`.
 - Locally: the ticket, by path, from the chief of staff or the user.
+- A work-until time the user gave binds you too (the user, 2026-12-11: "if i give a work until n time its should apply across all agents not just cos"): at that time start nothing new, write your state and done line, and leave the rest to the next session.
 
 ## Lead coordinator (2026-12-11)
 
