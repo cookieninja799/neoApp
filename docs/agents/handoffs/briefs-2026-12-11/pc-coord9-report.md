@@ -80,6 +80,20 @@ Still not holding, per the builder:
 - Ticket: the boxes and Comments are honest. The Status line still names `4052d0e`. Vision tension 2 can be ticked. "Seen beside the prototype" stays unticked for a person to judge.
 - It left a copy of the check script and its output in `/tmp/claude-1000/s/883686116521/scratchpad/`. The worktree is clean.
 
+**gt05-std2: `DONE standards-review gt05-std2: 0 blocking, 4 other`** (about 02:15 EST; pane closed; full report saved as `briefs/gt05-std2-findings.md`).
+- Both round-1 blockers are fixed. Nothing covers the caption: 2,400 sampled points in each of 24 cases.
+- `./wf check`: 799 tests. Run `std2`: 478 passed, 0 failed.
+- Mutations: all 19 on `skyOverlay` and the label transform were caught.
+- Other:
+  1. `SKY_LABEL_CLEAR_PX`'s thresholds are mostly untested.
+  2. How NeoViewLayer uses `skyOverlay` (the labels, `moonNdc`, `captionSide`, the orbit target) is untested.
+  3. The scroll cue's client wiring and the portal have no unit test.
+  4. Leftovers: `SceneHud.tsx:138`'s stale `sidePanelOpen` shift, which is outside row 05 (To file), and a comment at `track.ts:91` that is not true.
+- It deleted its scratch copy of the source. A copy of the check script and its output remain in `/tmp/claude-1000/s/884231482576/scratchpad/rc/`.
+- No `src/` file outside row 05 changed.
+
+About 02:17 EST: step 5 sent to gt05 (`briefs/gt05-step5.md`). It asks for the `track.ts:91` comment, the Status line, and the Vision tension 2 box (on spec2's word), then the rebase onto `origin/master` (04 included), `./wf check`, and run4. The close-day Moon box waits on the user.
+
 Round 2 started at 01:45 EST: `gt05-spec2`, Sonnet, `wM:p1M` (`briefs/gt05-spec2.md`). Then `gt05-std2` (`briefs/gt05-std2.md`).
 
 Earth's locator ring, the short-window wheel, the small disc's ring, SceneLabels' obstacle search and ticket 20's drag are left as notes. The rebase onto `e054981` comes after the re-review.
@@ -113,7 +127,15 @@ Nothing yet.
 
 ## To file
 
-Nothing yet.
+- Some rocks are very dark or flat in beat 4 (fx-close-3 on the phone, fx-far-1; for fx-far-2/3/4 and fx-close-3 the sun-facing dot is 0.06 to 0.35). The ticket asks for a lit and a dark side. This is lighting, which 05's builder calls ticket 17's. From gt05-spec1 and spec2.
+- A white ring shows around the rock when the NEO panel is open at a NEO view (`NeoObject.tsx:245-257`). It is older than 05 and did not reproduce on master. From gt05-spec2.
+- `SceneHud.tsx:138`: the `sidePanelOpen` shift now moves an empty wrapper (outside row 05). From gt05-std1 and std2.
+- Small 05 follow-ups for a later ticket or polish:
+  - On the phone in free exploration, the scroll cue prints over the buttons, and the hazardous badge is hidden until you scroll.
+  - Earth needs a locator ring on the far day.
+  - The Moon is a barely visible dot in the close day's two-disc picture.
+  - Some tests are missing: `SKY_LABEL_CLEAR_PX`, NeoViewLayer's wiring of `skyOverlay`, and the cue's client wiring.
+  - The wheel over the caption in a short window was never reproduced.
 
 ## Friction
 
