@@ -21,3 +21,4 @@ Nothing.
 ## Log
 
 - 09:55 EST: started. All three coordinators are waiting on their builders with background waits; none idle with finished work.
+- 10:05 EST: passed the approval-card grant (`da2ef90`, item 4, with its limits) to pc-coord10, mac-coord3 and mac-coord5. The prompt also woke mac-coord3 (done) and mac-coord5 (idle).
