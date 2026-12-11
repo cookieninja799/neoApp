@@ -10,6 +10,9 @@
 // Every open build ticket needs a `**Where:**` line naming where it is built, and any Where line must hold a valid
 // value. Every open build ticket also needs a `Removes:` line.
 // Each `<plan>/RUNS.md` entry's `Models:` line is checked for a review on the builder's model.
+// A ticket's acceptance boxes (above `## Comments`): a ticked `Runtime check` box must name a `runtime-checks/` path
+// that exists (the caller lists `<plan>/runtime-checks/**` with empty text), and a `done` ticket has none unticked.
+// Landed tickets that broke either rule before it existed are grandfathered by name (GRANDFATHERED).
 // Given the branches origin has (as last fetched: the caller reads them, this module never asks git), `QUEUE.md` and
 // each `<plan>/HANDOFF.md` are checked for a backticked reference to a branch origin no longer has.
 // Written in erasable TypeScript only, so node runs it without a build step.
@@ -27,7 +30,9 @@ export type FindingKind =
   | 'missing-removes'
   | 'queue-row-number'
   | 'gone-branch'
-  | 'review-on-builder-model';
+  | 'review-on-builder-model'
+  | 'runtime-check-without-evidence'
+  | 'done-with-open-boxes';
 
 export type Finding = {
   plan: string;
@@ -81,6 +86,8 @@ const SPEC_PATH = /^([^/]+)\/spec\.md$/;
 const TICKET_PATH = /^([^/]+)\/issues\/((\d+)-[^/]*\.md)$/;
 const HANDOFF_PATH = /^([^/]+)\/HANDOFF\.md$/;
 const RUNS_PATH = /^([^/]+)\/RUNS\.md$/;
+/** A file under a plan's runtime-checks folder: only its path is used (the caller passes it with empty text). */
+export const EVIDENCE_FILE = /^[^/]+\/runtime-checks\/.+/;
 /** `Status: x` or `**Status:** x` at the start of a line; the first one in the file is the ticket's. */
 const STATUS_LINE = /^(?:\*\*Status:\*\*|Status:)(.*)$/m;
 /** At the start of a line, after optional indentation, a list marker and bold. See docs/agents/issue-tracker.md. */
@@ -164,7 +171,89 @@ function openQuestionMessage(file: string, statusText: string | undefined, statu
   return `issues/${file} ${statusClause} but has an "Open question (user):" line; set it to needs-info, or, if the user has answered, rewrite the line as ${answered}`;
 }
 
-function checkPlan(name: string, plan: Plan): Finding[] {
+/** A checkbox line: `- [ ] text` or `- [x] text`. */
+const BOX_LINE = /^[ \t]*[-*+][ \t]+\[([ xX])\][ \t]+(.*)$/;
+const RUNTIME_BOX = /^Runtime check\b/i;
+/** A path to runtime-check evidence: `runtime-checks/...`, optionally after `docs/plans/<plan>/`. */
+const EVIDENCE_PATH = /(?:docs\/plans\/([^/\s`'"()]+)\/)?(runtime-checks\/[^\s`'"()<>\]]*)/g;
+
+/**
+ * Landed tickets that broke a box rule before it existed (2026-12-10). Each is let through for the kinds it names
+ * only; a new ticket, or a new kind on one of these, is not. Shrink the list as tickets are fixed; never add to it.
+ */
+const GRANDFATHERED: { plan: string; ticket: string; kinds: FindingKind[]; date: string }[] = [
+  ...['05', '06', '07', '08', '09', '13', '14', '15', '16', '17', '18'].map((ticket) => ({
+    plan: 'connected-system',
+    ticket,
+    kinds: ['runtime-check-without-evidence'] as FindingKind[],
+    date: '2026-12-10',
+  })),
+  { plan: 'connected-system', ticket: '10', kinds: ['runtime-check-without-evidence', 'done-with-open-boxes'], date: '2026-12-10' },
+  { plan: 'guided-tour', ticket: '01', kinds: ['runtime-check-without-evidence'], date: '2026-12-10' },
+  { plan: 'guided-tour', ticket: '02', kinds: ['done-with-open-boxes'], date: '2026-12-10' },
+  { plan: 'guided-tour', ticket: '03', kinds: ['done-with-open-boxes'], date: '2026-12-10' },
+  ...['07', '10', '11'].map((ticket) => ({
+    plan: 'scene-rebuild',
+    ticket,
+    kinds: ['runtime-check-without-evidence'] as FindingKind[],
+    date: '2026-12-10',
+  })),
+];
+
+const isGrandfathered = (plan: string, ticket: string, kind: FindingKind): boolean =>
+  GRANDFATHERED.some((g) => g.plan === plan && g.ticket === ticket && g.kinds.includes(kind));
+
+/** The ticket's boxes above its `## Comments` heading: the acceptance boxes, with their 1-based line numbers. */
+function acceptanceBoxes(text: string): { line: number; ticked: boolean; text: string }[] {
+  const boxes: { line: number; ticked: boolean; text: string }[] = [];
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    if (/^##\s+Comments\s*$/.test(lines[i])) break;
+    const m = BOX_LINE.exec(lines[i]);
+    if (m) boxes.push({ line: i + 1, ticked: m[1] !== ' ', text: m[2].trim() });
+  }
+  return boxes;
+}
+
+/**
+ * A ticked Runtime check box must name its evidence, a `runtime-checks/...` path that exists among `evidence` (paths
+ * under the plans folder); a done ticket must have every acceptance box ticked.
+ */
+function checkBoxes(plan: string, ticket: Ticket, evidence: ReadonlySet<string>): { kind: FindingKind; message: string }[] {
+  const out: { kind: FindingKind; message: string }[] = [];
+  const boxes = acceptanceBoxes(ticket.text);
+  const exists = (p: string) => evidence.has(p) || [...evidence].some((e) => e.startsWith(`${p}/`));
+  for (const box of boxes) {
+    if (!box.ticked || !RUNTIME_BOX.test(box.text)) continue;
+    const paths = [...box.text.matchAll(EVIDENCE_PATH)].map((m) => `${m[1] ?? plan}/${m[2].replace(/[.,;:]+$/, '').replace(/\/$/, '')}`);
+    if (paths.length === 0) {
+      out.push({
+        kind: 'runtime-check-without-evidence',
+        message: `issues/${ticket.file}:${box.line} ticks a Runtime check box that names no evidence; name its runtime-checks/<date>-ticket-NN/ folder`,
+      });
+      continue;
+    }
+    const missing = paths.filter((p) => !exists(p));
+    if (missing.length > 0) {
+      out.push({
+        kind: 'runtime-check-without-evidence',
+        message: `issues/${ticket.file}:${box.line} ticks a Runtime check box whose evidence is not there: ${missing.map((p) => `docs/plans/${p}`).join(', ')}`,
+      });
+    }
+  }
+  if (ticketStatus(ticket.text) === 'done') {
+    const open = boxes.filter((b) => !b.ticked);
+    if (open.length > 0) {
+      out.push({
+        kind: 'done-with-open-boxes',
+        message: `issues/${ticket.file} is done with ${open.length} unticked box${open.length === 1 ? '' : 'es'}, first at line ${open[0].line}: "${open[0].text.slice(0, 80)}"`,
+      });
+    }
+  }
+  return out;
+}
+
+function checkPlan(name: string, plan: Plan, evidence: ReadonlySet<string>): Finding[] {
   const findings: Finding[] = [];
   const add = (ticket: string, kind: FindingKind, message: string) => findings.push({ plan: name, ticket, kind, message });
   const table = plan.spec === undefined ? undefined : ticketTable(plan.spec);
@@ -218,6 +307,12 @@ function checkPlan(name: string, plan: Plan): Finding[] {
     }
   }
 
+  for (const ticket of plan.tickets) {
+    for (const f of checkBoxes(name, ticket, evidence)) {
+      if (!isGrandfathered(name, ticket.number, f.kind)) add(ticket.number, f.kind, f.message);
+    }
+  }
+
   if (table) {
     const files = new Set(plan.tickets.map((t) => t.file));
     for (const row of table.values()) {
@@ -239,6 +334,8 @@ const KIND_ORDER: FindingKind[] = [
   'queue-row-number',
   'gone-branch',
   'review-on-builder-model',
+  'runtime-check-without-evidence',
+  'done-with-open-boxes',
 ];
 
 const uniqueMatches = (text: string, pattern: RegExp): string[] => {
@@ -434,7 +531,8 @@ export type CheckOptions = {
 
 /** Every finding across the given plan files, sorted by plan, then ticket number, then kind. */
 export function checkPlans(files: Record<string, string>, { originBranches }: CheckOptions = {}): Finding[] {
-  const findings = [...groupByPlan(files)].flatMap(([name, plan]) => checkPlan(name, plan));
+  const evidence = new Set(Object.keys(files).filter((p) => EVIDENCE_FILE.test(p)));
+  const findings = [...groupByPlan(files)].flatMap(([name, plan]) => checkPlan(name, plan, evidence));
   if (files['QUEUE.md'] !== undefined) {
     findings.push(...checkQueueNotes(files['QUEUE.md']));
     if (originBranches) findings.push(...checkGoneBranches('QUEUE.md', files['QUEUE.md'], originBranches));

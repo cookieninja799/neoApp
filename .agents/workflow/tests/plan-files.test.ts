@@ -143,6 +143,9 @@ try {
       fs.mkdirSync(planDir, { recursive: true });
       fs.writeFileSync(path.join(dir, 'docs', 'plans', 'demo', 'spec.md'), '# Demo spec\n');
       fs.writeFileSync(path.join(planDir, '01-first.md'), '# 01\nStatus: ready-for-agent\n');
+      const shots = path.join(dir, 'docs', 'plans', 'demo', 'runtime-checks', '2026-12-10-ticket-01');
+      fs.mkdirSync(shots, { recursive: true });
+      fs.writeFileSync(path.join(shots, 'README.md'), 'What was seen.\n');
       git('add', 'docs/plans');
       git('commit', '-q', '-m', 'init');
 
@@ -151,16 +154,21 @@ try {
       git('add', 'docs/plans/demo/issues/01-first.md');
 
       const res = runNode(
-        `import { filesAt, stagedFiles } from ${JSON.stringify(PLAN_FILES_URL)};
+        `import { filesAt, stagedFiles, workingTreeFiles } from ${JSON.stringify(PLAN_FILES_URL)};
 const committed = filesAt(${JSON.stringify(dir)}, 'HEAD');
 const staged = stagedFiles(${JSON.stringify(dir)});
-console.log(JSON.stringify({ committed, staged }));`,
+const tree = workingTreeFiles(${JSON.stringify(dir)});
+console.log(JSON.stringify({ committed, staged, tree }));`,
       );
       expect(res.status).toBe(0);
       const parsed = JSON.parse(res.stdout);
       expect(parsed.committed['demo/spec.md']).toBe('# Demo spec\n');
       expect(parsed.committed['demo/issues/01-first.md']).toContain('ready-for-agent');
       expect(parsed.staged['demo/issues/01-first.md']).toContain('done');
+      // Runtime-check evidence is listed by path, with no text.
+      for (const files of [parsed.committed, parsed.staged, parsed.tree]) {
+        expect(files['demo/runtime-checks/2026-12-10-ticket-01/README.md']).toBe('');
+      }
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

@@ -830,3 +830,51 @@ describe('findings against a baseline (the trunk)', () => {
     expect(kinds(fresh)).toEqual([['findings/INBOX.md', 'L2', 'queue-row-number']]);
   });
 });
+
+describe('runtime-check-without-evidence and done-with-open-boxes', () => {
+  const files = (status: string, body: string, extra: Record<string, string> = {}) => ({
+    'p/issues/03-ticket.md': ticket(status, body),
+    ...extra,
+  });
+
+  it('passes a ticked Runtime check box naming a runtime-checks path that exists, in either form', () => {
+    const evidence = { 'p/runtime-checks/2026-12-10-ticket-03/README.md': '', 'p/runtime-checks/2026-12-10-ticket-03/a.png': '' };
+    expect(
+      checkPlans(files('**Status:** done', '- [x] Runtime check: shots in `runtime-checks/2026-12-10-ticket-03/`.', evidence)),
+    ).toEqual([]);
+    expect(
+      checkPlans(files('**Status:** done', '- [x] Runtime check: docs/plans/p/runtime-checks/2026-12-10-ticket-03/README.md.', evidence)),
+    ).toEqual([]);
+  });
+
+  it('flags a ticked Runtime check box that names no runtime-checks path, or one that does not exist', () => {
+    expect(kinds(checkPlans(files('**Status:** ready-for-agent', '- [x] Runtime check, screenshots at both sizes.')))).toEqual([
+      ['p', '03', 'runtime-check-without-evidence'],
+    ]);
+    const missing = checkPlans(files('**Status:** ready-for-agent', '- [x] Runtime check: `runtime-checks/2026-12-10-ticket-03/`.'));
+    expect(kinds(missing)).toEqual([['p', '03', 'runtime-check-without-evidence']]);
+    expect(missing[0].message).toContain('runtime-checks/2026-12-10-ticket-03');
+  });
+
+  it('leaves an unticked Runtime check box, and a box under Comments, alone', () => {
+    const body = '- [ ] Runtime check, screenshots.';
+    expect(checkPlans(files('**Status:** ready-for-agent', body))).toEqual([]);
+    const comments = ticket('**Status:** done', '- [x] Tests first.') + '- [ ] a reviewer note\n- [x] Runtime check of it, seen.\n';
+    expect(checkPlans({ 'p/issues/03-ticket.md': comments })).toEqual([]);
+  });
+
+  it('flags a done ticket with an unticked acceptance box, and not an open one', () => {
+    const body = '- [x] Tests first: the new test.\n- [ ] The second criterion.';
+    const done = checkPlans(files('**Status:** done (2026-12-10, `abc1234`)', body));
+    expect(kinds(done)).toEqual([['p', '03', 'done-with-open-boxes']]);
+    expect(done[0].message).toContain('The second criterion');
+    expect(checkPlans(files('**Status:** ready-for-agent', body))).toEqual([]);
+  });
+
+  it('lets a grandfathered landed ticket through, only for the kind it is listed for', () => {
+    const body = '- [x] Runtime check, screenshots on desktop and phone.\n- [ ] Open.';
+    expect(kinds(checkPlans({ 'scene-rebuild/issues/07-scene-in-react-three-fiber.md': ticket('**Status:** done', body) }))).toEqual([
+      ['scene-rebuild', '07', 'done-with-open-boxes'],
+    ]);
+  });
+});

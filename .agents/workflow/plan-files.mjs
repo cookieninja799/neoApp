@@ -1,5 +1,6 @@
 // The plan files the plan check (plan-check.ts) reads, keyed by their path under the plans folder (PLANS_DIR): each
-// plan's spec.md, HANDOFF.md, RUNS.md and issues/*.md, plus QUEUE.md and findings/INBOX.md, and nothing else. Three
+// plan's spec.md, HANDOFF.md, RUNS.md and issues/*.md, plus QUEUE.md and findings/INBOX.md, and the paths (not the
+// contents: each has empty text) of the files under each plan's runtime-checks folder. Three
 // sources: the working tree (`./wf check-plans`), a git ref (the `--baseline` of `./wf check` and `push`) and the index
 // (the pre-commit hook, so it judges what is being committed).
 
@@ -11,6 +12,8 @@ import { PLANS_DIR } from './settings.mjs';
 
 /** The files the module reads, relative to the plans folder; it ignores any other path. */
 const PLAN_FILE = /^(?:QUEUE\.md|findings\/INBOX\.md|[^/]+\/(?:spec\.md|HANDOFF\.md|RUNS\.md|issues\/[^/]+\.md))$/;
+/** Files under a plan's runtime-checks folder: listed by path only (empty text), as the evidence a Runtime check box names. */
+const EVIDENCE_FILE = /^[^/]+\/runtime-checks\/.+/;
 
 /** Default per-child timeout for git calls Overridable via PLAN_FILES_GIT_TIMEOUT_MS. */
 export const DEFAULT_GIT_TIMEOUT_MS = 30_000;
@@ -58,6 +61,14 @@ export function workingTreeFiles(repoRoot) {
     if (fs.existsSync(handoff)) files[`${plan.name}/HANDOFF.md`] = fs.readFileSync(handoff, 'utf8');
     const runs = path.join(plansDir, plan.name, 'RUNS.md');
     if (fs.existsSync(runs)) files[`${plan.name}/RUNS.md`] = fs.readFileSync(runs, 'utf8');
+    const evidence = path.join(plansDir, plan.name, 'runtime-checks');
+    if (fs.existsSync(evidence)) {
+      for (const entry of fs.readdirSync(evidence, { recursive: true, withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const rel = path.relative(plansDir, path.join(entry.parentPath, entry.name)).split(path.sep).join('/');
+        files[rel] = '';
+      }
+    }
     const issues = path.join(plansDir, plan.name, 'issues');
     if (!fs.existsSync(issues)) continue;
     for (const name of fs.readdirSync(issues)) {
@@ -73,10 +84,8 @@ export function workingTreeFiles(repoRoot) {
  */
 function readListed(repoRoot, listed, prefix, opts) {
   // -z listings: NUL-separated and unquoted, so a path with unusual characters isn't C-quoted into a name cat-file can't find.
-  const paths = listed
-    .split('\0')
-    .map((p) => p.slice(PLANS_DIR.length + 1))
-    .filter((p) => PLAN_FILE.test(p));
+  const all = listed.split('\0').map((p) => p.slice(PLANS_DIR.length + 1));
+  const paths = all.filter((p) => PLAN_FILE.test(p));
   const out = git(repoRoot, ['cat-file', '--batch'], paths.map((p) => `${prefix}${PLANS_DIR}/${p}\n`).join(''), opts);
   // Each object is `<sha> blob <size>\n<contents>\n`, in the order asked.
   const files = {};
@@ -87,6 +96,7 @@ function readListed(repoRoot, listed, prefix, opts) {
     files[p] = out.subarray(headerEnd + 1, headerEnd + 1 + size).toString('utf8');
     at = headerEnd + 1 + size + 1;
   }
+  for (const p of all) if (EVIDENCE_FILE.test(p)) files[p] = '';
   return files;
 }
 
