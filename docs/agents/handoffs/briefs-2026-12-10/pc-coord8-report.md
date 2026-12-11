@@ -6,7 +6,7 @@ Coordinator `pc-coord8`, Claude Opus 5.5, `supervised`, pane `wM:p19`. Brief: [c
 
 | Ticket | Builder (pane, model) | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| 04 beat 3 | `gt04`, `wM:p1A`, lane A, Opus (rung `trusted`) | 1 | `2207adb` (19:16: `DONE builder gt04: 04 committed on guided-tour-04 at 2207adb, ./wf check green, runtime check run2`) | `gt04-spec1`, `wM:p1D`, Hydrogen medium: running since 19:18 | `gt04-std1`, `wM:p1E`, Hydrogen medium: running since 19:19 | in review |
+| 04 beat 3 | `gt04`, `wM:p1A`, lane A, Opus (rung `trusted`) | 1 | `2207adb` (19:16: `DONE builder gt04: 04 committed on guided-tour-04 at 2207adb, ./wf check green, runtime check run2`) | `gt04-spec1`, Hydrogen medium: `DONE spec-review gt04-spec1: 2 blocking, 2 other` (about 19:30; pane closed). Blocking: under reduced motion on the close day at 1280, the jet caption covers fx-close-4 (`TourCaptions.tsx:269` turns placing off when still); on the phone's far day, 0 of 3 ring labels show (`RulerLayer.tsx:257-304`). Other: the "+1 nearby" fold is by ticket 14's rules; the glow is a tuning note. It ran `./wf check` (805 tests) and the check itself (spec1: 101 passed, 5 failed) | `gt04-std1`, `wM:p1E`, Hydrogen medium: running since 19:19 | in review |
 | 05 beat 4 | `gt05`, `wM:p1C`, lane B, Opus (rung `trusted`), second session | 1 | design only: `d998add` | – | – | building since 18:26 EST |
 
 Both dispatches returned `prompted` on the first try; dispatch did not refuse the second Opus builder for provider balance.
