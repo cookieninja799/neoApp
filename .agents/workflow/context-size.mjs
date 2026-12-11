@@ -5,6 +5,7 @@
 // other role to hand over. Below the threshold, and on any error, it prints
 // nothing and exits 0. A hook must never block a prompt.
 
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { Buffer } from 'node:buffer';
 import { pathToFileURL } from 'node:url';

@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, it } from './_jest.mjs';
 import { isChiefOfStaffLabel } from '../context-size.mjs';
 import { AUTHOR_AMEND } from '../author-check.mjs';
-import { ORIGIN_TRUNK, REPO_ROOT, TRUNK } from '../settings.mjs';
+import { AUTHOR_EMAIL, AUTHOR_NAME, ORIGIN_TRUNK, REPO_ROOT, TRUNK } from '../settings.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.resolve(HERE, '..', 'context-size.mjs');
@@ -307,10 +307,14 @@ const ROUTINE_COMMANDS = [
 ];
 
 describe('the settings against the scheduled run commands', () => {
+  // AUTHOR_AMEND comes from the config this process reads: the repo's own on a real machine, so the expected
+  // command is built from that config's author, not from the fixture's.
   it('names an amend the shared settings allow', () => {
+    expect(AUTHOR_NAME).not.toBeNull();
     expect(AUTHOR_AMEND).toBe(
-      'git -c user.name="Test User" -c user.email="user@example.com" commit --amend --no-edit --author="Test User <user@example.com>"',
+      `git -c user.name="${AUTHOR_NAME}" -c user.email="${AUTHOR_EMAIL}" commit --amend --no-edit --author="${AUTHOR_NAME} <${AUTHOR_EMAIL}>"`,
     );
+    expect(refusals(['Bash(git commit *--am*)'], [AUTHOR_AMEND ?? ''])).toEqual([]);
   });
 
   it('has no shared deny or ask rule that matches a routine command', () => {
@@ -508,6 +512,62 @@ describe('context-size.mjs', () => {
     expect(line(false)).toBe(LINE_200K);
     expect(['cos37 (opus)', 'chief-of-staff (opus)'].map(isChiefOfStaffLabel)).toEqual([true, true]);
     expect(['lead-coord1 (opus, supervised)', 'pc-coord10', undefined].map(isChiefOfStaffLabel)).toEqual([false, false, false]);
+  });
+
+  // The hook end to end, with a stub `herdr` as the only program on PATH. `stub` is the stub's shell body,
+  // or null for no `herdr` at all; `pane` is HERDR_PANE_ID, or null to leave it unset.
+  function runInPane(stub: string | null, pane: string | null) {
+    const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'context-size-herdr-'));
+    if (stub !== null) fs.writeFileSync(path.join(bin, 'herdr'), `#!/bin/sh\n${stub}\n`, { mode: 0o755 });
+    const transcriptDir = fs.mkdtempSync(path.join(os.tmpdir(), 'context-size-'));
+    const transcriptPath = path.join(transcriptDir, 'transcript.jsonl');
+    fs.writeFileSync(transcriptPath, `${assistant(around200k)}\n`);
+    const env: Record<string, string | undefined> = { ...ENV, PATH: bin };
+    delete env.HERDR_PANE_ID;
+    if (pane !== null) env.HERDR_PANE_ID = pane;
+    const started = Date.now();
+    const result = spawnSync(process.execPath, [SCRIPT], {
+      input: JSON.stringify({ transcript_path: transcriptPath, hook_event_name: 'UserPromptSubmit' }),
+      encoding: 'utf8',
+      env,
+    });
+    const ms = Date.now() - started;
+    fs.rmSync(bin, { recursive: true, force: true });
+    fs.rmSync(transcriptDir, { recursive: true, force: true });
+    return { ...result, ms };
+  }
+  const paneLabel = (label: string) => `echo '${JSON.stringify({ result: { pane: { label } } })}'`;
+
+  it('asks herdr for the pane label and tells a chief-of-staff pane to rely on compaction', () => {
+    const result = runInPane(paneLabel('cos37 (opus)'), 'p1');
+    expect(result.status).toBe(0);
+    expect(result.stderr).toBe('');
+    expect(result.stdout).toContain('rely on compaction');
+  });
+
+  it('tells every other pane to hand over, and falls back to that when herdr cannot say', () => {
+    for (const [stub, pane] of [
+      [paneLabel('lead-coord1 (opus)'), 'p1'],
+      [paneLabel('cos37 (opus)'), null],
+      ['exit 1', 'p1'],
+      ['echo not json', 'p1'],
+      [null, 'p1'],
+    ] as const) {
+      const result = runInPane(stub, pane);
+      expect(result.status).toBe(0);
+      expect(result.stderr).toBe('');
+      expect(result.stdout).toBe(LINE_200K);
+    }
+  });
+
+  it('hands over within about 3 seconds when herdr hangs', () => {
+    // PATH holds only the stub, so sleep is named by its full path.
+    const result = runInPane('exec /bin/sleep 10', 'p1');
+    expect(result.status).toBe(0);
+    expect(result.stderr).toBe('');
+    expect(result.stdout).toBe(LINE_200K);
+    expect(result.ms).toBeGreaterThan(1500);
+    expect(result.ms).toBeLessThan(3500);
   });
 
   it('builds the ~Nk label from the threshold it is given', () => {

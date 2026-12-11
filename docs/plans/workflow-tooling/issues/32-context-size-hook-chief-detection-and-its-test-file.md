@@ -24,14 +24,18 @@ Other points the review checked and found fine: `herdr` missing, `HERDR_PANE_ID`
 
 **Size:** S. One import, one end-to-end test with a stub `herdr`, one test expectation; Sonnet can build it.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-11, on branch workflow-tooling-32, not merged)
 
-- [ ] Tests first, seen failing: the end-to-end test with the `cos` label stub fails on current `master` (it prints the hand-over line); the amend test fails with the text above.
-- [ ] `spawnSync` is imported; the end-to-end tests pass for the cos label, a non-cos label, `HERDR_PANE_ID` unset, a failing or junk-printing `herdr`, no `herdr`, and a hanging `herdr` (hand-over line, exit 0, within about 3 s).
-- [ ] The amend test passes on this machine and on a machine with a different git author.
-- [ ] `node --test .agents/workflow/tests/context-size.test.ts` has no failure other than ticket 30's two, or none if 30 has landed.
-- [ ] `./wf check` passes.
+- [x] Tests first, seen failing: the end-to-end test with the `cos` label stub fails on current `master` (it prints the hand-over line); the amend test fails with the text above.
+- [x] `spawnSync` is imported; the end-to-end tests pass for the cos label, a non-cos label, `HERDR_PANE_ID` unset, a failing or junk-printing `herdr`, no `herdr`, and a hanging `herdr` (hand-over line, exit 0, within about 3 s).
+- [x] The amend test passes on this machine and on a machine with a different git author.
+- [x] `node --test .agents/workflow/tests/context-size.test.ts` has no failure other than ticket 30's two, or none if 30 has landed.
+- [x] `./wf check` passes.
 
 ## Comments
 
 - 2026-12-11, filing: the chief-of-staff change itself (docs, label rule `^(cos|chief)`, the line text) was read and raised no other blocking finding. It had no ticket and no review; the review above is its Standards pass.
+- 2026-12-11, build: built on `workflow-tooling-30` (ecf3f94), since 30 had not landed. With 30 under it, the file ran 23 tests with 1 failure, the amend test (`"…cookieninja799…" to be "…Test User…"`). The new end-to-end test with the `cos37 (opus)` stub failed before the import (it printed the hand-over line) and passes after.
+- The end-to-end tests put a stub `herdr` alone on `PATH` (a temp dir the test makes and deletes), with a 200k transcript. The hanging stub runs `exec /bin/sleep 10` (with only the stub on `PATH`, a bare `sleep` is not found and the stub exits at once, so the case would pass without testing the timeout). It must take over 1.5 s and under 3.5 s; seen 2.04 s. The timeout stays at 2 s.
+- The amend test builds its expected command from `AUTHOR_NAME` and `AUTHOR_EMAIL` in `settings.mjs`, the config this process reads, as `author-check.mjs` does; `author-check.mjs` is unchanged. Seen passing with the repo's config (`cookieninja799`) and with `WF_CONFIG` set to the test fixture (`Test User`). It also checks that the amend does not match the deny `git commit *--am*`.
+- `node --test .agents/workflow/tests/context-size.test.ts`: 26 tests, 26 pass. `./wf check`: plans, agents, typecheck, lint, test (906), workflow (`./wf selftest`, 897) pass; build fails with "Could not find the Next.js package". That build failure happens in every worktree on the Mac mini, on master too, and is not this ticket's.
