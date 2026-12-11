@@ -2,7 +2,7 @@
 
 import { scenePicks } from "@/lib/scene/scenePicks";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Neo } from "@/lib/neo/types";
 import { markerSizePx, type NeoSpaceValue } from "@/lib/scene/space";
@@ -13,6 +13,7 @@ import {
   NEO_SPIN_RATE_RAD_PER_SEC,
   SCENE_COLORS,
 } from "./constants";
+import { nearestOnScreen, type ScreenCandidate } from "@/lib/scene/nearestPick";
 import { autoMotionDelta } from "@/lib/scene/tier";
 import { useSceneTier } from "@/lib/scene/useSceneTier";
 import { getDiscTexture, getRingTexture } from "./markerTextures";
@@ -34,16 +35,53 @@ export interface NeoObjectProps {
  * bigger than the marker. A tap target of at least 24 CSS pixels surrounds it.
  */
 /**
- * A press on a NEO's hit area: the Scene's pick. It is recorded (`scenePicks`), so the label layer
- * names this NEO for the tap, the one whose panel this opens; then the NEO is selected.
+ * A press on a NEO's hit area: the Scene's pick. `pick` may name another NEO whose area overlaps
+ * this one (the one drawn under the finger); the chosen NEO is recorded (`scenePicks`), so the
+ * label layer names it for the tap, the one whose panel this opens; then it is selected.
  */
-export function neoClickHandler(neo: Neo, onSelect: (neo: Neo) => void) {
-  return (event: Pick<ThreeEvent<MouseEvent>, "stopPropagation" | "nativeEvent">) => {
+export function neoClickHandler<
+  E extends Pick<ThreeEvent<MouseEvent>, "stopPropagation" | "nativeEvent">,
+>(neo: Neo, onSelect: (neo: Neo) => void, pick: (event: E) => Neo | null = () => null) {
+  return (event: E) => {
     event.stopPropagation();
+    const chosen = pick(event) ?? neo;
     const native = event.nativeEvent as MouseEvent & { pointerType?: string };
-    scenePicks.record(neo.id, native.pointerType);
-    onSelect(neo);
+    scenePicks.record(chosen.id, native.pointerType);
+    onSelect(chosen);
   };
+}
+
+const HIT_PREFIX = "neo-hit-";
+
+/**
+ * Of the NEO hit areas under a click, the NEO drawn nearest the pointer (`nearestOnScreen`).
+ * Overlapping hit areas all lie on the ray; R3F hands the click to the one nearest the camera,
+ * and this passes it on to the one under the finger. Each hit sprite carries its NEO in userData.
+ */
+export function neoUnderPointer(
+  event: Pick<ThreeEvent<MouseEvent>, "intersections" | "pointer" | "camera">,
+  size: { width: number; height: number },
+): Neo | null {
+  const seen = new Set<THREE.Object3D>();
+  const scratch = new THREE.Vector3();
+  const candidates: ScreenCandidate<Neo>[] = [];
+  for (const hit of event.intersections) {
+    const object = hit.object;
+    if (seen.has(object) || !object.name.startsWith(HIT_PREFIX)) continue;
+    seen.add(object);
+    const candidate = object.userData.neo as Neo | undefined;
+    if (!candidate) continue;
+    const ndc = object.getWorldPosition(scratch).project(event.camera);
+    candidates.push({
+      item: candidate,
+      x: ((ndc.x + 1) / 2) * size.width,
+      y: ((1 - ndc.y) / 2) * size.height,
+    });
+  }
+  return nearestOnScreen(candidates, {
+    x: ((event.pointer.x + 1) / 2) * size.width,
+    y: ((1 - event.pointer.y) / 2) * size.height,
+  });
 }
 
 export function NeoObject({
@@ -86,6 +124,7 @@ export function NeoObject({
   );
 
   const tier = useSceneTier();
+  const size = useThree((state) => state.size);
   const motion = useMemo(
     () => trailDirection(invented.shapeSeed, invented.direction),
     [invented.shapeSeed, invented.direction],
@@ -162,7 +201,9 @@ export function NeoObject({
     }
   });
 
-  const handleClick = neoClickHandler(neo, onSelect);
+  const handleClick = neoClickHandler(neo, onSelect, (event: ThreeEvent<MouseEvent>) =>
+    neoUnderPointer(event, size),
+  );
 
   const handlePointerOver = (event: ThreeEvent<PointerEvent>) => {
     event.stopPropagation();
@@ -186,7 +227,8 @@ export function NeoObject({
       {/* Tap target: at least 24 CSS pixels across, invisible, at any camera distance */}
       <sprite
         ref={hitRef}
-        name={`neo-hit-${neo.id}`}
+        name={`${HIT_PREFIX}${neo.id}`}
+        userData={{ neo }}
         onClick={handleClick}
         onPointerOver={handlePointerOver}
         onPointerOut={handlePointerOut}

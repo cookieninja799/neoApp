@@ -9,8 +9,9 @@
  * Sections:
  * - `desktop`: 1280x800 at device scale 2. Frame loop, pixel ratio (cap 2), every NEO drawn,
  *   Earth and the Moon move on their own.
- * - `phone`: 390x844 touch at device scale 3. Pixel ratio (cap 1.5), every NEO drawn, and each
- *   NEO tapped on the canvas where it is drawn opens its panel.
+ * - `phone`: 390x844 touch at device scale 3. Pixel ratio (cap 1.5), every NEO drawn, and every
+ *   NEO tapped on the canvas where it is drawn opens its own panel, in compressed and in true
+ *   distances, none left out.
  * - `reduced`: 1280x800 with `prefers-reduced-motion: reduce`. Frame loop "demand"; over 3 s idle
  *   the renderer draws no frame, Earth's spin, the Moon's place and the camera are unchanged and
  *   two screenshots are byte-identical; a drag draws frames and turns the camera but not Earth;
@@ -18,6 +19,8 @@
  * - `phoneReduced`: the phone with reduced motion: cap 1.5 and "demand" together.
  * - `live`: 1280x800, reduced motion toggled live with `page.emulateMedia({ reducedMotion })`:
  *   off -> on stops the frames and Earth; on -> off starts them again.
+ * - `tour`: reduced motion with the opening tour running (not skipped), desktop and phone: the
+ *   tour does not step by itself, nothing is drawn while idle, and Next steps it without travel.
  *
  * It reads from outside the code it checks: `window.__scene` (dev only: R3F's `get` and the
  * controls), `window.__tour` (dev only), the renderer's own frame counter
@@ -90,7 +93,7 @@ const browser = await chromium.launch({
 });
 const pageErrors = [];
 
-async function openPage({ size, reduced = false }) {
+async function openPage({ size, reduced = false, skipTour = true }) {
   const ctx = await browser.newContext({ ...SIZES[size], reducedMotion: reduced ? "reduce" : "no-preference" });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => pageErrors.push(`${size}${reduced ? "/reduced" : ""}: ${String(e).slice(0, 200)}`));
@@ -108,7 +111,7 @@ async function openPage({ size, reduced = false }) {
   );
   // Leave the guided tour, so the Scene is in free exploration and the tour's HUD is out of the way.
   const skip = page.getByRole("button", { name: /^skip/i }).first();
-  if (await skip.isVisible().catch(() => false)) await skip.click();
+  if (skipTour && (await skip.isVisible().catch(() => false))) await skip.click();
   await page.waitForTimeout(1500);
   return { ctx, page };
 }
@@ -210,37 +213,7 @@ async function sectionPhone() {
   await waitCameraSettled(page);
   await page.screenshot({ path: path.join(SHOTS, "phone.png") });
 
-  const points = await neoScreenPoints(page);
-  let opened = 0;
-  const notOpened = [];
-  for (const p of points) {
-    if (!p.onScreen) {
-      notOpened.push(`${p.id} (off-screen)`);
-      continue;
-    }
-    await page.touchscreen.tap(p.x, p.y);
-    const ok = await page
-      .waitForSelector(`[data-testid="neo-panel"][data-neo-id="${p.id}"]`, { timeout: 4000 })
-      .then(() => true, () => false);
-    if (ok) {
-      opened += 1;
-      if (opened === 1) await page.screenshot({ path: path.join(SHOTS, "phone-panel.png") });
-      await page.locator('[data-testid="neo-panel-close"]').click();
-      await page.waitForSelector('[data-testid="neo-panel"]', { state: "detached", timeout: 4000 }).catch(() => {});
-    } else {
-      const shown = await page.locator('[data-testid="neo-panel"]').getAttribute("data-neo-id").catch(() => null);
-      notOpened.push(`${p.id} (top: ${p.what}${shown ? `, opened ${shown}` : ""})`);
-      if (shown) await page.locator('[data-testid="neo-panel-close"]').click();
-    }
-    await page.waitForTimeout(250);
-  }
-  info(S, `tap points: ${points.map((p) => `${p.id}@${Math.round(p.x)},${Math.round(p.y)}:${p.what}`).join(" ")}`);
-  const overlapping = points.filter((p) => points.some((q) => q !== p && Math.hypot(q.x - p.x, q.y - p.y) < 12));
-  info(S, `NEOs drawn within 12 px of another: ${overlapping.map((p) => p.id).join(", ") || "none"}`);
-  info(S, `canvas taps that opened the NEO's own panel: ${opened}/${points.length}${notOpened.length ? `; not: ${notOpened.join(", ")}` : ""}`);
-  const apart = points.filter((p) => !overlapping.includes(p));
-  const apartMissed = notOpened.filter((n) => apart.some((p) => n.startsWith(`${p.id} `)));
-  check(S, "each NEO drawn apart from the others opens its own panel from a canvas tap", apart.length > 0 && apartMissed.length === 0, `${apart.length - apartMissed.length}/${apart.length}`);
+  await tapEveryNeo(S, page, "compressed distances", a.dayCount, "phone-panel");
 
   // The phone draws distances compressed, where NEOs at nearly the same distance and direction
   // share a spot. With "Distances: True" (the HUD's control, under "More" on a phone), every NEO
@@ -259,59 +232,88 @@ async function sectionPhone() {
   await page.getByRole("button", { name: /All of today's NEOs/ }).first().click();
   await waitCameraSettled(page);
   await page.screenshot({ path: path.join(SHOTS, "phone-true-distances.png") });
-  const truePoints = await neoScreenPoints(page);
-  info(S, `true distances, tap points: ${truePoints.map((p) => `${p.id}@${Math.round(p.x)},${Math.round(p.y)}:${p.what}`).join(" ")}`);
-  let trueOpened = 0;
-  const trueMissed = [];
-  for (const p of truePoints) {
-    if (!p.onScreen) {
-      trueMissed.push(`${p.id} (off-screen)`);
+  await tapEveryNeo(S, page, "true distances", a.dayCount, null);
+  await ctx.close();
+}
+
+/**
+ * Tap every NEO of the day on the canvas, once each, at the point where it is drawn (read again
+ * before each tap), and check that each opens its own panel. No NEO is left out: one off screen,
+ * or one whose tap opens another NEO, fails the check.
+ */
+async function tapEveryNeo(S, page, mode, dayCount, shotName) {
+  const ids = (await neoScreenPoints(page)).map((p) => p.id);
+  const before = await neoScreenPoints(page);
+  info(S, `${mode}, tap points: ${before.map((p) => `${p.id}@${r(p.x, 1)},${r(p.y, 1)}:${p.what}`).join(" ")}`);
+  const close = before.filter((p) => before.some((q) => q !== p && Math.hypot(q.x - p.x, q.y - p.y) < 12));
+  info(S, `${mode}, NEOs drawn within 12 px of another: ${close.map((p) => p.id).join(", ") || "none"}`);
+  const results = [];
+  for (const id of ids) {
+    const p = (await neoScreenPoints(page)).find((q) => q.id === id);
+    if (!p?.onScreen) {
+      results.push({ id, ok: false, note: "off-screen" });
       continue;
     }
     await page.touchscreen.tap(p.x, p.y);
     const ok = await page
-      .waitForSelector(`[data-testid="neo-panel"][data-neo-id="${p.id}"]`, { timeout: 4000 })
+      .waitForSelector(`[data-testid="neo-panel"][data-neo-id="${id}"]`, { timeout: 4000 })
       .then(() => true, () => false);
-    if (ok) trueOpened += 1;
-    else trueMissed.push(`${p.id} (top: ${p.what})`);
-    if (await page.locator('[data-testid="neo-panel"]').count()) {
+    const shown = await page.locator('[data-testid="neo-panel"]').getAttribute("data-neo-id").catch(() => null);
+    results.push({ id, ok, note: ok ? `opened at ${r(p.x, 1)},${r(p.y, 1)}` : `top: ${p.what}, opened ${shown ?? "nothing"}` });
+    if (ok && shotName && results.filter((x) => x.ok).length === 1) await page.screenshot({ path: path.join(SHOTS, `${shotName}.png`) });
+    if (shown) {
       await page.locator('[data-testid="neo-panel-close"]').click();
       await page.waitForSelector('[data-testid="neo-panel"]', { state: "detached", timeout: 4000 }).catch(() => {});
     }
-    await page.waitForTimeout(250);
+    // Two canvas taps within 350 ms and 24 px are a double tap (the NEO view, NeoViewLayer), which
+    // swallows the second tap's click: space the taps as a visitor reading each panel would.
+    await page.waitForTimeout(600);
   }
-  info(S, `true distances, canvas taps that opened the NEO's own panel: ${trueOpened}/${truePoints.length}${trueMissed.length ? `; not: ${trueMissed.join(", ")}` : ""}`);
+  for (const x of results) info(S, `${mode}, ${x.id}: ${x.ok ? "opened its own panel" : "DID NOT open"} (${x.note})`);
+  const opened = results.filter((x) => x.ok).length;
+  check(
+    S,
+    `${mode}: every NEO of the day opens its own panel from a canvas tap where it is drawn`,
+    ids.length > 0 && ids.length === dayCount && opened === ids.length,
+    `${opened}/${ids.length} (day has ${dayCount})${opened < ids.length ? `; not: ${results.filter((x) => !x.ok).map((x) => x.id).join(", ")}` : ""}`,
+  );
+}
 
-  // A NEO whose tap area another covers: move in along the track (scrolling over the Scene, as a
-  // pinch does), which spreads them apart on screen, and tap it again.
-  const missedIds = truePoints.filter((p) => trueMissed.some((m) => m.startsWith(`${p.id} `))).map((p) => p.id);
-  const reached = [];
-  for (const id of missedIds) {
-    for (let step = 0; step < 8; step += 1) {
-      const p = (await neoScreenPoints(page)).find((q) => q.id === id);
-      if (p?.onScreen) {
-        await page.touchscreen.tap(p.x, p.y);
-        const ok = await page
-          .waitForSelector(`[data-testid="neo-panel"][data-neo-id="${id}"]`, { timeout: 3000 })
-          .then(() => true, () => false);
-        if (await page.locator('[data-testid="neo-panel"]').count()) {
-          await page.locator('[data-testid="neo-panel-close"]').click();
-          await page.waitForSelector('[data-testid="neo-panel"]', { state: "detached", timeout: 4000 }).catch(() => {});
-        }
-        if (ok) {
-          reached.push(`${id} after ${step} scroll steps in`);
-          break;
-        }
-        // Scroll in over the NEO itself, so it stays on screen as the camera comes closer.
-        await page.mouse.move(p.x, p.y);
-      }
-      await page.mouse.wheel(0, -150);
-      await waitCameraSettled(page);
-    }
+/** Reduced motion with the opening tour running (not skipped): nothing travels by itself. */
+async function sectionTour() {
+  const S = "tour";
+  for (const size of ["desktop", "phone"]) {
+    const { ctx, page } = await openPage({ size, reduced: true, skipTour: false });
+    const tourOf = () => page.evaluate(() => {
+      const t = window.__tour.getTour();
+      return { phase: t.phase, beatIndex: t.beatIndex, beat: t.beat?.id ?? null, autoStepArmed: t.autoStepArmed };
+    });
+    const t0 = await tourOf();
+    const a = await readState(page);
+    info(S, `${size}: tour ${JSON.stringify(t0)}, frame loop ${a.frameloop}`);
+    check(S, `${size}: the opening tour is running`, t0.phase !== "ended" && t0.beat !== null, `${t0.phase}, beat ${t0.beatIndex} (${t0.beat})`);
+    check(S, `${size}: frame loop is "demand" during the tour`, a.frameloop === "demand", a.frameloop);
+    check(S, `${size}: the tour's automatic step is off`, t0.autoStepArmed === false, `autoStepArmed=${t0.autoStepArmed}`);
+    // Longer than the tour's automatic step (5 s) would wait.
+    await page.waitForTimeout(3000);
+    await idleStill(S, page, `tour-${size}`);
+    const t1 = await tourOf();
+    check(S, `${size}: the tour did not step by itself over 6 s`, t1.beatIndex === t0.beatIndex && t1.phase === t0.phase, `beat ${t0.beatIndex} -> ${t1.beatIndex}, ${t0.phase} -> ${t1.phase}`);
+    await page.screenshot({ path: path.join(SHOTS, `tour-${size}.png`) });
+
+    // Next: the visitor steps the tour; the camera goes to the next beat's place without travel.
+    const beforeNext = await readState(page);
+    await page.getByRole("button", { name: /^Next$/ }).first().click();
+    await page.waitForTimeout(500);
+    const t2 = await tourOf();
+    const afterNext = await readState(page);
+    check(S, `${size}: Next steps the tour`, t2.beatIndex === t0.beatIndex + 1, `beat ${t0.beatIndex} -> ${t2.beatIndex} (${t2.beat})`);
+    check(S, `${size}: Next draws a frame`, afterNext.frame > beforeNext.frame, `${afterNext.frame - beforeNext.frame} frames`);
+    info(S, `${size}: camera after Next moved ${r(dist(afterNext.camera, beforeNext.camera), 6)}`);
+    const settled = await idleStill(S, page, `tour-${size}-after-next`);
+    check(S, `${size}: no travel after Next (the camera is where it was 500 ms after the click)`, dist(settled.camera, afterNext.camera) === 0, `moved ${dist(settled.camera, afterNext.camera)}`);
+    await ctx.close();
   }
-  info(S, `reached by moving in: ${reached.join(", ") || "none needed"}`);
-  check(S, "with true distances, every NEO opens its own panel from a tap where it is drawn (moving in where two tap areas overlap)", trueOpened + reached.length === truePoints.length && truePoints.length > 0, `${trueOpened} at once, ${reached.length} after moving in, of ${truePoints.length}`);
-  await ctx.close();
 }
 
 /** Idle stillness: frames, Earth, the Moon, the camera, and two screenshots. */
@@ -485,7 +487,7 @@ async function sectionSheet() {
   await d.ctx.close();
 }
 
-const SECTIONS = { sheet: sectionSheet, desktop: sectionDesktop, phone: sectionPhone, reduced: sectionReduced, phoneReduced: sectionPhoneReduced, live: sectionLive };
+const SECTIONS = { sheet: sectionSheet, desktop: sectionDesktop, phone: sectionPhone, reduced: sectionReduced, phoneReduced: sectionPhoneReduced, live: sectionLive, tour: sectionTour };
 out(`# scene-rebuild 12 runtime check, ${new Date().toISOString()}, base ${BASE}, fixture ${FIXTURE}, label ${LABEL}`);
 for (const [name, run] of Object.entries(SECTIONS)) {
   if (ONLY && !ONLY.has(name)) continue;

@@ -1,0 +1,116 @@
+# scene-rebuild 12 runtime check, 2026-12-11T08:25:49.002Z, base http://localhost:3043, fixture far, label fix1
+INFO [sheet] hazardous NEO of the fixture day: fx-far-2
+INFO [sheet] geometry {"vh":844,"panelTop":379.8125,"panelHeight":464.1875,"modal":"true","expl":{"top":629.5625,"bottom":805.0625}}
+PASS [sheet] the sheet takes at most 55% of the screen height | 464 of 844 px (55%)
+PASS [sheet] the sheet is a modal dialog on the phone | aria-modal=true
+PASS [sheet] the Potentially hazardous explanation starts on screen without scrolling | top 630 of 844
+PASS [sheet] Tab and Shift+Tab keep focus inside the sheet | 9 focusables, 40 presses, 0 outside
+PASS [sheet] the list's "Open panel" button is at least 44 px tall | 44 px
+INFO [sheet] desktop click on fx-far-1 (top: canvas)
+PASS [sheet] on desktop the side panel is not modal | aria-modal=false
+INFO [desktop] state {"frameloop":"always","frame":150,"pixelRatio":2,"dpr":2,"deviceScale":2,"earthRotY":0.12880400000095366,"moon":[35.93988652282479,0,-48.46385279314342],"camera":[0,0.5773,3.5562],"neoObjects":4,"dayCount":4}
+PASS [desktop] frame loop is "always" | always
+PASS [desktop] pixel ratio capped at 2 on a device scale of 2 | gl 2, viewport.dpr 2
+PASS [desktop] every NEO of the day is drawn | 4 drawn, 4 in the day
+PASS [desktop] frames are drawn while idle | 120 frames in 3000 ms
+PASS [desktop] Earth spins on its own | rotation.y 0.128804 -> 0.253408
+PASS [desktop] the Moon moves along its orbit on its own | moved 4.697622
+INFO [phone] state {"frameloop":"always","frame":90,"pixelRatio":1.5,"dpr":1.5,"deviceScale":3,"earthRotY":0.06348800000190735,"moon":[34.61286614719166,0,-43.30864792150641],"camera":[0,2.3188,13.0298],"neoObjects":4,"dayCount":4}
+PASS [phone] pixel ratio capped at 1.5 on a device scale of 3 | gl 1.5, viewport.dpr 1.5
+PASS [phone] frame loop is "always" (motion allowed) | always
+PASS [phone] every NEO of the day is drawn | 4 drawn, 4 in the day
+INFO [phone] compressed distances, tap points: fx-far-1@383.5,489:canvas fx-far-2@7.9,486.9:canvas fx-far-3@339.2,320.8:canvas fx-far-4@338.6,319.3:canvas
+INFO [phone] compressed distances, NEOs drawn within 12 px of another: fx-far-3, fx-far-4
+INFO [phone] compressed distances, fx-far-1: opened its own panel (opened at 383.5,489)
+INFO [phone] compressed distances, fx-far-2: opened its own panel (opened at 7.9,486.9)
+INFO [phone] compressed distances, fx-far-3: opened its own panel (opened at 339.2,320.8)
+INFO [phone] compressed distances, fx-far-4: opened its own panel (opened at 338.6,319.3)
+PASS [phone] compressed distances: every NEO of the day opens its own panel from a canvas tap where it is drawn | 4/4 (day has 4)
+PASS [phone] the phone can switch to true distances
+INFO [phone] true distances, tap points: fx-far-1@328.9,469.6:canvas fx-far-2@63.2,467.7:canvas fx-far-3@302.5,346.5:canvas fx-far-4@317.6,334.3:canvas
+INFO [phone] true distances, NEOs drawn within 12 px of another: none
+INFO [phone] true distances, fx-far-1: opened its own panel (opened at 328.9,469.6)
+INFO [phone] true distances, fx-far-2: opened its own panel (opened at 63.2,467.7)
+INFO [phone] true distances, fx-far-3: opened its own panel (opened at 302.5,346.5)
+INFO [phone] true distances, fx-far-4: opened its own panel (opened at 317.6,334.3)
+PASS [phone] true distances: every NEO of the day opens its own panel from a canvas tap where it is drawn | 4/4 (day has 4)
+INFO [reduced] state {"frameloop":"demand","frame":4,"pixelRatio":2,"dpr":2,"deviceScale":2,"earthRotY":0,"moon":[39.820675133917305,0,-45.32917716778034],"camera":[0,18385.2655,12871.6135],"neoObjects":4,"dayCount":4}
+PASS [reduced] frame loop is "demand" | demand
+PASS [reduced] pixel ratio capped at 2 on desktop | 2
+PASS [reduced] every NEO of the day is drawn | 4 drawn, 4 in the day
+PASS [reduced] no frame drawn in 3000 ms idle | 0 frames
+PASS [reduced] Earth's spin unchanged | rotation.y 0 -> 0
+PASS [reduced] the Moon unchanged | moved 0
+PASS [reduced] the camera unchanged | moved 0
+PASS [reduced] canvas screenshots 3000 ms apart are byte-identical | 103197 / 103197 bytes
+PASS [reduced] a drag draws frames | 20 frames
+PASS [reduced] a drag turns the camera | moved 18203.210323
+PASS [reduced] Earth does not spin in the frames a drag draws | rotation.y 0 -> 0
+PASS [reduced] the Moon does not move in the frames a drag draws | moved 0
+PASS [reduced] after the drag the camera does not glide on (no damping) | camera moved 0, 0 frames
+PASS [reduced] the "Earth" stop button draws a frame | 2 frames
+PASS [reduced] the "Earth" stop button moves the camera | camera distance 22443.18 -> 3.02
+PASS [reduced] no frame drawn in 3000 ms idle | 0 frames
+PASS [reduced] Earth's spin unchanged | rotation.y 0 -> 0
+PASS [reduced] the Moon unchanged | moved 0
+PASS [reduced] the camera unchanged | moved 0
+PASS [reduced] canvas screenshots 3000 ms apart are byte-identical | 578762 / 578762 bytes
+PASS [reduced] the move to Earth was a cut (already there 500 ms after the click) | moved 0 after
+INFO [phoneReduced] state {"frameloop":"demand","frame":6,"pixelRatio":1.5,"dpr":1.5,"deviceScale":3,"earthRotY":0,"moon":[3.959892117533541,0,-4.507674738243866],"camera":[0,26.7622,18.7364],"neoObjects":4,"dayCount":4}
+PASS [phoneReduced] phone with reduced motion: cap 1.5 and frame loop "demand" | gl 1.5, demand
+PASS [phoneReduced] every NEO of the day is drawn | 4 drawn, 4 in the day
+PASS [phoneReduced] no frame drawn in 3000 ms idle | 0 frames
+PASS [phoneReduced] Earth's spin unchanged | rotation.y 0 -> 0
+PASS [phoneReduced] the Moon unchanged | moved 0
+PASS [phoneReduced] the camera unchanged | moved 0
+PASS [phoneReduced] canvas screenshots 3000 ms apart are byte-identical | 256159 / 256159 bytes
+PASS [live] starts "always" | always
+PASS [live] turning reduced motion on switches to "demand" | after 730 ms
+PASS [live] no frame drawn in 3000 ms idle | 0 frames
+PASS [live] Earth's spin unchanged | rotation.y 0.167032 -> 0.167032
+PASS [live] the Moon unchanged | moved 0
+PASS [live] the camera unchanged | moved 0
+PASS [live] canvas screenshots 3000 ms apart are byte-identical | 103197 / 103197 bytes
+PASS [live] turning it off switches back to "always" | after 440 ms
+PASS [live] frames are drawn again | 195 frames in 3000 ms
+PASS [live] Earth spins again | rotation.y 0.183472 -> 0.302792
+INFO [tour] desktop: tour {"phase":"waiting","beatIndex":0,"beat":"intro","autoStepArmed":false}, frame loop demand
+PASS [tour] desktop: the opening tour is running | waiting, beat 0 (intro)
+PASS [tour] desktop: frame loop is "demand" during the tour | demand
+PASS [tour] desktop: the tour's automatic step is off | autoStepArmed=false
+PASS [tour] no frame drawn in 3000 ms idle | 0 frames
+PASS [tour] Earth's spin unchanged | rotation.y 0 -> 0
+PASS [tour] the Moon unchanged | moved 0
+PASS [tour] the camera unchanged | moved 0
+PASS [tour] canvas screenshots 3000 ms apart are byte-identical | 1282703 / 1282703 bytes
+PASS [tour] desktop: the tour did not step by itself over 6 s | beat 0 -> 0, waiting -> waiting
+PASS [tour] desktop: Next steps the tour | beat 0 -> 1 (pullback)
+PASS [tour] desktop: Next draws a frame | 2 frames
+INFO [tour] desktop: camera after Next moved 22441.07966
+PASS [tour] no frame drawn in 3000 ms idle | 0 frames
+PASS [tour] Earth's spin unchanged | rotation.y 0 -> 0
+PASS [tour] the Moon unchanged | moved 0
+PASS [tour] the camera unchanged | moved 0
+PASS [tour] canvas screenshots 3000 ms apart are byte-identical | 164189 / 164189 bytes
+PASS [tour] desktop: no travel after Next (the camera is where it was 500 ms after the click) | moved 0
+INFO [tour] phone: tour {"phase":"waiting","beatIndex":0,"beat":"intro","autoStepArmed":false}, frame loop demand
+PASS [tour] phone: the opening tour is running | waiting, beat 0 (intro)
+PASS [tour] phone: frame loop is "demand" during the tour | demand
+PASS [tour] phone: the tour's automatic step is off | autoStepArmed=false
+PASS [tour] no frame drawn in 3000 ms idle | 0 frames
+PASS [tour] Earth's spin unchanged | rotation.y 0 -> 0
+PASS [tour] the Moon unchanged | moved 0
+PASS [tour] the camera unchanged | moved 0
+PASS [tour] canvas screenshots 3000 ms apart are byte-identical | 733542 / 733542 bytes
+PASS [tour] phone: the tour did not step by itself over 6 s | beat 0 -> 0, waiting -> waiting
+PASS [tour] phone: Next steps the tour | beat 0 -> 1 (pullback)
+PASS [tour] phone: Next draws a frame | 2 frames
+INFO [tour] phone: camera after Next moved 28.506671
+PASS [tour] no frame drawn in 3000 ms idle | 0 frames
+PASS [tour] Earth's spin unchanged | rotation.y 0 -> 0
+PASS [tour] the Moon unchanged | moved 0
+PASS [tour] the camera unchanged | moved 0
+PASS [tour] canvas screenshots 3000 ms apart are byte-identical | 331944 / 331944 bytes
+PASS [tour] phone: no travel after Next (the camera is where it was 500 ms after the click) | moved 0
+PASS [all] no page errors
+# 91 passed, 0 failed

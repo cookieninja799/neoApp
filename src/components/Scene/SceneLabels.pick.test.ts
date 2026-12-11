@@ -76,6 +76,14 @@ describe("a tap on a NEO, through the Scene's click and the label layer's frame"
     }
   });
 
+  it("on overlapping hit areas, the NEO the picker names is recorded and selected, not the first hit", () => {
+    const l = layer({ onScene: true, at: { x: 10, y: 10 } });
+    const selected: string[] = [];
+    neoClickHandler(a, (neo) => selected.push(neo.id), () => b)(click("touch"));
+    expect(selected).toEqual([b.id]);
+    expect(readReveal(l, []).tapped).toBe(b.id);
+  });
+
   it("a mouse click, or a selection with no pick (a key), leaves what is tapped alone", () => {
     const l = layer(null, null);
     scenePicks.noteDown("mouse");
