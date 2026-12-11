@@ -45,6 +45,10 @@ Cut 2026-12-07 by a researcher for the chief of staff, after the user's 21:18 an
 | 21 | [SceneHud's `sidePanelOpen` shift now moves an empty wrapper](issues/21-scenehud-side-panel-shift-moves-an-empty-wrapper.md) | 05 | needs-triage |
 | 22 | [Earth and the Moon hard to find in beat 4](issues/22-earth-and-moon-hard-to-find-in-beat-4.md) | 05 | needs-triage |
 | 23 | [Ticket 05's missing test net, and the wheel over the caption in a short window](issues/23-ticket-05-test-net-and-the-short-window-wheel.md) | 05 | needs-triage |
+| 24 | [At a NEO view some rocks are lit head-on and flat, others backlit](issues/24-rock-lighting-at-a-neo-view-is-flat-or-backlit.md) | 05 | needs-triage |
+| 25 | [ArrowUp and ArrowDown step between NEOs at a NEO view, beside the arrow keys that turn it](issues/25-arrow-up-and-down-step-between-neos.md) | connected-system 20 | needs-info |
+| 26 | [A single "Next arrival" line in the light beat](issues/26-next-arrival-line-in-the-light-beat.md) | 04 | needs-triage |
+| 27 | [A thin horizontal line crosses the opening Earth frame](issues/27-thin-horizontal-line-across-the-opening-earth-frame.md) | 01 | needs-triage |
 | 16 | [Ticket 02's non-blocking review notes: four unguarded or stale spots in the captions, and two gaps in its runtime check](issues/16-ticket-02-review-notes.md) | 02 | needs-triage |
 
 ## Problem Statement

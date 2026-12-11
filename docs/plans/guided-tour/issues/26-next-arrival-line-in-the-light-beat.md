@@ -1,0 +1,33 @@
+# 26: A single "Next arrival: NAME in 13.7 s" line in the light beat (prototype B)
+
+Parent spec: [../spec.md](../spec.md) (beat 3, "Light crosses the rings"). Filed from [the first-prototype coverage check](../../../research/2026-12-11-prototype-coverage.md), row 13 and "No ticket yet" 3, on the user's 2026-12-11 word that art direction waits until `master` covers the first prototype ([wiki](../../../agents/wiki/art-direction-2026-12-08.md), last section).
+
+## What to build
+
+Prototype B (`git show prototype-scale:src/components/Scene/prototype-scale/VariantB.tsx`, line 771) printed one line under its "Light ETA" card: "Next arrival: NAME in 13.7 s", the NEO the light reaches next and how long until it does. The connected-system spec (line 185) listed this line among the good ideas to keep; connected-system 06 built the clock and the per-NEO countdown, and guided-tour 04 built beat 3 with "light reaches it in …" on every NEO, then "light has reached it". No single line names the next NEO to be reached. The substance is there; the one-line summary is not. In `master` the clock line reads "LIGHT TIME 0.5 s · 1x light speed" (`src/lib/scene/copy.ruler.ts`, `clockLine`).
+
+Wanted: while the light runs in beat 3 (and in the ruler it is built on), one short line, in the tour's caption voice, naming the NEO the light reaches next and the seconds left, for example "Next to be reached: 2024 AB, in 13.7 s". It follows the light's rate and the day's NEOs (principle 2), shows nothing when every NEO has been reached or none will be, and never adds a surface while the tour already shows its caption, the clock and the countdowns on a phone (reuse the clock line's place; the phone rule is stay, fold or drop, not shrink). A new pure function in `copy.ruler.ts` or `rulerController.ts` picks the next NEO and its seconds, tested.
+
+If at triage this is judged redundant with the per-NEO countdowns (the HUD verdict says fewer surfaces), close it `wontfix` and say why.
+
+**Blocked by:** None.
+
+**Stops at:** None.
+
+**Where:** local (desktop-2o35kmv). Needs a browser at both sizes.
+
+**Removes:** Nothing (it reuses the clock line's place; if it needs a new surface, name what it replaces).
+
+**Size:** S.
+
+**Status:** needs-triage
+
+Files you own: `src/lib/scene/copy.ruler.ts` and `copy.ruler.test.ts`, `src/lib/scene/rulerController.ts` and its test (only the pure "next arrival" pick), `src/components/Scene/RulerHud.tsx` or `TourHud.tsx` (where the clock line is printed).
+
+- [ ] Tests first, seen failing: the pure pick returns the nearest NEO not yet reached and its seconds left for a day with several NEOs, returns none when all are reached, and ties break by id.
+- [ ] Runtime check, far and close day, 1280 by 800 and 390 by 844: the line names the right NEO as the front crosses the rings, counts down, and goes when the last NEO is reached; seen beside prototype B's `full-proto-b-1280_01-t5.png`.
+- [ ] `./wf check` passes.
+
+## Comments
+
+- 2026-12-11 (filed by an agent for the chief of staff, from the coverage research): `needs-triage`, not read by the user. The research marks it "small, may be dropped".

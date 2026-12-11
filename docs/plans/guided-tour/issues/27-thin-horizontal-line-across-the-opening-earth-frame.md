@@ -1,0 +1,33 @@
+# 27: A thin horizontal line crosses the opening Earth frame (beat 1)
+
+Parent spec: [../spec.md](../spec.md) (beat 1, "What are NEOs?"). Filed from [the first-prototype coverage check](../../../research/2026-12-11-prototype-coverage.md), row 24 and "No ticket yet" 4, on the user's 2026-12-11 word that art direction waits until `master` covers the first prototype ([wiki](../../../agents/wiki/art-direction-2026-12-08.md), last section).
+
+## What to build
+
+What was seen (headless Chromium with SwiftShader, so it may be a render artifact): on the opening frame, desktop and phone, far and close fixture days, a thin horizontal line crosses the frame behind or over Earth's top edge and ends at a small Moon dot. Evidence from the research's scratch shots, not committed: `t-far-1280-a-beat1.png` and `far-390-1-beat1.png`.
+
+The suspect and why it is not proven: the Moon's orbit ring. Connected-system 15 and the prototype (`VariantA.tsx`: `lerp(0.16, 0.96)` for the camera's rise and `smoothstep(12, 36)` for the ring's fade) hide the ring within about 12 Earth radii of the camera; `src/lib/scene/ringFade.ts` (`MOON_RING_FADE_START_EARTH_RADII = 12`) and `src/components/Scene/MoonOrbitRing.tsx` implement it. The opening camera sits about 1.2 radii from Earth at a low pitch (about 9 degrees), so a ring seen edge-on would draw a horizontal line, and a ring that fades to zero should draw nothing. The line may instead be something else: the equator or terminator in `earthShaders.ts`, a trail (`NeoTrail.tsx`), the Moon's own path, or the Earth's pip. Source not identified.
+
+Wanted: find what draws the line (disable the layers one at a time in a browser, or read the draw calls), then hide or fade it as the gap list's item 3 and connected-system 15 intended: no hairline across the opening Earth. If it is only a software-rendering artifact that a real GPU does not draw, say so in the ticket's Comments and close it as `wontfix`.
+
+**Blocked by:** None.
+
+**Stops at:** None.
+
+**Where:** local (desktop-2o35kmv). Needs a browser, ideally with a real GPU, and a person's eye.
+
+**Removes:** The line (whatever draws it, at the opening frame).
+
+**Size:** S.
+
+**Status:** needs-triage
+
+Files you own: whichever of `src/components/Scene/MoonOrbitRing.tsx`, `src/lib/scene/ringFade.ts` and `ringFade.test.ts`, `src/components/Scene/NeoTrail.tsx`, `src/components/Scene/earthShaders.ts` the cause turns out to be; say which.
+
+- [ ] Tests first, seen failing (if the cause is the ring's fade): a pure test that the opacity at the opening camera distance is zero, or whatever the cause needs.
+- [ ] Runtime check: the opening frame, beat 1, at 1280 by 800 and 390 by 844 on both fixture days, with no horizontal line across Earth; the cause named in the README of `docs/plans/guided-tour/runtime-checks/` for this ticket, with the before and after shots.
+- [ ] `./wf check` passes.
+
+## Comments
+
+- 2026-12-11 (filed by an agent for the chief of staff, from the coverage research): `needs-triage`, not read by the user. The line was seen only in headless software rendering; confirm it is not an artifact before changing code. Related but different: connected-system 23 (a pale line across the rock at a NEO view, needs-triage) and guided-tour 20 (a ring around the rock at a NEO view).
