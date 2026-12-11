@@ -26,9 +26,12 @@ Briefs I wrote: `/private/tmp/claude-501/s/678656741870/scratchpad/briefs/` on t
 - 01:17 EST: fix round 1 sent to `wt25` (`./wf dispatch --resume wt25 builder …/briefs/wt25-fix1.md --model opus`, `prompted`): both reviews' findings plus the misleading `reportLintFrom` sentence.
 - 01:20 EST: `DONE builder wt25: workflow-tooling 25 fix round 1 committed on workflow-tooling-25 at b6f32e7; all four findings fixed test-first; check passes but for build, which fails the same on master on the Mac mini`. New `Decided without the user:` in the ticket: a `<Plan> NN:` commit subject names a ticket only when that commit changes a file outside `docs/`, judged per commit; the `<plan>-NN` branch name counts whatever changes.
 - 01:21 to 01:30 EST and on: the spec re-review (`wt25-spec2`) refused for capacity on every try, now on memory: `Insufficient capacity: projected available memory 1.54 GiB (3.04 GiB available - 1.50 GiB per agent) is below …` (available memory fell from 25.6 GiB at 01:10 to about 3 GiB; no single process stands out in `ps`; my only live agent is the idle `wt25`). Retrying every 90 s for up to an hour, no `--force`.
+- 02:19 EST: gave up after 40 tries (01:21 to 02:19), every one refused for memory (last: `projected available memory 0.82 GiB (2.32 GiB available - 1.50 GiB per agent)`). Cause found: on macOS `capacity-check.ts:128` falls back to `os.freemem()`, which counts only free pages. `vm_stat` at 02:20: free 155,759 pages (2.4 GiB) but inactive 1,185,695 pages (18.1 GiB) and speculative 7,642; `memory_pressure -Q`: "System-wide memory free percentage: 58%" of 64 GiB. So the machine has room; the check undercounts. `--force` is the user's call, so I did not use it. Retrying again from 02:21.
 - About 01:12 EST: the chief of staff queued 29 (Sonnet builder) after 26, and 30 (Sonnet builder) after 29.
 
 ## Waits on the user
+
+- **`--force` for review dispatches on the Mac mini while the capacity check undercounts (asked 02:21 EST).** Ticket 25's re-reviews cannot start: dispatch has refused for memory since 01:21, but the refusal is the macOS measuring bug under "To file", not real pressure (58% of 64 GiB free; load is fine). May I pass `--force` to `./wf dispatch` on this machine until that is fixed? Without it, 25, 26, 29 and 30 wait until free pages happen to rise above about 3 GiB. Retries keep running meanwhile.
 
 - **Two scratch folders left by `wt25-std1`.** Its `rm -rf` of its mutation copy was refused by its permission check, so it ended `NEEDS` asking who deletes `/private/tmp/claude-501/s/989047099002/scratchpad/mut` and `/private/tmp/claude-501/s/989047099002/scratchpad/tools` on the Mac mini. They are a `git archive` of tracked files (no `.env.local`). I did not delete them in its place: a delete the reviewer's permissions refused is the user's call. Not blocking any ticket. (The same thing happened on the main PC on 2026-12-08: permissions.md, the coordinator grant; ticket 23 is about a `./wf` command for it.)
 
@@ -37,6 +40,8 @@ Briefs I wrote: `/private/tmp/claude-501/s/678656741870/scratchpad/briefs/` on t
 None.
 
 ## To file
+
+- **Dispatch's capacity check undercounts memory on macOS.** `.agents/workflow/capacity-check.ts:120-128` reads Linux `MemAvailable`, else `os.freemem()`; on macOS that is free pages only, without inactive, speculative or purgeable pages, which macOS reclaims at once. On the Mac mini at 02:20 EST: 2.4 GiB "available" by the check, 58% free by `memory_pressure`. Every dispatch was refused for an hour with 64 GiB and no real pressure. Fix: on darwin, read `vm_stat` and count free + inactive + speculative + purgeable (as Activity Monitor's "available" does), with a test on a captured `vm_stat` sample.
 
 - **The build fails in a worktree on the Mac mini.** `npm run build` (the build step of `./wf check`) fails on `master` too (`./wf baseline -- npm run build`, run by `wt25`): Next.js loads `next` from `~/projects/neoApp/node_modules` and cannot find `next/package.json` from the worktree. So `./wf land` from this machine would fail at its check; land from another machine, or fix how worktrees get `node_modules` here.
 - **`./wf selftest` red on `master` on the Mac mini:** `context-size.test.ts` (2) and `h2h-judge.test.ts` (1), per `wt25`.
