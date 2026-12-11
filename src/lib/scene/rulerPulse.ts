@@ -42,6 +42,8 @@ function trailTerm(d: number): number {
 }
 
 /** The pulse's opacity at distance `r` from Earth's center, for a front at `radius`. */
+// Written twice: PULSE_FRAGMENT_SHADER below is the same falloff in GLSL. Change both together;
+// they share the constants above, and rulerPulse.test.ts checks the shader carries them.
 export function pulseAlpha(r: number, radius: number): number {
   const d = behindShare(r, radius);
   if (d === null || r <= 0) return 0;
@@ -75,6 +77,7 @@ export const PULSE_VERTEX_SHADER = /* glsl */ `
 `;
 
 /** The pulse's fragment shader: `pulseAlpha` and `pulseWhiteness` with the radius at 1. */
+// The GPU copy of `pulseAlpha` and `pulseWhiteness` above: change both together.
 export const PULSE_FRAGMENT_SHADER = /* glsl */ `
   varying vec2 vPos;
   void main() {

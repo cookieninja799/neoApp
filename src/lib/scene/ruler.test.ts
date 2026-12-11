@@ -13,6 +13,7 @@ import {
   lightSecondsAtEarthRadii,
   lightSecondsTraveled,
   multipleAtTraveled,
+  pickRingLabelSpot,
   pulseRadiusEarthRadii,
   ringRadiusEarthRadii,
   rulerRates,
@@ -286,5 +287,25 @@ describe("arrival labels", () => {
     expect(arrivalWanted({ ...rest, revealed: "a" }, "a")).toBe(true);
     expect(arrivalWanted({ ...rest, revealed: "a" }, "b")).toBe(false);
     expect(arrivalWanted({ ...rest, revealed: "earth" }, "a")).toBe(false);
+  });
+});
+
+describe("ring label spots (guided-tour 04, fix 1)", () => {
+  const viewport = { width: 390, height: 844 };
+  const box = (x: number, y: number) => ({ x0: x - 40, y0: y - 8, x1: x + 40, y1: y + 8 });
+
+  it("takes the far side when it is clear", () => {
+    expect(pickRingLabelSpot([box(195, 300), box(250, 320)], [], viewport)).toBe(0);
+  });
+
+  it("moves round the ring past a NEO stack in the way (the phone's far day: all three hid)", () => {
+    const stack = { x0: 120, y0: 280, x1: 300, y1: 330 };
+    expect(pickRingLabelSpot([box(195, 300), box(250, 310), box(100, 400)], [stack], viewport)).toBe(2);
+  });
+
+  it("skips spots off screen or over the bottom controls, and gives way when none is clear", () => {
+    expect(pickRingLabelSpot([box(10, 300), box(195, 800), box(195, 300)], [], viewport)).toBe(2);
+    expect(pickRingLabelSpot([box(195, 300)], [box(195, 300)], viewport)).toBeNull();
+    expect(pickRingLabelSpot([], [], viewport)).toBeNull();
   });
 });

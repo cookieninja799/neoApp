@@ -242,3 +242,40 @@ export function arrivalWanted(
 ): boolean {
   return input.inTourLightBeat || input.runHolds || input.revealed === neoId;
 }
+
+/** A screen box, in px. */
+export interface ScreenRect {
+  readonly x0: number;
+  readonly y0: number;
+  readonly x1: number;
+  readonly y1: number;
+}
+
+/** Ring labels keep this far from the screen's edges... */
+export const RING_LABEL_EDGE_PX = 8;
+/** ...and this far above the bottom edge, clear of Skip and Next and the captions' row. */
+export const RING_LABEL_SAFE_BOTTOM_PX = 96;
+
+/**
+ * The first of a ring label's spots (the ring's far side first, then round it) that is on screen,
+ * above the bottom controls, and clear of every obstacle (NEO name stacks, named labels, inner
+ * rings' labels), or null: the label then gives way (guided-tour 04).
+ */
+export function pickRingLabelSpot(
+  candidates: readonly ScreenRect[],
+  obstacles: readonly ScreenRect[],
+  viewport: { readonly width: number; readonly height: number },
+): number | null {
+  const overlaps = (a: ScreenRect, b: ScreenRect) =>
+    a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+  for (let i = 0; i < candidates.length; i += 1) {
+    const c = candidates[i];
+    if (![c.x0, c.y0, c.x1, c.y1].every(Number.isFinite)) continue;
+    if (c.x0 < RING_LABEL_EDGE_PX || c.y0 < RING_LABEL_EDGE_PX) continue;
+    if (c.x1 > viewport.width - RING_LABEL_EDGE_PX) continue;
+    if (c.y1 > viewport.height - RING_LABEL_SAFE_BOTTOM_PX) continue;
+    if (obstacles.some((o) => overlaps(c, o))) continue;
+    return i;
+  }
+  return null;
+}

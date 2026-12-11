@@ -210,6 +210,22 @@ export function TourCaptionsView({
   );
 }
 
+/**
+ * Whether the desktop layout places the captions beside their things (`placing`), and whether
+ * the view draws beat 2's stacked still lines (`viewStill`). Beat 3's one caption is placed
+ * beside the closest NEO in its still frame too, so it never lands on the bottom edge over a
+ * NEO's pill (guided-tour 04).
+ */
+export function captionMode(input: {
+  readonly beat: "pullback" | "light";
+  readonly still: boolean;
+  readonly phone: boolean;
+  readonly hasTrack: boolean;
+}): { readonly placing: boolean; readonly viewStill: boolean } {
+  const viewStill = input.still && input.beat === "pullback";
+  return { placing: !viewStill && !input.phone && input.hasTrack, viewStill };
+}
+
 export interface TourCaptionsProps {
   /** Optional overrides for tests. */
   readonly controller?: TourController;
@@ -266,7 +282,8 @@ export function TourCaptions({
 
   // The desktop captions are placed by `pullbackCaptionLayout`, from which way the camera looks
   // (read from the camera itself: a drag turns it and it stays turned, whenever the drag was).
-  const placing = inCaptionBeat && !still && !phone && track !== null;
+  const mode = captionMode({ beat: inBeat3 ? "light" : "pullback", still, phone, hasTrack: track !== null });
+  const placing = inCaptionBeat && mode.placing;
   const layoutRef = useRef<PullbackCaptionLayout | null>(null);
   const lastInput = useRef<LayoutInput | null>(null);
   // Captions with no clear place on screen yet (a small window at the Earth stop): not shown and
@@ -339,7 +356,7 @@ export function TourCaptions({
       phone={phone}
       captions={inCaptionBeat ? words : []}
       shownIds={shownIds}
-      still={still}
+      still={mode.viewStill}
       distance={distance}
       lineKind={inBeat3 ? "clock" : "distance"}
       liveText={liveText}

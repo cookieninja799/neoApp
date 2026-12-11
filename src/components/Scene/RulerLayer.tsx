@@ -11,13 +11,14 @@ import {
   arrivalStillLine,
 } from "@/lib/scene/copy.tourLight";
 import { effectiveLayout } from "@/lib/scene/compressedFit";
-import { ringCaptionGivesWay } from "@/lib/scene/labelLayout";
+
 import {
   RING_LUNAR_DISTANCES,
   arrivalState,
   arrivalWanted,
   compressedFarthestForStops,
   drawnRadiusEarthRadii,
+  pickRingLabelSpot,
 } from "@/lib/scene/ruler";
 import { rulerController } from "@/lib/scene/rulerController";
 import {
@@ -78,7 +79,12 @@ interface Label {
   width: number;
   /** Where a ring label is on screen this frame, or null when it is not drawn. */
   rect: Rect | null;
+  /** A ring label's spots this frame, round its ring from the far side (`declutter` picks one). */
+  spots: { readonly x: number; readonly y: number; readonly rect: Rect }[];
 }
+
+/** Round a ring from its far side: the angles, in degrees, a ring label tries in turn. */
+const RING_LABEL_ANGLES_DEG = [0, 25, -25, 50, -50, 75, -75, 100, -100];
 
 interface Rect {
   readonly x0: number;
@@ -172,40 +178,59 @@ function placeRingLabel(
     label.el.classList.add("hidden");
     return;
   }
-  scratch
-    .set(-camera.position.x / horizontal, 0, -camera.position.z / horizontal)
-    .multiplyScalar(radius)
-    .project(camera);
-  if (scratch.z > 1 || scratch.z < -1) {
-    label.el.classList.add("hidden"); // behind the camera
-    return;
-  }
-  const x = ((scratch.x + 1) / 2) * size.width;
-  const y = ((1 - scratch.y) / 2) * size.height;
-  label.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
   label.el.classList.remove("hidden");
   if (label.width === 0) label.width = label.el.offsetWidth;
-  label.rect = {
-    x0: x - label.width / 2,
-    y0: y - LABEL_HALF_HEIGHT_PX,
-    x1: x + label.width / 2,
-    y1: y + LABEL_HALF_HEIGHT_PX,
-  };
+  // Spots round the ring from the far side; `declutter` takes the first clear one (guided-tour
+  // 04: on the phone's far day the far side is where the NEOs' stacks sit).
+  const farAngle = Math.atan2(-camera.position.z, -camera.position.x);
+  label.spots = [];
+  for (const deg of RING_LABEL_ANGLES_DEG) {
+    const a = farAngle + (deg * Math.PI) / 180;
+    scratch.set(Math.cos(a) * radius, 0, Math.sin(a) * radius).project(camera);
+    if (scratch.z > 1 || scratch.z < -1) continue; // behind the camera
+    const x = ((scratch.x + 1) / 2) * size.width;
+    const y = ((1 - scratch.y) / 2) * size.height;
+    label.spots.push({
+      x,
+      y,
+      rect: {
+        x0: x - label.width / 2,
+        y0: y - LABEL_HALF_HEIGHT_PX,
+        x1: x + label.width / 2,
+        y1: y + LABEL_HALF_HEIGHT_PX,
+      },
+    });
+  }
+  const first = label.spots[0];
+  if (!first) {
+    label.el.classList.add("hidden");
+    return;
+  }
+  label.rect = first.rect;
 }
 
 /**
  * A ring's label fades where a NEO's name stack, or Earth's or the Moon's label, covers it (where
  * the labels layer put them on the last frame), and comes back when it is clear.
  */
-function declutter(labels: readonly Label[]): void {
+function declutter(labels: readonly Label[], viewport: { width: number; height: number }): void {
   const named: Rect[] = [...sceneLabelShared.stackRects, ...sceneLabelShared.namedRects];
-  // Rings inward first: where drawn rings sit close (the compressed view), an outer ring's label
-  // gives way to an inner one's rather than stacking on it.
+  // Rings inward first: each label takes its first spot round its ring that is clear of the
+  // stacks, the named labels and the inner rings' labels; with none clear it gives way.
   for (const label of labels) {
     if (label.kind !== "ring" || !label.rect) continue;
-    const givesWay = ringCaptionGivesWay(label.rect, named);
-    label.el.classList.toggle("opacity-0", givesWay);
-    if (!givesWay) named.push(label.rect);
+    const pick = pickRingLabelSpot(
+      label.spots.map((s) => s.rect),
+      named,
+      viewport,
+    );
+    const spot = pick === null ? null : label.spots[pick];
+    if (spot) {
+      label.el.style.transform = `translate(${spot.x}px, ${spot.y}px) translate(-50%, -50%)`;
+      label.rect = spot.rect;
+      named.push(spot.rect);
+    }
+    label.el.classList.toggle("opacity-0", spot === null);
   }
 }
 
@@ -301,6 +326,7 @@ export function RulerLayer() {
         text: "",
         width: 0,
         rect: null,
+        spots: [],
       });
     }
 
@@ -333,6 +359,7 @@ export function RulerLayer() {
         text: "",
         width: 0,
         rect: null,
+        spots: [],
       });
     }
 
@@ -407,7 +434,7 @@ export function RulerLayer() {
       if (label.kind === "neo") updateArrival(label, facts);
       else placeRingLabel(label, projected, state.camera, state.size, facts);
     }
-    declutter(labelsRef.current);
+    declutter(labelsRef.current, state.size);
   }, -3);
 
   return (

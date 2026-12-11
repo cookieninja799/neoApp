@@ -872,3 +872,23 @@ describe("beat 3's caption and clock (guided-tour 04)", () => {
     }
   });
 });
+
+describe("beat 3's jet line clears the closest NEO's arrival line (fix 1)", () => {
+  it("with no room above the marker, never sits on the arrival line under its name (just below the name would)", () => {
+    const viewport = { width: 1280, height: 800 };
+    const track = trackFor(FAR_DAY, viewport);
+    const u = getTodayStop(track).trackPosition;
+    const marker = neoScreenPoints(track, u, viewport).find((p) => p.closest)!;
+    const placed = placePullbackCaption({
+      id: "light", track, u, viewport, size: { width: 256, height: 58 }, view: TRACK_VIEW, distanceMode: 0,
+      safeTopPx: marker.y - 5,
+    });
+    // Below the name row (14 px) but within the arrival line (36 px) is the spot a name-only
+    // clearance takes here; with the arrival row cleared it goes farther or to the bottom edge.
+    if (placed.kind !== "beside") return;
+    const stackBottom = marker.y + NAME_ROW_HALF_HEIGHT_PX + ARRIVAL_ROW_PX;
+    const nameBottom = marker.y + NAME_ROW_HALF_HEIGHT_PX;
+    const onArrivalLine = placed.box.y0 >= nameBottom && placed.box.y0 < stackBottom;
+    expect(onArrivalLine).toBe(false);
+  });
+});

@@ -12,7 +12,7 @@ import {
   pullbackDistanceLine,
   pullbackStillLines,
 } from "@/lib/scene/tourCaptions";
-import { TourCaptions, TourCaptionsView } from "@/components/Scene/TourCaptions";
+import { TourCaptions, TourCaptionsView, captionMode } from "@/components/Scene/TourCaptions";
 
 const track = createCameraTrack(toTrackInput(mapNeosToSpace(FAR_DAY), 1.6));
 const closest = { name: "(fixture far 1)", lunarDistances: 104.59 };
@@ -103,6 +103,17 @@ describe("TourCaptionsView", () => {
     const html = render({ phone: true });
     expect(html).toContain('data-placement="bottom-edge"');
     expect(html).not.toContain('data-placement="beside"');
+  });
+
+  it("places beat 3's jet line beside the closest NEO in the still frame too, not on the bottom edge over a pill (guided-tour 04, fix 1)", () => {
+    // Reduced motion: beat 3's one caption is still placed by the layout on the desktop.
+    expect(captionMode({ beat: "light", still: true, phone: false, hasTrack: true })).toEqual({ placing: true, viewStill: false });
+    expect(captionMode({ beat: "light", still: false, phone: false, hasTrack: true })).toEqual({ placing: true, viewStill: false });
+    // The phone keeps the bottom edge; beat 2's still frame keeps its stacked bottom-edge lines.
+    expect(captionMode({ beat: "light", still: true, phone: true, hasTrack: true }).placing).toBe(false);
+    expect(captionMode({ beat: "pullback", still: true, phone: false, hasTrack: true })).toEqual({ placing: false, viewStill: true });
+    expect(captionMode({ beat: "pullback", still: false, phone: false, hasTrack: true })).toEqual({ placing: true, viewStill: false });
+    expect(captionMode({ beat: "light", still: true, phone: false, hasTrack: false }).placing).toBe(false);
   });
 
   it("gives beat 3's jet line one line on a phone, and reads the whole sentence (guided-tour 04)", () => {
