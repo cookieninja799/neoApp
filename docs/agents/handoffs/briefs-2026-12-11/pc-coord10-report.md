@@ -36,6 +36,8 @@ Nothing yet.
 
 - The `wM` workspace is gone; dispatch put the builder in my own workspace `wS`, in a new tab "Lane A: connected-system 20 (opus)".
 
+- 10:07 EST: my `git commit -am` (`aeb873d`) also took lead-coord1's uncommitted lines in `lead-coord1-digest.md`, since we share this checkout. The text is theirs, unchanged, and pushed under my message. From now on I stage only my report by path.
+
 ## Models that ran
 
 - Coordinator: Claude Opus 5.5 (`claude-opus-5-5`).
