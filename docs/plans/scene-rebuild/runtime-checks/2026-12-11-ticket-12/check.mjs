@@ -456,12 +456,25 @@ async function sectionSheet() {
   // Tab and Shift+Tab, twice round: focus never leaves the sheet.
   const count = await page.locator('[data-testid="neo-panel"] :is(button, a[href])').count();
   let outside = 0;
+  // Where focus is among the sheet's controls after each press (-1: not on one of them).
+  const focusIndex = () =>
+    page.evaluate(() => {
+      const panel = document.querySelector('[data-testid="neo-panel"]');
+      return [...panel.querySelectorAll("button, a[href]")].indexOf(document.activeElement);
+    });
+  let wrappedForward = false;
+  let wrappedBack = false;
   for (const key of [...Array(count * 2 + 2).fill("Tab"), ...Array(count * 2 + 2).fill("Shift+Tab")]) {
+    const before = await focusIndex();
     await page.keyboard.press(key);
     const inside = await page.evaluate(() => Boolean(document.activeElement?.closest('[data-testid="neo-panel"]')));
     if (!inside) outside += 1;
+    const after = await focusIndex();
+    if (key === "Tab" && before === count - 1 && after === 0) wrappedForward = true;
+    if (key === "Shift+Tab" && before === 0 && after === count - 1) wrappedBack = true;
   }
   check(S, "Tab and Shift+Tab keep focus inside the sheet", outside === 0, `${count} focusables, ${(count * 2 + 2) * 2} presses, ${outside} outside`);
+  check(S, "Tab on the last control goes to the first, Shift+Tab on the first to the last", wrappedForward && wrappedBack, `forward ${wrappedForward}, back ${wrappedBack}`);
   await page.locator('[data-testid="neo-panel-close"]').click();
 
   // The list's "Open panel" button: a 44 px touch target.

@@ -25,7 +25,7 @@ Spec sections: Slice 6 (reduced motion, phone Scene, "Desktop is the showcase", 
 **Status:** ready-for-agent (built 2026-12-11 on branch `scene-rebuild-12`, not merged; reviews pending)
 
 - [x] Tests first: the tier decision as a pure function (viewport width, pointer type, motion preference in; tier flags out), tested for phone, desktop, reduced motion and the combination; seen failing before it exists.
-- [x] Runtime check, desktop and phone width, with screenshots: all NEOs still drawn and tappable on phone; with reduced motion on, nothing moves by itself (the builder says how they checked), and toggling the setting live changes it. Evidence: [runtime-checks/2026-12-11-ticket-12/](../runtime-checks/2026-12-11-ticket-12/README.md), run `fix1` (91 passed, 0 failed: every NEO of the day opens its own panel from a canvas tap on the phone, 4 of 4 in compressed and in true distances; reduced motion also with the opening tour running; how stillness was shown is in its README).
+- [x] Runtime check, desktop and phone width, with screenshots: all NEOs still drawn and tappable on phone; with reduced motion on, nothing moves by itself (the builder says how they checked), and toggling the setting live changes it. Evidence: [runtime-checks/2026-12-11-ticket-12/](../runtime-checks/2026-12-11-ticket-12/README.md), runs `fix1` (91 passed, 0 failed) and `fix2` (92 passed, 0 failed: every NEO of the day opens its own panel from a canvas tap on the phone, 4 of 4 in compressed and in true distances; reduced motion also with the opening tour running; how stillness was shown is in its README).
 - [x] `dpr` is capped at 1.5 on the phone tier (stated with the line that sets it): `src/components/Scene/SceneCanvas.tsx:159`, `dpr={[1, tier.dprCap]}`, where `tier.dprCap` is `PHONE_DPR_CAP` (1.5) on the phone tier (`src/lib/scene/tier.ts`).
 - [x] `./wf check` passes (on this slice: builder and coordinator runs; it is re-run when the wiring lands).
 
@@ -54,3 +54,22 @@ Spec sections: Slice 6 (reduced motion, phone Scene, "Desktop is the showcase", 
   - **N4, the tour.** Reduced motion with the opening tour running is now in the check, desktop and phone. The tour does not step by itself, nothing is drawn while idle, and Next steps it with a cut, not travel.
   - **N6.** The unrelated `environments.md` line is off this branch.
 - Decided without the user (N3): the ticket 11 note says "the sheet covers the Scene and the legend". This ticket reduces that and does not remove it. The sheet is 55% of the screen height (was 78%) over a 10% tint (was 45%), so the top of the Scene is in view. Earth, the Moon's label and the bottom HUD with the legend ("Key", under More) are still behind the open sheet. The note is closed by "reduced", not by "uncovered": a sheet that covers nothing would have to be non-modal beside a live Scene, which conflicts with the same note's ask for focus containment (see the modal decision above).
+- Fix round 2 (2026-12-11, from standards review sr12-std1, reviewer claude sonnet):
+  - **Correction to fix round 1's note.** It said `neoUnderPointer` had "1 more test in `SceneLabels.pick.test.ts`". That test covers `neoClickHandler` with a pick passed in; it did not test `neoUnderPointer`. Now `src/components/Scene/NeoObject.pick.test.ts` (5 tests, seen failing first) tests `neoUnderPointer`, `neoHitProps` (the hit sprite's name and `userData`, now spread onto the sprite) and `neoHitClickHandler` (the Scene's click, now used by `NeoObject`). It builds the hit sprites with real three.js objects and a camera. The name filter in `neoUnderPointer` is gone: it was redundant with the `userData` check, so a mutation removing it changed nothing.
+  - **The sheet's focus wiring.** `NeoPanel` now uses `panelKeyAction` (Escape, and Tab wrapping only as a sheet) and `sheetDialogProps` (`aria-modal`), both tested in `NeoPanel.test.tsx` (5 tests seen failing first, plus 1 server-render test that passed already).
+  - **One `usePhoneLayout`.** `NeoPanel` drops its own `matchMedia` state and uses `usePhoneLayout` from `SceneHud.tsx`. `SceneHud.tsx` is not this ticket's file and was not edited.
+  - **Mutations run, and what catches each.** Each was applied, the tests run, and the file restored.
+    - Caught by unit tests:
+      - `neoUnderPointer` returns null: the 3 `neoUnderPointer` tests and the `neoHitClickHandler` test.
+      - The candidate's Y flipped, and the pointer's Y flipped: the two overlap tests and the `neoHitClickHandler` test.
+      - The `userData` filter dropped: "skips hit objects that carry no NEO".
+      - The pick dropped in `neoHitClickHandler`: the `neoHitClickHandler` test. Ignored in `neoClickHandler`: that test and the `SceneLabels.pick` overlap test.
+      - `userData` removed from `neoHitProps`: all 5 `NeoObject.pick` tests.
+      - Tab containment disabled: "as a sheet, Tab and Shift+Tab wrap". Containment on desktop too: "as a side panel, Tab leaves the panel".
+      - `aria-modal` false in `sheetDialogProps`: "is aria-modal as a sheet".
+    - Not reachable by a unit test, since the repo has no DOM or R3F test renderer and adding one is a new dependency. Each was run against the runtime check and fails it:
+      - The hit props not spread on the sprite (JSX): `[phone] compressed distances: every NEO … opens its own panel` (3/4, not fx-far-3).
+      - `aria-modal={false}` in the JSX: `[sheet] the sheet is a modal dialog on the phone`.
+      - The phone-layout breakpoint set to 9999px (`SceneHud.tsx`): `[sheet] on desktop the side panel is not modal`.
+      - The key handler not moving focus: no check failed at first, since focus stuck on the last control is still inside the sheet. The check now also asks that Tab on the last control reaches the first and Shift+Tab on the first reaches the last (`[sheet] Tab on the last control goes to the first …`), and it fails on that mutation.
+  - Runtime check `fix2`: 92 passed, 0 failed (fix1's 91 and the wrap check).

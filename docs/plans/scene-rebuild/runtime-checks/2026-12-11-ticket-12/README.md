@@ -6,6 +6,8 @@ By builder sr12, 2026-12-11, on the Mac mini (ai-server), against `next dev --we
 
 **After the rebase onto origin/master (run `final`, with guided-tour 05 in): 91 passed, 0 failed** ([output-final.txt](output-final.txt)). Its screenshots repeated fix1's and are not kept.
 
+**Fix round 2 (run `fix2`): 92 passed, 0 failed** ([output-fix2.txt](output-fix2.txt)). The one new check: on the phone sheet, Tab on the last control goes to the first and Shift+Tab on the first to the last. Before, the check asked only that focus stay inside the sheet, which focus stuck on the last control also passes. Screenshots repeated fix1's and are not kept.
+
 Run again: `node check.mjs --base=http://localhost:<port> --label=<name>` (writes `output-<name>.txt` and `shots-<name>/`), with `--only=phone,tour` for some sections. Without `--label` it overwrites `output.txt` and `shots/`.
 
 ## What it shows

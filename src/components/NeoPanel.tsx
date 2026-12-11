@@ -12,12 +12,36 @@ import {
 } from "@/lib/scene/copy.view";
 import { neoViewControl, registerNeo } from "@/lib/scene/neoViewControl";
 import { useSceneState } from "@/lib/scene/useSceneState";
+import { usePhoneLayout } from "@/components/Scene/SceneHud";
 import { TERMS, type TermContent, type TermId } from "@/lib/terms";
 
-/** Below Tailwind's `sm` (640 px) the panel is a bottom sheet (its classes below). */
-const SHEET_MEDIA_QUERY = "(max-width: 639.98px)";
 const PANEL_FOCUSABLE =
   'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+export type PanelKeyAction = { type: "close" } | { type: "focus"; index: number } | null;
+
+/**
+ * What a key does in the panel. Escape closes it. As a sheet (a phone) the panel is a modal
+ * dialog, so Tab and Shift+Tab wrap inside it (`containedTabTarget`); as a side panel Tab is left
+ * to the browser, so the live Scene beside it stays reachable.
+ */
+export function panelKeyAction(
+  key: string,
+  shiftKey: boolean,
+  isSheet: boolean,
+  focusableCount: number,
+  activeIndex: number,
+): PanelKeyAction {
+  if (key === "Escape") return { type: "close" };
+  if (key !== "Tab" || !isSheet) return null;
+  const index = containedTabTarget(focusableCount, activeIndex, shiftKey);
+  return index === null ? null : { type: "focus", index };
+}
+
+/** The dialog's modality: modal as a sheet over a backdrop, not as a side panel. */
+export function sheetDialogProps(isSheet: boolean): { "aria-modal": boolean } {
+  return { "aria-modal": isSheet };
+}
 
 export interface NeoPanelProps {
   neo: Neo;
@@ -130,40 +154,28 @@ export default function NeoPanel({
     }
   };
 
-  // On a phone the panel is a sheet over a backdrop: a modal dialog that keeps keyboard focus
-  // inside it (scene-rebuild 12). Above `sm` it is a side panel beside a live Scene.
-  const [isSheet, setIsSheet] = useState(false);
-  useEffect(() => {
-    if (typeof window.matchMedia !== "function") return;
-    const query = window.matchMedia(SHEET_MEDIA_QUERY);
-    const update = () => setIsSheet(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
+  // Below `sm` (the HUD's phone layout, the same breakpoint as the classes below) the panel is a
+  // sheet over a backdrop: a modal dialog that keeps keyboard focus inside it (scene-rebuild 12).
+  // Above it is a side panel beside a live Scene.
+  const isSheet = usePhoneLayout();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-        return;
-      }
-      if (event.key === "Tab" && isSheet && panelRef.current) {
-        const focusables = [
-          ...panelRef.current.querySelectorAll<HTMLElement>(PANEL_FOCUSABLE),
-        ];
-        const active = document.activeElement;
-        const target = containedTabTarget(
-          focusables.length,
-          active instanceof HTMLElement ? focusables.indexOf(active) : -1,
-          event.shiftKey,
-        );
-        if (target !== null) {
-          event.preventDefault();
-          focusables[target]?.focus();
-        }
-      }
+      const focusables = panelRef.current
+        ? [...panelRef.current.querySelectorAll<HTMLElement>(PANEL_FOCUSABLE)]
+        : [];
+      const active = document.activeElement;
+      const action = panelKeyAction(
+        event.key,
+        event.shiftKey,
+        isSheet,
+        focusables.length,
+        active instanceof HTMLElement ? focusables.indexOf(active) : -1,
+      );
+      if (action === null) return;
+      event.preventDefault();
+      if (action.type === "close") onClose();
+      else focusables[action.index]?.focus();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
@@ -285,7 +297,7 @@ export default function NeoPanel({
       <aside
         ref={panelRef}
         role="dialog"
-        aria-modal={isSheet}
+        {...sheetDialogProps(isSheet)}
         aria-labelledby={headingId}
         data-testid="neo-panel"
         data-neo-id={neo.id}

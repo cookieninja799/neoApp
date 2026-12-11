@@ -2,7 +2,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import AccessibleNeoList from "@/components/AccessibleNeoList";
-import NeoPanel from "@/components/NeoPanel";
+import NeoPanel, { panelKeyAction, sheetDialogProps } from "@/components/NeoPanel";
 import { formatDerivedLines } from "@/lib/derived-lines";
 import { formatNeoLines } from "@/lib/neo/format";
 import { WORKED_FROM_NOTE } from "@/lib/scene/copy";
@@ -240,5 +240,40 @@ describe("NeoPanel", () => {
     expect(withoutApprovedExplanation).not.toMatch(
       /\b(danger|dangerous|threat)\b/i
     );
+  });
+});
+
+describe("the panel's keys and dialog role: a modal sheet on a phone, a side panel above sm", () => {
+  // Three focusables in the panel: 0, 1, 2.
+  it("Escape closes it in both layouts", () => {
+    expect(panelKeyAction("Escape", false, true, 3, 1)).toEqual({ type: "close" });
+    expect(panelKeyAction("Escape", false, false, 3, 1)).toEqual({ type: "close" });
+  });
+
+  it("as a sheet, Tab and Shift+Tab wrap inside the panel", () => {
+    expect(panelKeyAction("Tab", false, true, 3, 2)).toEqual({ type: "focus", index: 0 });
+    expect(panelKeyAction("Tab", true, true, 3, 0)).toEqual({ type: "focus", index: 2 });
+    // Between the ends the browser moves focus itself.
+    expect(panelKeyAction("Tab", false, true, 3, 1)).toBeNull();
+  });
+
+  it("as a side panel, Tab leaves the panel (the Scene beside it stays reachable)", () => {
+    expect(panelKeyAction("Tab", false, false, 3, 2)).toBeNull();
+    expect(panelKeyAction("Tab", true, false, 3, 0)).toBeNull();
+  });
+
+  it("other keys do nothing", () => {
+    expect(panelKeyAction("a", false, true, 3, 2)).toBeNull();
+  });
+
+  it("is aria-modal as a sheet and not as a side panel", () => {
+    expect(sheetDialogProps(true)).toEqual({ "aria-modal": true });
+    expect(sheetDialogProps(false)).toEqual({ "aria-modal": false });
+  });
+
+  it("renders as the side panel on the server (desktop first), with the dialog props", () => {
+    const html = renderToStaticMarkup(<NeoPanel neo={makeNeo()} onClose={() => {}} />);
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('aria-modal="false"');
   });
 });

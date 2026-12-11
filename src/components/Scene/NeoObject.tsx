@@ -51,12 +51,16 @@ export function neoClickHandler<
   };
 }
 
-const HIT_PREFIX = "neo-hit-";
+/** A NEO's hit sprite's name and userData: the NEO it carries is how a click finds it. */
+export function neoHitProps(neo: Neo): { name: string; userData: { neo: Neo } } {
+  return { name: `neo-hit-${neo.id}`, userData: { neo } };
+}
 
 /**
  * Of the NEO hit areas under a click, the NEO drawn nearest the pointer (`nearestOnScreen`).
  * Overlapping hit areas all lie on the ray; R3F hands the click to the one nearest the camera,
- * and this passes it on to the one under the finger. Each hit sprite carries its NEO in userData.
+ * and this passes it on to the one under the finger. A hit object is a NEO's when it carries
+ * one in userData (`neoHitProps`); any other object on the ray is skipped.
  */
 export function neoUnderPointer(
   event: Pick<ThreeEvent<MouseEvent>, "intersections" | "pointer" | "camera">,
@@ -67,9 +71,9 @@ export function neoUnderPointer(
   const candidates: ScreenCandidate<Neo>[] = [];
   for (const hit of event.intersections) {
     const object = hit.object;
-    if (seen.has(object) || !object.name.startsWith(HIT_PREFIX)) continue;
+    if (seen.has(object)) continue;
     seen.add(object);
-    const candidate = object.userData.neo as Neo | undefined;
+    const candidate = (object.userData as { neo?: Neo }).neo;
     if (!candidate) continue;
     const ndc = object.getWorldPosition(scratch).project(event.camera);
     candidates.push({
@@ -82,6 +86,17 @@ export function neoUnderPointer(
     x: ((event.pointer.x + 1) / 2) * size.width,
     y: ((1 - event.pointer.y) / 2) * size.height,
   });
+}
+
+/** The click on a NEO's hit sprite: selects the NEO drawn under the pointer (`neoUnderPointer`). */
+export function neoHitClickHandler(
+  neo: Neo,
+  onSelect: (neo: Neo) => void,
+  size: { width: number; height: number },
+) {
+  return neoClickHandler(neo, onSelect, (event: ThreeEvent<MouseEvent>) =>
+    neoUnderPointer(event, size),
+  );
 }
 
 export function NeoObject({
@@ -201,9 +216,7 @@ export function NeoObject({
     }
   });
 
-  const handleClick = neoClickHandler(neo, onSelect, (event: ThreeEvent<MouseEvent>) =>
-    neoUnderPointer(event, size),
-  );
+  const handleClick = neoHitClickHandler(neo, onSelect, size);
 
   const handlePointerOver = (event: ThreeEvent<PointerEvent>) => {
     event.stopPropagation();
@@ -227,8 +240,7 @@ export function NeoObject({
       {/* Tap target: at least 24 CSS pixels across, invisible, at any camera distance */}
       <sprite
         ref={hitRef}
-        name={`${HIT_PREFIX}${neo.id}`}
-        userData={{ neo }}
+        {...neoHitProps(neo)}
         onClick={handleClick}
         onPointerOver={handlePointerOver}
         onPointerOut={handlePointerOut}
