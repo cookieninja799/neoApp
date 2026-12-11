@@ -10,6 +10,8 @@ No Antigravity until 2026-12-13 00:16 EST: reviews of 20 run on Sonnet (`--model
 
 **11:45 EST state:** cs20 is on fix round 1b in `wS:p2` (the hold-or-run-on rule during the move in, run8, then `./wf check` in the right order). Last commit `a51889d`, rebased onto `1d44750`. The next step is re-review, spec2 and std2 on Sonnet. No other pane is open.
 
+**11:56 EST, from cos37, the user's word: wrap up.** Finish 20 (fix round 1 and the round-2 reviews) to ready to land, start nothing new, then hand over and end with the done line.
+
 ## Tickets
 
 | Ticket | Builder (pane, model) | Commit | Spec review | Standards review | State |
