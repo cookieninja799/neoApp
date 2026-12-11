@@ -8,11 +8,24 @@ Briefs I wrote: `/private/tmp/claude-501/s/042140979443/scratchpad/briefs/` on t
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| 25 | `wt25`, Opus, `w6:p8`, lane C, worktree `~/projects/neoApp-workflow-tooling-25` | 3 | `7ae2f67` | round 3: `DONE spec-review wt25-spec3: no findings` | round 3: `DONE standards-review wt25-std3: 1 finding, not blocking (no test catches a wrong NUL split in land.mjs:223)` | zero blocking; builder rebasing onto `origin/master` and rechecking |
-| 26 | Opus (to come) | | | | | waits on 25 |
+| 25 | `wt25`, Opus, `w6:p8`, lane C, worktree `~/projects/neoApp-workflow-tooling-25` | 3 | `51d16b9` (rebased; reviewed as `7ae2f67`) | round 3: `DONE spec-review wt25-spec3: no findings` | round 3: `DONE standards-review wt25-std3: 1 finding, not blocking (no test catches a wrong NUL split in land.mjs:223)` | **ready to land** (below) |
+| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 1 | | | | building |
 | 29 | Sonnet (to come) | | | | | waits on 26 |
 | 30 | Sonnet (to come) | | | | | waits on 29 |
 | 31 | Sonnet (to come) | | | | | waits on 30 |
+
+## Ready to land
+
+### Workflow tooling 25: plan check holds Status and the done line
+
+- **Branch** `workflow-tooling-25` at `51d16b9` (three commits: `0406426`, `594c2d9`, `51d16b9`), rebased onto `origin/master` at `3f8662d`, no conflicts. Not pushed. Worktree `~/projects/neoApp-workflow-tooling-25`.
+- **Builder:** `DONE builder wt25: workflow-tooling 25 rebased onto origin/master at 51d16b9, no conflicts; check passes but for build (known worktree failure on the Mac mini); selftest only the known 3 failures`.
+- **Reviews (round 3, Sonnet, same-provider):** `DONE spec-review wt25-spec3: no findings`; `DONE standards-review wt25-std3: 1 finding, not blocking (no test catches a wrong NUL split in land.mjs:223)` (under "To file").
+- **Summary:** `./wf land` refuses a ticket branch whose ticket is not done (by branch name `<plan>-NN`, or a `<Plan> NN:` subject on a commit that changes a file outside `docs/`), and refuses on a failed or empty git lookup; plan check holds a done Status to commits on the trunk; coordinator reports end with a done line (linted from `reportLintFrom: 2026-12-12`).
+- **Evidence:** `./wf check` after the rebase: plans, agents, typecheck, lint, tests (73 files, 858 tests) pass; build fails with Turbopack's "Could not find the Next.js package", the same on `master` in a worktree on this machine. Each fix round's tests were seen failing first (builder's done lines). The reviewers reproduced the land gate by hand: `785a150` and `6ef69f0` (docs-only `<Plan> NN:` commits) pass; code, code+docs and empty commits on an oddly named branch are refused; stubbed-empty git refuses. Mutations: 9 tried, 8 caught. `./wf selftest`: only the 3 known failures (ticket 30). No runtime check (none in the ticket).
+- **Merge danger:** none; no one-way door. Blast radius: a command (`./wf land`, `./wf check:plans`). Revert undoes it.
+- **Land from another machine:** `./wf land` runs `./wf check`, whose build step fails in a worktree on the Mac mini.
+- **Order:** 26 is built on top of this branch; land 25 first.
 
 ## Log
 
@@ -22,6 +35,8 @@ Briefs I wrote: `/private/tmp/claude-501/s/042140979443/scratchpad/briefs/` on t
 - 08:45 EST: `wt25-std3` (Sonnet) `prompted` on the first try, `w6:pH`, moved into lane C. Same-provider line as above, with `standards-review`.
 - About 08:48 EST: `DONE standards-review wt25-std3: 1 finding, not blocking (no test catches a wrong NUL split in land.mjs:223)`. Mutations: 9 tried, 8 caught, 1 survived (keeping `-z` but splitting on `\n`). Stubbed-empty git: `land --dry-run` refuses; `check-plans` with an empty `rev-list` fails closed. The finding goes under "To file" (code is correct today; a test-only fix would need one more review round). Scratch paths it could not delete: under "Waits on the user". Pane closed.
 - 08:49 EST: zero blocking. Sent `wt25` (`--resume`, Opus) `…/briefs/wt25-rebase.md`: `./wf push --dry-run`, `git rebase origin/master`, `./wf check`, `./wf selftest`.
+- 08:50 EST: `wt25` done (line under "Ready to land"). 25 ready to land.
+- 08:51 EST: `wt26` dispatch (`--worktree workflow-tooling-26 --model opus --lane C`) made the worktree and pane `w6:pJ`, then failed: `herdr agent start failed: {"error":{"code":"agent_pane_busy","message":"agent target pane w6:pJ is not an available shell"}}` (the shell was still starting). Closed `w6:pJ`, redispatched with `--cwd ~/projects/neoApp-workflow-tooling-26`: `prompted` in `w6:pK`, tab "Lane C: workflow-tooling 26 (opus)". The brief has the builder `git reset --keep workflow-tooling-25` first (dispatch branches from the trunk).
 
 ## Waits on the user
 
@@ -37,8 +52,11 @@ None.
 
 ## Friction
 
-None yet.
+- `./wf dispatch builder … --worktree` raced the new pane's shell start (`agent_pane_busy … is not an available shell`) and left the worktree and pane behind; recovered with `--cwd`. Dispatch could wait for the shell prompt before `herdr agent start`.
 
 ## Models that ran
 
 - Coordinator: Claude Opus 5.5 (`claude-opus-5-5`).
+- `wt25`, `wt26`: Claude Opus (builder row 4, `--model opus`).
+- `wt25-spec3`, `wt25-std3`: Claude Sonnet (review row 1, `--model sonnet`), same-provider review.
+- Report extraction: a Claude Haiku subagent of this session.
