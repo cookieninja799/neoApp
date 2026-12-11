@@ -31,10 +31,12 @@ None yet.
 - 10:56 EST: `wt29-spec3` (Sonnet) `prompted` first try, `w6:p19`, moved into lane C; same-provider line as above. Briefs `wt29-spec3.md`, `wt29-std3.md` review only `a1b4829`.
 - 10:56 EST: `DONE spec-review wt29-spec3: 1 finding (minor, a stale placement comment in dispatch.mjs); round 2's points are answered`. `dispatch.mjs:16-18` still says other roles split right of the caller in the chiefs' tab. Lane tabs dropped before the lowest number is taken, refusal when only lanes remain (`dispatch-core.ts:1097-1119`), tested; `panesInWorkspace` reused (`:1122`). `--lane A` dry run (exit 2): "--lane places builder panes only; a coordinator pane goes in the chiefs' tab, the workspace's first tab that is not a lane, wherever dispatch runs from". `./wf check` 858/858, known build failure; selftest 3 known. Pane closed.
 - 10:57 EST: `wt29-std3` (Sonnet) `prompted` first try, `w6:p1A`, moved into lane C; same-provider line as above.
+- 10:58 EST: `DONE standards-review wt29-std3: 3 findings, all non-blocking judgement calls`. (1) `dispatch-core.ts:1113`: the lanes-only refusal comes after `git worktree add` and the trust slot but does not name `--cwd <worktree>` as other late refusals do (read, not run; a coordinator rarely takes `--worktree`). (2) `dispatch.mjs:16-18` stale (as the spec review's), and `herdr.md:14` lacks "that is not a lane". (3) `isLaneTabLabel` (`:1099`) repeats `matchesLaneTab`'s regex (`:573`). Mutation (lane filter dropped) caught by "skips a lane tab that has become the lowest-numbered, and refuses when every tab is a lane". `./wf check` 858, known build failure; selftest 3 known. Scratch delete refused. Pane closed.
+- 10:59 EST: zero blocking; no further fix round. Sent `wt29` (`--resume`, Opus, `…/briefs/wt29-rebase.md`): a wording-only commit for (2), then rebase onto `origin/master`, `./wf check`, `./wf selftest`. (1) and (3) go under "To file".
 
 ## Waits on the user
 
-None new. Carried: `mac-coord5`'s list. New scratch copies a reviewer could not delete (`wt29-std2`): `/private/tmp/claude-501/s/399010322706/scratchpad/mut`, `…/wt.tar`, `…/mutate.mjs`.
+None new. Carried: `mac-coord5`'s list. New scratch copies a reviewer could not delete (`wt29-std2`): `/private/tmp/claude-501/s/399010322706/scratchpad/mut`, `…/wt.tar`, `…/mutate.mjs`; and `/private/tmp/claude-501/s/151524971649/scratchpad/mut` (`wt29-std3`).
 
 ## Decided without the user
 
@@ -42,7 +44,7 @@ None new. Carried: `mac-coord5`'s list. New scratch copies a reviewer could not 
 
 ## To file
 
-None yet.
+- Workflow tooling (minor, from `wt29-std3`): `./wf dispatch coordinator`'s lanes-only refusal (`dispatch-core.ts:1113`) should name `--cwd <worktree>` when `--worktree` made one, as the other late refusals do; and `isLaneTabLabel` (`:1099`) and `matchesLaneTab` (`:573`) could share one pattern builder.
 
 ## Friction
 
