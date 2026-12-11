@@ -84,7 +84,7 @@ interface Label {
 }
 
 /** Round a ring from its far side: the angles, in degrees, a ring label tries in turn. */
-const RING_LABEL_ANGLES_DEG = [0, 25, -25, 50, -50, 75, -75, 100, -100];
+const RING_LABEL_ANGLES_DEG = [0, 20, -20, 40, -40, 60, -60, 80, -80, 100, -100, 120, -120, 140, -140, 160, -160, 180];
 
 interface Rect {
   readonly x0: number;

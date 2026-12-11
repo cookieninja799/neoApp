@@ -74,7 +74,36 @@ const SIZES = {
   desktop: { viewport: { width: 1280, height: 800 } },
   phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 },
 };
-const FIXTURES = ["far", "close"];
+const FIXTURES = args.fixtures ? args.fixtures.split(",") : ["far", "close"];
+const SIZE_LIST = args.sizes ? args.sizes.split(",") : ["desktop", "phone"];
+// run3b: why is a ring label hidden? Class list, transform, width, plus scene facts and camera.
+async function ringDiag(page, sec, when) {
+  const d = await page.evaluate(() => {
+    const labels = [...document.querySelectorAll('[data-testid^="ruler-ring-label-"]')].map((el) => ({
+      id: el.getAttribute("data-testid"),
+      classes: [...el.classList].join(" "),
+      transform: el.style.transform,
+      offsetWidth: el.offsetWidth,
+      text: el.textContent,
+    }));
+    const s = window.__tour?.getScene?.() ?? {};
+    const g = window.__scene?.get?.();
+    return {
+      labels,
+      distanceMode: s.distanceMode,
+      trackPosition: s.trackPosition,
+      canvas: g ? { w: g.size.width, h: g.size.height } : null,
+      cam: g ? [g.camera.position.x, g.camera.position.y, g.camera.position.z].map((v) => Math.round(v * 100) / 100) : null,
+      fov: g?.camera?.fov,
+      beat: window.__tour?.getTour?.().beat?.id,
+    };
+  });
+  for (const l of d.labels) {
+    const state = /\bhidden\b/.test(l.classes) ? "(a) hidden" : /\bopacity-0\b/.test(l.classes) ? "(b) opacity-0" : "(c) visible";
+    info(sec, `RINGDIAG ${when} ${l.id}: ${state}; class "${l.classes}"; transform "${l.transform}"; offsetWidth ${l.offsetWidth}`);
+  }
+  info(sec, `RINGDIAG ${when} scene: distanceMode ${d.distanceMode}, trackPosition ${d.trackPosition}, beat ${d.beat}, canvas ${JSON.stringify(d.canvas)}, camera ${JSON.stringify(d.cam)}, fov ${d.fov}`);
+}
 
 const browser = await chromium.launch({
   headless: true,
@@ -370,6 +399,7 @@ async function beat3Section(size, fixture) {
       const shotName = await shot(page, name);
       moments.push({ target, f });
       camReads.push(f);
+      if (target === 0.5) await ringDiag(page, sec, "t0.5");
       info(sec, `t=${target} s (read at ${r((f.t - tStart) / 1000, 2)} s): ${describe(f)}; collisions [${collisions(f).join(", ") || "none"}]; shot ${shotName}`);
     }
     // End state: every arrival lit.
@@ -627,8 +657,11 @@ async function reducedSection(size, fixture) {
     info(sec, `${describe(f)}; collisions [${collisions(f).join(", ") || "none"}]; shot ${await shot(page, `reduced-${size}-${fixture}`)}`);
     check(sec, "no pulse and no clock", (!f.pulse.exists || !f.pulse.visible) && (!f.clock || !f.clock.drawn), `pulse ${f.pulse.exists ? (f.pulse.visible ? "visible" : "hidden") : "absent"}, clock ${f.clock?.drawn ? "drawn" : "absent"}`);
     check(sec, "every NEO shows its still light time (\"light takes … to reach it\")", f.arrivals.length > 0 && f.arrivals.every((a) => a.drawn && /light takes .* to reach it/i.test(a.text)), f.arrivals.map((a) => `${a.id}: ${a.drawn ? a.text : "hidden"}`).join("; "));
+    await ringDiag(page, sec, "reduced");
     const rov = overlapKinds(f);
     check(sec, "reduced: no overlaps among ring labels, arrival lines, name pills and the jet caption", Object.values(rov).every((v) => v.length === 0), JSON.stringify(rov));
+    // run3: reduced desktop places the jet caption by the beside layout where the picture is true (close day); far day is compressed, bottom-edge.
+    if (size === "desktop") check(sec, `reduced: jet caption placement is ${fixture === "close" ? "beside" : "bottom-edge"}`, f.caption?.placement === (fixture === "close" ? "beside" : "bottom-edge"), `placement ${f.caption?.placement}`);
     check(sec, "ring labels and the jet caption show", f.rings.length > 0 && f.rings.some((x) => x.drawn) && f.caption?.drawn === true, `${f.rings.filter((x) => x.drawn).length}/${f.rings.length} ring labels; caption ${f.caption?.drawn ? "shown" : "hidden"}`);
   } finally {
     await ctx.close();
@@ -645,7 +678,7 @@ async function run(name, fn) {
   }
 }
 try {
-  for (const size of ["desktop", "phone"]) {
+  for (const size of SIZE_LIST) {
     for (const fixture of FIXTURES) {
       if (want("beat3")) await run(`beat3 ${size} ${fixture}`, () => beat3Section(size, fixture));
       if (want("fps")) await run(`fps ${size} ${fixture}`, () => fpsSection(size, fixture));

@@ -80,3 +80,34 @@ Run: `node check.mjs --label run2` (485 s), `output-run2.txt`, `shots/run2/`. Sa
 - Tap on the phone leaves the tour in "ended"; the check reads the name and arrival only.
 
 **By eye (run2)**: beat-3 shots beside `full-proto-b-close-1280_01-t5.png`. Far desktop t1_3: every NEO has its pill with the countdown stacked under it, the glow is a wide soft band crossing the Moon ring and 10 LD ring while Earth and the framing are unchanged. Close desktop t5: true proportion, the front (about 3.3 LD at 4.2 s) has passed the Moon ring, fx-close-3 at 4.4 LD reads "in 1.5 s", the jet caption sits beside fx-close-1 without covering it. Phone close t0_5: one-line jet caption above Skip and Next, three arrival lines. The glow is paler and hazier than prototype B's saturated blue-white rim. In the far shot the ring labels are pale and the 10 LD label sits on a dark chip over the glow; "1 lunar distance" label is partly lost against the glow.
+
+## Run3 (build `927d878`, 2026-12-10): 105 passed, 3 failed
+
+Run: `node check.mjs --label run3` (502 s), `output-run3.txt`, `shots/run3/`. Run1 and run2 files untouched.
+
+**Changed in `check.mjs`**: added a reduced-motion jet caption placement check on the desktop (close day `beside`, far day `bottom-edge`). The ring-label expectation stays "at least 1 of 3" (not restored to 3, see below). Nothing else loosened.
+
+**Held**
+- Reduced desktop close: jet caption `beside`, no overlap with `neo-label-fx-close-4` / `ruler-arrival-fx-close-4` (run2 failure fixed). Beat 3 desktop close also `beside` at all 5 moments; far day `bottom-edge`.
+- No overlaps of any kind (ring x ring, arrival x ring, caption x pill/arrival) in any run.
+- Ring labels: desktop far 3 of 3; desktop close 1 of 3 (`ring-10` only); phone close 1 of 3 (`ring-1` only).
+
+**Did not hold**
+1. Reduced, phone far: `ruler-ring-label-1`, `-10`, `-100` all hidden (0/3); the "at least 1" check fails. Beat 3 phone far also 0 drawn at all 5 readings. At 390 px the far-day rings run past both screen edges and the NEO stacks sit on the upper and lower arcs, so no spot round the ring was accepted. Not the hoped result (at least one visible).
+2. `ruler-arrival-fx-close-2` hidden on the phone close day (3/4 at every moment, beat 3 and reduced; the two "every NEO" checks fail). Same as run2: it is the "+1 nearby" NEO folded into fx-close-1's stack.
+
+**Why "at least 1" stays**: all 3 ring labels show only on desktop far. Labels give way where the ring is not wide enough or the spot is taken: desktop close hides `ring-1` (Moon ring, small, inside fx-close-1/2 stack) and `ring-100` (off screen); phone close hides `ring-10` and `ring-100` (off screen); phone far hides all three (see 1).
+
+**By eye (run3)**: reduced-desktop-close: jet caption sits just above-left of fx-close-1 (leader to its dot), clear of the name pills and arrival lines; only the 10 LD label shows, at the top of its ring, clear of everything, none over Earth and none off screen. The small Moon ring has no label. reduced-phone-far: Earth, 4 NEO stacks, one-line caption above Skip/Next, no ring labels at all, the rings run off both edges. beat3-phone-far-t1_3: glow ring crosses the rings, stacks and arrival counts clear, no ring labels, nothing jumping or off screen.
+
+
+## Run3b (phone far day only, src with RING_LABEL_ANGLES_DEG over the whole ring, uncommitted): 25 passed, 0 failed
+
+`node check.mjs --label run3b --sizes phone --fixtures far --only beat3,reduced` (55 s), `output-run3b.txt`, `shots/run3b/`. check.mjs gained `--sizes`, `--fixtures` and a `RINGDIAG` read (classList, transform, offsetWidth, distanceMode, canvas, camera) at beat 3 t=0.5 s and in the reduced frame.
+
+Scene: distanceMode 1, trackPosition 1, canvas 390x844, camera (0, 26.76, 18.74), fov 45. Same in beat 3 and reduced.
+- `ruler-ring-label-1`: (c) visible, transform translate(195px, 593px), width 257. It now sits at the near (bottom) side of the ring, under Earth, clear of the stacks.
+- `ruler-ring-label-10`: (b) `opacity-0`, not `hidden`: placeRingLabel passed every early return; no spot round the ring was clear (label 219 px wide on a 390 px screen; the ring runs past both edges). Parked at (195, 80).
+- `ruler-ring-label-100`: (b) `opacity-0`, same reason, width 256, parked at (195, 22).
+
+So the earlier all-hidden result was spots, not an early return; none is `hidden`. The two outer rings cannot fit a 220 to 260 px label on the screen. By eye (reduced-phone-far.png): the Moon label shows under the ring at about y 593, clear of Earth, the stacks and Skip/Next.
