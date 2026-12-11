@@ -12,7 +12,10 @@ import { AUTHOR_EMAIL, AUTHOR_NAME, ORIGIN_TRUNK, REPO_ROOT, TRUNK } from '../se
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.resolve(HERE, '..', 'context-size.mjs');
 const FIXTURE_CONFIG = path.join(HERE, 'fixtures', 'config.json');
-const ENV = { ...process.env, WF_CONFIG: FIXTURE_CONFIG };
+// Without HERDR_PANE_ID the hook never asks herdr, so a test run from a chief-of-staff pane gets the same lines
+// as any other; the tests that need a pane set it themselves (runInPane).
+const { HERDR_PANE_ID: _pane, ...PARENT_ENV } = process.env;
+const ENV = { ...PARENT_ENV, WF_CONFIG: FIXTURE_CONFIG };
 
 const PAST_SMART_ZONE =
   'Context ~214k tokens: past the ~150k smart zone. At the next phase boundary, commit and push, then write the retro and the handoff (docs/agents/roles/chief-of-staff.md).\n';
