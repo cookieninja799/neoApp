@@ -280,6 +280,37 @@ active
     });
   });
 
+  describe('wiki-index-line', () => {
+    const INDEX = 'docs/agents/wiki/index.md';
+    const entry = (slug: string, text = '2026-12-10, a short note.') => `- [${slug}](${slug}.md): ${text}`;
+    const withWiki = (index: string, pages: string[]) => ({ ...clean(), wiki: { index, pages } });
+
+    it('passes an index whose entries are short and cover every page', () => {
+      const files = withWiki(`# Wiki\n\n${entry('a')}\n${entry('b')}\n`, ['a.md', 'b.md']);
+      expect(checkAgentFiles(files)).toEqual([]);
+    });
+
+    it('flags an entry line longer than 160 characters, and only entry lines', () => {
+      const long = entry('a', 'x'.repeat(161 - entry('a', '').length));
+      const prose = `Header prose ${'y'.repeat(200)}`;
+      const files = withWiki(`# Wiki\n\n${prose}\n\n${long}\n${entry('b', 'x'.repeat(160 - entry('b', '').length))}\n`, ['a.md', 'b.md']);
+      const findings = checkAgentFiles(files);
+      expect(kinds(findings)).toEqual([['wiki-index-line', INDEX]]);
+      expect(findings[0].message).toContain('line 5');
+      expect(findings[0].message).toContain('161');
+    });
+
+    it('flags a wiki page with no entry', () => {
+      const files = withWiki(`# Wiki\n\n${entry('a')}\n`, ['a.md', 'orphan.md']);
+      const findings = checkAgentFiles(files);
+      expect(kinds(findings)).toEqual([['wiki-index-line', 'docs/agents/wiki/orphan.md']]);
+    });
+
+    it('is skipped when the repo has no wiki', () => {
+      expect(checkAgentFiles({ ...clean(), wiki: undefined })).toEqual([]);
+    });
+  });
+
   describe('model-in-instructions', () => {
     const withBody = (body: string) => ({ name: 'builder', text: `# builder\n\n## Purpose\n\n${body}\n\n## Status\n\nactive\n` });
     const run = (...cards: { name: string; text: string }[]) =>

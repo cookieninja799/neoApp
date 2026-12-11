@@ -11,13 +11,17 @@
 // name with no `.agents/skills/<name>` folder is `skill-unknown`, and a card that names a model is
 // `model-in-instructions`: the Assignment names models, cards do not. A handoff dated on or after `HANDOFF_LINT_FROM`
 // whose last line is not a done line is `handoff-done-line`, and a chief-of-staff handoff from that day with no
-// `Interventions:` line is `handoff-interventions`. Written in erasable TypeScript only, so node runs it without a
-// build step.
+// `Interventions:` line is `handoff-interventions`. In the wiki index, an entry line (`- [slug](page.md): ...`) longer
+// than `WIKI_INDEX_LINE_MAX` characters, or a wiki page with no entry, is `wiki-index-line`: detail goes in the page.
+// Written in erasable TypeScript only, so node runs it without a build step.
 
 import { modelTokensIn } from './plan-check.ts';
-import { ASSIGNMENT_FILE, HANDOFF_LINT_FROM, ROLES_DIR } from './settings.mjs';
+import { ASSIGNMENT_FILE, HANDOFF_LINT_FROM, ROLES_DIR, WIKI_DIR } from './settings.mjs';
 
 export { ASSIGNMENT_FILE, HANDOFF_LINT_FROM, ROLES_DIR };
+
+/** The longest a wiki index entry line may be, in characters. */
+export const WIKI_INDEX_LINE_MAX = 160;
 
 export const FINDING_KINDS = [
   'missing-link',
@@ -30,6 +34,7 @@ export const FINDING_KINDS = [
   'handoff-done-line',
   'handoff-interventions',
   'model-in-instructions',
+  'wiki-index-line',
 ] as const;
 
 export type FindingKind = (typeof FINDING_KINDS)[number];
@@ -62,6 +67,8 @@ export type AgentFiles = {
    * checked.
    */
   handoffs: HandoffFile[];
+  /** docs/agents/wiki: index.md's text and the other `.md` file names in the folder. Undefined when there is no index. */
+  wiki?: { index: string; pages: string[] };
 };
 
 /** One dated handoff. `date` is the `YYYY-MM-DD` in its file name. */
@@ -162,7 +169,34 @@ export function checkAgentFiles(files: AgentFiles, allowed: Allowed[] = []): Fin
   findings.push(...checkAssignment(files));
   findings.push(...checkRoleCards(files));
   findings.push(...checkHandoffs(files));
+  findings.push(...checkWikiIndex(files));
 
+  return findings;
+}
+
+const WIKI_INDEX = `${WIKI_DIR}/index.md`;
+
+function checkWikiIndex(files: AgentFiles): Finding[] {
+  if (files.wiki === undefined) return [];
+  const findings: Finding[] = [];
+  const listed = new Set<string>();
+  files.wiki.index.split('\n').forEach((raw, i) => {
+    const line = raw.replace(/\r$/, '');
+    if (!line.startsWith('- [')) return;
+    for (const match of line.matchAll(/\]\(([^)#\s]+\.md)(?:#[^)]*)?\)/g)) listed.add(match[1]);
+    if (line.length > WIKI_INDEX_LINE_MAX) {
+      findings.push({
+        kind: 'wiki-index-line',
+        path: WIKI_INDEX,
+        message: `line ${i + 1} is ${line.length} characters, over ${WIKI_INDEX_LINE_MAX}: shorten it; detail goes in the page`,
+      });
+    }
+  });
+  for (const page of files.wiki.pages) {
+    if (!listed.has(page)) {
+      findings.push({ kind: 'wiki-index-line', path: `${WIKI_DIR}/${page}`, message: `no entry in ${WIKI_INDEX}: add one line for it` });
+    }
+  }
   return findings;
 }
 

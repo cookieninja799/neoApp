@@ -44,6 +44,7 @@ export const AGENTS_DIR = 'docs/agents';
 export const ASSIGNMENT_FILE = `${AGENTS_DIR}/assignment.json`;
 export const ROLES_DIR = `${AGENTS_DIR}/roles`;
 export const HANDOFFS_DIR = `${AGENTS_DIR}/handoffs`;
+export const WIKI_DIR = `${AGENTS_DIR}/wiki`;
 export const RESULTS_DIR = `${WORKFLOW_DIR}/check-results`;
 
 /**

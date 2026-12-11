@@ -1,6 +1,6 @@
 // Reads the disk for the agent files check (agent-files-check.ts): the folders in .agents/skills, the entries in
 // .claude/skills (each link's target as written and whether it resolves), CLAUDE.md, the allowed list, the roles the
-// Assignment fills, the role cards, the roles README and the dated handoffs. Used by `./wf check-agents`
+// Assignment fills, the role cards, the roles README, the dated handoffs and the wiki index with its pages. Used by `./wf check-agents`
 // (check-agents.mjs) and the pre-commit hook. It reads the working tree, not the index: a link staged in part is
 // checked as it is on disk.
 
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import { parseAllowed } from './agent-files-check.ts';
 import { parseAssignment } from './assignment.ts';
-import { ASSIGNMENT_FILE, HANDOFFS_DIR, ROLES_DIR, WORKFLOW_DIR } from './settings.mjs';
+import { ASSIGNMENT_FILE, HANDOFFS_DIR, ROLES_DIR, WIKI_DIR, WORKFLOW_DIR } from './settings.mjs';
 
 /** The allowed list's path under a repo root. */
 export const ALLOWED_FILE = `${WORKFLOW_DIR}/agent-files-allowed.json`;
@@ -52,7 +52,24 @@ export function readAgentFiles(root) {
       .map((d) => ({ name: d.name.slice(0, -3), text: fs.readFileSync(path.join(root, ROLES_DIR, d.name), 'utf8') })),
     rolesReadme: readRolesReadme(root),
     handoffs: readHandoffs(root),
+    wiki: readWiki(root),
   };
+}
+
+/** The wiki index's text and the other top-level `.md` pages; undefined when there is no index. */
+function readWiki(root) {
+  let index;
+  try {
+    index = fs.readFileSync(path.join(root, WIKI_DIR, 'index.md'), 'utf8');
+  } catch (err) {
+    if (err.code === 'ENOENT') return undefined;
+    throw err;
+  }
+  const pages = list(path.join(root, WIKI_DIR))
+    .filter((d) => d.isFile() && d.name.endsWith('.md') && d.name !== 'index.md')
+    .map((d) => d.name)
+    .sort();
+  return { index, pages };
 }
 
 /** Top-level `YYYY-MM-DD-*.md` handoffs. The date is the file name's first ten characters. */

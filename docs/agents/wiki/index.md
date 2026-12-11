@@ -1,7 +1,7 @@
 # Wiki
 
 Dated records for the sessions that build neoApp: open one when a past decision, retro or note is needed. The current rule is the Assignment, the card or the code, not a page here.
-A page covers one thing, dates every claim, cites the commit for a claim about code, and marks an old claim superseded instead of rewriting it. Every page has one line here.
+A page covers one thing, dates every claim, cites the commit for a claim about code, and marks an old claim superseded instead of rewriting it.
 
 ## The user
 - [user-working-style](user-working-style.md): how the user likes to work with agents.
