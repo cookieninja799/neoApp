@@ -16,7 +16,7 @@ Coordinator `pc-coord8`, Claude Opus 5.5, `supervised`, pane `wM:p19`. Brief: [c
 
 Next session, for 04: step 5 of the brief. The builder (`wM:p1A`, still open) rebases `guided-tour-04` (`dfd26e7`) onto `origin/master`, then reruns `./wf check` and the runtime check. Then write ready to land with the merge-danger lines (the builder says none: UI and logic only, a revert undoes it). Optional before landing: a test for `RING_LABEL_ANGLES_DEG`. For the user to look at: fx-close-2 "+1 nearby", 1 of 3 ring labels on the phone's far day and on the close day, and the paler glow.
 
-**05, next session:** both reviews (spec and standards, Hydrogen, `--builder-provider anthropic`), with the material under "05's review material" below. The 05 worktree will first need the user's Antigravity Trust answer. 05's commit is in the ticket row once gt05 finishes.
+**05, next session:** both reviews (spec and standards, Hydrogen, `--builder-provider anthropic`), with the material under "05's review material" below. The 05 worktree will first need the user's Antigravity Trust answer. gt05 finished: `DONE builder gt05: 05 committed on guided-tour-05 at a1db13c, ./wf check green, runtime check run2`. Its pane (`wM:p1C`) and worktree are left as they are. No reviewer has read its report yet, so the next session reads the end of that pane for what did not hold.
 
 **20:20 EST (overtaken): the review rounds are capped.** The user, relayed by the chief of staff: "at some point we will have to stop sending it back to reviewers until we get more usage", and "try to stay cheap the tokens are running low rn". The chief of staff reads this as below; the user has not confirmed it:
 - Finish 04's round 2, and give 05 one review round only.
