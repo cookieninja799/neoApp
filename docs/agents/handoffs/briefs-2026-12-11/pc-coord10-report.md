@@ -8,6 +8,8 @@ No Antigravity until 2026-12-13 00:16 EST: reviews of 20 run on Sonnet (`--model
 
 09:47 EST: builder `cs20` (Opus) started on `connected-system-20` from `master` at `77f1336`.
 
+**11:45 EST state:** cs20 is on fix round 1b in `wS:p2` (the hold-or-run-on rule during the move in, run8, then `./wf check` in the right order). Last commit `a51889d`, rebased onto `1d44750`. The next step is re-review, spec2 and std2 on Sonnet. No other pane is open.
+
 ## Tickets
 
 | Ticket | Builder (pane, model) | Commit | Spec review | Standards review | State |
