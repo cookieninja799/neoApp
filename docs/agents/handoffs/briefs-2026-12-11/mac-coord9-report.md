@@ -9,7 +9,7 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/309613779588/
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
 | workflow-tooling 32 | `wt32`, Opus, `w6:p1H`, lane C, `~/projects/neoApp-workflow-tooling-32` | fix 1 | `50026bc` (on `workflow-tooling-30`, landed) | round 1: none | round 2 `wt32-std2` (`w6:p1M`) held on a card | round-2 review, waits on the user |
-| workflow-tooling 31 | `wt31`, Opus, `w6:p1N`, lane C, `~/projects/neoApp-workflow-tooling-31` | build | `cfd5ee4` | round 1: none | round 1 `wt31-std1` (`w6:p1R`), running | round-1 reviews |
+| workflow-tooling 31 | `wt31`, Opus, `w6:p1N`, lane C, `~/projects/neoApp-workflow-tooling-31` | build | `cfd5ee4` | round 1: none | round 1: none | rebase + checks |
 | workflow-tooling 33 | `wt33`, Opus, `w6:p1S`, lane C, `~/projects/neoApp-workflow-tooling-33` | build | | | | building |
 | guided-tour 24 | `gt24`, Sonnet, `w6:p14`, lane A | build 1 | `6724bd9` | | | held: the user's answer and connected-system 20 landing |
 
@@ -22,6 +22,8 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/309613779588/
 - 11:48 EST: my Yes on `wt32-std2`'s card was refused by auto mode (see "Waits on the user").
 - 11:49 EST: `wt33` (Opus, `--worktree workflow-tooling-33 --lane C`) `prompted` on the first try, `w6:p1S`, tab "Lane C: workflow-tooling 33 (opus)". Brief `…/briefs/wt33-builder.md` (reproduce and check over `ssh pc` in its own detached temp worktree; reviews to run on the main PC). Started while 31 is in review: 31's build is done and the two are independent (see "Decided without the user").
 - 11:49 EST: `DONE spec-review wt31-spec1: none`. Its own live run matched the Comments (`memory_pressure -Q` 94%, snapshot 60.16 GiB, `os.freemem()` 32.33 GiB); accepts `memory_pressure` over `vm_stat`, noting a trade-off the Comments omit: about 14 GiB more lenient than the `vm_stat` sum today. `capacity-check.test.ts` alone 15/16 (a post-slot refusal case fails the same on master without selftest's fixture `WF_CONFIG`; 16/16 with it). `./wf check` all but the known build failure (906 tests); selftest the 3 known (pre-30 base). Pane closed.
+- 11:50 EST: `DONE standards-review wt31-std1: none`. Mutations: parser ignoring the percentage, always null, and memory_pressure on linux each caught (2 tests fail per mutation). Darwin reader: `/usr/bin/memory_pressure -Q` via `execFileSync`, no shell, 5 s timeout; empty output, exit 1, missing binary and a hang each fall back to `os.freemem()` without throwing. No assertion loosened. Scratch delete refused: `/private/tmp/claude-501/s/019414357536/scratchpad/` (`mut.3pAwNF`, `mutate.mjs`, `reader.mjs`). Pane closed.
+- 11:52 EST: zero blocking on 31. Sent `wt31` (`--resume`, Opus, `…/briefs/wt31-rebase.md`): rebase onto `origin/master`, `./wf check`, `./wf selftest`. The first send went into Claude Code's "Teach auto mode" dialog (selected Yes); I cancelled it with Escape and resent: `prompted`.
 - 11:49 EST: cleanup: removed worktrees `neoApp-workflow-tooling-30`, `-25`, `-26` (clean; all landed, 26 after a rebase, same subjects on master). Branches kept.
 
 ## Waits on the user
@@ -35,4 +37,5 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/309613779588/
 
 ## Friction
 
+- Claude Code's "Teach auto mode about your environment?" dialog sits on idle agent panes; a `--resume` prompt sent into it selects Yes and starts its setup flow (`unconfirmed`). Escape clears it. `./wf dispatch --resume` could check for it.
 - Auto mode refuses coordinators' Yes on cards that permissions item 4 grants (third coordinator today).
