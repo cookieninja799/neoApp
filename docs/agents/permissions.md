@@ -45,6 +45,8 @@ Superseded and used-up grants, and how the grants came about: [permissions-histo
 
 - **Guided-tour 05 lands; the Mac goes on with `--force`.** Asked "Show Earth without the Moon in the close day's beat 4, and give guided-tour 05 the same exception for its prototype comparison?" and "Allow `--force` on the Mac's dispatch until the memory reading is fixed, and file a ticket to fix it?", the user, 2026-12-11 about 03:45 EST (thirty-fifth chief-of-staff session): "let gt5 land and continue the mac tickets". Reading (the chief of staff's, not confirmed by the user): yes to both 05 questions (Earth without the Moon on the close day; 05 joins 02 to 04 in plan-check's exception list), and yes to `--force` on `./wf dispatch` on ai-server only, until a ticket fixes its capacity check's reading of macOS memory.
 
+- **Staffing until noon, 2026-12-11.** Asked whether to start connected-system 20 now or wait for the prototype coverage list, the user, 2026-12-11 about 10:00 EST (thirty-sixth chief-of-staff session), with screenshots of Claude usage (session 21%, weekly 30%, Fable 13%): "btw keep working until noon divy the work up how you want". Reading: until 12:00 EST that day the chief of staff picks the tickets, machines and rows itself (connected-system 20 included) without asking; one-way doors, new rows, rung changes and product questions stay the user's.
+
 ## Found by the 2026-12-07 sweep
 
 Said by the user on 2026-12-06 and found again by a researcher (`docs/research/2026-12-07-standing-permissions/findings.md` on the branch `research-permissions`). Each quote was checked against the source named, by a second model. The times are as the source gives them. The user has not been asked whether each still stands.
