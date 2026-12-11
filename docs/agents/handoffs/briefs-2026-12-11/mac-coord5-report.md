@@ -4,12 +4,24 @@ Coordinator, Claude Opus (`claude-opus-5-5`), `supervised`. Brief: [coordinate-m
 
 Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac mini (lost on reboot), copied from `mac-coord4`'s with 29-31's briefs edited for an Opus builder. Scripts: `…/scratchpad/retry-dispatch.sh`, `…/scratchpad/wait.sh` (`mac-coord4`'s).
 
+## Hand-over (10:38 EST)
+
+I stopped at about 155k tokens of context, at a phase boundary (29's round-1 reviews done, fix round not sent).
+
+- **26: landed** (`fc2c6fb`, `ea17347`, `acf04c6`).
+- **29:** `wt29` (Opus, `w6:pW`, lane C tab `w6:t8`, worktree `~/projects/neoApp-workflow-tooling-29`, from master before 26 landed) built `fc618f5`; idle. Round 1: 2 + 2 findings, none blocking. **Next:** send fix round 1, already written: `./wf dispatch --resume wt29 builder /private/tmp/claude-501/s/450414427751/scratchpad/briefs/wt29-fix1.md --model opus` (chiefs'-tab placement with no caller pane; tighter Opus-or-stronger pattern; the ticket comment's selftest count). Then round-2 reviews, spec then standards, Sonnet, `--builder-provider anthropic`, narrow to the fix commit; at zero blocking `wt29` rebases onto `origin/master` (26 is there now) and reruns `./wf check`, then ready to land. Fix rounds: 1 of 6 about to start.
+- **Then 30, 32, 31**, in that order (32 added by `cos37`, after 30: same test file). Builder briefs written in `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` (`wt30-builder.md`, `wt32-builder.md`, `wt31-builder.md`), all for an Opus builder with Sonnet reviews. Each: `zsh /private/tmp/claude-501/s/450414427751/scratchpad/retry-dispatch.sh builder wtNN <brief> --worktree workflow-tooling-NN --model opus --lane C`. Review briefs for 29 (`wt29-spec1.md`, `wt29-std1.md`) show the shape.
+- **Waits:** `/private/tmp/claude-501/s/450414427751/scratchpad/wait.sh <agent>` in the background; it now reads 60 lines (a "※ recap" block once hid a done line). Read full reports with a Haiku subagent.
+- **Shared clone:** commit the report by path only (`git commit -- <report>`), at once; `lead-coord1` watches.
+- **`--force`:** not needed today; the grant ends when 31 is ready to land.
+- **Open panes I started:** `w6:pW` (`wt29`, idle). All reviewer panes closed; `wt25` and `wt26` panes closed (landed).
+
 ## Tickets
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
 | 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 3 | `19f7b4b` (round 3; round 2 `7a8a341`) | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)` | round 3: spec `DONE spec-review wt26-spec3: none`; standards `DONE standards-review workflow-tooling-26: no findings` | landed (`fc2c6fb`..`acf04c6`) from ready to land at `113bc65` (below) |
-| 29 | `wt29`, Opus, `w6:pW`, lane C (`w6:t8`), worktree `~/projects/neoApp-workflow-tooling-29`, from master | 1 | `fc618f5` | round 1: `DONE spec-review wt29-spec1: 2 findings, both low` | round 1: running (`wt29-std1`, `w6:p13`) | round 1 reviews |
+| 29 | `wt29`, Opus, `w6:pW`, lane C (`w6:t8`), worktree `~/projects/neoApp-workflow-tooling-29`, from master | 1 | `fc618f5` | round 1: `DONE spec-review wt29-spec1: 2 findings, both low` | round 1: `DONE standards-review wt29-std1: 2 findings, both minor judgement calls, none blocking; …` | fix round 1 written, not sent (hand-over) |
 | 30 | Opus (to come) | | | | | waits on 29 |
 | 32 | Opus (to come) | | | | | waits on 30 (same test file) |
 | 31 | Opus (to come) | | | | | waits on 32 |
@@ -49,10 +61,12 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 - 10:34 EST: `wt29-spec1` (Sonnet) `prompted` first try, `w6:p12`, moved into lane C; same-provider line as above.
 - 10:35 EST: `DONE spec-review wt29-spec1: 2 findings, both low`. (1) `dispatch-core.ts:494`, `:1093` (and `herdr.md:14`): with no caller pane, `splitInResolvedWorkspace` splits the last pane, which may be in a lane tab, so a coordinator is not sure to land in the chiefs' tab that `--help` and ticket item 3 promise (read, not run). (2) The ticket's Comments (line 52) misname which selftest files fail. Items 2-6 hold. Refusals: `--model sonnet` → "refused: a coordinator runs on Claude Opus or stronger (Opus, Fable), not sonnet: the user's grant in docs/agents/permissions.md, 2026-12-08" (exit 2); `--lane A` → "--lane places builder panes only; a coordinator pane goes in the chiefs' tab" (exit 2). `./wf check` 858 tests, known build failure; selftest only the 3 known failures (the builder's "6" counted parent suites). Pane closed.
 - 10:35 EST: `wt29-std1` (Sonnet) `prompted` first try, `w6:p13`, moved into lane C. Closed `wt25` (`w6:p8`) and `wt26` (`w6:pK`): both tickets landed.
+- 10:37 EST: `DONE standards-review wt29-std1: 2 findings, both minor judgement calls, none blocking; scratch copy not deleted at /private/tmp/claude-501/s/834370246000/scratchpad/mut (and mut.tar)`. (1) `dispatch-core.ts:84`: the floor `^(?:claude-)?(?:opus|fable)(?:$|[-[])` passes `opus-mini`, `claude-opus-55`, `claude-opus-3`; unknown families (`claude-mythos-6`) and typos are refused. (2) ticket line 52's selftest note is wrong (3 failures, not 6). Every mutation caught (the PANE_ENV one seen as 9 failures, the coordinator test not confirmed by name). `./wf check` 858/858, known build failure; selftest only the 3 known. Pane closed.
+- 10:38 EST: fix round 1 written (`…/briefs/wt29-fix1.md`), all four findings; not sent: hand-over at about 155k tokens.
 
 ## Waits on the user
 
-None new. Carried from `mac-coord4`: the scratch folders reviewers could not delete (its report).
+None new. Carried from `mac-coord4`: the scratch folders reviewers could not delete (its report). New: `/private/tmp/claude-501/s/834370246000/scratchpad/mut` and `mut.tar` (`wt29-std1`; its `rm` was denied).
 
 ## Decided without the user
 
@@ -72,5 +86,8 @@ None yet.
 
 - Coordinator: Claude Opus 5.5 (`claude-opus-5-5`).
 - `wt26`: Claude Opus (builder row, `--model opus`).
-- `wt26-spec2`, `wt26-std2`: Claude Sonnet (review row 1, `--model sonnet`), same-provider review.
+- `wt29`: Claude Opus (builder row, `--model opus`).
+- `wt26-spec2`, `wt26-std2`, `wt26-spec3`, `wt26-std3`, `wt29-spec1`, `wt29-std1`: Claude Sonnet (review row 1, `--model sonnet`), same-provider review.
 - Report extraction: Claude Haiku subagents of this session.
+
+NEEDS coordinator mac-coord5: handed over at ~155k context; 26 landed (fc2c6fb..acf04c6); 29 built at fc618f5 with round-1 reviews 0 blocking and fix round 1 written but not sent; 30, 32, 31 not started (briefs ready); a successor coordinator takes over from the hand-over.
