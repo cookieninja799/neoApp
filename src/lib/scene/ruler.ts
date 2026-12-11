@@ -279,3 +279,26 @@ export function pickRingLabelSpot(
   }
   return null;
 }
+
+/**
+ * Round a ring from its far side: the angles, in degrees, a ring label tries in turn (whole ring:
+ * on the phone's far day the far side and its shoulders are where the NEOs' stacks sit).
+ */
+export const RING_LABEL_ANGLES_DEG = [0, 20, -20, 40, -40, 60, -60, 80, -80, 100, -100, 120, -120, 140, -140, 160, -160, 180];
+
+/**
+ * The world points, in the orbital plane, a ring label of `radius` tries in turn: from the far
+ * side of the ring from the camera at (cameraX, cameraZ), round by `RING_LABEL_ANGLES_DEG`.
+ */
+export function ringLabelSpotPoints(
+  cameraX: number,
+  cameraZ: number,
+  radius: number,
+): { readonly x: number; readonly y: number; readonly z: number }[] {
+  if (Math.hypot(cameraX, cameraZ) <= 1e-9 || !(radius > 0)) return [];
+  const farAngle = Math.atan2(-cameraZ, -cameraX);
+  return RING_LABEL_ANGLES_DEG.map((deg) => {
+    const a = farAngle + (deg * Math.PI) / 180;
+    return { x: Math.cos(a) * radius, y: 0, z: Math.sin(a) * radius };
+  });
+}

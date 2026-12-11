@@ -19,6 +19,7 @@ import {
   compressedFarthestForStops,
   drawnRadiusEarthRadii,
   pickRingLabelSpot,
+  ringLabelSpotPoints,
 } from "@/lib/scene/ruler";
 import { rulerController } from "@/lib/scene/rulerController";
 import {
@@ -83,8 +84,6 @@ interface Label {
   spots: { readonly x: number; readonly y: number; readonly rect: Rect }[];
 }
 
-/** Round a ring from its far side: the angles, in degrees, a ring label tries in turn. */
-const RING_LABEL_ANGLES_DEG = [0, 20, -20, 40, -40, 60, -60, 80, -80, 100, -100, 120, -120, 140, -140, 160, -160, 180];
 
 interface Rect {
   readonly x0: number;
@@ -182,11 +181,9 @@ function placeRingLabel(
   if (label.width === 0) label.width = label.el.offsetWidth;
   // Spots round the ring from the far side; `declutter` takes the first clear one (guided-tour
   // 04: on the phone's far day the far side is where the NEOs' stacks sit).
-  const farAngle = Math.atan2(-camera.position.z, -camera.position.x);
   label.spots = [];
-  for (const deg of RING_LABEL_ANGLES_DEG) {
-    const a = farAngle + (deg * Math.PI) / 180;
-    scratch.set(Math.cos(a) * radius, 0, Math.sin(a) * radius).project(camera);
+  for (const p of ringLabelSpotPoints(camera.position.x, camera.position.z, radius)) {
+    scratch.set(p.x, p.y, p.z).project(camera);
     if (scratch.z > 1 || scratch.z < -1) continue; // behind the camera
     const x = ((scratch.x + 1) / 2) * size.width;
     const y = ((1 - scratch.y) / 2) * size.height;
