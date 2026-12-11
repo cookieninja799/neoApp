@@ -27,7 +27,7 @@ Compressed distances are now a named mode; see `docs/plans/connected-system/spec
 | 09 | [The accessible list of Today's NEOs, also the no-WebGL fallback](issues/09-accessible-list-and-no-webgl-fallback.md) | 05, 07, 08 | done |
 | 10 | [The Scene is the page: full-screen layout, title, date, legend](issues/10-full-screen-scene-page-overlays.md) | 05, 07, 09 | done |
 | 11 | [Tap a NEO: the panel with its true numbers and terms](issues/11-neo-panel-true-numbers.md) | 07, 08, 10 | done |
-| 12 | [Phone Scene and reduced-motion Scene](issues/12-phone-scene-and-reduced-motion.md) | 10, 11 | ready-for-agent |
+| 12 | [Phone Scene and reduced-motion Scene](issues/12-phone-scene-and-reduced-motion.md) | 10, 11 | done |
 | 13 | [Addition 1: Ride-along camera](issues/13-addition-1-ride-along-camera.md) | 11, 12 | wontfix |
 | 14 | [Addition 2: 24-hour Close approach scrubber](issues/14-addition-2-24-hour-close-approach-scrubber.md) | 03, 10, 12, connected-system 01 | ready-for-agent |
 | 15 | [Addition 3: Shareable postcard](issues/15-addition-3-shareable-postcard.md) | 11, 12 | ready-for-agent |

@@ -22,7 +22,7 @@ Spec sections: Slice 6 (reduced motion, phone Scene, "Desktop is the showcase", 
 
 **Size:** M.
 
-**Status:** ready-for-agent (built 2026-12-11 on branch `scene-rebuild-12`, not merged; reviews pending)
+**Status:** done (2026-12-11, on branch scene-rebuild-12, not merged)
 
 - [x] Tests first: the tier decision as a pure function (viewport width, pointer type, motion preference in; tier flags out), tested for phone, desktop, reduced motion and the combination; seen failing before it exists.
 - [x] Runtime check, desktop and phone width, with screenshots: all NEOs still drawn and tappable on phone; with reduced motion on, nothing moves by itself (the builder says how they checked), and toggling the setting live changes it. Evidence: [runtime-checks/2026-12-11-ticket-12/](../runtime-checks/2026-12-11-ticket-12/README.md), runs `fix1` (91 passed, 0 failed) and `fix2` (92 passed, 0 failed: every NEO of the day opens its own panel from a canvas tap on the phone, 4 of 4 in compressed and in true distances; reduced motion also with the opening tour running; how stillness was shown is in its README).
