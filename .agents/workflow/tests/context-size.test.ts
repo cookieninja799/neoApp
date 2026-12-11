@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { describe, expect, it } from './_jest.mjs';
+import { isChiefOfStaffLabel } from '../context-size.mjs';
 import { AUTHOR_AMEND } from '../author-check.mjs';
 import { ORIGIN_TRUNK, REPO_ROOT, TRUNK } from '../settings.mjs';
 
@@ -459,6 +460,24 @@ describe('context-size.mjs', () => {
     );
     expect(after.status).toBe(0);
     expect(after.stdout).toBe(LINE_200K);
+  });
+
+  it('tells a chief-of-staff pane to rely on compaction, and no other role', () => {
+    const line = (chief: boolean) =>
+      spawnSync(
+        process.execPath,
+        [
+          '--input-type=module',
+          '-e',
+          `import { smartZoneLine } from ${JSON.stringify(pathToFileURL(SCRIPT).href)};
+           process.stdout.write(smartZoneLine(200_000, 150_000, ${chief}));`,
+        ],
+        { encoding: 'utf8', env: ENV },
+      ).stdout;
+    expect(line(true)).toContain('rely on compaction');
+    expect(line(false)).toBe(LINE_200K);
+    expect(['cos37 (opus)', 'chief-of-staff (opus)'].map(isChiefOfStaffLabel)).toEqual([true, true]);
+    expect(['lead-coord1 (opus, supervised)', 'pc-coord10', undefined].map(isChiefOfStaffLabel)).toEqual([false, false, false]);
   });
 
   it('builds the ~Nk label from the threshold it is given', () => {

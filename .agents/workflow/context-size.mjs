@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // UserPromptSubmit hook. Reads the tail of the hook's transcript, sums the
 // last main-chain assistant message's input usage, and prints one line once that sum is past the
-// smart zone (`smartZoneTokens` in config.json). Below the threshold, and on any error, it prints
+// smart zone (`smartZoneTokens` in config.json); a chief-of-staff pane is told to rely on compaction, every
+// other role to hand over. Below the threshold, and on any error, it prints
 // nothing and exits 0. A hook must never block a prompt.
 
 import fs from 'node:fs';
@@ -58,10 +59,32 @@ function lastAssistantTokens(text) {
   return tokens;
 }
 
-export function smartZoneLine(tokens, threshold = SMART_ZONE_TOKENS) {
+// A chief of staff runs one long session (permissions.md, "Before going away, 2026-12-11"): past the smart
+// zone it relies on compaction. Its Herdr pane label starts with "cos" or "chief" (chief-of-staff.md).
+const CHIEF_LABEL = /^(cos|chief)/i;
+
+export function isChiefOfStaffLabel(label) {
+  return typeof label === 'string' && CHIEF_LABEL.test(label.trim());
+}
+
+function paneIsChiefOfStaff() {
+  const pane = process.env.HERDR_PANE_ID;
+  if (!pane) return false;
+  try {
+    const out = spawnSync('herdr', ['pane', 'get', pane], { encoding: 'utf8', timeout: 2000 });
+    return isChiefOfStaffLabel(JSON.parse(out.stdout)?.result?.pane?.label);
+  } catch {
+    return false;
+  }
+}
+
+export function smartZoneLine(tokens, threshold = SMART_ZONE_TOKENS, chief = false) {
   if (tokens == null || tokens <= threshold) return '';
   const rounded = Math.round(tokens / 1000);
   const zone = Math.round(threshold / 1000);
+  if (chief) {
+    return `Context ~${rounded}k tokens: past the ~${zone}k smart zone. A chief of staff stays: rely on compaction, with the wiki and the lead coordinator's digest as memory; delegate heavy reads (docs/agents/roles/chief-of-staff.md).\n`;
+  }
   return `Context ~${rounded}k tokens: past the ~${zone}k smart zone. At the next phase boundary, commit and push, then write the retro and the handoff (docs/agents/roles/chief-of-staff.md).\n`;
 }
 
@@ -101,7 +124,8 @@ async function main() {
   const input = JSON.parse(raw);
   const transcriptPath = input?.transcript_path;
   if (typeof transcriptPath !== 'string' || transcriptPath.length === 0) return;
-  const line = smartZoneLine(lastAssistantTokens(readTail(transcriptPath)));
+  const tokens = lastAssistantTokens(readTail(transcriptPath));
+  const line = smartZoneLine(tokens, SMART_ZONE_TOKENS, smartZoneLine(tokens) !== '' && paneIsChiefOfStaff());
   if (line) process.stdout.write(line);
 }
 

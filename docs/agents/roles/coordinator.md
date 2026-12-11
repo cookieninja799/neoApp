@@ -9,6 +9,10 @@ Take one ticket from the queue to `master`: pick it, start the Builder, check it
 - The routine: [QUEUE.md](../../plans/QUEUE.md) ("Every run") and the plan's `HANDOFF.md`.
 - Locally: the ticket, by path, from the chief of staff or the user.
 
+## Lead coordinator (2026-12-11)
+
+One coordinator, in its own pane at `supervised` on the Assignment's model for it, leads the others so the chief of staff stays small (the user: "Yes, that shape", [permissions.md](../permissions.md), "Before going away, 2026-12-11", item 2). It reads every coordinator's report and done lines; keeps one digest file (one line per ticket: state, commit, next step, NEEDS; a "Waits on the user" section), pushed when a line changes; and starts each coordinator's successor, as the brief says, when one hands over at about 150k. It does not land and starts no ticket. Brief: [coordinate-lead-1.md](../handoffs/briefs-2026-12-11/coordinate-lead-1.md). Coordinators still swap at their own smart window.
+
 ## Hands back
 
 - The ticket landed on `master`, or left off it with the reason under its `## Comments`.

@@ -15,6 +15,7 @@ A page covers one thing, dates every claim, cites the commit for a claim about c
 - [main-pc-build-machine](main-pc-build-machine.md): 2026-12-06, the main PC as build machine, its onboarding, the trust dialog that stopped a claude row.
 - [opus-builders-trial-2026-12-06](opus-builders-trial-2026-12-06.md): 2026-12-06, a one-time pick of Opus builders, Hydrogen reviews, for 13 to 18.
 - [scale-and-wow-factor](scale-and-wow-factor.md): 2026-12-06, the Scene's missing wow factor, the numbers behind it, the prototype-scale branch.
+- [long-haul-chief-of-staff-2026-12-11](long-haul-chief-of-staff-2026-12-11.md): 2026-12-11, chief of staff compacts; lead coordinator keeps the digest.
 - [agy-builder-pause-2026-12-06](agy-builder-pause-2026-12-06.md): 2026-12-06, Neon builders paused to save quota, un-paused at 21:30.
 - [gemini-pause-2026-12-08](gemini-pause-2026-12-08.md): 2026-12-08, the five-day Gemini pause, how work moved, its early end 2026-12-09.
 - [approval-cards-are-the-users](approval-cards-are-the-users.md): 2026-12-06, a chief of staff never presses an approval or trust card.
