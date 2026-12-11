@@ -3,6 +3,8 @@ import {
   blendPoses,
   earthDirectionFromPose,
   EARTH_MARKER_INSET,
+  moonLabelGoesAbove,
+  SKY_LABEL_CLEAR_PX,
   trackPositionForDistance,
   TWO_DISCS_LARGER_PX,
   twoDiscSizes,
@@ -208,6 +210,24 @@ describe("trackPositionForDistance", () => {
         expect(u).toBeLessThan(1);
       }
     }
+  });
+});
+
+describe("the Earth and Moon labels in the rock's sky (guided tour 05)", () => {
+  it("moves the Moon's label above the Moon when it would print over Earth's", () => {
+    // The far day's runtime check: Earth at (179, 192), the Moon at (190, 192).
+    expect(moonLabelGoesAbove({ x: 179, y: 192 }, { x: 190, y: 192 })).toBe(true);
+    expect(moonLabelGoesAbove({ x: 179, y: 192 }, { x: 179, y: 205 })).toBe(true);
+  });
+
+  it("keeps the Moon's label under the Moon when the two are apart or Earth is out of frame", () => {
+    expect(moonLabelGoesAbove({ x: 179, y: 192 }, { x: 179 + SKY_LABEL_CLEAR_PX.x, y: 192 })).toBe(
+      false
+    );
+    expect(moonLabelGoesAbove({ x: 179, y: 192 }, { x: 179, y: 192 + SKY_LABEL_CLEAR_PX.y })).toBe(
+      false
+    );
+    expect(moonLabelGoesAbove(null, { x: 190, y: 192 })).toBe(false);
   });
 });
 

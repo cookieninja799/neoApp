@@ -6,6 +6,7 @@ import * as THREE from "three";
 import {
   blendPoses,
   earthDirectionFromPose,
+  moonLabelGoesAbove,
   NEO_VIEW_MOVE_SEC,
   trackPositionForDistance,
 } from "@/lib/scene/neoView";
@@ -512,21 +513,17 @@ export function NeoViewLayer() {
     const camera = state.camera as THREE.PerspectiveCamera;
     const { forward, ahead, moon } = scratch.current;
     const { width: viewWidth, height: viewHeight } = state.size;
-    // A label sits just under its body, centered on it.
-    const placeLabel = (element: HTMLElement, ndcX: number, ndcY: number) => {
-      const x = ((ndcX + 1) / 2) * viewWidth;
-      const y = ((1 - ndcY) / 2) * viewHeight;
-      element.style.transform = `translate(${x}px, ${y + SKY_LABEL_DROP_PX}px) translate(-50%, 0)`;
+    const toPx = (ndcX: number, ndcY: number) => ({
+      x: ((ndcX + 1) / 2) * viewWidth,
+      y: ((1 - ndcY) / 2) * viewHeight,
+    });
+    // A label sits just under its body, centered on it, or just above it when it would print
+    // over the other body's label.
+    const placeLabel = (element: HTMLElement, at: { x: number; y: number }, above = false) => {
+      element.style.transform = above
+        ? `translate(${at.x}px, ${at.y - SKY_LABEL_DROP_PX}px) translate(-50%, -100%)`
+        : `translate(${at.x}px, ${at.y + SKY_LABEL_DROP_PX}px) translate(-50%, 0)`;
     };
-    const moonBody = state.scene.getObjectByName("moon");
-    let moonInFrame = false;
-    if (moonBody) {
-      moonBody.getWorldPosition(moon);
-      moon.project(camera);
-      moonInFrame = moon.z < 1 && Math.abs(moon.x) <= 1 && Math.abs(moon.y) <= 1;
-      if (moonInFrame) placeLabel(marker.moonLabel, moon.x, moon.y);
-    }
-    show(marker.moonLabel, moonInFrame);
     forward.set(0, 0, -1).applyQuaternion(camera.quaternion);
     ahead.copy(camera.position).add(forward);
     const earth = earthDirectionFromPose(
@@ -539,9 +536,22 @@ export function NeoViewLayer() {
       camera.fov,
       state.size.width / Math.max(state.size.height, 1)
     );
+    const earthPx = earth.inFrame ? toPx(earth.ndc.x, earth.ndc.y) : null;
+    const moonBody = state.scene.getObjectByName("moon");
+    let moonInFrame = false;
+    if (moonBody) {
+      moonBody.getWorldPosition(moon);
+      moon.project(camera);
+      moonInFrame = moon.z < 1 && Math.abs(moon.x) <= 1 && Math.abs(moon.y) <= 1;
+      if (moonInFrame) {
+        const moonPx = toPx(moon.x, moon.y);
+        placeLabel(marker.moonLabel, moonPx, moonLabelGoesAbove(earthPx, moonPx));
+      }
+    }
+    show(marker.moonLabel, moonInFrame);
     show(marker.earthLabel, earth.inFrame);
-    if (earth.inFrame) {
-      placeLabel(marker.earthLabel, earth.ndc.x, earth.ndc.y);
+    if (earthPx) {
+      placeLabel(marker.earthLabel, earthPx);
       show(marker.root, false, "flex");
       return;
     }

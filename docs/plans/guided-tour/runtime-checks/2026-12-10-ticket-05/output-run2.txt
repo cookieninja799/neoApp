@@ -1,0 +1,1113 @@
+# guided-tour 05 runtime check, label run2, base http://localhost:3055, 2026-12-11T01:47:31.587Z
+PASS [beat4 desktop far] the tour reaches beat 4 (rock)
+INFO [beat4 desktop far] camera settled: true
+INFO [beat4 desktop far] view target fx-far-1, tour beat rock, viewport 1280x800
+INFO [beat4 desktop far] rock loose box (geometry bounding box corners) [215.3,144,839.7,742]; tight box below is from 10892 vertices
+INFO [beat4 desktop far] rock box [359.3,197.3,758.4,611.2] size [399.1,413.9] center [558.9,404.2] (fraction 0.437, 0.505); larger side is 0.517 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [beat4 desktop far] Earth at 179.2, 192 px (fraction 0.14, 0.24), in frame: true
+INFO [beat4 desktop far] Moon at 190.5, 192.2 px, in frame: true
+INFO [beat4 desktop far] caption frame side right, frame box [880,112,1264,712]; card box [880,217.3,1264,606.8] visible true
+INFO [beat4 desktop far] Earth label visible true text "Earth" box [164.2,202,194.2,218]; Moon label visible true text "Moon" box [173.5,166.2,207.5,182.2]
+INFO [beat4 desktop far] Earth edge marker present true, visible false
+INFO [beat4 desktop far] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 1 (div[neo-view-earth-label].pointer-events-none.absolute); counting hidden too: Moon 1, Earth 2
+INFO [beat4 desktop far] caption "From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [beat4 desktop far] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [beat4 desktop far] pass line "It passes 105 times farther away than the Moon."
+INFO [beat4 desktop far] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [beat4 desktop far] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [beat4 desktop far] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."
+INFO [beat4 desktop far] visible controls: button:neo-label-fx-far-1, button:Today's NEOs list, button:tour-skip, button:tour-next, a:neo-view-nasa-link
+PASS [beat4 desktop far] rock box does not overlap the caption card box | rock [359.3,197.3,758.4,611.2] card [880,217.3,1264,606.8]
+PASS [beat4 desktop far] Earth is in frame
+PASS [beat4 desktop far] Earth point is not inside the caption card
+PASS [beat4 desktop far] Earth point is not inside any visible control
+PASS [beat4 desktop far] Earth point is not inside the rock box
+PASS [beat4 desktop far] Earth label visible, text Earth
+PASS [beat4 desktop far] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 0 in a control
+PASS [beat4 desktop far] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [beat4 desktop far] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [beat4 desktop far] Earth and Moon labels do not overlap when both are visible | Earth [164.2,202,194.2,218], Moon [173.5,166.2,207.5,182.2]
+PASS [beat4 desktop far] edge marker not visible while Earth is in frame
+PASS [beat4 desktop far] previous control not visible in the tour's beat 4
+PASS [beat4 desktop far] next control not visible in the tour's beat 4
+PASS [beat4 desktop far] drawn control not visible in the tour's beat 4
+PASS [beat4 desktop far] back control not visible in the tour's beat 4
+INFO [beat4 desktop far] shot shots/run2/far-1280-beat4.png
+PASS [beat4 desktop close] the tour reaches beat 4 (rock)
+INFO [beat4 desktop close] camera settled: true
+INFO [beat4 desktop close] view target fx-close-1, tour beat rock, viewport 1280x800
+INFO [beat4 desktop close] rock loose box (geometry bounding box corners) [228.2,72,892.2,771.6]; tight box below is from 10892 vertices
+INFO [beat4 desktop close] rock box [366.5,210.9,762.1,613.2] size [395.6,402.3] center [564.3,412.1] (fraction 0.441, 0.515); larger side is 0.503 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [beat4 desktop close] Earth at 179.2, 192 px (fraction 0.14, 0.24), in frame: true
+INFO [beat4 desktop close] Moon at -60413.3, -3287.7 px, in frame: false
+INFO [beat4 desktop close] caption frame side right, frame box [880,112,1264,712]; card box [880,206.4,1264,617.6] visible true
+INFO [beat4 desktop close] Earth label visible true text "Earth" box [164.2,202,194.2,218]; Moon label visible false text "Moon" box [0,0,0,0]
+INFO [beat4 desktop close] Earth edge marker present true, visible false
+INFO [beat4 desktop close] visible elements whose own text is exactly "Moon": 0 (); exactly "Earth": 1 (div[neo-view-earth-label].pointer-events-none.absolute); counting hidden too: Moon 1, Earth 2
+INFO [beat4 desktop close] caption "From here Earth is 115,320 km away (0.3 lunar distances) and looks about 12.2 times as wide as the full Moon does from your backyardNASA"
+INFO [beat4 desktop close] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [beat4 desktop close] pass line "It passes at 0.3 times the Moon's distance."
+INFO [beat4 desktop close] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [beat4 desktop close] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [beat4 desktop close] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 1,221% as wide."
+INFO [beat4 desktop close] visible controls: button:neo-label-fx-close-1, button:Today's NEOs list, button:tour-skip, button:tour-next, a:neo-view-nasa-link
+PASS [beat4 desktop close] rock box does not overlap the caption card box | rock [366.5,210.9,762.1,613.2] card [880,206.4,1264,617.6]
+PASS [beat4 desktop close] Earth is in frame
+PASS [beat4 desktop close] Earth point is not inside the caption card
+PASS [beat4 desktop close] Earth point is not inside any visible control
+PASS [beat4 desktop close] Earth point is not inside the rock box
+PASS [beat4 desktop close] Earth label visible, text Earth
+PASS [beat4 desktop close] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 0 in a control
+PASS [beat4 desktop close] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame false, 0 label(s), 0 in a control
+PASS [beat4 desktop close] Moon label visible iff the Moon is in frame | label false, in frame false
+PASS [beat4 desktop close] Earth and Moon labels do not overlap when both are visible | not both visible
+PASS [beat4 desktop close] edge marker not visible while Earth is in frame
+PASS [beat4 desktop close] previous control not visible in the tour's beat 4
+PASS [beat4 desktop close] next control not visible in the tour's beat 4
+PASS [beat4 desktop close] drawn control not visible in the tour's beat 4
+PASS [beat4 desktop close] back control not visible in the tour's beat 4
+INFO [beat4 desktop close] shot shots/run2/close-1280-beat4.png
+PASS [beat4 phone far] the tour reaches beat 4 (rock)
+INFO [beat4 phone far] camera settled: true
+INFO [beat4 phone far] view target fx-far-1, tour beat rock, viewport 390x844
+INFO [beat4 phone far] rock loose box (geometry bounding box corners) [37.2,236.1,344.3,542.3]; tight box below is from 6252 vertices
+INFO [beat4 phone far] rock box [98.5,272.6,292.5,478.3] size [193.9,205.7] center [195.5,375.4] (fraction 0.501, 0.445); larger side is 0.528 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [beat4 phone far] Earth at 117, 194.1 px (fraction 0.3, 0.23), in frame: true
+INFO [beat4 phone far] Moon at 126.8, 194 px, in frame: true
+INFO [beat4 phone far] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [beat4 phone far] Earth label visible true text "Earth" box [102,204.1,132,220.1]; Moon label visible true text "Moon" box [109.8,168,143.8,184]
+INFO [beat4 phone far] Earth edge marker present true, visible false
+INFO [beat4 phone far] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 1 (div[neo-view-earth-label].pointer-events-none.absolute); counting hidden too: Moon 1, Earth 2
+INFO [beat4 phone far] caption "From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [beat4 phone far] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [beat4 phone far] pass line "It passes 105 times farther away than the Moon."
+INFO [beat4 phone far] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [beat4 phone far] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [beat4 phone far] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."
+INFO [beat4 phone far] visible controls: button:neo-label-fx-far-1, button:Today's NEOs list, button:tour-skip, button:tour-next, a:neo-view-nasa-link
+PASS [beat4 phone far] rock box does not overlap the caption card box | rock [98.5,272.6,292.5,478.3] card [12,523.3,378,772]
+PASS [beat4 phone far] Earth is in frame
+PASS [beat4 phone far] Earth point is not inside the caption card
+PASS [beat4 phone far] Earth point is not inside any visible control
+PASS [beat4 phone far] Earth point is not inside the rock box
+PASS [beat4 phone far] Earth label visible, text Earth
+PASS [beat4 phone far] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 0 in a control
+PASS [beat4 phone far] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [beat4 phone far] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [beat4 phone far] Earth and Moon labels do not overlap when both are visible | Earth [102,204.1,132,220.1], Moon [109.8,168,143.8,184]
+PASS [beat4 phone far] edge marker not visible while Earth is in frame
+PASS [beat4 phone far] previous control not visible in the tour's beat 4
+PASS [beat4 phone far] next control not visible in the tour's beat 4
+PASS [beat4 phone far] drawn control not visible in the tour's beat 4
+PASS [beat4 phone far] back control not visible in the tour's beat 4
+INFO [beat4 phone far] shot shots/run2/far-390-beat4.png
+PASS [beat4 phone close] the tour reaches beat 4 (rock)
+INFO [beat4 phone close] camera settled: true
+INFO [beat4 phone close] view target fx-close-1, tour beat rock, viewport 390x844
+INFO [beat4 phone close] rock loose box (geometry bounding box corners) [26.8,205.5,347.1,541]; tight box below is from 6252 vertices
+INFO [beat4 phone close] rock box [97.5,281.9,287.8,472.5] size [190.2,190.6] center [192.7,377.2] (fraction 0.494, 0.447); larger side is 0.489 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [beat4 phone close] Earth at 117, 194.1 px (fraction 0.3, 0.23), in frame: true
+INFO [beat4 phone close] Moon at -2226.8, -108.8 px, in frame: false
+INFO [beat4 phone close] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [beat4 phone close] Earth label visible true text "Earth" box [102,204.1,132,220.1]; Moon label visible false text "Moon" box [0,0,0,0]
+INFO [beat4 phone close] Earth edge marker present true, visible false
+INFO [beat4 phone close] visible elements whose own text is exactly "Moon": 0 (); exactly "Earth": 1 (div[neo-view-earth-label].pointer-events-none.absolute); counting hidden too: Moon 1, Earth 2
+INFO [beat4 phone close] caption "From here Earth is 115,320 km away (0.3 lunar distances) and looks about 12.2 times as wide as the full Moon does from your backyardNASA"
+INFO [beat4 phone close] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [beat4 phone close] pass line "It passes at 0.3 times the Moon's distance."
+INFO [beat4 phone close] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [beat4 phone close] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [beat4 phone close] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 1,221% as wide."
+INFO [beat4 phone close] visible controls: button:neo-label-fx-close-1, button:Today's NEOs list, button:tour-skip, button:tour-next, a:neo-view-nasa-link
+PASS [beat4 phone close] rock box does not overlap the caption card box | rock [97.5,281.9,287.8,472.5] card [12,523.3,378,772]
+PASS [beat4 phone close] Earth is in frame
+PASS [beat4 phone close] Earth point is not inside the caption card
+PASS [beat4 phone close] Earth point is not inside any visible control
+PASS [beat4 phone close] Earth point is not inside the rock box
+PASS [beat4 phone close] Earth label visible, text Earth
+PASS [beat4 phone close] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 0 in a control
+PASS [beat4 phone close] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame false, 0 label(s), 0 in a control
+PASS [beat4 phone close] Moon label visible iff the Moon is in frame | label false, in frame false
+PASS [beat4 phone close] Earth and Moon labels do not overlap when both are visible | not both visible
+PASS [beat4 phone close] edge marker not visible while Earth is in frame
+PASS [beat4 phone close] previous control not visible in the tour's beat 4
+PASS [beat4 phone close] next control not visible in the tour's beat 4
+PASS [beat4 phone close] drawn control not visible in the tour's beat 4
+PASS [beat4 phone close] back control not visible in the tour's beat 4
+INFO [beat4 phone close] shot shots/run2/close-390-beat4.png
+INFO [free desktop far] picker options: fx-far-1, fx-far-2, fx-far-3, fx-far-4
+INFO [free desktop far fx-far-2] view target fx-far-2, tour beat null, viewport 1280x800
+INFO [free desktop far fx-far-2] rock loose box (geometry bounding box corners) [396.9,87.7,1105.3,745.4]; tight box below is from 10892 vertices
+INFO [free desktop far fx-far-2] rock box [501.5,215.4,942.5,621.6] size [440.9,406.2] center [722,418.5] (fraction 0.564, 0.523); larger side is 0.551 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free desktop far fx-far-2] Earth at 1100.8, 192 px (fraction 0.86, 0.24), in frame: true
+INFO [free desktop far fx-far-2] Moon at 1093.5, 190.9 px, in frame: true
+INFO [free desktop far fx-far-2] caption frame side left, frame box [16,112,400,712]; card box [16,163.8,400,660.3] visible true
+INFO [free desktop far fx-far-2] Earth label visible true text "Earth" box [1085.8,202,1115.8,218]; Moon label visible true text "Moon" box [1076.5,164.9,1110.5,180.9]
+INFO [free desktop far fx-far-2] Earth edge marker present true, visible false
+INFO [free desktop far fx-far-2] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free desktop far fx-far-2] caption "From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [free desktop far fx-far-2] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free desktop far fx-far-2] pass line "It passes 105 times farther away than the Moon."
+INFO [free desktop far fx-far-2] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [free desktop far fx-far-2] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free desktop far fx-far-2] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."
+INFO [free desktop far fx-far-2] visible controls: button:Today's NEOs list, button:stop-earth, button:stop-moon, button:stop-today, button:dim-line-readout, button:dim-line-key, button:tour-restart, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next, button:neo-view-back
+PASS [free desktop far fx-far-2] rock box does not overlap the caption card box | rock [501.5,215.4,942.5,621.6] card [16,163.8,400,660.3]
+PASS [free desktop far fx-far-2] Earth is in frame
+PASS [free desktop far fx-far-2] Earth point is not inside the caption card
+PASS [free desktop far fx-far-2] Earth point is not inside any visible control
+PASS [free desktop far fx-far-2] Earth point is not inside the rock box
+PASS [free desktop far fx-far-2] Earth label visible, text Earth
+PASS [free desktop far fx-far-2] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free desktop far fx-far-2] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free desktop far fx-far-2] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free desktop far fx-far-2] Earth and Moon labels do not overlap when both are visible | Earth [1085.8,202,1115.8,218], Moon [1076.5,164.9,1110.5,180.9]
+PASS [free desktop far fx-far-2] edge marker not visible while Earth is in frame
+PASS [free desktop far fx-far-2] the gold PHA badge is shown
+INFO [free desktop far fx-far-2] shot shots/run2/far-desktop-free-fx-far-2.png
+INFO [free desktop far fx-far-2] Next NEO: 71 samples over 3.5 s, total move 12697.331, 5 distinct positions (frames), largest jump between consecutive 50 ms samples 74% (time gap 50 ms); largest jump between distinct frames 74%
+INFO [free desktop far fx-far-2] Next NEO (real clock, not asserted: 5 distinct frames in the move; see the cont section for the driven-clock check)
+INFO [free desktop far after next] view target fx-far-3, tour beat null, viewport 1280x800
+INFO [free desktop far after next] rock loose box (geometry bounding box corners) [251.8,57.2,881.3,714.9]; tight box below is from 10892 vertices
+INFO [free desktop far after next] rock box [337.8,217.6,792.8,619.7] size [455,402.1] center [565.3,418.7] (fraction 0.442, 0.523); larger side is 0.569 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free desktop far after next] Earth at 179.2, 192 px (fraction 0.14, 0.24), in frame: true
+INFO [free desktop far after next] Moon at 187.6, 192.2 px, in frame: true
+INFO [free desktop far after next] caption frame side right, frame box [880,112,1264,712]; card box [880,183.5,1264,640.5] visible true
+INFO [free desktop far after next] Earth label visible true text "Earth" box [164.2,202,194.2,218]; Moon label visible true text "Moon" box [170.6,166.2,204.6,182.2]
+INFO [free desktop far after next] Earth edge marker present true, visible false
+INFO [free desktop far after next] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free desktop far after next] caption "From here Earth is 41 million km away (107 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [free desktop far after next] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free desktop far after next] pass line "It passes 107 times farther away than the Moon."
+INFO [free desktop far after next] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [free desktop far after next] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free desktop far after next] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.4% as wide."
+INFO [free desktop far after next] visible controls: button:Today's NEOs list, button:stop-earth, button:stop-moon, button:stop-today, button:dim-line-readout, button:dim-line-key, button:tour-restart, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next, button:neo-view-back
+PASS [free desktop far after next] rock box does not overlap the caption card box | rock [337.8,217.6,792.8,619.7] card [880,183.5,1264,640.5]
+PASS [free desktop far after next] Earth is in frame
+PASS [free desktop far after next] Earth point is not inside the caption card
+PASS [free desktop far after next] Earth point is not inside any visible control
+PASS [free desktop far after next] Earth point is not inside the rock box
+PASS [free desktop far after next] Earth label visible, text Earth
+PASS [free desktop far after next] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free desktop far after next] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free desktop far after next] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free desktop far after next] Earth and Moon labels do not overlap when both are visible | Earth [164.2,202,194.2,218], Moon [170.6,166.2,204.6,182.2]
+PASS [free desktop far after next] edge marker not visible while Earth is in frame
+INFO [free desktop far after next] shot shots/run2/far-desktop-free-after-next.png
+INFO [free desktop far after next] Previous NEO: 70 samples over 3.5 s, total move 12697.331, 4 distinct positions (frames), largest jump between consecutive 50 ms samples 90.1% (time gap 50 ms); largest jump between distinct frames 90.1%
+INFO [free desktop far after next] Previous NEO (real clock, not asserted: 4 distinct frames in the move; see the cont section for the driven-clock check)
+INFO [free desktop far after prev] view target fx-far-2, tour beat null, viewport 1280x800
+INFO [free desktop far after prev] rock loose box (geometry bounding box corners) [354.3,113.4,1015.3,771.7]; tight box below is from 10892 vertices
+INFO [free desktop far after prev] rock box [515.9,194.8,947.7,618.9] size [431.8,424.1] center [731.8,406.9] (fraction 0.572, 0.509); larger side is 0.54 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free desktop far after prev] Earth at 1100.8, 192 px (fraction 0.86, 0.24), in frame: true
+INFO [free desktop far after prev] Moon at 1089.8, 191.3 px, in frame: true
+INFO [free desktop far after prev] caption frame side left, frame box [16,112,400,712]; card box [16,163.8,400,660.3] visible true
+INFO [free desktop far after prev] Earth label visible true text "Earth" box [1085.8,202,1115.8,218]; Moon label visible true text "Moon" box [1072.8,165.3,1106.8,181.3]
+INFO [free desktop far after prev] Earth edge marker present true, visible false
+INFO [free desktop far after prev] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free desktop far after prev] caption "From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [free desktop far after prev] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free desktop far after prev] pass line "It passes 105 times farther away than the Moon."
+INFO [free desktop far after prev] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [free desktop far after prev] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free desktop far after prev] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."
+INFO [free desktop far after prev] visible controls: button:Today's NEOs list, button:stop-earth, button:stop-moon, button:stop-today, button:dim-line-readout, button:dim-line-key, button:tour-restart, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next, button:neo-view-back
+PASS [free desktop far after prev] rock box does not overlap the caption card box | rock [515.9,194.8,947.7,618.9] card [16,163.8,400,660.3]
+PASS [free desktop far after prev] Earth is in frame
+PASS [free desktop far after prev] Earth point is not inside the caption card
+PASS [free desktop far after prev] Earth point is not inside any visible control
+PASS [free desktop far after prev] Earth point is not inside the rock box
+PASS [free desktop far after prev] Earth label visible, text Earth
+PASS [free desktop far after prev] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free desktop far after prev] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free desktop far after prev] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free desktop far after prev] Earth and Moon labels do not overlap when both are visible | Earth [1085.8,202,1115.8,218], Moon [1072.8,165.3,1106.8,181.3]
+PASS [free desktop far after prev] edge marker not visible while Earth is in frame
+INFO [free desktop far after prev] shot shots/run2/far-desktop-free-after-prev.png
+INFO [free desktop far farthest fx-far-4] view target fx-far-4, tour beat null, viewport 1280x800
+INFO [free desktop far farthest fx-far-4] rock loose box (geometry bounding box corners) [213.4,49,912.7,730]; tight box below is from 10892 vertices
+INFO [free desktop far farthest fx-far-4] rock box [346.7,201.1,787.6,640.7] size [440.9,439.7] center [567.2,420.9] (fraction 0.443, 0.526); larger side is 0.551 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free desktop far farthest fx-far-4] Earth at 179.2, 192 px (fraction 0.14, 0.24), in frame: true
+INFO [free desktop far farthest fx-far-4] Moon at 188.8, 191.7 px, in frame: true
+INFO [free desktop far farthest fx-far-4] caption frame side right, frame box [880,112,1264,712]; card box [880,172.6,1264,651.4] visible true
+INFO [free desktop far farthest fx-far-4] Earth label visible true text "Earth" box [164.2,202,194.2,218]; Moon label visible true text "Moon" box [171.8,165.7,205.8,181.7]
+INFO [free desktop far farthest fx-far-4] Earth edge marker present true, visible false
+INFO [free desktop far farthest fx-far-4] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free desktop far farthest fx-far-4] caption "From here Earth is 48 million km away (124 lunar distances) and looks about 1/34th as wide as the full Moon does from your backyardNASA"
+INFO [free desktop far farthest fx-far-4] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free desktop far farthest fx-far-4] pass line "It passes 124 times farther away than the Moon."
+INFO [free desktop far farthest fx-far-4] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [free desktop far farthest fx-far-4] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free desktop far farthest fx-far-4] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3% as wide."
+INFO [free desktop far farthest fx-far-4] visible controls: button:Today's NEOs list, button:stop-earth, button:stop-moon, button:stop-today, button:dim-line-readout, button:dim-line-key, button:tour-restart, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next, button:neo-view-back
+PASS [free desktop far farthest fx-far-4] rock box does not overlap the caption card box | rock [346.7,201.1,787.6,640.7] card [880,172.6,1264,651.4]
+PASS [free desktop far farthest fx-far-4] Earth is in frame
+PASS [free desktop far farthest fx-far-4] Earth point is not inside the caption card
+PASS [free desktop far farthest fx-far-4] Earth point is not inside any visible control
+PASS [free desktop far farthest fx-far-4] Earth point is not inside the rock box
+PASS [free desktop far farthest fx-far-4] Earth label visible, text Earth
+PASS [free desktop far farthest fx-far-4] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free desktop far farthest fx-far-4] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free desktop far farthest fx-far-4] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free desktop far farthest fx-far-4] Earth and Moon labels do not overlap when both are visible | Earth [164.2,202,194.2,218], Moon [171.8,165.7,205.8,181.7]
+PASS [free desktop far farthest fx-far-4] edge marker not visible while Earth is in frame
+INFO [free desktop far farthest fx-far-4] shot shots/run2/far-desktop-free-farthest.png
+INFO [free desktop close] picker options: fx-close-1, fx-close-2, fx-close-3, fx-close-4
+INFO [free desktop close fx-close-3] view target fx-close-3, tour beat null, viewport 1280x800
+INFO [free desktop close fx-close-3] rock loose box (geometry bounding box corners) [327.7,110.9,1090.3,845.6]; tight box below is from 10892 vertices
+INFO [free desktop close fx-close-3] rock box [476.3,206.7,961.9,642] size [485.5,435.3] center [719.1,424.4] (fraction 0.562, 0.53); larger side is 0.607 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free desktop close fx-close-3] Earth at 1100.8, 192 px (fraction 0.86, 0.24), in frame: true
+INFO [free desktop close fx-close-3] Moon at 896, 197.7 px, in frame: true
+INFO [free desktop close fx-close-3] caption frame side left, frame box [16,112,400,712]; card box [16,163.8,400,660.3] visible true
+INFO [free desktop close fx-close-3] Earth label visible true text "Earth" box [1085.8,202,1115.8,218]; Moon label visible true text "Moon" box [879,207.7,913,223.7]
+INFO [free desktop close fx-close-3] Earth edge marker present true, visible false
+INFO [free desktop close fx-close-3] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free desktop close fx-close-3] caption "From here Earth is 1.7 million km away (4.4 lunar distances) and looks about the same width as the full Moon does from your backyardNASA"
+INFO [free desktop close fx-close-3] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free desktop close fx-close-3] pass line "It passes 4.4 times farther away than the Moon."
+INFO [free desktop close fx-close-3] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [free desktop close fx-close-3] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free desktop close fx-close-3] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 83% as wide."
+INFO [free desktop close fx-close-3] visible controls: button:Today's NEOs list, button:stop-earth, button:stop-nearest, button:stop-moon, button:stop-today, button:dim-line-readout, button:dim-line-key, button:tour-restart, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next, button:neo-view-back
+PASS [free desktop close fx-close-3] rock box does not overlap the caption card box | rock [476.3,206.7,961.9,642] card [16,163.8,400,660.3]
+PASS [free desktop close fx-close-3] Earth is in frame
+PASS [free desktop close fx-close-3] Earth point is not inside the caption card
+PASS [free desktop close fx-close-3] Earth point is not inside any visible control
+PASS [free desktop close fx-close-3] Earth point is not inside the rock box
+PASS [free desktop close fx-close-3] Earth label visible, text Earth
+PASS [free desktop close fx-close-3] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free desktop close fx-close-3] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free desktop close fx-close-3] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free desktop close fx-close-3] Earth and Moon labels do not overlap when both are visible | Earth [1085.8,202,1115.8,218], Moon [879,207.7,913,223.7]
+PASS [free desktop close fx-close-3] edge marker not visible while Earth is in frame
+PASS [free desktop close fx-close-3] the gold PHA badge is shown
+INFO [free desktop close fx-close-3] shot shots/run2/close-desktop-free-fx-close-3.png
+INFO [free desktop close fx-close-3] Next NEO: 72 samples over 3.5 s, total move 429.5493, 5 distinct positions (frames), largest jump between consecutive 50 ms samples 98.6% (time gap 50 ms); largest jump between distinct frames 98.6%
+INFO [free desktop close fx-close-3] Next NEO (real clock, not asserted: 5 distinct frames in the move; see the cont section for the driven-clock check)
+INFO [free desktop close after next] view target fx-close-4, tour beat null, viewport 1280x800
+INFO [free desktop close after next] rock loose box (geometry bounding box corners) [340.1,140.6,1008.2,772.7]; tight box below is from 10892 vertices
+INFO [free desktop close after next] rock box [490.3,209.8,974.6,637.4] size [484.3,427.6] center [732.5,423.6] (fraction 0.572, 0.53); larger side is 0.605 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free desktop close after next] Earth at 1100.8, 192 px (fraction 0.86, 0.24), in frame: true
+INFO [free desktop close after next] Moon at 1042.6, 207.1 px, in frame: true
+INFO [free desktop close after next] caption frame side left, frame box [16,112,400,712]; card box [16,183.5,400,640.5] visible true
+INFO [free desktop close after next] Earth label visible true text "Earth" box [1085.8,202,1115.8,218]; Moon label visible true text "Moon" box [1025.6,181.1,1059.6,197.1]
+INFO [free desktop close after next] Earth edge marker present true, visible false
+INFO [free desktop close after next] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free desktop close after next] caption "From here Earth is 3.2 million km away (8.2 lunar distances) and looks half as wide as the full Moon does from your backyardNASA"
+INFO [free desktop close after next] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free desktop close after next] pass line "It passes 8.2 times farther away than the Moon."
+INFO [free desktop close after next] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [free desktop close after next] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free desktop close after next] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 45% as wide."
+INFO [free desktop close after next] visible controls: button:Today's NEOs list, button:stop-earth, button:stop-nearest, button:stop-moon, button:stop-today, button:dim-line-readout, button:dim-line-key, button:tour-restart, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next, button:neo-view-back
+PASS [free desktop close after next] rock box does not overlap the caption card box | rock [490.3,209.8,974.6,637.4] card [16,183.5,400,640.5]
+PASS [free desktop close after next] Earth is in frame
+PASS [free desktop close after next] Earth point is not inside the caption card
+PASS [free desktop close after next] Earth point is not inside any visible control
+PASS [free desktop close after next] Earth point is not inside the rock box
+PASS [free desktop close after next] Earth label visible, text Earth
+PASS [free desktop close after next] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free desktop close after next] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free desktop close after next] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free desktop close after next] Earth and Moon labels do not overlap when both are visible | Earth [1085.8,202,1115.8,218], Moon [1025.6,181.1,1059.6,197.1]
+PASS [free desktop close after next] edge marker not visible while Earth is in frame
+INFO [free desktop close after next] shot shots/run2/close-desktop-free-after-next.png
+INFO [free desktop close after next] Previous NEO: 71 samples over 3.5 s, total move 429.5493, 5 distinct positions (frames), largest jump between consecutive 50 ms samples 75% (time gap 50 ms); largest jump between distinct frames 75%
+INFO [free desktop close after next] Previous NEO (real clock, not asserted: 5 distinct frames in the move; see the cont section for the driven-clock check)
+INFO [free desktop close after prev] view target fx-close-3, tour beat null, viewport 1280x800
+INFO [free desktop close after prev] rock loose box (geometry bounding box corners) [357,20.6,1051.1,753.9]; tight box below is from 10892 vertices
+INFO [free desktop close after prev] rock box [473.5,185.5,945.3,643.3] size [471.9,457.8] center [709.4,414.4] (fraction 0.554, 0.518); larger side is 0.59 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free desktop close after prev] Earth at 1100.8, 192 px (fraction 0.86, 0.24), in frame: true
+INFO [free desktop close after prev] Moon at 848, 193.3 px, in frame: true
+INFO [free desktop close after prev] caption frame side left, frame box [16,112,400,712]; card box [16,163.8,400,660.3] visible true
+INFO [free desktop close after prev] Earth label visible true text "Earth" box [1085.8,202,1115.8,218]; Moon label visible true text "Moon" box [831,203.3,865,219.3]
+INFO [free desktop close after prev] Earth edge marker present true, visible false
+INFO [free desktop close after prev] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free desktop close after prev] caption "From here Earth is 1.7 million km away (4.4 lunar distances) and looks about the same width as the full Moon does from your backyardNASA"
+INFO [free desktop close after prev] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free desktop close after prev] pass line "It passes 4.4 times farther away than the Moon."
+INFO [free desktop close after prev] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [free desktop close after prev] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free desktop close after prev] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 83% as wide."
+INFO [free desktop close after prev] visible controls: button:Today's NEOs list, button:stop-earth, button:stop-nearest, button:stop-moon, button:stop-today, button:dim-line-readout, button:dim-line-key, button:tour-restart, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next, button:neo-view-back
+PASS [free desktop close after prev] rock box does not overlap the caption card box | rock [473.5,185.5,945.3,643.3] card [16,163.8,400,660.3]
+PASS [free desktop close after prev] Earth is in frame
+PASS [free desktop close after prev] Earth point is not inside the caption card
+PASS [free desktop close after prev] Earth point is not inside any visible control
+PASS [free desktop close after prev] Earth point is not inside the rock box
+PASS [free desktop close after prev] Earth label visible, text Earth
+PASS [free desktop close after prev] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free desktop close after prev] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free desktop close after prev] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free desktop close after prev] Earth and Moon labels do not overlap when both are visible | Earth [1085.8,202,1115.8,218], Moon [831,203.3,865,219.3]
+PASS [free desktop close after prev] edge marker not visible while Earth is in frame
+INFO [free desktop close after prev] shot shots/run2/close-desktop-free-after-prev.png
+INFO [free desktop close farthest fx-close-4] view target fx-close-4, tour beat null, viewport 1280x800
+INFO [free desktop close farthest fx-close-4] rock loose box (geometry bounding box corners) [400.6,96.6,1072.5,721.3]; tight box below is from 10892 vertices
+INFO [free desktop close farthest fx-close-4] rock box [487.6,210.2,973.6,604] size [486,393.8] center [730.6,407.1] (fraction 0.571, 0.509); larger side is 0.608 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free desktop close farthest fx-close-4] Earth at 1100.8, 192 px (fraction 0.86, 0.24), in frame: true
+INFO [free desktop close farthest fx-close-4] Moon at 966.6, 201.3 px, in frame: true
+INFO [free desktop close farthest fx-close-4] caption frame side left, frame box [16,112,400,712]; card box [16,183.5,400,640.5] visible true
+INFO [free desktop close farthest fx-close-4] Earth label visible true text "Earth" box [1085.8,202,1115.8,218]; Moon label visible true text "Moon" box [949.6,211.3,983.6,227.3]
+INFO [free desktop close farthest fx-close-4] Earth edge marker present true, visible false
+INFO [free desktop close farthest fx-close-4] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free desktop close farthest fx-close-4] caption "From here Earth is 3.2 million km away (8.2 lunar distances) and looks half as wide as the full Moon does from your backyardNASA"
+INFO [free desktop close farthest fx-close-4] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free desktop close farthest fx-close-4] pass line "It passes 8.2 times farther away than the Moon."
+INFO [free desktop close farthest fx-close-4] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [free desktop close farthest fx-close-4] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free desktop close farthest fx-close-4] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 45% as wide."
+INFO [free desktop close farthest fx-close-4] visible controls: button:Today's NEOs list, button:stop-earth, button:stop-nearest, button:stop-moon, button:stop-today, button:dim-line-readout, button:dim-line-key, button:tour-restart, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next, button:neo-view-back
+PASS [free desktop close farthest fx-close-4] rock box does not overlap the caption card box | rock [487.6,210.2,973.6,604] card [16,183.5,400,640.5]
+PASS [free desktop close farthest fx-close-4] Earth is in frame
+PASS [free desktop close farthest fx-close-4] Earth point is not inside the caption card
+PASS [free desktop close farthest fx-close-4] Earth point is not inside any visible control
+PASS [free desktop close farthest fx-close-4] Earth point is not inside the rock box
+PASS [free desktop close farthest fx-close-4] Earth label visible, text Earth
+PASS [free desktop close farthest fx-close-4] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free desktop close farthest fx-close-4] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free desktop close farthest fx-close-4] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free desktop close farthest fx-close-4] Earth and Moon labels do not overlap when both are visible | Earth [1085.8,202,1115.8,218], Moon [949.6,211.3,983.6,227.3]
+PASS [free desktop close farthest fx-close-4] edge marker not visible while Earth is in frame
+INFO [free desktop close farthest fx-close-4] shot shots/run2/close-desktop-free-farthest.png
+INFO [free phone far] picker options: fx-far-1, fx-far-2, fx-far-3, fx-far-4
+INFO [free phone far fx-far-2] view target fx-far-2, tour beat null, viewport 390x844
+INFO [free phone far fx-far-2] rock loose box (geometry bounding box corners) [25,223.3,358.4,523.9]; tight box below is from 6252 vertices
+INFO [free phone far fx-far-2] rock box [95.1,273.2,303,492.1] size [207.9,218.9] center [199.1,382.7] (fraction 0.51, 0.453); larger side is 0.561 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free phone far fx-far-2] Earth at 273, 194.1 px (fraction 0.7, 0.23), in frame: true
+INFO [free phone far fx-far-2] Moon at 266.9, 193.3 px, in frame: true
+INFO [free phone far fx-far-2] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [free phone far fx-far-2] Earth label visible true text "Earth" box [258,204.1,288,220.1]; Moon label visible true text "Moon" box [249.9,167.3,283.9,183.3]
+INFO [free phone far fx-far-2] Earth edge marker present true, visible false
+INFO [free phone far fx-far-2] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free phone far fx-far-2] caption "From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [free phone far fx-far-2] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free phone far fx-far-2] pass line "It passes 105 times farther away than the Moon."
+INFO [free phone far fx-far-2] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [free phone far fx-far-2] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free phone far fx-far-2] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."
+INFO [free phone far fx-far-2] visible controls: button:Today's NEOs list, button:neo-view-back-top, button:stop-earth, button:stop-moon, button:stop-today, button:dim-line-more, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next
+PASS [free phone far fx-far-2] rock box does not overlap the caption card box | rock [95.1,273.2,303,492.1] card [12,523.3,378,772]
+PASS [free phone far fx-far-2] Earth is in frame
+PASS [free phone far fx-far-2] Earth point is not inside the caption card
+PASS [free phone far fx-far-2] Earth point is not inside any visible control
+PASS [free phone far fx-far-2] Earth point is not inside the rock box
+PASS [free phone far fx-far-2] Earth label visible, text Earth
+PASS [free phone far fx-far-2] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free phone far fx-far-2] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free phone far fx-far-2] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free phone far fx-far-2] Earth and Moon labels do not overlap when both are visible | Earth [258,204.1,288,220.1], Moon [249.9,167.3,283.9,183.3]
+PASS [free phone far fx-far-2] edge marker not visible while Earth is in frame
+PASS [free phone far fx-far-2] the gold PHA badge is shown
+INFO [free phone far fx-far-2] shot shots/run2/far-phone-free-fx-far-2.png
+INFO [free phone far fx-far-2] Next NEO: 72 samples over 3.5 s, total move 12697.331, 17 distinct positions (frames), largest jump between consecutive 50 ms samples 30% (time gap 45 ms); largest jump between distinct frames 30%
+INFO [free phone far fx-far-2] Next NEO (real clock, not asserted: 17 distinct frames in the move; see the cont section for the driven-clock check)
+INFO [free phone far after next] view target fx-far-3, tour beat null, viewport 390x844
+INFO [free phone far after next] rock loose box (geometry bounding box corners) [49,209.6,362.8,543.5]; tight box below is from 6252 vertices
+INFO [free phone far after next] rock box [89.2,282.9,310.2,477.2] size [221.1,194.2] center [199.7,380.1] (fraction 0.512, 0.45); larger side is 0.567 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free phone far after next] Earth at 117, 194.1 px (fraction 0.3, 0.23), in frame: true
+INFO [free phone far after next] Moon at 122.5, 194.6 px, in frame: true
+INFO [free phone far after next] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [free phone far after next] Earth label visible true text "Earth" box [102,204.1,132,220.1]; Moon label visible true text "Moon" box [105.5,168.6,139.5,184.6]
+INFO [free phone far after next] Earth edge marker present true, visible false
+INFO [free phone far after next] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free phone far after next] caption "From here Earth is 41 million km away (107 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [free phone far after next] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free phone far after next] pass line "It passes 107 times farther away than the Moon."
+INFO [free phone far after next] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [free phone far after next] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free phone far after next] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.4% as wide."
+INFO [free phone far after next] visible controls: button:Today's NEOs list, button:neo-view-back-top, button:stop-earth, button:stop-moon, button:stop-today, button:dim-line-more, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next
+PASS [free phone far after next] rock box does not overlap the caption card box | rock [89.2,282.9,310.2,477.2] card [12,523.3,378,772]
+PASS [free phone far after next] Earth is in frame
+PASS [free phone far after next] Earth point is not inside the caption card
+PASS [free phone far after next] Earth point is not inside any visible control
+PASS [free phone far after next] Earth point is not inside the rock box
+PASS [free phone far after next] Earth label visible, text Earth
+PASS [free phone far after next] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free phone far after next] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free phone far after next] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free phone far after next] Earth and Moon labels do not overlap when both are visible | Earth [102,204.1,132,220.1], Moon [105.5,168.6,139.5,184.6]
+PASS [free phone far after next] edge marker not visible while Earth is in frame
+INFO [free phone far after next] shot shots/run2/far-phone-free-after-next.png
+INFO [free phone far after next] Previous NEO: 71 samples over 3.5 s, total move 12697.331, 14 distinct positions (frames), largest jump between consecutive 50 ms samples 45.8% (time gap 49 ms); largest jump between distinct frames 45.8%
+INFO [free phone far after next] Previous NEO (real clock, not asserted: 14 distinct frames in the move; see the cont section for the driven-clock check)
+INFO [free phone far after prev] view target fx-far-2, tour beat null, viewport 390x844
+INFO [free phone far after prev] rock loose box (geometry bounding box corners) [35.2,198.5,357.1,537.8]; tight box below is from 6252 vertices
+INFO [free phone far after prev] rock box [81.5,273.8,309.3,483.6] size [227.9,209.8] center [195.4,378.7] (fraction 0.501, 0.449); larger side is 0.584 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free phone far after prev] Earth at 273, 194.1 px (fraction 0.7, 0.23), in frame: true
+INFO [free phone far after prev] Moon at 264.9, 193.5 px, in frame: true
+INFO [free phone far after prev] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [free phone far after prev] Earth label visible true text "Earth" box [258,204.1,288,220.1]; Moon label visible true text "Moon" box [247.9,167.5,281.9,183.5]
+INFO [free phone far after prev] Earth edge marker present true, visible false
+INFO [free phone far after prev] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free phone far after prev] caption "From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [free phone far after prev] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free phone far after prev] pass line "It passes 105 times farther away than the Moon."
+INFO [free phone far after prev] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [free phone far after prev] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free phone far after prev] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."
+INFO [free phone far after prev] visible controls: button:Today's NEOs list, button:neo-view-back-top, button:stop-earth, button:stop-moon, button:stop-today, button:dim-line-more, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next
+PASS [free phone far after prev] rock box does not overlap the caption card box | rock [81.5,273.8,309.3,483.6] card [12,523.3,378,772]
+PASS [free phone far after prev] Earth is in frame
+PASS [free phone far after prev] Earth point is not inside the caption card
+PASS [free phone far after prev] Earth point is not inside any visible control
+PASS [free phone far after prev] Earth point is not inside the rock box
+PASS [free phone far after prev] Earth label visible, text Earth
+PASS [free phone far after prev] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free phone far after prev] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free phone far after prev] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free phone far after prev] Earth and Moon labels do not overlap when both are visible | Earth [258,204.1,288,220.1], Moon [247.9,167.5,281.9,183.5]
+PASS [free phone far after prev] edge marker not visible while Earth is in frame
+INFO [free phone far after prev] shot shots/run2/far-phone-free-after-prev.png
+INFO [free phone far farthest fx-far-4] view target fx-far-4, tour beat null, viewport 390x844
+INFO [free phone far farthest fx-far-4] rock loose box (geometry bounding box corners) [43.6,209.1,360.4,518.4]; tight box below is from 6252 vertices
+INFO [free phone far farthest fx-far-4] rock box [97.7,273.1,297.4,487.1] size [199.7,214.1] center [197.6,380.1] (fraction 0.507, 0.45); larger side is 0.549 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free phone far farthest fx-far-4] Earth at 117, 194.1 px (fraction 0.3, 0.23), in frame: true
+INFO [free phone far farthest fx-far-4] Moon at 124.6, 194.3 px, in frame: true
+INFO [free phone far farthest fx-far-4] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [free phone far farthest fx-far-4] Earth label visible true text "Earth" box [102,204.1,132,220.1]; Moon label visible true text "Moon" box [107.6,168.3,141.6,184.3]
+INFO [free phone far farthest fx-far-4] Earth edge marker present true, visible false
+INFO [free phone far farthest fx-far-4] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free phone far farthest fx-far-4] caption "From here Earth is 48 million km away (124 lunar distances) and looks about 1/34th as wide as the full Moon does from your backyardNASA"
+INFO [free phone far farthest fx-far-4] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free phone far farthest fx-far-4] pass line "It passes 124 times farther away than the Moon."
+INFO [free phone far farthest fx-far-4] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [free phone far farthest fx-far-4] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free phone far farthest fx-far-4] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3% as wide."
+INFO [free phone far farthest fx-far-4] visible controls: button:Today's NEOs list, button:neo-view-back-top, button:stop-earth, button:stop-moon, button:stop-today, button:dim-line-more, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next
+PASS [free phone far farthest fx-far-4] rock box does not overlap the caption card box | rock [97.7,273.1,297.4,487.1] card [12,523.3,378,772]
+PASS [free phone far farthest fx-far-4] Earth is in frame
+PASS [free phone far farthest fx-far-4] Earth point is not inside the caption card
+PASS [free phone far farthest fx-far-4] Earth point is not inside any visible control
+PASS [free phone far farthest fx-far-4] Earth point is not inside the rock box
+PASS [free phone far farthest fx-far-4] Earth label visible, text Earth
+PASS [free phone far farthest fx-far-4] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free phone far farthest fx-far-4] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free phone far farthest fx-far-4] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free phone far farthest fx-far-4] Earth and Moon labels do not overlap when both are visible | Earth [102,204.1,132,220.1], Moon [107.6,168.3,141.6,184.3]
+PASS [free phone far farthest fx-far-4] edge marker not visible while Earth is in frame
+INFO [free phone far farthest fx-far-4] shot shots/run2/far-phone-free-farthest.png
+INFO [free phone close] picker options: fx-close-1, fx-close-2, fx-close-3, fx-close-4
+INFO [free phone close fx-close-3] view target fx-close-3, tour beat null, viewport 390x844
+INFO [free phone close fx-close-3] rock loose box (geometry bounding box corners) [8.6,191.1,345.7,560.9]; tight box below is from 6252 vertices
+INFO [free phone close fx-close-3] rock box [75.8,264.7,304.5,492.6] size [228.7,227.9] center [190.1,378.6] (fraction 0.487, 0.449); larger side is 0.586 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free phone close fx-close-3] Earth at 273, 194.1 px (fraction 0.7, 0.23), in frame: true
+INFO [free phone close fx-close-3] Moon at 105, 198.4 px, in frame: true
+INFO [free phone close fx-close-3] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [free phone close fx-close-3] Earth label visible true text "Earth" box [258,204.1,288,220.1]; Moon label visible true text "Moon" box [88,208.4,122,224.4]
+INFO [free phone close fx-close-3] Earth edge marker present true, visible false
+INFO [free phone close fx-close-3] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free phone close fx-close-3] caption "From here Earth is 1.7 million km away (4.4 lunar distances) and looks about the same width as the full Moon does from your backyardNASA"
+INFO [free phone close fx-close-3] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free phone close fx-close-3] pass line "It passes 4.4 times farther away than the Moon."
+INFO [free phone close fx-close-3] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [free phone close fx-close-3] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free phone close fx-close-3] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 83% as wide."
+INFO [free phone close fx-close-3] visible controls: button:Today's NEOs list, button:neo-view-back-top, button:stop-earth, button:stop-nearest, button:stop-moon, button:stop-today, button:dim-line-more, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next
+PASS [free phone close fx-close-3] rock box does not overlap the caption card box | rock [75.8,264.7,304.5,492.6] card [12,523.3,378,772]
+PASS [free phone close fx-close-3] Earth is in frame
+PASS [free phone close fx-close-3] Earth point is not inside the caption card
+PASS [free phone close fx-close-3] Earth point is not inside any visible control
+PASS [free phone close fx-close-3] Earth point is not inside the rock box
+PASS [free phone close fx-close-3] Earth label visible, text Earth
+PASS [free phone close fx-close-3] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free phone close fx-close-3] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free phone close fx-close-3] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free phone close fx-close-3] Earth and Moon labels do not overlap when both are visible | Earth [258,204.1,288,220.1], Moon [88,208.4,122,224.4]
+PASS [free phone close fx-close-3] edge marker not visible while Earth is in frame
+PASS [free phone close fx-close-3] the gold PHA badge is shown
+INFO [free phone close fx-close-3] shot shots/run2/close-phone-free-fx-close-3.png
+INFO [free phone close fx-close-3] Next NEO: 71 samples over 3.5 s, total move 429.5493, 16 distinct positions (frames), largest jump between consecutive 50 ms samples 36.2% (time gap 50 ms); largest jump between distinct frames 36.2%
+INFO [free phone close fx-close-3] Next NEO (real clock, not asserted: 16 distinct frames in the move; see the cont section for the driven-clock check)
+INFO [free phone close after next] view target fx-close-4, tour beat null, viewport 390x844
+INFO [free phone close after next] rock loose box (geometry bounding box corners) [68,235.8,350.9,533.4]; tight box below is from 6252 vertices
+INFO [free phone close after next] rock box [76.7,277.2,313.2,481.8] size [236.5,204.6] center [195,379.5] (fraction 0.5, 0.45); larger side is 0.606 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free phone close after next] Earth at 273, 194.1 px (fraction 0.7, 0.23), in frame: true
+INFO [free phone close after next] Moon at 268.7, 207.5 px, in frame: true
+INFO [free phone close after next] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [free phone close after next] Earth label visible true text "Earth" box [258,204.1,288,220.1]; Moon label visible true text "Moon" box [251.7,181.5,285.7,197.5]
+INFO [free phone close after next] Earth edge marker present true, visible false
+INFO [free phone close after next] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free phone close after next] caption "From here Earth is 3.2 million km away (8.2 lunar distances) and looks half as wide as the full Moon does from your backyardNASA"
+INFO [free phone close after next] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free phone close after next] pass line "It passes 8.2 times farther away than the Moon."
+INFO [free phone close after next] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [free phone close after next] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free phone close after next] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 45% as wide."
+INFO [free phone close after next] visible controls: button:Today's NEOs list, button:neo-view-back-top, button:stop-earth, button:stop-nearest, button:stop-moon, button:stop-today, button:dim-line-more, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next
+PASS [free phone close after next] rock box does not overlap the caption card box | rock [76.7,277.2,313.2,481.8] card [12,523.3,378,772]
+PASS [free phone close after next] Earth is in frame
+PASS [free phone close after next] Earth point is not inside the caption card
+PASS [free phone close after next] Earth point is not inside any visible control
+PASS [free phone close after next] Earth point is not inside the rock box
+PASS [free phone close after next] Earth label visible, text Earth
+PASS [free phone close after next] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free phone close after next] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free phone close after next] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free phone close after next] Earth and Moon labels do not overlap when both are visible | Earth [258,204.1,288,220.1], Moon [251.7,181.5,285.7,197.5]
+PASS [free phone close after next] edge marker not visible while Earth is in frame
+INFO [free phone close after next] shot shots/run2/close-phone-free-after-next.png
+INFO [free phone close after next] Previous NEO: 71 samples over 3.5 s, total move 429.5493, 17 distinct positions (frames), largest jump between consecutive 50 ms samples 47.9% (time gap 50 ms); largest jump between distinct frames 47.9%
+INFO [free phone close after next] Previous NEO (real clock, not asserted: 17 distinct frames in the move; see the cont section for the driven-clock check)
+INFO [free phone close after prev] view target fx-close-3, tour beat null, viewport 390x844
+INFO [free phone close after prev] rock loose box (geometry bounding box corners) [20.3,218.6,368.8,573.1]; tight box below is from 6252 vertices
+INFO [free phone close after prev] rock box [88.6,265.8,302.8,484.4] size [214.2,218.6] center [195.7,375.1] (fraction 0.502, 0.444); larger side is 0.561 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free phone close after prev] Earth at 273, 194.1 px (fraction 0.7, 0.23), in frame: true
+INFO [free phone close after prev] Moon at 67.4, 197 px, in frame: true
+INFO [free phone close after prev] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [free phone close after prev] Earth label visible true text "Earth" box [258,204.1,288,220.1]; Moon label visible true text "Moon" box [50.4,207,84.4,223]
+INFO [free phone close after prev] Earth edge marker present true, visible false
+INFO [free phone close after prev] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free phone close after prev] caption "From here Earth is 1.7 million km away (4.4 lunar distances) and looks about the same width as the full Moon does from your backyardNASA"
+INFO [free phone close after prev] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free phone close after prev] pass line "It passes 4.4 times farther away than the Moon."
+INFO [free phone close after prev] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [free phone close after prev] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free phone close after prev] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 83% as wide."
+INFO [free phone close after prev] visible controls: button:Today's NEOs list, button:neo-view-back-top, button:stop-earth, button:stop-nearest, button:stop-moon, button:stop-today, button:dim-line-more, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next
+PASS [free phone close after prev] rock box does not overlap the caption card box | rock [88.6,265.8,302.8,484.4] card [12,523.3,378,772]
+PASS [free phone close after prev] Earth is in frame
+PASS [free phone close after prev] Earth point is not inside the caption card
+PASS [free phone close after prev] Earth point is not inside any visible control
+PASS [free phone close after prev] Earth point is not inside the rock box
+PASS [free phone close after prev] Earth label visible, text Earth
+PASS [free phone close after prev] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free phone close after prev] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free phone close after prev] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free phone close after prev] Earth and Moon labels do not overlap when both are visible | Earth [258,204.1,288,220.1], Moon [50.4,207,84.4,223]
+PASS [free phone close after prev] edge marker not visible while Earth is in frame
+INFO [free phone close after prev] shot shots/run2/close-phone-free-after-prev.png
+INFO [free phone close farthest fx-close-4] view target fx-close-4, tour beat null, viewport 390x844
+INFO [free phone close farthest fx-close-4] rock loose box (geometry bounding box corners) [44.5,213.6,330.4,525.7]; tight box below is from 6252 vertices
+INFO [free phone close farthest fx-close-4] rock box [79.3,276.7,317.1,475.5] size [237.7,198.7] center [198.2,376.1] (fraction 0.508, 0.446); larger side is 0.61 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [free phone close farthest fx-close-4] Earth at 273, 194.1 px (fraction 0.7, 0.23), in frame: true
+INFO [free phone close farthest fx-close-4] Moon at 215.1, 206.3 px, in frame: true
+INFO [free phone close farthest fx-close-4] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [free phone close farthest fx-close-4] Earth label visible true text "Earth" box [258,204.1,288,220.1]; Moon label visible true text "Moon" box [198.1,180.3,232.1,196.3]
+INFO [free phone close farthest fx-close-4] Earth edge marker present true, visible false
+INFO [free phone close farthest fx-close-4] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [free phone close farthest fx-close-4] caption "From here Earth is 3.2 million km away (8.2 lunar distances) and looks half as wide as the full Moon does from your backyardNASA"
+INFO [free phone close farthest fx-close-4] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [free phone close farthest fx-close-4] pass line "It passes 8.2 times farther away than the Moon."
+INFO [free phone close farthest fx-close-4] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [free phone close farthest fx-close-4] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [free phone close farthest fx-close-4] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 45% as wide."
+INFO [free phone close farthest fx-close-4] visible controls: button:Today's NEOs list, button:neo-view-back-top, button:stop-earth, button:stop-nearest, button:stop-moon, button:stop-today, button:dim-line-more, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next
+PASS [free phone close farthest fx-close-4] rock box does not overlap the caption card box | rock [79.3,276.7,317.1,475.5] card [12,523.3,378,772]
+PASS [free phone close farthest fx-close-4] Earth is in frame
+PASS [free phone close farthest fx-close-4] Earth point is not inside the caption card
+PASS [free phone close farthest fx-close-4] Earth point is not inside any visible control
+PASS [free phone close farthest fx-close-4] Earth point is not inside the rock box
+PASS [free phone close farthest fx-close-4] Earth label visible, text Earth
+PASS [free phone close farthest fx-close-4] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [free phone close farthest fx-close-4] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [free phone close farthest fx-close-4] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [free phone close farthest fx-close-4] Earth and Moon labels do not overlap when both are visible | Earth [258,204.1,288,220.1], Moon [198.1,180.3,232.1,196.3]
+PASS [free phone close farthest fx-close-4] edge marker not visible while Earth is in frame
+INFO [free phone close farthest fx-close-4] shot shots/run2/close-phone-free-farthest.png
+INFO [cont desktop far] driven: ended after 1 frames, view entered after 1, still after 16 more
+INFO [cont desktop far fx-far-2] view target fx-far-2, tour beat null, viewport 1280x800
+INFO [cont desktop far fx-far-2] rock loose box (geometry bounding box corners) [428.2,141.1,1068.4,748.7]; tight box below is from 10892 vertices
+INFO [cont desktop far fx-far-2] rock box [516.6,194.6,942.9,644.7] size [426.3,450.1] center [729.7,419.6] (fraction 0.57, 0.525); larger side is 0.563 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [cont desktop far fx-far-2] Earth at 1100.8, 192 px (fraction 0.86, 0.24), in frame: true
+INFO [cont desktop far fx-far-2] Moon at 1094.1, 190.9 px, in frame: true
+INFO [cont desktop far fx-far-2] caption frame side left, frame box [16,112,400,712]; card box [16,163.8,400,660.3] visible true
+INFO [cont desktop far fx-far-2] Earth label visible true text "Earth" box [1085.8,202,1115.8,218]; Moon label visible true text "Moon" box [1077.1,164.9,1111.1,180.9]
+INFO [cont desktop far fx-far-2] Earth edge marker present true, visible false
+INFO [cont desktop far fx-far-2] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [cont desktop far fx-far-2] caption "From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [cont desktop far fx-far-2] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [cont desktop far fx-far-2] pass line "It passes 105 times farther away than the Moon."
+INFO [cont desktop far fx-far-2] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [cont desktop far fx-far-2] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [cont desktop far fx-far-2] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."
+INFO [cont desktop far fx-far-2] visible controls: button:Today's NEOs list, button:stop-earth, button:stop-moon, button:stop-today, button:dim-line-readout, button:dim-line-key, button:tour-restart, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next, button:neo-view-back
+PASS [cont desktop far fx-far-2] rock box does not overlap the caption card box | rock [516.6,194.6,942.9,644.7] card [16,163.8,400,660.3]
+PASS [cont desktop far fx-far-2] Earth is in frame
+PASS [cont desktop far fx-far-2] Earth point is not inside the caption card
+PASS [cont desktop far fx-far-2] Earth point is not inside any visible control
+PASS [cont desktop far fx-far-2] Earth point is not inside the rock box
+PASS [cont desktop far fx-far-2] Earth label visible, text Earth
+PASS [cont desktop far fx-far-2] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [cont desktop far fx-far-2] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [cont desktop far fx-far-2] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [cont desktop far fx-far-2] Earth and Moon labels do not overlap when both are visible | Earth [1085.8,202,1115.8,218], Moon [1077.1,164.9,1111.1,180.9]
+PASS [cont desktop far fx-far-2] edge marker not visible while Earth is in frame
+PASS [cont desktop far fx-far-2] the gold PHA badge is shown
+INFO [cont desktop far] shot shots/run2/far-desktop-cont-fx-far-2.png
+INFO [cont desktop far] Next NEO: 40 frames of 50 ms, 19 with movement; total move 12697.331; largest jump between consecutive frames 17.4% at frame 6 (0.3 s after the click)
+PASS [cont desktop far] Next NEO: no single 50 ms frame covers more than 25% of the move | 17.4%, 19 moving frames
+INFO [cont desktop far after Next NEO] view target fx-far-3, tour beat null, viewport 1280x800
+INFO [cont desktop far after Next NEO] rock loose box (geometry bounding box corners) [259.3,78.7,869.3,752]; tight box below is from 10892 vertices
+INFO [cont desktop far after Next NEO] rock box [342,221.4,799,620.9] size [457.1,399.5] center [570.5,421.2] (fraction 0.446, 0.526); larger side is 0.571 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [cont desktop far after Next NEO] Earth at 179.2, 192 px (fraction 0.14, 0.24), in frame: true
+INFO [cont desktop far after Next NEO] Moon at 184.7, 192.4 px, in frame: true
+INFO [cont desktop far after Next NEO] caption frame side right, frame box [880,112,1264,712]; card box [880,183.5,1264,640.5] visible true
+INFO [cont desktop far after Next NEO] Earth label visible true text "Earth" box [164.2,202,194.2,218]; Moon label visible true text "Moon" box [167.7,166.4,201.7,182.4]
+INFO [cont desktop far after Next NEO] Earth edge marker present true, visible false
+INFO [cont desktop far after Next NEO] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [cont desktop far after Next NEO] caption "From here Earth is 41 million km away (107 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [cont desktop far after Next NEO] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [cont desktop far after Next NEO] pass line "It passes 107 times farther away than the Moon."
+INFO [cont desktop far after Next NEO] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [cont desktop far after Next NEO] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [cont desktop far after Next NEO] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.4% as wide."
+INFO [cont desktop far after Next NEO] visible controls: button:Today's NEOs list, button:stop-earth, button:stop-moon, button:stop-today, button:dim-line-readout, button:dim-line-key, button:tour-restart, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next, button:neo-view-back
+PASS [cont desktop far after Next NEO] rock box does not overlap the caption card box | rock [342,221.4,799,620.9] card [880,183.5,1264,640.5]
+PASS [cont desktop far after Next NEO] Earth is in frame
+PASS [cont desktop far after Next NEO] Earth point is not inside the caption card
+PASS [cont desktop far after Next NEO] Earth point is not inside any visible control
+PASS [cont desktop far after Next NEO] Earth point is not inside the rock box
+PASS [cont desktop far after Next NEO] Earth label visible, text Earth
+PASS [cont desktop far after Next NEO] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [cont desktop far after Next NEO] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [cont desktop far after Next NEO] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [cont desktop far after Next NEO] Earth and Moon labels do not overlap when both are visible | Earth [164.2,202,194.2,218], Moon [167.7,166.4,201.7,182.4]
+PASS [cont desktop far after Next NEO] edge marker not visible while Earth is in frame
+INFO [cont desktop far] shot shots/run2/far-desktop-cont-after-neo-view-next.png
+INFO [cont desktop far] Previous NEO: 38 frames of 50 ms, 17 with movement; total move 12697.331; largest jump between consecutive frames 18.4% at frame 6 (0.3 s after the click)
+PASS [cont desktop far] Previous NEO: no single 50 ms frame covers more than 25% of the move | 18.4%, 17 moving frames
+INFO [cont desktop far after Previous NEO] view target fx-far-2, tour beat null, viewport 1280x800
+INFO [cont desktop far after Previous NEO] rock loose box (geometry bounding box corners) [389.1,66.3,1101.1,780.5]; tight box below is from 10892 vertices
+INFO [cont desktop far after Previous NEO] rock box [508.7,208.1,942.5,643.6] size [433.8,435.5] center [725.6,425.9] (fraction 0.567, 0.532); larger side is 0.544 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [cont desktop far after Previous NEO] Earth at 1100.8, 192 px (fraction 0.86, 0.24), in frame: true
+INFO [cont desktop far after Previous NEO] Moon at 1092.9, 190.9 px, in frame: true
+INFO [cont desktop far after Previous NEO] caption frame side left, frame box [16,112,400,712]; card box [16,163.8,400,660.3] visible true
+INFO [cont desktop far after Previous NEO] Earth label visible true text "Earth" box [1085.8,202,1115.8,218]; Moon label visible true text "Moon" box [1075.9,164.9,1109.9,180.9]
+INFO [cont desktop far after Previous NEO] Earth edge marker present true, visible false
+INFO [cont desktop far after Previous NEO] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [cont desktop far after Previous NEO] caption "From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [cont desktop far after Previous NEO] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [cont desktop far after Previous NEO] pass line "It passes 105 times farther away than the Moon."
+INFO [cont desktop far after Previous NEO] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [cont desktop far after Previous NEO] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [cont desktop far after Previous NEO] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."
+INFO [cont desktop far after Previous NEO] visible controls: button:Today's NEOs list, button:stop-earth, button:stop-moon, button:stop-today, button:dim-line-readout, button:dim-line-key, button:tour-restart, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next, button:neo-view-back
+PASS [cont desktop far after Previous NEO] rock box does not overlap the caption card box | rock [508.7,208.1,942.5,643.6] card [16,163.8,400,660.3]
+PASS [cont desktop far after Previous NEO] Earth is in frame
+PASS [cont desktop far after Previous NEO] Earth point is not inside the caption card
+PASS [cont desktop far after Previous NEO] Earth point is not inside any visible control
+PASS [cont desktop far after Previous NEO] Earth point is not inside the rock box
+PASS [cont desktop far after Previous NEO] Earth label visible, text Earth
+PASS [cont desktop far after Previous NEO] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [cont desktop far after Previous NEO] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [cont desktop far after Previous NEO] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [cont desktop far after Previous NEO] Earth and Moon labels do not overlap when both are visible | Earth [1085.8,202,1115.8,218], Moon [1075.9,164.9,1109.9,180.9]
+PASS [cont desktop far after Previous NEO] edge marker not visible while Earth is in frame
+INFO [cont desktop far] shot shots/run2/far-desktop-cont-after-neo-view-prev.png
+INFO [cont desktop close] driven: ended after 1 frames, view entered after 1, still after 19 more
+INFO [cont desktop close fx-close-3] view target fx-close-3, tour beat null, viewport 1280x800
+INFO [cont desktop close fx-close-3] rock loose box (geometry bounding box corners) [373,39.1,1012.6,706.3]; tight box below is from 10892 vertices
+INFO [cont desktop close fx-close-3] rock box [476.1,165.4,935.9,650.3] size [459.8,484.9] center [706,407.9] (fraction 0.552, 0.51); larger side is 0.606 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [cont desktop close fx-close-3] Earth at 1100.8, 192 px (fraction 0.86, 0.24), in frame: true
+INFO [cont desktop close fx-close-3] Moon at 920.3, 198.3 px, in frame: true
+INFO [cont desktop close fx-close-3] caption frame side left, frame box [16,112,400,712]; card box [16,163.8,400,660.3] visible true
+INFO [cont desktop close fx-close-3] Earth label visible true text "Earth" box [1085.8,202,1115.8,218]; Moon label visible true text "Moon" box [903.3,208.3,937.3,224.3]
+INFO [cont desktop close fx-close-3] Earth edge marker present true, visible false
+INFO [cont desktop close fx-close-3] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [cont desktop close fx-close-3] caption "From here Earth is 1.7 million km away (4.4 lunar distances) and looks about the same width as the full Moon does from your backyardNASA"
+INFO [cont desktop close fx-close-3] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [cont desktop close fx-close-3] pass line "It passes 4.4 times farther away than the Moon."
+INFO [cont desktop close fx-close-3] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [cont desktop close fx-close-3] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [cont desktop close fx-close-3] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 83% as wide."
+INFO [cont desktop close fx-close-3] visible controls: button:Today's NEOs list, button:stop-earth, button:stop-nearest, button:stop-moon, button:stop-today, button:dim-line-readout, button:dim-line-key, button:tour-restart, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next, button:neo-view-back
+PASS [cont desktop close fx-close-3] rock box does not overlap the caption card box | rock [476.1,165.4,935.9,650.3] card [16,163.8,400,660.3]
+PASS [cont desktop close fx-close-3] Earth is in frame
+PASS [cont desktop close fx-close-3] Earth point is not inside the caption card
+PASS [cont desktop close fx-close-3] Earth point is not inside any visible control
+PASS [cont desktop close fx-close-3] Earth point is not inside the rock box
+PASS [cont desktop close fx-close-3] Earth label visible, text Earth
+PASS [cont desktop close fx-close-3] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [cont desktop close fx-close-3] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [cont desktop close fx-close-3] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [cont desktop close fx-close-3] Earth and Moon labels do not overlap when both are visible | Earth [1085.8,202,1115.8,218], Moon [903.3,208.3,937.3,224.3]
+PASS [cont desktop close fx-close-3] edge marker not visible while Earth is in frame
+PASS [cont desktop close fx-close-3] the gold PHA badge is shown
+INFO [cont desktop close] shot shots/run2/close-desktop-cont-fx-close-3.png
+INFO [cont desktop close] Next NEO: 40 frames of 50 ms, 20 with movement; total move 429.549; largest jump between consecutive frames 17.1% at frame 6 (0.3 s after the click)
+PASS [cont desktop close] Next NEO: no single 50 ms frame covers more than 25% of the move | 17.1%, 20 moving frames
+INFO [cont desktop close after Next NEO] view target fx-close-4, tour beat null, viewport 1280x800
+INFO [cont desktop close after Next NEO] rock loose box (geometry bounding box corners) [348.6,120.9,1017.4,740.9]; tight box below is from 10892 vertices
+INFO [cont desktop close after Next NEO] rock box [491.9,205.6,974.7,654.2] size [482.8,448.6] center [733.3,429.9] (fraction 0.573, 0.537); larger side is 0.604 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [cont desktop close after Next NEO] Earth at 1100.8, 192 px (fraction 0.86, 0.24), in frame: true
+INFO [cont desktop close after Next NEO] Moon at 1106.2, 205.6 px, in frame: true
+INFO [cont desktop close after Next NEO] caption frame side left, frame box [16,112,400,712]; card box [16,183.5,400,640.5] visible true
+INFO [cont desktop close after Next NEO] Earth label visible true text "Earth" box [1085.8,202,1115.8,218]; Moon label visible true text "Moon" box [1089.2,179.6,1123.2,195.6]
+INFO [cont desktop close after Next NEO] Earth edge marker present true, visible false
+INFO [cont desktop close after Next NEO] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [cont desktop close after Next NEO] caption "From here Earth is 3.2 million km away (8.2 lunar distances) and looks half as wide as the full Moon does from your backyardNASA"
+INFO [cont desktop close after Next NEO] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [cont desktop close after Next NEO] pass line "It passes 8.2 times farther away than the Moon."
+INFO [cont desktop close after Next NEO] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [cont desktop close after Next NEO] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [cont desktop close after Next NEO] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 45% as wide."
+INFO [cont desktop close after Next NEO] visible controls: button:Today's NEOs list, button:stop-earth, button:stop-nearest, button:stop-moon, button:stop-today, button:dim-line-readout, button:dim-line-key, button:tour-restart, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next, button:neo-view-back
+PASS [cont desktop close after Next NEO] rock box does not overlap the caption card box | rock [491.9,205.6,974.7,654.2] card [16,183.5,400,640.5]
+PASS [cont desktop close after Next NEO] Earth is in frame
+PASS [cont desktop close after Next NEO] Earth point is not inside the caption card
+PASS [cont desktop close after Next NEO] Earth point is not inside any visible control
+PASS [cont desktop close after Next NEO] Earth point is not inside the rock box
+PASS [cont desktop close after Next NEO] Earth label visible, text Earth
+PASS [cont desktop close after Next NEO] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [cont desktop close after Next NEO] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [cont desktop close after Next NEO] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [cont desktop close after Next NEO] Earth and Moon labels do not overlap when both are visible | Earth [1085.8,202,1115.8,218], Moon [1089.2,179.6,1123.2,195.6]
+PASS [cont desktop close after Next NEO] edge marker not visible while Earth is in frame
+INFO [cont desktop close] shot shots/run2/close-desktop-cont-after-neo-view-next.png
+INFO [cont desktop close] Previous NEO: 43 frames of 50 ms, 22 with movement; total move 429.549; largest jump between consecutive frames 16.4% at frame 7 (0.35 s after the click)
+PASS [cont desktop close] Previous NEO: no single 50 ms frame covers more than 25% of the move | 16.4%, 22 moving frames
+INFO [cont desktop close after Previous NEO] view target fx-close-3, tour beat null, viewport 1280x800
+INFO [cont desktop close after Previous NEO] rock loose box (geometry bounding box corners) [344.5,52.2,1074.2,814.8]; tight box below is from 10892 vertices
+INFO [cont desktop close after Previous NEO] rock box [474.1,201.2,954,653.7] size [479.9,452.4] center [714.1,427.4] (fraction 0.558, 0.534); larger side is 0.6 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [cont desktop close after Previous NEO] Earth at 1100.8, 192 px (fraction 0.86, 0.24), in frame: true
+INFO [cont desktop close after Previous NEO] Moon at 899.9, 197.8 px, in frame: true
+INFO [cont desktop close after Previous NEO] caption frame side left, frame box [16,112,400,712]; card box [16,163.8,400,660.3] visible true
+INFO [cont desktop close after Previous NEO] Earth label visible true text "Earth" box [1085.8,202,1115.8,218]; Moon label visible true text "Moon" box [882.9,207.8,916.9,223.8]
+INFO [cont desktop close after Previous NEO] Earth edge marker present true, visible false
+INFO [cont desktop close after Previous NEO] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [cont desktop close after Previous NEO] caption "From here Earth is 1.7 million km away (4.4 lunar distances) and looks about the same width as the full Moon does from your backyardNASA"
+INFO [cont desktop close after Previous NEO] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [cont desktop close after Previous NEO] pass line "It passes 4.4 times farther away than the Moon."
+INFO [cont desktop close after Previous NEO] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [cont desktop close after Previous NEO] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [cont desktop close after Previous NEO] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 83% as wide."
+INFO [cont desktop close after Previous NEO] visible controls: button:Today's NEOs list, button:stop-earth, button:stop-nearest, button:stop-moon, button:stop-today, button:dim-line-readout, button:dim-line-key, button:tour-restart, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next, button:neo-view-back
+PASS [cont desktop close after Previous NEO] rock box does not overlap the caption card box | rock [474.1,201.2,954,653.7] card [16,163.8,400,660.3]
+PASS [cont desktop close after Previous NEO] Earth is in frame
+PASS [cont desktop close after Previous NEO] Earth point is not inside the caption card
+PASS [cont desktop close after Previous NEO] Earth point is not inside any visible control
+PASS [cont desktop close after Previous NEO] Earth point is not inside the rock box
+PASS [cont desktop close after Previous NEO] Earth label visible, text Earth
+PASS [cont desktop close after Previous NEO] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [cont desktop close after Previous NEO] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [cont desktop close after Previous NEO] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [cont desktop close after Previous NEO] Earth and Moon labels do not overlap when both are visible | Earth [1085.8,202,1115.8,218], Moon [882.9,207.8,916.9,223.8]
+PASS [cont desktop close after Previous NEO] edge marker not visible while Earth is in frame
+INFO [cont desktop close] shot shots/run2/close-desktop-cont-after-neo-view-prev.png
+INFO [cont phone far] driven: ended after 1 frames, view entered after 1, still after 16 more
+INFO [cont phone far fx-far-2] view target fx-far-2, tour beat null, viewport 390x844
+INFO [cont phone far fx-far-2] rock loose box (geometry bounding box corners) [45.2,251,343.9,510]; tight box below is from 6252 vertices
+INFO [cont phone far fx-far-2] rock box [94.9,271.9,305.8,486.8] size [210.8,214.9] center [200.3,379.4] (fraction 0.514, 0.449); larger side is 0.551 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [cont phone far fx-far-2] Earth at 273, 194.1 px (fraction 0.7, 0.23), in frame: true
+INFO [cont phone far fx-far-2] Moon at 267.2, 193.3 px, in frame: true
+INFO [cont phone far fx-far-2] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [cont phone far fx-far-2] Earth label visible true text "Earth" box [258,204.1,288,220.1]; Moon label visible true text "Moon" box [250.2,167.3,284.2,183.3]
+INFO [cont phone far fx-far-2] Earth edge marker present true, visible false
+INFO [cont phone far fx-far-2] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [cont phone far fx-far-2] caption "From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [cont phone far fx-far-2] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [cont phone far fx-far-2] pass line "It passes 105 times farther away than the Moon."
+INFO [cont phone far fx-far-2] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [cont phone far fx-far-2] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [cont phone far fx-far-2] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."
+INFO [cont phone far fx-far-2] visible controls: button:Today's NEOs list, button:neo-view-back-top, button:stop-earth, button:stop-moon, button:stop-today, button:dim-line-more, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next
+PASS [cont phone far fx-far-2] rock box does not overlap the caption card box | rock [94.9,271.9,305.8,486.8] card [12,523.3,378,772]
+PASS [cont phone far fx-far-2] Earth is in frame
+PASS [cont phone far fx-far-2] Earth point is not inside the caption card
+PASS [cont phone far fx-far-2] Earth point is not inside any visible control
+PASS [cont phone far fx-far-2] Earth point is not inside the rock box
+PASS [cont phone far fx-far-2] Earth label visible, text Earth
+PASS [cont phone far fx-far-2] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [cont phone far fx-far-2] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [cont phone far fx-far-2] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [cont phone far fx-far-2] Earth and Moon labels do not overlap when both are visible | Earth [258,204.1,288,220.1], Moon [250.2,167.3,284.2,183.3]
+PASS [cont phone far fx-far-2] edge marker not visible while Earth is in frame
+PASS [cont phone far fx-far-2] the gold PHA badge is shown
+INFO [cont phone far] shot shots/run2/far-phone-cont-fx-far-2.png
+INFO [cont phone far] Next NEO: 40 frames of 50 ms, 19 with movement; total move 12697.331; largest jump between consecutive frames 17.4% at frame 6 (0.3 s after the click)
+PASS [cont phone far] Next NEO: no single 50 ms frame covers more than 25% of the move | 17.4%, 19 moving frames
+INFO [cont phone far after Next NEO] view target fx-far-3, tour beat null, viewport 390x844
+INFO [cont phone far after Next NEO] rock loose box (geometry bounding box corners) [44.3,213,357.8,559]; tight box below is from 6252 vertices
+INFO [cont phone far after Next NEO] rock box [89.2,282.9,309.6,480.3] size [220.4,197.4] center [199.4,381.6] (fraction 0.511, 0.452); larger side is 0.565 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [cont phone far after Next NEO] Earth at 117, 194.1 px (fraction 0.3, 0.23), in frame: true
+INFO [cont phone far after Next NEO] Moon at 121.6, 194.6 px, in frame: true
+INFO [cont phone far after Next NEO] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [cont phone far after Next NEO] Earth label visible true text "Earth" box [102,204.1,132,220.1]; Moon label visible true text "Moon" box [104.6,168.6,138.6,184.6]
+INFO [cont phone far after Next NEO] Earth edge marker present true, visible false
+INFO [cont phone far after Next NEO] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [cont phone far after Next NEO] caption "From here Earth is 41 million km away (107 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [cont phone far after Next NEO] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [cont phone far after Next NEO] pass line "It passes 107 times farther away than the Moon."
+INFO [cont phone far after Next NEO] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [cont phone far after Next NEO] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [cont phone far after Next NEO] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.4% as wide."
+INFO [cont phone far after Next NEO] visible controls: button:Today's NEOs list, button:neo-view-back-top, button:stop-earth, button:stop-moon, button:stop-today, button:dim-line-more, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next
+PASS [cont phone far after Next NEO] rock box does not overlap the caption card box | rock [89.2,282.9,309.6,480.3] card [12,523.3,378,772]
+PASS [cont phone far after Next NEO] Earth is in frame
+PASS [cont phone far after Next NEO] Earth point is not inside the caption card
+PASS [cont phone far after Next NEO] Earth point is not inside any visible control
+PASS [cont phone far after Next NEO] Earth point is not inside the rock box
+PASS [cont phone far after Next NEO] Earth label visible, text Earth
+PASS [cont phone far after Next NEO] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [cont phone far after Next NEO] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [cont phone far after Next NEO] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [cont phone far after Next NEO] Earth and Moon labels do not overlap when both are visible | Earth [102,204.1,132,220.1], Moon [104.6,168.6,138.6,184.6]
+PASS [cont phone far after Next NEO] edge marker not visible while Earth is in frame
+INFO [cont phone far] shot shots/run2/far-phone-cont-after-neo-view-next.png
+INFO [cont phone far] Previous NEO: 38 frames of 50 ms, 17 with movement; total move 12697.331; largest jump between consecutive frames 18.4% at frame 6 (0.3 s after the click)
+PASS [cont phone far] Previous NEO: no single 50 ms frame covers more than 25% of the move | 18.4%, 17 moving frames
+INFO [cont phone far after Previous NEO] view target fx-far-2, tour beat null, viewport 390x844
+INFO [cont phone far after Previous NEO] rock loose box (geometry bounding box corners) [21.2,219.4,361.8,522.6]; tight box below is from 6252 vertices
+INFO [cont phone far after Previous NEO] rock box [92.5,275.7,303,490.5] size [210.6,214.8] center [197.7,383.1] (fraction 0.507, 0.454); larger side is 0.551 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [cont phone far after Previous NEO] Earth at 273, 194.1 px (fraction 0.7, 0.23), in frame: true
+INFO [cont phone far after Previous NEO] Moon at 266.1, 193.4 px, in frame: true
+INFO [cont phone far after Previous NEO] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [cont phone far after Previous NEO] Earth label visible true text "Earth" box [258,204.1,288,220.1]; Moon label visible true text "Moon" box [249.1,167.4,283.1,183.4]
+INFO [cont phone far after Previous NEO] Earth edge marker present true, visible false
+INFO [cont phone far after Previous NEO] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [cont phone far after Previous NEO] caption "From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [cont phone far after Previous NEO] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [cont phone far after Previous NEO] pass line "It passes 105 times farther away than the Moon."
+INFO [cont phone far after Previous NEO] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [cont phone far after Previous NEO] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [cont phone far after Previous NEO] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."
+INFO [cont phone far after Previous NEO] visible controls: button:Today's NEOs list, button:neo-view-back-top, button:stop-earth, button:stop-moon, button:stop-today, button:dim-line-more, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next
+PASS [cont phone far after Previous NEO] rock box does not overlap the caption card box | rock [92.5,275.7,303,490.5] card [12,523.3,378,772]
+PASS [cont phone far after Previous NEO] Earth is in frame
+PASS [cont phone far after Previous NEO] Earth point is not inside the caption card
+PASS [cont phone far after Previous NEO] Earth point is not inside any visible control
+PASS [cont phone far after Previous NEO] Earth point is not inside the rock box
+PASS [cont phone far after Previous NEO] Earth label visible, text Earth
+PASS [cont phone far after Previous NEO] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [cont phone far after Previous NEO] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [cont phone far after Previous NEO] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [cont phone far after Previous NEO] Earth and Moon labels do not overlap when both are visible | Earth [258,204.1,288,220.1], Moon [249.1,167.4,283.1,183.4]
+PASS [cont phone far after Previous NEO] edge marker not visible while Earth is in frame
+INFO [cont phone far] shot shots/run2/far-phone-cont-after-neo-view-prev.png
+INFO [cont phone close] driven: ended after 1 frames, view entered after 1, still after 19 more
+INFO [cont phone close fx-close-3] view target fx-close-3, tour beat null, viewport 390x844
+INFO [cont phone close fx-close-3] rock loose box (geometry bounding box corners) [22.5,212.1,328.8,525.4]; tight box below is from 6252 vertices
+INFO [cont phone close fx-close-3] rock box [74.5,257.5,296.9,485.4] size [222.4,227.9] center [185.7,371.5] (fraction 0.476, 0.44); larger side is 0.584 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [cont phone close fx-close-3] Earth at 273, 194.1 px (fraction 0.7, 0.23), in frame: true
+INFO [cont phone close fx-close-3] Moon at 109.4, 198.5 px, in frame: true
+INFO [cont phone close fx-close-3] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [cont phone close fx-close-3] Earth label visible true text "Earth" box [258,204.1,288,220.1]; Moon label visible true text "Moon" box [92.4,208.5,126.4,224.5]
+INFO [cont phone close fx-close-3] Earth edge marker present true, visible false
+INFO [cont phone close fx-close-3] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [cont phone close fx-close-3] caption "From here Earth is 1.7 million km away (4.4 lunar distances) and looks about the same width as the full Moon does from your backyardNASA"
+INFO [cont phone close fx-close-3] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [cont phone close fx-close-3] pass line "It passes 4.4 times farther away than the Moon."
+INFO [cont phone close fx-close-3] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [cont phone close fx-close-3] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [cont phone close fx-close-3] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 83% as wide."
+INFO [cont phone close fx-close-3] visible controls: button:Today's NEOs list, button:neo-view-back-top, button:stop-earth, button:stop-nearest, button:stop-moon, button:stop-today, button:dim-line-more, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next
+PASS [cont phone close fx-close-3] rock box does not overlap the caption card box | rock [74.5,257.5,296.9,485.4] card [12,523.3,378,772]
+PASS [cont phone close fx-close-3] Earth is in frame
+PASS [cont phone close fx-close-3] Earth point is not inside the caption card
+PASS [cont phone close fx-close-3] Earth point is not inside any visible control
+PASS [cont phone close fx-close-3] Earth point is not inside the rock box
+PASS [cont phone close fx-close-3] Earth label visible, text Earth
+PASS [cont phone close fx-close-3] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [cont phone close fx-close-3] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [cont phone close fx-close-3] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [cont phone close fx-close-3] Earth and Moon labels do not overlap when both are visible | Earth [258,204.1,288,220.1], Moon [92.4,208.5,126.4,224.5]
+PASS [cont phone close fx-close-3] edge marker not visible while Earth is in frame
+PASS [cont phone close fx-close-3] the gold PHA badge is shown
+INFO [cont phone close] shot shots/run2/close-phone-cont-fx-close-3.png
+INFO [cont phone close] Next NEO: 40 frames of 50 ms, 20 with movement; total move 429.549; largest jump between consecutive frames 17.1% at frame 6 (0.3 s after the click)
+PASS [cont phone close] Next NEO: no single 50 ms frame covers more than 25% of the move | 17.1%, 20 moving frames
+INFO [cont phone close after Next NEO] view target fx-close-4, tour beat null, viewport 390x844
+INFO [cont phone close after Next NEO] rock loose box (geometry bounding box corners) [69.2,230.1,353.2,529.3]; tight box below is from 6252 vertices
+INFO [cont phone close after Next NEO] rock box [76.3,275.7,313,493.1] size [236.7,217.5] center [194.7,384.4] (fraction 0.499, 0.455); larger side is 0.607 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [cont phone close after Next NEO] Earth at 273, 194.1 px (fraction 0.7, 0.23), in frame: true
+INFO [cont phone close after Next NEO] Moon at 280.6, 207.4 px, in frame: true
+INFO [cont phone close after Next NEO] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [cont phone close after Next NEO] Earth label visible true text "Earth" box [258,204.1,288,220.1]; Moon label visible true text "Moon" box [263.6,181.4,297.6,197.4]
+INFO [cont phone close after Next NEO] Earth edge marker present true, visible false
+INFO [cont phone close after Next NEO] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [cont phone close after Next NEO] caption "From here Earth is 3.2 million km away (8.2 lunar distances) and looks half as wide as the full Moon does from your backyardNASA"
+INFO [cont phone close after Next NEO] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [cont phone close after Next NEO] pass line "It passes 8.2 times farther away than the Moon."
+INFO [cont phone close after Next NEO] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [cont phone close after Next NEO] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [cont phone close after Next NEO] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 45% as wide."
+INFO [cont phone close after Next NEO] visible controls: button:Today's NEOs list, button:neo-view-back-top, button:stop-earth, button:stop-nearest, button:stop-moon, button:stop-today, button:dim-line-more, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next
+PASS [cont phone close after Next NEO] rock box does not overlap the caption card box | rock [76.3,275.7,313,493.1] card [12,523.3,378,772]
+PASS [cont phone close after Next NEO] Earth is in frame
+PASS [cont phone close after Next NEO] Earth point is not inside the caption card
+PASS [cont phone close after Next NEO] Earth point is not inside any visible control
+PASS [cont phone close after Next NEO] Earth point is not inside the rock box
+PASS [cont phone close after Next NEO] Earth label visible, text Earth
+PASS [cont phone close after Next NEO] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [cont phone close after Next NEO] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [cont phone close after Next NEO] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [cont phone close after Next NEO] Earth and Moon labels do not overlap when both are visible | Earth [258,204.1,288,220.1], Moon [263.6,181.4,297.6,197.4]
+PASS [cont phone close after Next NEO] edge marker not visible while Earth is in frame
+INFO [cont phone close] shot shots/run2/close-phone-cont-after-neo-view-next.png
+INFO [cont phone close] Previous NEO: 43 frames of 50 ms, 22 with movement; total move 429.549; largest jump between consecutive frames 16.5% at frame 7 (0.35 s after the click)
+PASS [cont phone close] Previous NEO: no single 50 ms frame covers more than 25% of the move | 16.5%, 22 moving frames
+INFO [cont phone close after Previous NEO] view target fx-close-3, tour beat null, viewport 390x844
+INFO [cont phone close after Previous NEO] rock loose box (geometry bounding box corners) [1.3,197.2,355.4,575.8]; tight box below is from 6252 vertices
+INFO [cont phone close after Previous NEO] rock box [74.9,275.8,309.7,494.2] size [234.8,218.4] center [192.3,385] (fraction 0.493, 0.456); larger side is 0.602 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [cont phone close after Previous NEO] Earth at 273, 194.1 px (fraction 0.7, 0.23), in frame: true
+INFO [cont phone close after Previous NEO] Moon at 88.8, 197.9 px, in frame: true
+INFO [cont phone close after Previous NEO] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [cont phone close after Previous NEO] Earth label visible true text "Earth" box [258,204.1,288,220.1]; Moon label visible true text "Moon" box [71.8,207.9,105.8,223.9]
+INFO [cont phone close after Previous NEO] Earth edge marker present true, visible false
+INFO [cont phone close after Previous NEO] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 2 (div[neo-view-earth-label].pointer-events-none.absolute | button[stop-earth].shrink-0.rounded); counting hidden too: Moon 1, Earth 3
+INFO [cont phone close after Previous NEO] caption "From here Earth is 1.7 million km away (4.4 lunar distances) and looks about the same width as the full Moon does from your backyardNASA"
+INFO [cont phone close after Previous NEO] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [cont phone close after Previous NEO] pass line "It passes 4.4 times farther away than the Moon."
+INFO [cont phone close after Previous NEO] classification "Potentially hazardousPotentially hazardous is NASA's classification of a NEO whose orbit comes close to Earth's and which is above a size threshold. It describes the orbit over the long term. It is not a danger on the day shown."; PHA badge visible true "Potentially hazardous"
+INFO [cont phone close after Previous NEO] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [cont phone close after Previous NEO] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 83% as wide."
+INFO [cont phone close after Previous NEO] visible controls: button:Today's NEOs list, button:neo-view-back-top, button:stop-earth, button:stop-nearest, button:stop-moon, button:stop-today, button:dim-line-more, a:neo-view-nasa-link, button:neo-view-toggle, button:neo-view-prev, button:neo-view-next
+PASS [cont phone close after Previous NEO] rock box does not overlap the caption card box | rock [74.9,275.8,309.7,494.2] card [12,523.3,378,772]
+PASS [cont phone close after Previous NEO] Earth is in frame
+PASS [cont phone close after Previous NEO] Earth point is not inside the caption card
+PASS [cont phone close after Previous NEO] Earth point is not inside any visible control
+PASS [cont phone close after Previous NEO] Earth point is not inside the rock box
+PASS [cont phone close after Previous NEO] Earth label visible, text Earth
+PASS [cont phone close after Previous NEO] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 1 in a control
+PASS [cont phone close after Previous NEO] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [cont phone close after Previous NEO] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [cont phone close after Previous NEO] Earth and Moon labels do not overlap when both are visible | Earth [258,204.1,288,220.1], Moon [71.8,207.9,105.8,223.9]
+PASS [cont phone close after Previous NEO] edge marker not visible while Earth is in frame
+INFO [cont phone close] shot shots/run2/close-phone-cont-after-neo-view-prev.png
+INFO [drag desktop far] after the drag: view target null (was fx-far-2); camera moved 22462.5144; Earth in frame true at 640, 400; edge marker visible false; card visible false; rock center none; Earth label visible false; Moon in frame true
+INFO [drag desktop far] shot shots/run2/far-desktop-after-drag.png
+INFO [drag desktop close] after the drag: view target null (was fx-close-2); camera moved 1466.9954; Earth in frame true at 640, 400; edge marker visible false; card visible false; rock center none; Earth label visible false; Moon in frame true
+INFO [drag desktop close] shot shots/run2/close-desktop-after-drag.png
+INFO [wheel desktop far] after the wheel: view target null (was fx-far-2); camera moved 18938.4691; camera distance to origin 6332.8558 -> 22443.1821; Earth in frame true at 640, 400; edge marker visible false; card visible false; rock box none
+INFO [wheel desktop far] shot shots/run2/far-desktop-after-wheel.png
+INFO [wheel desktop close] after the wheel: view target null (was fx-close-2); camera moved 304.2454; camera distance to origin 108.6046 -> 382.3238; Earth in frame true at 640, 400; edge marker visible false; card visible false; rock box none
+INFO [wheel desktop close] shot shots/run2/close-desktop-after-wheel.png
+PASS [reduced desktop far] reached beat 4 | {"beat":"rock","phase":"waiting","target":"fx-far-1"}
+INFO [reduced desktop far] rock beat first frame index 52; move 6308.2988; camera within 1% of its final pose after 0 frame(s) after the beat's first (0 ms)
+PASS [reduced desktop far] the move cuts: camera at the pose within two frames of the beat's start | 0 frames
+INFO [reduced desktop far] rock quaternion [-0.03837,-0.03922,-0.02651,0.99814] then [-0.03837,-0.03922,-0.02651,0.99814] 1 s later, largest component difference 0
+PASS [reduced desktop far] the rock does not spin | 0
+INFO [reduced desktop far] view target fx-far-1, tour beat rock, viewport 1280x800
+INFO [reduced desktop far] rock loose box (geometry bounding box corners) [305.7,197.7,839.1,716.6]; tight box below is from 10892 vertices
+INFO [reduced desktop far] rock box [358.3,218.8,750.6,618] size [392.2,399.2] center [554.5,418.4] (fraction 0.433, 0.523); larger side is 0.499 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [reduced desktop far] Earth at 179.2, 192 px (fraction 0.14, 0.24), in frame: true
+INFO [reduced desktop far] Moon at 190.7, 192.3 px, in frame: true
+INFO [reduced desktop far] caption frame side right, frame box [880,112,1264,712]; card box [880,217.3,1264,606.8] visible true
+INFO [reduced desktop far] Earth label visible true text "Earth" box [164.2,202,194.2,218]; Moon label visible true text "Moon" box [173.7,166.3,207.7,182.3]
+INFO [reduced desktop far] Earth edge marker present true, visible false
+INFO [reduced desktop far] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 1 (div[neo-view-earth-label].pointer-events-none.absolute); counting hidden too: Moon 1, Earth 2
+INFO [reduced desktop far] caption "From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [reduced desktop far] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [reduced desktop far] pass line "It passes 105 times farther away than the Moon."
+INFO [reduced desktop far] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [reduced desktop far] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [reduced desktop far] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."
+INFO [reduced desktop far] visible controls: button:neo-label-fx-far-1, button:Today's NEOs list, button:tour-skip, button:tour-next, a:neo-view-nasa-link
+PASS [reduced desktop far] rock box does not overlap the caption card box | rock [358.3,218.8,750.6,618] card [880,217.3,1264,606.8]
+PASS [reduced desktop far] Earth is in frame
+PASS [reduced desktop far] Earth point is not inside the caption card
+PASS [reduced desktop far] Earth point is not inside any visible control
+PASS [reduced desktop far] Earth point is not inside the rock box
+PASS [reduced desktop far] Earth label visible, text Earth
+PASS [reduced desktop far] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 0 in a control
+PASS [reduced desktop far] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [reduced desktop far] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [reduced desktop far] Earth and Moon labels do not overlap when both are visible | Earth [164.2,202,194.2,218], Moon [173.7,166.3,207.7,182.3]
+PASS [reduced desktop far] edge marker not visible while Earth is in frame
+PASS [reduced desktop far] previous control not visible in the tour's beat 4
+PASS [reduced desktop far] next control not visible in the tour's beat 4
+PASS [reduced desktop far] drawn control not visible in the tour's beat 4
+PASS [reduced desktop far] back control not visible in the tour's beat 4
+PASS [reduced desktop far] the caption card and two discs are shown
+INFO [reduced desktop far] shot shots/run2/far-desktop-reduced-beat4.png
+PASS [reduced phone far] reached beat 4 | {"beat":"rock","phase":"waiting","target":"fx-far-1"}
+INFO [reduced phone far] rock beat first frame index 78; move 6306.0355; camera within 1% of its final pose after 0 frame(s) after the beat's first (0 ms)
+PASS [reduced phone far] the move cuts: camera at the pose within two frames of the beat's start | 0 frames
+INFO [reduced phone far] rock quaternion [-0.0269,-0.0275,-0.01859,0.99909] then [-0.0269,-0.0275,-0.01859,0.99909] 1 s later, largest component difference 0
+PASS [reduced phone far] the rock does not spin | 0
+INFO [reduced phone far] view target fx-far-1, tour beat rock, viewport 390x844
+INFO [reduced phone far] rock loose box (geometry bounding box corners) [79.9,276.8,327.9,501.2]; tight box below is from 6252 vertices
+INFO [reduced phone far] rock box [101.8,285.8,290,482.1] size [188.2,196.3] center [195.9,383.9] (fraction 0.502, 0.455); larger side is 0.503 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [reduced phone far] Earth at 117, 194.1 px (fraction 0.3, 0.23), in frame: true
+INFO [reduced phone far] Moon at 127, 194.1 px, in frame: true
+INFO [reduced phone far] caption frame side bottom, frame box [12,523.3,378,772]; card box [12,523.3,378,772] visible true
+INFO [reduced phone far] Earth label visible true text "Earth" box [102,204.1,132,220.1]; Moon label visible true text "Moon" box [110,168.1,144,184.1]
+INFO [reduced phone far] Earth edge marker present true, visible false
+INFO [reduced phone far] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 1 (div[neo-view-earth-label].pointer-events-none.absolute); counting hidden too: Moon 1, Earth 2
+INFO [reduced phone far] caption "From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [reduced phone far] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [reduced phone far] pass line "It passes 105 times farther away than the Moon."
+INFO [reduced phone far] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [reduced phone far] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [reduced phone far] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."
+INFO [reduced phone far] visible controls: button:neo-label-fx-far-1, button:Today's NEOs list, button:tour-skip, button:tour-next, a:neo-view-nasa-link
+PASS [reduced phone far] rock box does not overlap the caption card box | rock [101.8,285.8,290,482.1] card [12,523.3,378,772]
+PASS [reduced phone far] Earth is in frame
+PASS [reduced phone far] Earth point is not inside the caption card
+PASS [reduced phone far] Earth point is not inside any visible control
+PASS [reduced phone far] Earth point is not inside the rock box
+PASS [reduced phone far] Earth label visible, text Earth
+PASS [reduced phone far] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 0 in a control
+PASS [reduced phone far] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [reduced phone far] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [reduced phone far] Earth and Moon labels do not overlap when both are visible | Earth [102,204.1,132,220.1], Moon [110,168.1,144,184.1]
+PASS [reduced phone far] edge marker not visible while Earth is in frame
+PASS [reduced phone far] previous control not visible in the tour's beat 4
+PASS [reduced phone far] next control not visible in the tour's beat 4
+PASS [reduced phone far] drawn control not visible in the tour's beat 4
+PASS [reduced phone far] back control not visible in the tour's beat 4
+PASS [reduced phone far] the caption card and two discs are shown
+INFO [reduced phone far] shot shots/run2/far-phone-reduced-beat4.png
+PASS [aria desktop far] reached beat 4
+PASS [aria desktop far] the caption appears once in the accessibility snapshot | 1 time(s): "From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyard"
+PASS [aria desktop far] the passLine appears once in the accessibility snapshot | 1 time(s): "It passes 105 times farther away than the Moon."
+PASS [aria desktop far] the classification appears once in the accessibility snapshot | 1 time(s): "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."
+INFO [aria desktop far] image lines in the snapshot: ["- 'img \"The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide.\"'"]
+PASS [aria desktop far] the two-disc image has its text equivalent in the snapshot | aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."
+--- snapshot excerpt (lines 9 to 24 of 24) ---
+    - button "Skip"
+    - button "Next": Scroll or press Next
+  - status
+- alert
+- region "The view from a NEO":
+  - group "What you are looking at":
+    - paragraph: From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyard NASA
+    - 'img "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."'
+    - paragraph: The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent size drawn
+  - paragraph: It passes 105 times farther away than the Moon.
+  - paragraph: NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term.
+  - paragraph:
+    - link "How NASA watches NEOs":
+      - /url: https://science.nasa.gov/planetary-defense/
+  - paragraph: "(fixture far 1) Closest Miss distance: 40 million km NASA Speed: 9.4 km/s NASA View, shape and spin: drawn Rock drawn at 81% of its true size drawn"
+  - paragraph: "[ and ] step between NEOs. Esc or a drag leaves this view."
+--- end excerpt ---
+PASS [beat4 big far] the tour reaches beat 4 (rock)
+INFO [beat4 big far] camera settled: true
+INFO [beat4 big far] view target fx-far-1, tour beat rock, viewport 1877x1057
+INFO [beat4 big far] rock loose box (geometry bounding box corners) [387.3,178.6,1248.5,1007.2]; tight box below is from 10892 vertices
+INFO [beat4 big far] rock box [560,258,1089.1,822.3] size [529,564.3] center [824.6,540.1] (fraction 0.439, 0.511); larger side is 0.534 of the shorter viewport side; 1 mesh(es); a corner behind the camera: false
+INFO [beat4 big far] Earth at 262.8, 253.7 px (fraction 0.14, 0.24), in frame: true
+INFO [beat4 big far] Moon at 278.2, 254.4 px, in frame: true
+INFO [beat4 big far] caption frame side right, frame box [1290.5,112,1853.5,969]; card box [1290.5,381.5,1853.5,699.5] visible true
+INFO [beat4 big far] Earth label visible true text "Earth" box [247.8,263.7,277.8,279.7]; Moon label visible true text "Moon" box [261.2,228.4,295.2,244.4]
+INFO [beat4 big far] Earth edge marker present true, visible false
+INFO [beat4 big far] visible elements whose own text is exactly "Moon": 1 (div[neo-view-moon-label].pointer-events-none.absolute); exactly "Earth": 1 (div[neo-view-earth-label].pointer-events-none.absolute); counting hidden too: Moon 1, Earth 2
+INFO [beat4 big far] caption "From here Earth is 40 million km away (105 lunar distances) and looks about 1/29th as wide as the full Moon does from your backyardNASA"
+INFO [beat4 big far] drawn note "The rock is drawn at a size chosen to fill about half of the frame; Earth and the Moon are at their true apparent sizedrawn"
+INFO [beat4 big far] pass line "It passes 105 times farther away than the Moon."
+INFO [beat4 big far] classification "NASA does not classify this NEO as Potentially hazardous, its label for a NEO above a size threshold whose orbit comes close to Earth's over the long term."; PHA badge visible false null
+INFO [beat4 big far] link href "https://science.nasa.gov/planetary-defense/" text "How NASA watches NEOs"
+INFO [beat4 big far] two discs role "img" aria-label "The full Moon from Earth beside Earth from here, at their true ratio: Earth from here is 3.5% as wide."
+INFO [beat4 big far] visible controls: button:neo-label-fx-far-1, button:neo-label-fx-far-3, button:Today's NEOs list, button:tour-skip, button:tour-next, a:neo-view-nasa-link
+PASS [beat4 big far] rock box does not overlap the caption card box | rock [560,258,1089.1,822.3] card [1290.5,381.5,1853.5,699.5]
+PASS [beat4 big far] Earth is in frame
+PASS [beat4 big far] Earth point is not inside the caption card
+PASS [beat4 big far] Earth point is not inside any visible control
+PASS [beat4 big far] Earth point is not inside the rock box
+PASS [beat4 big far] Earth label visible, text Earth
+PASS [beat4 big far] exactly one visible non-control element with own text "Earth" (a button such as the free view's Earth stop is counted separately) | 1 label(s), 0 in a control
+PASS [beat4 big far] exactly one visible non-control element with own text "Moon" when the Moon is in frame, none when not | moon in frame true, 1 label(s), 0 in a control
+PASS [beat4 big far] Moon label visible iff the Moon is in frame | label true, in frame true
+PASS [beat4 big far] Earth and Moon labels do not overlap when both are visible | Earth [247.8,263.7,277.8,279.7], Moon [261.2,228.4,295.2,244.4]
+PASS [beat4 big far] edge marker not visible while Earth is in frame
+PASS [beat4 big far] previous control not visible in the tour's beat 4
+PASS [beat4 big far] next control not visible in the tour's beat 4
+PASS [beat4 big far] drawn control not visible in the tour's beat 4
+PASS [beat4 big far] back control not visible in the tour's beat 4
+INFO [beat4 big far] shot shots/run2/far-1877-beat4.png
+PASS [page] no page errors
+# 448 passed, 0 failed

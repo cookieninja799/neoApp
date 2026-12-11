@@ -166,6 +166,28 @@ export function twoDiscSizes(
   };
 }
 
+/**
+ * How near, in px, two bodies' labels may sit before they overlap when both hang under their
+ * body: a short label is about 40 px wide and 16 px tall, so these leave a gap.
+ */
+export const SKY_LABEL_CLEAR_PX = { x: 64, y: 22 } as const;
+
+/**
+ * Whether the Moon's label goes above the Moon rather than under it. At the far day's distances
+ * the Moon sits a few px from Earth in the rock's sky, so both labels under their bodies would
+ * print on top of each other; Earth keeps its place under Earth and the Moon's label moves up.
+ */
+export function moonLabelGoesAbove(
+  earthPx: { x: number; y: number } | null,
+  moonPx: { x: number; y: number }
+): boolean {
+  if (!earthPx) return false;
+  return (
+    Math.abs(moonPx.x - earthPx.x) < SKY_LABEL_CLEAR_PX.x &&
+    Math.abs(moonPx.y - earthPx.y) < SKY_LABEL_CLEAR_PX.y
+  );
+}
+
 // ---------------------------------------------------------------------------
 // A continuous move between two camera poses
 // ---------------------------------------------------------------------------

@@ -1,0 +1,46 @@
+# Runtime check: guided-tour 05 (the NEO view's pose and caption), 2026-12-10
+
+Branch `guided-tour-05`, commit 594117d. Dev server `npx next dev --webpack -p 3055` in this worktree. Playwright Chromium, headless, SwiftShader (no GPU), real clock, fixture days `?fixture=far` and `?fixture=close`. Sizes: 1280x800 (desktop), 390x844 (phone, touch, mobile), 1877x1057 (the user's screen).
+
+## Run it
+
+```
+npx next dev --webpack -p 3055            # in the worktree; stop it when done
+node check.mjs --label=run1               # every section; output-run1.txt and shots/run1/
+node check.mjs --label=try --only=big     # some sections: beat4, free, drag, wheel, reduced, aria, big
+```
+
+`--label` names the output (`output-<label>.txt`, `shots/<label>/`), so a later run never overwrites a committed one. `--base=` changes the server.
+
+## Result of run1
+
+413 passed, 0 failed (`output-run1.txt`, shots in `shots/run1/`). Not asserted but seen in the output (read the numbers there): on the far day the Earth and Moon labels overlap each other by about 20 px on one row (desktop Earth box 164-194, Moon box 174-208 at y 202-218; same on the phone and at 1877x1057); a drag or a wheel turn in a free-exploration NEO view leaves the view (view target null, camera back at the overview, no edge marker, no card).
+
+An earlier first pass of this script (settle check broken, loose rock box, close day's PHA NEO taken as fx-close-2 instead of fx-close-3) was replaced by this one; `shots/try*` and `output-try*.txt` are scratch from developing it.
+
+## Result of run2
+
+Run on the uncommitted fix in `src/components/Scene/NeoViewLayer.tsx` (the Moon's label moves above the Moon when it would collide with the Earth's label), with the commit-594117d tree otherwise. `node check.mjs --label=run2`: 448 passed, 0 failed (`output-run2.txt`, shots in `shots/run2/`). The new assertion, "Earth and Moon labels do not overlap when both are visible" (bounding boxes, in every measurement), passes everywhere (35 times; on the close day's beat 4 the Moon is not in frame, so it passes with "not both visible"). Every run1 assertion is kept.
+
+Far day, desktop 1280x800, beat 4: Earth label box 164.2,202 to 194.2,218; Moon label box 173.5,166.2 to 207.5,182.2 (the Moon label now sits 20 px above the Earth label; in run1 it overlapped at 174-208 x 202-218). Phone, far day: Earth 102,204.1 to 132,220.1; Moon 109.8,168 to 143.8,184. 1877x1057: Earth 247.8,263.7 to 277.8,279.7; Moon 261.2,228.4 to 295.2,244.4.
+
+## What each section does
+
+- **beat4** (desktop and phone, both days): ArrowDown until `__tour.getTour().beat?.id === "rock"`, wait until the camera has not moved for 1.2 s over at least 3 frames, then measure and shoot.
+- **big**: the same on the far day at 1877x1057.
+- **free** (both sizes, both days, real clock): Skip the tour, open `fx-far-2` / `fx-close-3` through `[data-testid="neo-picker"]` (Potentially hazardous: badge expected), measure; Next NEO then Previous NEO, sampled every 50 ms in the page (information only, because SwiftShader frames are 0.5 to 1.5 s apart); measure after each; Back to Earth, then the farthest NEO (the picker's last option).
+- **cont** (both sizes, both days, Playwright's driven clock): the same picker entry, then Next NEO and Previous NEO with one frame per 50 ms; the largest jump between consecutive frames as a share of the whole move must be 25% or less. Measures after each.
+- **drag** (desktop, both days): mouse down at the rock's center, 200 px right in 10 steps, release; reports the view, camera, Earth, edge marker.
+- **wheel** (desktop, both days): deltaY 300 over the rock's center; same report.
+- **reduced** (desktop and phone, far day): `reducedMotion: reduce` before load. Frames from the beat's start until the camera is within 1% of its final pose; the rock's quaternion read twice 1 s apart; caption and two discs present.
+- **aria** (desktop, far day, beat 4): `ariaSnapshot()` of the body; counts of the caption, pass line and classification text; the two-disc image's text equivalent; an excerpt of the snapshot is written to the output.
+
+Each measurement: the rock's screen box (its geometry's bounding box, 8 corners per mesh, through `matrixWorld` and the camera), Earth and the Moon projected, the caption card and frame boxes and `data-caption-side`, the Earth and Moon labels, the edge marker, visible elements whose own text is exactly "Earth" or "Moon", visible controls, the texts, and the PASS/FAIL booleans (no overlap of rock and card; Earth point in frame, outside the card, outside every visible control, outside the rock box; labels; the four step controls not visible in the tour's beat 4).
+
+## What it does not check
+
+- No real GPU, no real phone, no real screen reader (the accessibility tree is Playwright's snapshot).
+- The rock "box" is the axis-aligned box of every projected vertex (the loose box from the geometry's bounding box corners is also printed). The drag and wheel sections use `fx-<day>-2`, which on the close day is not the PHA rock.
+- Drag and wheel are run on the desktop only; touch gestures are not tried.
+- Frames are slow here, so a camera move may be sampled in only a few frames; the continuity line says how many distinct frames the move had.
+- Fixture days only, no live NASA data.
