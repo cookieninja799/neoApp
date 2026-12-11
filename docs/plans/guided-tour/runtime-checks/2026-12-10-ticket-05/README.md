@@ -31,6 +31,16 @@ Run on a1db13c, before any fix for the two review findings: `node check.mjs --la
 - **overlay** (1280x800 far and close in beat 4; 390x844 far in beat 4 and in free exploration): opens the list with the header button "Today's NEOs list", takes a 7x7 grid inside the overlap of the list's box and the caption card's box (clipped to the viewport), and asserts `elementFromPoint` lands inside the list. Then clicks "Open panel" on the first NEO in the list (`list-open-panel-*`), which closes the list and opens `neo-panel`, and does the same for the panel. List: 0 of 49 hit the list in all 4 cases (the caption card is hit). Panel: 49 of 49 in all 4 cases (passes already).
 - **scroll** (390x844 far; 390x664 far and close, beat 4): if the card overflows, `neo-view-caption-more` must be visible; after `scrollTop = scrollHeight` the NASA link must be inside the card's visible box and the viewport, and the cue must be hidden. All three cases overflow (348 against 247 at 844, 348 against 178 at 664); no cue exists, so the cue-visible and cue-hidden assertions fail (6 failures); the link assertions pass (4 passes) because the card does scroll. At 390x844 the link starts at y 761-775 against a card bottom of 772, partly cut off before scrolling.
 
+## Result of run3 (after the fix round)
+
+Run on the code after a1db13c: the caption at z-10 under the Today's NEOs list and the NEO panel, and a "More below" cue (`neo-view-caption-more`) at the foot of the caption while it overflows. `node check.mjs --label=run3`, every section: 478 passed, 0 failed (`output-run3.txt`, shots in `shots/run3/`). No page errors. Every run1 and run2 assertion is kept.
+
+- **overlay** (1280x800 far and close, beat 4; 390x844 far, beat 4 and free exploration): the list paints over the caption card in all 4 cases, 49 of 49 grid points hit the list (red1: 0 of 49); the panel 49 of 49 in all 4 (as in red1). `elementFromPoint` over the overlap lands inside the list or the panel, never the caption.
+- **scroll**: all three cases overflow and show the cue before scrolling.
+  - 390x844 far: scrollHeight 383, clientHeight 247, card box 12,523.3 to 378,772. Link starts at y 761-775 (cut off at the card's bottom edge). After `scrollTop = scrollHeight` (scrollTop 101) the link is at y 660-674, inside the card and the viewport; the cue is hidden.
+  - 390x664 far and close: scrollHeight 383, clientHeight 178, card box 12,411.7 to 378,592. Link starts at y 649.4-663.4. After scrolling (scrollTop 170) the link is at 479.4-493.4, inside the card and the viewport; the cue is hidden.
+- **Cue in the shots** (`far-phone-scroll-top.png`, `far-phone664-scroll-top.png` and the `-bottom` pair): "More below" with a down arrow is readable, centred at the card's foot over the clipped text, in both sizes. After scrolling it is gone and does not cover the NASA link, which sits fully in view with the miss-distance rows below it. At the top, the cue overlaps the last, partly clipped text line.
+
 ## What each section does
 
 - **beat4** (desktop and phone, both days): ArrowDown until `__tour.getTour().beat?.id === "rock"`, wait until the camera has not moved for 1.2 s over at least 3 frames, then measure and shoot.
