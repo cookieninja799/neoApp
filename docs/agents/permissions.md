@@ -53,6 +53,12 @@ Superseded and used-up grants, and how the grants came about: [permissions-histo
   3. On guided-tour 25 (connected-system 20 turns the view with the arrow keys; the first prototype stepped NEOs with ArrowUp and ArrowDown): "no it should be click drag like prototype". Reading (the chief of staff's, not confirmed): turning the view is click-drag as in the prototype, not the arrow keys; ArrowUp and ArrowDown may step NEOs as the prototype did.
   4. Asked "Should I also answer Yes on any card in this repo's Herdr panes whose command stays inside the repo and its worktrees? Never sudo, permission or settings files, pushes other than to master or a ticket branch, deletes outside a worktree, or money.": "Yes, with those limits". Reading: a chief of staff or coordinator answers such a card; any card outside those limits still goes to the user.
 
+- **On return, 2026-12-11 about 12:05 EST (thirty-seventh chief-of-staff session).** Picking from four questions:
+  1. Guided-tour 24, the side-lit camera layout at the rocks the sun lights head-on after connected-system 20 lands: "Yes, side-lit layout".
+  2. Asked to confirm the reading of "click drag like prototype" (drag orbits, the arrow keys do not turn the view, ArrowUp and ArrowDown step NEOs): "Yes, that's right". The reading in item 3 above is confirmed.
+  3. Asked whether to file a ticket so that `./wf land`, when only `docs/` commits arrived during its check, rebases and pushes without rerunning it: "Yes, file it".
+  4. Asked which approval-card fix to script, (a) narrowing `Bash(grep *.env*)` or (b) letting coordinators answer cards within the grant (auto mode refuses their `herdr pane send-keys`): "(b) coordinators answer cards". Reading: a one-time yes to a script the user runs that changes `.claude/settings.json` so coordinator panes may run `herdr pane send-keys`, used only within item 4's limits above; (a) stays as is.
+
 ## Found by the 2026-12-07 sweep
 
 Said by the user on 2026-12-06 and found again by a researcher (`docs/research/2026-12-07-standing-permissions/findings.md` on the branch `research-permissions`). Each quote was checked against the source named, by a second model. The times are as the source gives them. The user has not been asked whether each still stands.
