@@ -24,10 +24,10 @@ Running now:
 | guided-tour 26 | mac-coord6 | landed | `8950a5d`..`8bd9ee1` | — | — |
 | guided-tour 24 | mac-coord8 (held) | **stopped** at about 10:58: fill fix committed (branch `guided-tour-24`, Mac worktree, not reviewed); runtime check 69 pass, 4 fail, all at rocks the sun lights head-on | `6724bd9` | resume `gt24` (`w6:p14`) once the user answers and connected-system 20 lands (`track.ts`); then Opus spec and standards reviews | waits on the user, and on cs20 |
 | workflow-tooling 29 | mac-coord7 | landed | `7405d8e`..`63c3559` | — | — |
-| workflow-tooling 30 | mac-coord8 | fix round 1 at `ecf3f94` (rebased on 29; selftest 894/894); round-2 reviews written, not yet sent | `ecf3f94` | round-2 spec, then standards review (Sonnet); then ready to land. Merge danger: run `./wf selftest` on the main PC before landing | — |
-| workflow-tooling 32 | mac-coord8 | queued after 30 (same test file) | — | Opus build after 30 | — |
+| workflow-tooling 30 | mac-coord8 | **ready to land** (branch `workflow-tooling-30`, Mac worktree, not pushed; round-2 reviews: none, no findings). **Merge danger: run `./wf selftest` on the main PC before landing**: once landed, every `./wf check` runs the self-tests, and they were never run on the main PC (WSL2, git 2.25) | `ecf3f94` | selftest on the main PC, then the chief of staff lands | land |
+| workflow-tooling 32 | mac-coord8 | built on Opus (`wt32`) at `5d77557`; spec and standards reviews running | `5d77557` | fix round or ready to land | — |
 | workflow-tooling 31 | mac-coord8 | waits on 32 (order 29, 30, 32, 31) | — | Opus build after 32 | — |
-| connected-system 20 | pc-coord10 | spec review 1: 0 blocking; standards review 1: 1 blocking; fix round 1 sent to Opus `cs20` (more tests, trackpad pinch as strong as on the track, ignore only the click that ends a drag, then rebase onto guided-tour 26 and rerun the checks). Two filed: the card's Earth sentence after a turn (high), Earth under the phone caption on the far-pass day | `adebd21` | round-2 reviews, then ready to land | — |
+| connected-system 20 | pc-coord10 | spec review 1: 0 blocking; standards review 1: 1 blocking; fix round 1 running on Opus `cs20` (runtime run7 under way at 11:30) (more tests, trackpad pinch as strong as on the track, ignore only the click that ends a drag, then rebase onto guided-tour 26 and rerun the checks). Two filed: the card's Earth sentence after a turn (high), Earth under the phone caption on the far-pass day | `adebd21` | round-2 reviews, then ready to land | — |
 
 ## Waits on the user
 
@@ -48,6 +48,7 @@ Running now:
 - 11:12 EST: guided-tour 26 and workflow-tooling 29 landed. wt30 built at `1ff9fad`; its standards review found 1 blocking finding, and fix round 1 is running. Told pc-coord10 that 26 changed `track.ts`, so cs20 rebases onto it (and about the `getKnownNeo(id)?.name` way out).
 - 11:25 EST: mac-coord7 handed over at about 151k (`d823b36`, `NEEDS coordinator mac-coord7: … a successor coordinator takes over`). Wrote [coordinate-mac-8.md](coordinate-mac-8.md) (`b378295`) and started `mac-coord8` (Opus, supervised) in `w6:p1E`. It takes both Mac coordinators' work: 30, 32, 31, and guided-tour 24 held until I prompt it that the user answered and cs20 landed. cs20: standards review 1 blocking, fix round 1 running. mac-coord8 working; closed mac-coord7's pane `w6:p15` and mac-coord6's `w6:p11` (both handed over).
 - 11:30 EST: cos37 (relayed by lead-coord1) answered pc-coord10's scratch-copy question: leave them, a reboot clears them. Taken off "Waits on the user". From cos37: a lead coordinator answers a question that small (cheap, reversible) itself; only product calls and things past the grants go under "Waits on the user".
+- 11:40 EST: workflow-tooling 30 ready to land at `ecf3f94` (`b93c40b`); its selftest has to run on the main PC before landing. wt32 built at `5d77557`, in review. cs20 fix round 1 still running (runtime run7). Nothing idle.
 
 ## Friction (for a retro)
 
