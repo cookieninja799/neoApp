@@ -1,0 +1,36 @@
+# mac-coord1 report (coordinator on the Mac mini, 2026-12-11)
+
+Brief: [coordinate-mac-1.md](coordinate-mac-1.md). Pane `w6:p4`, labeled `mac-coord1 (opus, supervised)`. Started 00:52 EST (preflight OK, `master` at `39e67d0`, port 3000 free). The user's pane `w6:p1` is left alone.
+
+Builder briefs, the background-wait script (`waitdone.sh`) and review briefs: `/private/tmp/claude-501/s/692348363442/scratchpad/briefs/` on the Mac mini (session scratchpad; gone after a reboot).
+
+## Tickets
+
+| Ticket | Builder | Pane | Round | Commit | Spec review | Standards review | State |
+|---|---|---|---|---|---|---|---|
+| scene-rebuild 12 (phone and reduced-motion tiers) | claude opus (`sr12`), lane A, worktree `~/projects/neoApp-scene-rebuild-12`, server port 3043 | `w6:p5` | build 1 | | | | building since 00:55 EST |
+| guided-tour 15 (ticket 03 test net, iPad Skip) | claude opus (`gt15`), lane B, worktree `~/projects/neoApp-guided-tour-15`, server port 3044 | `w6:p6` | build 1 | | | | building since 00:55 EST |
+
+Why these two: `./wf plan:next` picks none (every open ticket is `local`). In queue order, scene-rebuild 12 is the only scene-rebuild ticket with all blockers landed (10, 11, connected-system 04 and 05); 14 to 18 and 21 are all blocked by 12. In connected-system, 20 is excluded by the brief and 21 is an audit (no product code, `docs/research/` only), so it was skipped as not a product ticket. Guided-tour 15 is next: no blocker (03 landed as `c941f2a`); its files (`DimLine.tsx`, `SceneLabels.tsx`, their tests, the 03 runtime-check folder) are not in guided-tour 05's split.md row or connected-system 20's, nor in scene-rebuild 12's.
+
+## Waits on the user
+
+Nothing.
+
+## Decided without the user
+
+- **Guided-tour 15 on the Mac mini, though its Where says `local (desktop-2o35kmv)`.** The ticket's own reason is "Item 3 needs a browser, a coarse pointer (touch emulation) and the runtime check"; the Mac mini now has Playwright's Chromium (next item), and the brief sends this coordinator to ready-for-agent tickets in queue order.
+- **Installed Playwright's Chromium on the Mac mini** (00:54 EST, `npx playwright install chromium`: Chrome for Testing 160.0.8195.19 and its headless shell, into `~/Library/Caches/ms-playwright/chromium-1259` and `chromium_headless_shell-1259`, about 300 MB). Every runtime check in this repo launches `chromium`; the machine had only a stale `webkit-2370`. A `npx playwright --version` also put Playwright 1.66.0 in the npx cache, where the checks' loader finds it. Read as part of "yes set up the mac"; deleting those folders undoes it. Worth a line in `environments.md`, "ai-server".
+
+## To file
+
+Nothing yet.
+
+## Friction
+
+- `environments.md` "ai-server" did not say the machine had no Playwright browser; found when checking whether runtime checks could run here.
+
+## Models that ran
+
+- Coordinator: Claude Opus 5.5 (`mac-coord1`).
+- Builders: claude opus (`sr12`, `gt15`).
