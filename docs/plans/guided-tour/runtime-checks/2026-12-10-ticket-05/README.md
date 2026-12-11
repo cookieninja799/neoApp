@@ -7,7 +7,7 @@ Branch `guided-tour-05`, commit 594117d. Dev server `npx next dev --webpack -p 3
 ```
 npx next dev --webpack -p 3055            # in the worktree; stop it when done
 node check.mjs --label=run1               # every section; output-run1.txt and shots/run1/
-node check.mjs --label=try --only=big     # some sections: beat4, free, drag, wheel, reduced, aria, big
+node check.mjs --label=try --only=big     # some sections: beat4, free, cont, drag, wheel, reduced, aria, big, overlay, scroll
 ```
 
 `--label` names the output (`output-<label>.txt`, `shots/<label>/`), so a later run never overwrites a committed one. `--base=` changes the server.
@@ -23,6 +23,13 @@ An earlier first pass of this script (settle check broken, loose rock box, close
 Run on the uncommitted fix in `src/components/Scene/NeoViewLayer.tsx` (the Moon's label moves above the Moon when it would collide with the Earth's label), with the commit-594117d tree otherwise. `node check.mjs --label=run2`: 448 passed, 0 failed (`output-run2.txt`, shots in `shots/run2/`). The new assertion, "Earth and Moon labels do not overlap when both are visible" (bounding boxes, in every measurement), passes everywhere (35 times; on the close day's beat 4 the Moon is not in frame, so it passes with "not both visible"). Every run1 assertion is kept.
 
 Far day, desktop 1280x800, beat 4: Earth label box 164.2,202 to 194.2,218; Moon label box 173.5,166.2 to 207.5,182.2 (the Moon label now sits 20 px above the Earth label; in run1 it overlapped at 174-208 x 202-218). Phone, far day: Earth 102,204.1 to 132,220.1; Moon 109.8,168 to 143.8,184. 1877x1057: Earth 247.8,263.7 to 277.8,279.7; Moon 261.2,228.4 to 295.2,244.4.
+
+## Result of red1 (before the fix)
+
+Run on a1db13c, before any fix for the two review findings: `node check.mjs --label=red1 --only=overlay,scroll` gives 21 passed, 10 failed (`output-red1.txt`, shots in `shots/red1/`). The failures are the evidence.
+
+- **overlay** (1280x800 far and close in beat 4; 390x844 far in beat 4 and in free exploration): opens the list with the header button "Today's NEOs list", takes a 7x7 grid inside the overlap of the list's box and the caption card's box (clipped to the viewport), and asserts `elementFromPoint` lands inside the list. Then clicks "Open panel" on the first NEO in the list (`list-open-panel-*`), which closes the list and opens `neo-panel`, and does the same for the panel. List: 0 of 49 hit the list in all 4 cases (the caption card is hit). Panel: 49 of 49 in all 4 cases (passes already).
+- **scroll** (390x844 far; 390x664 far and close, beat 4): if the card overflows, `neo-view-caption-more` must be visible; after `scrollTop = scrollHeight` the NASA link must be inside the card's visible box and the viewport, and the cue must be hidden. All three cases overflow (348 against 247 at 844, 348 against 178 at 664); no cue exists, so the cue-visible and cue-hidden assertions fail (6 failures); the link assertions pass (4 passes) because the card does scroll. At 390x844 the link starts at y 761-775 against a card bottom of 772, partly cut off before scrolling.
 
 ## What each section does
 

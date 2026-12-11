@@ -32,6 +32,9 @@ describe("copy beside a rock (guided tour 05)", () => {
     expect(copy.passLine(14.2)).toBe("It passes 14 times farther away than the Moon.");
     expect(copy.passLine(105.4)).toBe("It passes 105 times farther away than the Moon.");
     expect(copy.passLine(2.37)).toBe("It passes 2.4 times farther away than the Moon.");
+    // One decimal up to 10, whole numbers from 10.
+    expect(copy.passLine(9.54)).toBe("It passes 9.5 times farther away than the Moon.");
+    expect(copy.passLine(10.4)).toBe("It passes 10 times farther away than the Moon.");
     expect(copy.passLine(1.05)).toBe("It passes 1.1 times farther away than the Moon.");
   });
 

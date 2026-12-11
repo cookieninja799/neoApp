@@ -6,8 +6,9 @@ import * as THREE from "three";
 import {
   blendPoses,
   earthDirectionFromPose,
-  moonLabelGoesAbove,
   NEO_VIEW_MOVE_SEC,
+  skyLabelTransform,
+  skyOverlay,
   trackPositionForDistance,
 } from "@/lib/scene/neoView";
 import { neoViewControl, registerNeo } from "@/lib/scene/neoViewControl";
@@ -37,8 +38,6 @@ const PHONE_WIDTH_PX = 640;
 const MARKER_BOTTOM_RESERVE_PX = 250;
 const MARKER_HUD_GAP_PX = 24;
 const MARKER_SIDE_PAD_PX = 8;
-/** How far under Earth's or the Moon's center its label sits, in CSS pixels (clear of the Earth pip's ring). */
-const SKY_LABEL_DROP_PX = 10;
 
 const ORIGIN: TrackVec3 = { x: 0, y: 0, z: 0 };
 
@@ -100,8 +99,9 @@ function naturalPose(
  * It also draws what the view needs that the NEO's own object does not:
  * - the rock at its true radius times a viewing scale (drawn), applied to the NEO's mesh from
  *   here, so `NeoObject` is untouched;
- * - a small edge marker labeled "Earth" (drawn) when Earth is outside the frame, as plain DOM
- *   over the canvas, like the Earth pip's label;
+ * - "Earth" and "Moon" labeled where they are in the rock's sky (guided tour 05), and a small edge
+ *   marker labeled "Earth" (drawn) only when Earth is outside the frame (after a drag), as plain
+ *   DOM over the canvas, like the Earth pip's label (`skyOverlay` decides which, each frame);
  * - exits: a drag on the Scene or a wheel turn leaves the view; a double tap on a NEO enters it.
  *
  * Under reduced motion the moves are cuts and the rock does not spin.
@@ -126,6 +126,7 @@ export function NeoViewLayer() {
     earthLabel: HTMLDivElement;
     moonLabel: HTMLDivElement;
   } | null>(null);
+  const moonRef = useRef<THREE.Object3D | null>(null);
   const scratch = useRef({
     forward: new THREE.Vector3(),
     ahead: new THREE.Vector3(),
@@ -512,18 +513,6 @@ export function NeoViewLayer() {
     }
     const camera = state.camera as THREE.PerspectiveCamera;
     const { forward, ahead, moon } = scratch.current;
-    const { width: viewWidth, height: viewHeight } = state.size;
-    const toPx = (ndcX: number, ndcY: number) => ({
-      x: ((ndcX + 1) / 2) * viewWidth,
-      y: ((1 - ndcY) / 2) * viewHeight,
-    });
-    // A label sits just under its body, centered on it, or just above it when it would print
-    // over the other body's label.
-    const placeLabel = (element: HTMLElement, at: { x: number; y: number }, above = false) => {
-      element.style.transform = above
-        ? `translate(${at.x}px, ${at.y - SKY_LABEL_DROP_PX}px) translate(-50%, -100%)`
-        : `translate(${at.x}px, ${at.y + SKY_LABEL_DROP_PX}px) translate(-50%, 0)`;
-    };
     forward.set(0, 0, -1).applyQuaternion(camera.quaternion);
     ahead.copy(camera.position).add(forward);
     const earth = earthDirectionFromPose(
@@ -536,22 +525,24 @@ export function NeoViewLayer() {
       camera.fov,
       state.size.width / Math.max(state.size.height, 1)
     );
-    const earthPx = earth.inFrame ? toPx(earth.ndc.x, earth.ndc.y) : null;
-    const moonBody = state.scene.getObjectByName("moon");
-    let moonInFrame = false;
+    if (!moonRef.current?.parent) moonRef.current = state.scene.getObjectByName("moon") ?? null;
+    const moonBody = moonRef.current;
     if (moonBody) {
       moonBody.getWorldPosition(moon);
       moon.project(camera);
-      moonInFrame = moon.z < 1 && Math.abs(moon.x) <= 1 && Math.abs(moon.y) <= 1;
-      if (moonInFrame) {
-        const moonPx = toPx(moon.x, moon.y);
-        placeLabel(marker.moonLabel, moonPx, moonLabelGoesAbove(earthPx, moonPx));
-      }
     }
-    show(marker.moonLabel, moonInFrame);
-    show(marker.earthLabel, earth.inFrame);
-    if (earthPx) {
-      placeLabel(marker.earthLabel, earthPx);
+    const overlay = skyOverlay({
+      earth,
+      moonNdc: moonBody ? moon : null,
+      width: state.size.width,
+      height: state.size.height,
+      captionSide: settledStop.layout.captionSide,
+    });
+    if (overlay.moonLabel) marker.moonLabel.style.transform = skyLabelTransform(overlay.moonLabel);
+    show(marker.moonLabel, overlay.moonLabel !== null);
+    if (overlay.earthLabel) marker.earthLabel.style.transform = skyLabelTransform(overlay.earthLabel);
+    show(marker.earthLabel, overlay.earthLabel !== null);
+    if (!overlay.marker) {
       show(marker.root, false, "flex");
       return;
     }
@@ -563,7 +554,7 @@ export function NeoViewLayer() {
     const { width, height } = state.size;
     const half = marker.root.offsetWidth / 2;
     const x = Math.min(
-      Math.max(((earth.edge.x + 1) / 2) * width, half + MARKER_SIDE_PAD_PX),
+      Math.max(((overlay.marker.edge.x + 1) / 2) * width, half + MARKER_SIDE_PAD_PX),
       Math.max(width - half - MARKER_SIDE_PAD_PX, half + MARKER_SIDE_PAD_PX)
     );
     // Keep the marker clear of the title above and of the caption below (whose top is read live);
@@ -572,11 +563,11 @@ export function NeoViewLayer() {
     const hud = document.querySelector('[data-testid="neo-view-hud"]');
     const host = gl.domElement.getBoundingClientRect();
     const bottomLimit =
-      hud && settledStop.layout.captionSide === "bottom"
+      hud && overlay.marker.belowIsCaption
         ? hud.getBoundingClientRect().top - host.top - MARKER_HUD_GAP_PX
         : height - MARKER_BOTTOM_RESERVE_PX;
     const y = Math.min(
-      Math.max(((1 - earth.edge.y) / 2) * height, topLimit),
+      Math.max(((1 - overlay.marker.edge.y) / 2) * height, topLimit),
       Math.max(bottomLimit, topLimit)
     );
     marker.root.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;

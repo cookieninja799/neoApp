@@ -1,15 +1,23 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { NeoViewCaptionFrame, NeoViewCard } from "@/components/Scene/NeoViewHud";
+import {
+  captionHasMoreBelow,
+  NeoViewCaptionFrame,
+  NeoViewCard,
+  TwoDiscs,
+} from "@/components/Scene/NeoViewHud";
+import { TWO_DISCS_LARGER_PX } from "@/lib/scene/neoView";
 import { WORKED_FROM_NOTE } from "@/lib/scene/copy";
 import {
+  CAPTION_MORE_LABEL,
   classificationLine,
   DISC_EARTH_LABEL,
   DISC_MOON_LABEL,
   NASA_WATCH_LABEL,
   NASA_WATCH_URL,
   passLine,
+  PHA_BADGE_LABEL,
   twoDiscsDescription,
 } from "@/lib/scene/copy.tourRock";
 import { WHAT_IS_DRAWN_LABEL, viewingScaleNote } from "@/lib/scene/copy.view";
@@ -20,7 +28,7 @@ import {
   mapNeosToSpace,
 } from "@/lib/scene/space";
 import { FAR_DAY } from "@/lib/scene/space.fixtures";
-import { createCameraTrack, NEO_VIEW_CAPTION_LAYOUT } from "@/lib/scene/track";
+import { createCameraTrack, NEO_VIEW_CAPTION_LAYOUT, neoViewCaptionCss } from "@/lib/scene/track";
 import { toTrackInput } from "@/lib/scene/trackAdapter";
 
 // The card tags a number NASA's only when the day is known; register it before anything renders.
@@ -97,6 +105,50 @@ describe("the caption beside the rock (guided tour 05)", () => {
     expect(right).toContain(`right:${NEO_VIEW_CAPTION_LAYOUT.desktop.insetX * 100}%`);
   });
 
+  it("renders exactly the place the pose is solved against, for every side", () => {
+    for (const side of ["left", "right", "bottom"] as const) {
+      const markup = renderToStaticMarkup(<NeoViewCaptionFrame side={side}>x</NeoViewCaptionFrame>);
+      const style = markup.match(/style="([^"]*)"/)![1];
+      const rendered = Object.fromEntries(
+        style.split(";").filter(Boolean).map((pair) => pair.split(":") as [string, string])
+      );
+      expect(rendered, side).toEqual(neoViewCaptionCss(side));
+    }
+  });
+
+  // Fix round 1: the list of today's NEOs (z-20) and the NEO panel (z-30) open over the caption.
+  it("sits under the list of today's NEOs and the NEO panel", () => {
+    const markup = renderToStaticMarkup(<NeoViewCaptionFrame side="right">x</NeoViewCaptionFrame>);
+    expect(markup).toMatch(/class="[^"]*\bz-10\b/);
+  });
+
+  it("rings a disc under 2 px on the size where it is under 2 px", () => {
+    // At a ratio of 0.06 Earth's disc is 2.4 px on a desktop (no ring) and 1.68 px on a phone (ring).
+    const markup = renderToStaticMarkup(<TwoDiscs moonRatio={0.06} />);
+    const ring = markup.match(/data-testid="neo-view-disc-earth-ring" class="([^"]*)"/);
+    expect(ring).not.toBeNull();
+    expect(ring![1].split(" ")).toEqual(expect.arrayContaining(["block", "sm:hidden"]));
+    expect(markup).not.toContain("neo-view-disc-moon-ring");
+    // Below 2 px on both: ringed on both.
+    const tiny = renderToStaticMarkup(<TwoDiscs moonRatio={0.01} />);
+    const both = tiny.match(/data-testid="neo-view-disc-earth-ring" class="([^"]*)"/);
+    expect(both![1].split(" ")).toEqual(expect.arrayContaining(["block", "sm:block"]));
+    // The rendered sizes: the larger fixed, the smaller at the ratio.
+    expect(markup).toContain(`--d-phone:${TWO_DISCS_LARGER_PX.phone * 0.06}px`);
+    expect(markup).toContain(`--d-desktop:${TWO_DISCS_LARGER_PX.desktop * 0.06}px`);
+    expect(markup).toContain(`--d-desktop:${TWO_DISCS_LARGER_PX.desktop}px`);
+  });
+
+  it("shows a cue while there is more of the caption below, until the visitor scrolls to its end", () => {
+    expect(captionHasMoreBelow({ scrollTop: 0, scrollHeight: 400, clientHeight: 250 })).toBe(true);
+    expect(captionHasMoreBelow({ scrollTop: 146, scrollHeight: 400, clientHeight: 250 })).toBe(true);
+    expect(captionHasMoreBelow({ scrollTop: 150, scrollHeight: 400, clientHeight: 250 })).toBe(false);
+    expect(captionHasMoreBelow({ scrollTop: 0, scrollHeight: 250, clientHeight: 250 })).toBe(false);
+    // Rendered, hidden until a measure on the client finds more below.
+    expect(html).toMatch(/data-testid="neo-view-caption-more" hidden=""/);
+    expect(count(html, CAPTION_MORE_LABEL)).toBe(1);
+  });
+
   it("draws the two discs as one image with a text equivalent, their labels not read twice", () => {
     const figure = html.match(/<div role="img" aria-label="([^"]*)" data-testid="neo-view-two-discs"/);
     expect(figure).not.toBeNull();
@@ -124,6 +176,15 @@ describe("the caption beside the rock (guided tour 05)", () => {
     );
     expect(markup).toContain('data-testid="neo-view-pha-badge"');
     expect(markup).toContain(classificationLine(true));
+    const badge = markup.match(/data-testid="neo-view-pha-badge"[^>]*class="([^"]*)"[^>]*>([^<]*)</)
+      ?? markup.match(/class="([^"]*)"[^>]*data-testid="neo-view-pha-badge"[^>]*>([^<]*)</);
+    expect(badge).not.toBeNull();
+    expect(badge![2]).toBe(PHA_BADGE_LABEL);
+    expect(badge![1]).toMatch(/\bamber-/);
+  });
+
+  it("opens NASA's page in a new tab", () => {
+    expect(html).toMatch(new RegExp(`href="${NASA_WATCH_URL}"[^>]*target="_blank"`));
   });
 });
 

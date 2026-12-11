@@ -37,6 +37,7 @@ import {
   NEO_VIEW_SHARE,
   NEO_VIEW_SUN_DIRECTION,
   neoViewCaptionBox,
+  neoViewCaptionCss,
   neoViewLayouts,
   placeNeoViewCamera,
   type CameraPose,
@@ -173,6 +174,36 @@ describe("track module constants", () => {
     expect(phone.right).toBe(378);
     expect(phone.top).toBeCloseTo(523.28, 6);
     expect(phone.bottom).toBe(772);
+  });
+
+  it("gives the HUD the caption's place as CSS from the same numbers as its box", () => {
+    expect(neoViewCaptionCss("left")).toEqual({ left: "1.25%", width: "30%", top: "112px", bottom: "88px" });
+    expect(neoViewCaptionCss("right")).toEqual({ right: "1.25%", width: "30%", top: "112px", bottom: "88px" });
+    expect(neoViewCaptionCss("bottom")).toEqual({ left: "12px", right: "12px", top: "62%", bottom: "72px" });
+  });
+
+  it("mirrors the two layouts across the middle, the caption on the other side", () => {
+    for (const aspect of [1, 1280 / 800, 1877 / 1057, 390 / 844]) {
+      const [first, mirror] = neoViewLayouts(aspect);
+      expect(mirror.rock.x).toBeCloseTo(1 - first.rock.x, 12);
+      expect(mirror.earth.x).toBeCloseTo(1 - first.earth.x, 12);
+      expect(mirror.rock.y).toBe(first.rock.y);
+      expect(mirror.earth.y).toBe(first.earth.y);
+    }
+    expect(neoViewLayouts(1280 / 800).map((l) => l.captionSide)).toEqual(["left", "right"]);
+    expect(neoViewLayouts(390 / 844).map((l) => l.captionSide)).toEqual(["bottom", "bottom"]);
+  });
+
+  it("uses the desktop column from a square viewport up, and the bottom edge only below it", () => {
+    expect(neoViewLayouts(1.2)[0].captionSide).toBe("left");
+    expect(neoViewLayouts(0.99)[0].captionSide).toBe("bottom");
+  });
+
+  it("keeps a narrow desktop's rock a gap and its half reach right of the caption column", () => {
+    // At aspect 1 the half reach is 0.5 x 1.25 / 2 = 0.3125 of the width: 0.0125 + 0.3 + 0.0125 + 0.3125.
+    expect(neoViewLayouts(1)[0].rock.x).toBeCloseTo(0.6375, 12);
+    // Wide enough, the rock sits at its least x.
+    expect(neoViewLayouts(1877 / 1057)[0].rock.x).toBeCloseTo(0.56, 12);
   });
 
   it("copies the Scene's sun direction (lib imports nothing from components)", () => {
@@ -975,9 +1006,9 @@ describe("the rock and Earth in frame at a NEO view (guided tour 05)", () => {
   // The tour's title card ends at row 94 at both sizes (master, 2026-12-10); the rock keeps 8 px below it.
   const TITLE_CARD_BOTTOM_PX = 94;
   const GAP_PX = 8;
-  // The rock's projected diameter is within 0.02 of half the shorter side (the scale is solved for a
+  // The rock's projected diameter is within 0.01 of half the shorter side (the scale is solved for a
   // sphere off the axis, the silhouette sampled).
-  const SHARE_TOLERANCE = 0.02;
+  const SHARE_TOLERANCE = 0.01;
   // Where a point lands against its layout point, in normalized device coordinates.
   const POINT_TOLERANCE = 0.01;
 
@@ -1077,8 +1108,8 @@ describe("the rock and Earth in frame at a NEO view (guided tour 05)", () => {
         aspect
       );
       expect(projection.allInFront, where).toBe(true);
-      expect(Math.abs(projection.centerX - (2 * stop.layout.rock.x - 1)), where).toBeLessThan(0.02);
-      expect(Math.abs(projection.centerY - (1 - 2 * stop.layout.rock.y)), where).toBeLessThan(0.02);
+      expect(Math.abs(projection.centerX - (2 * stop.layout.rock.x - 1)), where).toBeLessThan(0.01);
+      expect(Math.abs(projection.centerY - (1 - 2 * stop.layout.rock.y)), where).toBeLessThan(0.01);
       expect(projection.shareOfShorterSide, where).toBeGreaterThan(NEO_VIEW_SHARE - SHARE_TOLERANCE);
       expect(projection.shareOfShorterSide, where).toBeLessThan(NEO_VIEW_SHARE + SHARE_TOLERANCE);
     });

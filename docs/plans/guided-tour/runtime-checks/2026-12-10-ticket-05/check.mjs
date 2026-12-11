@@ -7,7 +7,7 @@
  * Writes output-<label>.txt and shots/<label>/*.png beside this file, so a later run never
  * overwrites committed output.
  *
- * Sections (--only=a,b): beat4, free, drag, wheel, reduced, aria, big.
+ * Sections (--only=a,b): beat4, free, cont, drag, wheel, reduced, aria, big, overlay, scroll.
  * Everything runs on the real clock (SwiftShader frames are slow, so every wait is generous).
  */
 import { createRequire } from "node:module";
@@ -68,6 +68,7 @@ const rb = (b) => (b ? b.map((v) => rr(v, 1)) : b);
 const SIZES = {
   desktop: { viewport: { width: 1280, height: 800 } },
   phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 },
+  phone664: { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 },
   big: { viewport: { width: 1877, height: 1057 } },
 };
 
@@ -693,6 +694,144 @@ async function ariaSection() {
 }
 
 // ---------------------------------------------------------------------------
+// overlay: the open list and the NEO panel must paint over the beat-4 caption card (red1 section).
+const gridHit = (page, sel, box) =>
+  page.evaluate(
+    ({ sel, box }) => {
+      const root = document.querySelector(sel);
+      const desc = (el) => (el ? `${el.tagName.toLowerCase()}${el.dataset?.testid ? `[${el.dataset.testid}]` : ""}${el.id ? `#${el.id}` : ""}` : "none");
+      let inside = 0;
+      const outside = [];
+      for (let i = 0; i < 7; i += 1) for (let j = 0; j < 7; j += 1) {
+        const x = box[0] + ((i + 0.5) / 7) * (box[2] - box[0]);
+        const y = box[1] + ((j + 0.5) / 7) * (box[3] - box[1]);
+        const el = document.elementFromPoint(x, y);
+        if (root && el && root.contains(el)) inside += 1;
+        else outside.push(desc(el));
+      }
+      const tally = {};
+      for (const d of outside) tally[d] = (tally[d] ?? 0) + 1;
+      return { inside, total: 49, tally };
+    },
+    { sel, box },
+  );
+
+/** The caption card's box (clipped to the viewport) and the box of `selector`. */
+const domBoxes = (page, selector) =>
+  page.evaluate((sel) => {
+    const b = (el) => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return [r.left, r.top, r.right, r.bottom];
+    };
+    const cb = b(document.querySelector('[data-testid="neo-view-hud"]'));
+    const clipped = cb ? [Math.max(0, cb[0]), Math.max(0, cb[1]), Math.min(innerWidth, cb[2]), Math.min(innerHeight, cb[3])] : null;
+    return { card: clipped, el: b(document.querySelector(sel)), vw: innerWidth, vh: innerHeight };
+  }, selector);
+
+async function overlapCheck(page, sec, what, sel) {
+  const b = await domBoxes(page, sel);
+  if (!b.el) {
+    check(sec, `the ${what} opens`, false, `nothing matches ${sel}`);
+    return;
+  }
+  const x0 = b.card ? Math.max(b.card[0], b.el[0]) : 0;
+  const y0 = b.card ? Math.max(b.card[1], b.el[1]) : 0;
+  const x1 = b.card ? Math.min(b.card[2], b.el[2]) : 0;
+  const y1 = b.card ? Math.min(b.card[3], b.el[3]) : 0;
+  if (!b.card || x1 <= x0 || y1 <= y0) {
+    info(sec, `${what}: no intersection with the caption card (card ${J(rb(b.card))}, ${what} ${J(rb(b.el))}); not a pass`);
+    return;
+  }
+  const g = await gridHit(page, sel, [x0, y0, x1, y1]);
+  check(sec, `${what} paints over the caption card: all 49 grid points in the overlap hit the ${what}`, g.inside === g.total, `${g.inside}/49 hit the ${what}; overlap ${J(rb([x0, y0, x1, y1]))}; elsewhere hit ${J(g.tally)}`);
+}
+
+async function overlayCase(size, fixture, mode) {
+  const sec = `overlay ${size} ${fixture} ${mode}`;
+  const { ctx, page } = await openPage({ size, fixture });
+  try {
+    if (mode === "beat4") {
+      const ok = await toBeat4(page);
+      check(sec, "the tour reaches beat 4 (rock)", ok);
+      if (!ok) return;
+    } else {
+      await enterFree(page);
+      await pick(page, `fx-${fixture}-${fixture === "far" ? 2 : 3}`);
+    }
+    await settleCamera(page);
+    const pre = await domBoxes(page, "body");
+    check(sec, "the caption card is on screen before anything opens", Boolean(pre.card) && pre.card[2] > pre.card[0] && pre.card[3] > pre.card[1], J(rb(pre.card)));
+    // The list: the header button "Today's NEOs list".
+    await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Today's NEOs list")?.click());
+    await page.waitForSelector("#accessible-neo-list-drawer", { timeout: 30_000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    await overlapCheck(page, sec, "list", "#accessible-neo-list-drawer");
+    info(sec, `list shot ${await shot(page, `${fixture}-${size}-${mode}-list`)}`);
+    // The panel: "Open panel" on the first NEO in the list; the list closes and the panel opens.
+    await page.evaluate(() => document.querySelector('[data-testid^="list-open-panel-"]')?.click());
+    await page.waitForSelector('[data-testid="neo-panel"]', { timeout: 30_000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    const st = await tourState(page);
+    info(sec, `after Open panel: view target ${st.target}, beat ${st.beat}`);
+    await overlapCheck(page, sec, "panel", '[data-testid="neo-panel"]');
+    info(sec, `panel shot ${await shot(page, `${fixture}-${size}-${mode}-panel`)}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// scroll: a caption card that overflows says so (neo-view-caption-more) and scrolls to its link.
+async function scrollCase(size, fixture) {
+  const sec = `scroll ${size} ${fixture}`;
+  const { ctx, page } = await openPage({ size, fixture });
+  try {
+    const ok = await toBeat4(page);
+    check(sec, "the tour reaches beat 4 (rock)", ok);
+    if (!ok) return;
+    await settleCamera(page);
+    const read = () =>
+      page.evaluate(() => {
+        const card = document.querySelector('[data-testid="neo-view-hud"]');
+        const link = document.querySelector('[data-testid="neo-view-nasa-link"]');
+        const cue = document.querySelector('[data-testid="neo-view-caption-more"]');
+        const rect = (el) => {
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return [r.left, r.top, r.right, r.bottom];
+        };
+        const cueBox = rect(cue);
+        const cueVisible = Boolean(cue && cueBox && cueBox[2] > cueBox[0] && cueBox[3] > cueBox[1] && cue.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && cueBox[2] > 0 && cueBox[0] < innerWidth && cueBox[3] > 0 && cueBox[1] < innerHeight);
+        const cr = rect(card);
+        const clipped = cr ? [Math.max(0, cr[0]), Math.max(0, cr[1]), Math.min(innerWidth, cr[2]), Math.min(innerHeight, cr[3])] : null;
+        return { scrollHeight: card?.scrollHeight, clientHeight: card?.clientHeight, scrollTop: card?.scrollTop, card: clipped, link: rect(link), linkText: link?.textContent?.trim() ?? null, cuePresent: Boolean(cue), cueVisible, vw: innerWidth, vh: innerHeight };
+      });
+    const m0 = await read();
+    const overflow = m0.scrollHeight > m0.clientHeight;
+    info(sec, `card scrollHeight ${m0.scrollHeight}, clientHeight ${m0.clientHeight}, scrollTop ${m0.scrollTop}; card box ${J(rb(m0.card))}; link box ${J(rb(m0.link))} ${J(m0.linkText)}; viewport ${m0.vw}x${m0.vh}; cue present ${m0.cuePresent}, visible ${m0.cueVisible}`);
+    info(sec, `shot ${await shot(page, `${fixture}-${size}-scroll-top`)}`);
+    if (overflow) check(sec, "the card overflows, so the cue neo-view-caption-more is visible", m0.cueVisible, `cue present ${m0.cuePresent}`);
+    else info(sec, "the card does not overflow at this size; no cue required");
+    await page.evaluate(() => {
+      const card = document.querySelector('[data-testid="neo-view-hud"]');
+      card.scrollTop = card.scrollHeight;
+    });
+    await page.waitForTimeout(800);
+    const m1 = await read();
+    info(sec, `after scrolling to the bottom: scrollTop ${m1.scrollTop}; card box ${J(rb(m1.card))}; link box ${J(rb(m1.link))}; cue present ${m1.cuePresent}, visible ${m1.cueVisible}`);
+    info(sec, `shot ${await shot(page, `${fixture}-${size}-scroll-bottom`)}`);
+    const inBox = (a, b, tol = 0.5) => a && b && a[0] >= b[0] - tol && a[1] >= b[1] - tol && a[2] <= b[2] + tol && a[3] <= b[3] + tol;
+    check(sec, "at the bottom, the NASA link is fully inside the card's visible box", inBox(m1.link, m1.card), `link ${J(rb(m1.link))} card ${J(rb(m1.card))}`);
+    check(sec, "at the bottom, the NASA link is fully inside the viewport", inBox(m1.link, [0, 0, m1.vw, m1.vh]), `link ${J(rb(m1.link))} viewport ${m1.vw}x${m1.vh}`);
+    if (overflow) check(sec, "at the bottom, the cue (shown at the top) is hidden", m0.cueVisible && !m1.cueVisible, `cue before ${m0.cueVisible}, after ${m1.cueVisible}`);
+    else check(sec, "at the bottom, the cue is hidden", !m1.cueVisible, `cue ${m1.cueVisible}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+// ---------------------------------------------------------------------------
 try {
   out(`# guided-tour 05 runtime check, label ${LABEL}, base ${BASE}, ${new Date().toISOString()}`);
   const days = args.fixture ? [args.fixture] : ["far", "close"];
@@ -732,6 +871,12 @@ try {
         await ctx.close();
       }
     });
+  }
+  if (want("overlay")) {
+    for (const [s_, f, mode] of [["desktop", "far", "beat4"], ["desktop", "close", "beat4"], ["phone", "far", "beat4"], ["phone", "far", "free"]]) await run(`overlay ${s_} ${f} ${mode}`, () => overlayCase(s_, f, mode));
+  }
+  if (want("scroll")) {
+    for (const [s_, f] of [["phone", "far"], ["phone664", "far"], ["phone664", "close"]]) await run(`scroll ${s_} ${f}`, () => scrollCase(s_, f));
   }
   if (want("big")) await run("big", () => beat4Section("big", "far", "far-1877-beat4"));
   check("page", "no page errors", pageErrors.length === 0, pageErrors.slice(0, 5).join(" | "));

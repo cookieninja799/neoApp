@@ -5,6 +5,8 @@ import {
   EARTH_MARKER_INSET,
   moonLabelGoesAbove,
   SKY_LABEL_CLEAR_PX,
+  skyLabelTransform,
+  skyOverlay,
   trackPositionForDistance,
   TWO_DISCS_LARGER_PX,
   twoDiscSizes,
@@ -228,6 +230,90 @@ describe("the Earth and Moon labels in the rock's sky (guided tour 05)", () => {
       false
     );
     expect(moonLabelGoesAbove(null, { x: 190, y: 192 })).toBe(false);
+  });
+});
+
+describe("what the NEO view draws over the sky each frame (guided tour 05)", () => {
+  const size = { width: 1280, height: 800 };
+  const earthAt = (x: number, y: number) => ({
+    inFrame: true,
+    degreesOffAxis: 20,
+    screenAngleRad: 0,
+    edge: { x: 0, y: 0 },
+    ndc: { x, y },
+  });
+  const earthOff = {
+    inFrame: false,
+    degreesOffAxis: 80,
+    screenAngleRad: Math.PI,
+    edge: { x: -0.9, y: 0.1 },
+    ndc: { x: 0, y: 0 },
+  };
+  // NDC (-0.72, 0.52) at 1280 by 800 is (179.2, 192) px, the far day's Earth in run1.
+  const farEarth = earthAt(-0.72, 0.52);
+
+  it("labels Earth where it is in frame, under it, and hides the edge marker", () => {
+    const overlay = skyOverlay({ earth: farEarth, moonNdc: null, ...size, captionSide: "right" });
+    expect(overlay.earthLabel?.x).toBeCloseTo(179.2, 6);
+    expect(overlay.earthLabel?.y).toBeCloseTo(192, 6);
+    expect(overlay.earthLabel?.above).toBe(false);
+    expect(overlay.marker).toBeNull();
+  });
+
+  it("shows the edge marker, and no Earth label, when Earth is out of frame", () => {
+    const overlay = skyOverlay({ earth: earthOff, moonNdc: null, ...size, captionSide: "right" });
+    expect(overlay.earthLabel).toBeNull();
+    expect(overlay.marker).toEqual({ edge: { x: -0.9, y: 0.1 }, belowIsCaption: false });
+  });
+
+  it("keeps the edge marker above the caption only when the caption is on the bottom edge", () => {
+    const phone = { width: 390, height: 844 };
+    expect(
+      skyOverlay({ earth: earthOff, moonNdc: null, ...phone, captionSide: "bottom" }).marker
+        ?.belowIsCaption
+    ).toBe(true);
+    expect(
+      skyOverlay({ earth: earthOff, moonNdc: null, ...size, captionSide: "left" }).marker
+        ?.belowIsCaption
+    ).toBe(false);
+  });
+
+  it("labels the Moon only while it is in frame and in front of the camera", () => {
+    const at = (x: number, y: number, z = 0.5) =>
+      skyOverlay({ earth: earthOff, moonNdc: { x, y, z }, ...size, captionSide: "right" })
+        .moonLabel;
+    expect(at(0.2, -0.3)).toEqual({ x: 768, y: 520, above: false });
+    expect(at(1.2, 0)).toBeNull();
+    expect(at(0, -1.1)).toBeNull();
+    expect(at(0, 0, 1.2)).toBeNull();
+  });
+
+  it("puts the Moon's label above the Moon when it is beside Earth, and under it when apart", () => {
+    // The far day in run1: the Moon 11 px right of Earth on the same row.
+    const near = skyOverlay({
+      earth: farEarth,
+      moonNdc: { x: -0.703, y: 0.52, z: 0.5 },
+      ...size,
+      captionSide: "right",
+    });
+    expect(near.moonLabel?.above).toBe(true);
+    expect(near.earthLabel?.above).toBe(false);
+    const apart = skyOverlay({
+      earth: farEarth,
+      moonNdc: { x: 0.2, y: -0.3, z: 0.5 },
+      ...size,
+      captionSide: "right",
+    });
+    expect(apart.moonLabel?.above).toBe(false);
+  });
+
+  it("places a label's box under its body, or above it, centered", () => {
+    expect(skyLabelTransform({ x: 100, y: 50, above: false })).toBe(
+      "translate(100px, 60px) translate(-50%, 0)"
+    );
+    expect(skyLabelTransform({ x: 100, y: 50, above: true })).toBe(
+      "translate(100px, 40px) translate(-50%, -100%)"
+    );
   });
 });
 

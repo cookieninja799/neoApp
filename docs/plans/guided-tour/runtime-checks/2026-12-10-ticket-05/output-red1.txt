@@ -1,0 +1,57 @@
+# guided-tour 05 runtime check, label red1, base http://localhost:3055, 2026-12-11T06:20:20.576Z
+PASS [overlay desktop far beat4] the tour reaches beat 4 (rock)
+PASS [overlay desktop far beat4] the caption card is on screen before anything opens | [880,217.3,1264,606.8]
+FAIL [overlay desktop far beat4] list paints over the caption card: all 49 grid points in the overlap hit the list | 0/49 hit the list; overlap [880,217.3,1264,606.8]; elsewhere hit {"p[neo-view-caption]":7,"span":7,"div":7,"section[neo-view-hud]":7,"p[neo-view-classification]":7,"span[neo-view-scale]":4,"span[neo-view-disc-moon]":1,"p[neo-view-pill]":6,"div[neo-view-two-discs]":3}
+INFO [overlay desktop far beat4] list shot shots/red1/far-desktop-beat4-list.png
+INFO [overlay desktop far beat4] after Open panel: view target fx-far-1, beat rock
+PASS [overlay desktop far beat4] panel paints over the caption card: all 49 grid points in the overlap hit the panel | 49/49 hit the panel; overlap [880,217.3,1264,606.8]; elsewhere hit {}
+INFO [overlay desktop far beat4] panel shot shots/red1/far-desktop-beat4-panel.png
+PASS [overlay desktop close beat4] the tour reaches beat 4 (rock)
+PASS [overlay desktop close beat4] the caption card is on screen before anything opens | [880,206.4,1264,617.6]
+FAIL [overlay desktop close beat4] list paints over the caption card: all 49 grid points in the overlap hit the list | 0/49 hit the list; overlap [880,206.4,1264,617.6]; elsewhere hit {"p[neo-view-caption]":7,"span":8,"p[neo-view-drawn-note]":7,"p[neo-view-pass-line]":7,"p[neo-view-classification]":7,"span[neo-view-scale]":4,"span[neo-view-disc-earth]":1,"div[neo-view-two-discs]":3,"p[neo-view-pill]":5}
+INFO [overlay desktop close beat4] list shot shots/red1/close-desktop-beat4-list.png
+INFO [overlay desktop close beat4] after Open panel: view target fx-close-1, beat rock
+PASS [overlay desktop close beat4] panel paints over the caption card: all 49 grid points in the overlap hit the panel | 49/49 hit the panel; overlap [880,206.4,1264,617.6]; elsewhere hit {}
+INFO [overlay desktop close beat4] panel shot shots/red1/close-desktop-beat4-panel.png
+PASS [overlay phone far beat4] the tour reaches beat 4 (rock)
+PASS [overlay phone far beat4] the caption card is on screen before anything opens | [12,523.3,378,772]
+FAIL [overlay phone far beat4] list paints over the caption card: all 49 grid points in the overlap hit the list | 0/49 hit the list; overlap [12,523.3,378,716]; elsewhere hit {"p[neo-view-caption]":13,"span":9,"p[neo-view-drawn-note]":13,"p[neo-view-pass-line]":7,"span[neo-view-disc-moon]":1,"div[neo-view-two-discs]":6}
+INFO [overlay phone far beat4] list shot shots/red1/far-phone-beat4-list.png
+INFO [overlay phone far beat4] after Open panel: view target fx-far-1, beat rock
+PASS [overlay phone far beat4] panel paints over the caption card: all 49 grid points in the overlap hit the panel | 49/49 hit the panel; overlap [12,523.3,378,772]; elsewhere hit {}
+INFO [overlay phone far beat4] panel shot shots/red1/far-phone-beat4-panel.png
+PASS [overlay phone far free] the caption card is on screen before anything opens | [12,523.3,378,772]
+FAIL [overlay phone far free] list paints over the caption card: all 49 grid points in the overlap hit the list | 0/49 hit the list; overlap [12,523.3,378,716]; elsewhere hit {"p[neo-view-caption]":13,"span":9,"p[neo-view-drawn-note]":13,"p[neo-view-pass-line]":7,"span[neo-view-disc-moon]":1,"div[neo-view-two-discs]":6}
+INFO [overlay phone far free] list shot shots/red1/far-phone-free-list.png
+INFO [overlay phone far free] after Open panel: view target fx-far-2, beat ended
+PASS [overlay phone far free] panel paints over the caption card: all 49 grid points in the overlap hit the panel | 49/49 hit the panel; overlap [12,523.3,378,772]; elsewhere hit {}
+INFO [overlay phone far free] panel shot shots/red1/far-phone-free-panel.png
+PASS [scroll phone far] the tour reaches beat 4 (rock)
+INFO [scroll phone far] card scrollHeight 348, clientHeight 247, scrollTop 0; card box [12,523.3,378,772]; link box [25,761,169,775] "How NASA watches NEOs"; viewport 390x844; cue present false, visible false
+INFO [scroll phone far] shot shots/red1/far-phone-scroll-top.png
+FAIL [scroll phone far] the card overflows, so the cue neo-view-caption-more is visible | cue present false
+INFO [scroll phone far] after scrolling to the bottom: scrollTop 101; card box [12,523.3,378,772]; link box [25,660,169,674]; cue present false, visible false
+INFO [scroll phone far] shot shots/red1/far-phone-scroll-bottom.png
+PASS [scroll phone far] at the bottom, the NASA link is fully inside the card's visible box | link [25,660,169,674] card [12,523.3,378,772]
+PASS [scroll phone far] at the bottom, the NASA link is fully inside the viewport | link [25,660,169,674] viewport 390x844
+FAIL [scroll phone far] at the bottom, the cue (shown at the top) is hidden | cue before false, after false
+PASS [scroll phone664 far] the tour reaches beat 4 (rock)
+INFO [scroll phone664 far] card scrollHeight 348, clientHeight 178, scrollTop 0; card box [12,411.7,378,592]; link box [25,649.4,169,663.4] "How NASA watches NEOs"; viewport 390x664; cue present false, visible false
+INFO [scroll phone664 far] shot shots/red1/far-phone664-scroll-top.png
+FAIL [scroll phone664 far] the card overflows, so the cue neo-view-caption-more is visible | cue present false
+INFO [scroll phone664 far] after scrolling to the bottom: scrollTop 170; card box [12,411.7,378,592]; link box [25,479.4,169,493.4]; cue present false, visible false
+INFO [scroll phone664 far] shot shots/red1/far-phone664-scroll-bottom.png
+PASS [scroll phone664 far] at the bottom, the NASA link is fully inside the card's visible box | link [25,479.4,169,493.4] card [12,411.7,378,592]
+PASS [scroll phone664 far] at the bottom, the NASA link is fully inside the viewport | link [25,479.4,169,493.4] viewport 390x664
+FAIL [scroll phone664 far] at the bottom, the cue (shown at the top) is hidden | cue before false, after false
+PASS [scroll phone664 close] the tour reaches beat 4 (rock)
+INFO [scroll phone664 close] card scrollHeight 348, clientHeight 178, scrollTop 0; card box [12,411.7,378,592]; link box [25,649.4,169,663.4] "How NASA watches NEOs"; viewport 390x664; cue present false, visible false
+INFO [scroll phone664 close] shot shots/red1/close-phone664-scroll-top.png
+FAIL [scroll phone664 close] the card overflows, so the cue neo-view-caption-more is visible | cue present false
+INFO [scroll phone664 close] after scrolling to the bottom: scrollTop 170; card box [12,411.7,378,592]; link box [25,479.4,169,493.4]; cue present false, visible false
+INFO [scroll phone664 close] shot shots/red1/close-phone664-scroll-bottom.png
+PASS [scroll phone664 close] at the bottom, the NASA link is fully inside the card's visible box | link [25,479.4,169,493.4] card [12,411.7,378,592]
+PASS [scroll phone664 close] at the bottom, the NASA link is fully inside the viewport | link [25,479.4,169,493.4] viewport 390x664
+FAIL [scroll phone664 close] at the bottom, the cue (shown at the top) is hidden | cue before false, after false
+PASS [page] no page errors
+# 21 passed, 10 failed

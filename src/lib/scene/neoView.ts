@@ -5,7 +5,12 @@
  * views, and the track position that matches a camera distance. No `three`, no
  * DOM; plain numbers, so it is tested without a GPU.
  */
-import type { CameraPose, CameraTrack, TrackVec3 } from "@/lib/scene/track";
+import type {
+  CameraPose,
+  CameraTrack,
+  NeoViewCaptionSide,
+  TrackVec3,
+} from "@/lib/scene/track";
 
 const WORLD_UP: TrackVec3 = { x: 0, y: 1, z: 0 };
 const ORIGIN: TrackVec3 = { x: 0, y: 0, z: 0 };
@@ -186,6 +191,63 @@ export function moonLabelGoesAbove(
     Math.abs(moonPx.x - earthPx.x) < SKY_LABEL_CLEAR_PX.x &&
     Math.abs(moonPx.y - earthPx.y) < SKY_LABEL_CLEAR_PX.y
   );
+}
+
+/** How far, in px, a sky label sits from its body's center (clear of the Earth pip's ring). */
+export const SKY_LABEL_DROP_PX = 10;
+
+/** Where a sky label goes: its body's point in px, the label under it or above it. */
+export interface SkyLabelPlace {
+  readonly x: number;
+  readonly y: number;
+  readonly above: boolean;
+}
+
+/** What the NEO view draws over the sky in one settled frame. */
+export interface SkyOverlay {
+  /** Earth's label, when Earth is in frame. */
+  readonly earthLabel: SkyLabelPlace | null;
+  /** The Moon's label, when the Moon is in frame and in front of the camera. */
+  readonly moonLabel: SkyLabelPlace | null;
+  /**
+   * The edge marker, only when Earth is out of frame: its point on the frame's edge (NDC), and
+   * whether the caption is below it (on the bottom edge), so it stays above the caption's top.
+   */
+  readonly marker: { readonly edge: { readonly x: number; readonly y: number }; readonly belowIsCaption: boolean } | null;
+}
+
+/**
+ * The labels and edge marker for a settled NEO view frame, from where Earth is (`earthDirectionFromPose`)
+ * and where the Moon projects (`Vector3.project`'s NDC, z above 1 behind the far plane or camera).
+ */
+export function skyOverlay(input: {
+  readonly earth: EarthDirection;
+  readonly moonNdc: { readonly x: number; readonly y: number; readonly z: number } | null;
+  readonly width: number;
+  readonly height: number;
+  readonly captionSide: NeoViewCaptionSide;
+}): SkyOverlay {
+  const { earth, moonNdc, width, height, captionSide } = input;
+  const toPx = (ndc: { x: number; y: number }) => ({
+    x: ((ndc.x + 1) / 2) * width,
+    y: ((1 - ndc.y) / 2) * height,
+  });
+  const earthPx = earth.inFrame ? toPx(earth.ndc) : null;
+  const moonInFrame =
+    moonNdc !== null && moonNdc.z < 1 && Math.abs(moonNdc.x) <= 1 && Math.abs(moonNdc.y) <= 1;
+  const moonPx = moonInFrame ? toPx(moonNdc) : null;
+  return {
+    earthLabel: earthPx ? { ...earthPx, above: false } : null,
+    moonLabel: moonPx ? { ...moonPx, above: moonLabelGoesAbove(earthPx, moonPx) } : null,
+    marker: earth.inFrame ? null : { edge: earth.edge, belowIsCaption: captionSide === "bottom" },
+  };
+}
+
+/** The CSS transform that puts a label's box under its body (or above it), centered on it. */
+export function skyLabelTransform(place: SkyLabelPlace): string {
+  return place.above
+    ? `translate(${place.x}px, ${place.y - SKY_LABEL_DROP_PX}px) translate(-50%, -100%)`
+    : `translate(${place.x}px, ${place.y + SKY_LABEL_DROP_PX}px) translate(-50%, 0)`;
 }
 
 // ---------------------------------------------------------------------------

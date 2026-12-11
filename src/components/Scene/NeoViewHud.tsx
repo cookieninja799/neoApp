@@ -3,6 +3,7 @@
 import {
   useEffect,
   useId,
+  useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
@@ -45,6 +46,7 @@ import {
   LUNAR_DISTANCE_KM,
 } from "@/lib/scene/space";
 import {
+  CAPTION_MORE_LABEL,
   classificationLine,
   DISC_EARTH_LABEL,
   DISC_MOON_LABEL,
@@ -57,7 +59,7 @@ import {
 import { TWO_DISCS_LARGER_PX, twoDiscSizes } from "@/lib/scene/neoView";
 import {
   getTodayStop,
-  NEO_VIEW_CAPTION_LAYOUT,
+  neoViewCaptionCss,
   type CameraTrack,
   type NeoViewCaptionSide,
   type NeoViewStop,
@@ -240,27 +242,13 @@ export function NeoViewCaptionFrame({
     () => true,
     () => false
   );
-  const { desktop, phone } = NEO_VIEW_CAPTION_LAYOUT;
-  const style: CSSProperties =
-    side === "bottom"
-      ? {
-          left: `${phone.insetPx}px`,
-          right: `${phone.insetPx}px`,
-          top: `${phone.topFraction * 100}%`,
-          bottom: `${phone.bottomPx}px`,
-        }
-      : {
-          [side]: `${desktop.insetX * 100}%`,
-          width: `${desktop.width * 100}%`,
-          top: `${desktop.topPx}px`,
-          bottom: `${desktop.bottomPx}px`,
-        };
+  // z-10: under the list of today's NEOs (z-20) and the NEO panel (z-30), which open over it.
   const frame = (
     <div
       data-testid="neo-view-caption-frame"
       data-caption-side={side}
-      style={style}
-      className={`pointer-events-none fixed z-20 flex flex-col ${
+      style={neoViewCaptionCss(side) as CSSProperties}
+      className={`pointer-events-none fixed z-10 flex flex-col ${
         side === "bottom" ? "justify-end" : "justify-center"
       }`}
     >
@@ -275,34 +263,50 @@ export function NeoViewCaptionFrame({
  * at their true ratio (audit row 6). The larger is a fixed size, the smaller exactly the ratio of
  * it; one under 2 px gets a thin ring so it can be found. Read as one image with a text equivalent.
  */
-function TwoDiscs({ moonRatio }: { moonRatio: number }) {
+export function TwoDiscs({ moonRatio }: { moonRatio: number }) {
   const desktop = twoDiscSizes(moonRatio, TWO_DISCS_LARGER_PX.desktop);
   const phone = twoDiscSizes(moonRatio, TWO_DISCS_LARGER_PX.phone);
-  const disc = (
-    kind: "moon" | "earth",
-    color: string
-  ) => {
-    const ringed = kind === "moon" ? desktop.moonNeedsRing : desktop.earthNeedsRing;
+  const discs = {
+    moon: {
+      label: DISC_MOON_LABEL,
+      color: "bg-slate-200",
+      phone: { px: phone.moonPx, ring: phone.moonNeedsRing },
+      desktop: { px: desktop.moonPx, ring: desktop.moonNeedsRing },
+    },
+    earth: {
+      label: DISC_EARTH_LABEL,
+      color: "bg-sky-400",
+      phone: { px: phone.earthPx, ring: phone.earthNeedsRing },
+      desktop: { px: desktop.earthPx, ring: desktop.earthNeedsRing },
+    },
+  } as const;
+  const disc = (kind: keyof typeof discs) => {
+    const d = discs[kind];
+    // The ring follows each size's own disc: on a phone a disc can be under 2 px where it is not on a desktop.
+    const ringed = d.phone.ring || d.desktop.ring;
     return (
       <span className="flex flex-col items-center gap-1">
         <span className="relative flex h-7 w-7 items-center justify-center sm:h-10 sm:w-10">
           {ringed && (
-            <span className="absolute h-3 w-3 rounded-full border border-slate-400/70" />
+            <span
+              data-testid={`neo-view-disc-${kind}-ring`}
+              className={`absolute h-3 w-3 rounded-full border border-slate-400/70 ${
+                d.phone.ring ? "block" : "hidden"
+              } ${d.desktop.ring ? "sm:block" : "sm:hidden"}`}
+            />
           )}
           <span
             data-testid={`neo-view-disc-${kind}`}
-            className={`block rounded-full ${color} h-[var(--d-phone)] w-[var(--d-phone)] sm:h-[var(--d-desktop)] sm:w-[var(--d-desktop)]`}
+            className={`block rounded-full ${d.color} h-[var(--d-phone)] w-[var(--d-phone)] sm:h-[var(--d-desktop)] sm:w-[var(--d-desktop)]`}
             style={
               {
-                "--d-phone": `${kind === "moon" ? phone.moonPx : phone.earthPx}px`,
-                "--d-desktop": `${kind === "moon" ? desktop.moonPx : desktop.earthPx}px`,
+                "--d-phone": `${d.phone.px}px`,
+                "--d-desktop": `${d.desktop.px}px`,
               } as CSSProperties
             }
           />
         </span>
-        <span className="text-[10px] leading-tight text-slate-300">
-          {kind === "moon" ? DISC_MOON_LABEL : DISC_EARTH_LABEL}
-        </span>
+        <span className="text-[10px] leading-tight text-slate-300">{d.label}</span>
       </span>
     );
   };
@@ -314,8 +318,8 @@ function TwoDiscs({ moonRatio }: { moonRatio: number }) {
       className="mt-1.5 flex items-end gap-4"
     >
       <span aria-hidden="true" className="contents">
-        {disc("moon", "bg-slate-200")}
-        {disc("earth", "bg-sky-400")}
+        {disc("moon")}
+        {disc("earth")}
       </span>
     </div>
   );
@@ -351,14 +355,31 @@ export function NeoViewCard({
     ? earthOnScreenSentence(earth.degreesOffAxis)
     : earthOffScreenSentence(earth.degreesOffAxis, earth.screenAngleRad);
 
+  // The scroll cue (the user, 2026-12-11: "keep the rock at half, a scroll cue is fine"): measured
+  // on the client whenever the card's size or content changes, and on each scroll.
+  const cardRef = useRef<HTMLElement>(null);
+  const [moreBelow, setMoreBelow] = useState(false);
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    const measure = () => setMoreBelow(captionHasMoreBelow(card));
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(card);
+    for (const child of Array.from(card.children)) observer?.observe(child);
+    return () => observer?.disconnect();
+  }, [open, stop]);
+
   return (
       <section
+        ref={cardRef}
+        onScroll={(event) => setMoreBelow(captionHasMoreBelow(event.currentTarget))}
         aria-label={VIEW_REGION_LABEL}
         data-testid="neo-view-hud"
         data-caption-side={stop.layout.captionSide}
         className="pointer-events-auto max-h-full w-full overflow-y-auto rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-[11px] text-slate-100 backdrop-blur-md sm:px-4 sm:py-2 sm:text-xs"
       >
-        {/* Opened, the text comes first: the card has a fixed height, so text placed after the
+        {/* Opened, the text comes first: the card's height is capped, so text placed after the
             facts would open below the visible area, behind the buttons. Here it shows at once
             and the caption and the facts scroll below it. */}
         {open && (
@@ -496,6 +517,24 @@ export function NeoViewCard({
           </div>
         )}
         <p className="sr-only">{NEO_VIEW_KEYS_HINT}</p>
+        {/* Seen only: a screen reader reads the whole caption, scrolled or not. */}
+        <div
+          data-testid="neo-view-caption-more"
+          hidden={!moreBelow}
+          aria-hidden="true"
+          className="pointer-events-none sticky -bottom-1.5 -mx-3 mt-1 bg-gradient-to-t from-slate-950 via-slate-950/95 to-transparent px-3 pb-1 pt-3 text-center text-[10px] font-medium text-sky-200 sm:-bottom-2 sm:-mx-4"
+        >
+          <span>{CAPTION_MORE_LABEL}</span> <span>↓</span>
+        </div>
       </section>
   );
+}
+
+/** Whether more of a scrolled box is below its visible part (a 2 px slack for rounding). */
+export function captionHasMoreBelow(box: {
+  scrollTop: number;
+  scrollHeight: number;
+  clientHeight: number;
+}): boolean {
+  return box.scrollHeight - box.scrollTop - box.clientHeight > 2;
 }

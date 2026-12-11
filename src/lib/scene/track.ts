@@ -86,6 +86,21 @@ export function neoViewCaptionBox(
     : { left: width - far, right: width - near, top: topPx, bottom: height - bottomPx };
 }
 
+/**
+ * The caption's place as CSS for the HUD's fixed frame, from the same numbers as `neoViewCaptionBox`
+ * (a test pins the two to agree), so the box the pose keeps clear is the box that renders.
+ */
+export function neoViewCaptionCss(side: NeoViewCaptionSide): Readonly<Record<string, string>> {
+  const pct = (fraction: number) => `${fraction * 100}%`;
+  const px = (value: number) => `${value}px`;
+  if (side === "bottom") {
+    const { topFraction, insetPx, bottomPx } = NEO_VIEW_CAPTION_LAYOUT.phone;
+    return { left: px(insetPx), right: px(insetPx), top: pct(topFraction), bottom: px(bottomPx) };
+  }
+  const { insetX, width, topPx, bottomPx } = NEO_VIEW_CAPTION_LAYOUT.desktop;
+  return { [side]: pct(insetX), width: pct(width), top: px(topPx), bottom: px(bottomPx) };
+}
+
 // Desktop: the rock's center sits at least this far across (or the caption column, a gap and its
 // half reach, whichever is farther), a little below the middle; Earth high on the far side. Phone:
 // the rock in the middle above the caption, Earth high to one side, so the Moon's swing about it
@@ -142,7 +157,7 @@ export const NEO_VIEW_SUN_DIRECTION: TrackVec3 = { x: 16, y: 12, z: 26 };
  * How far the drawn rock's surface can reach past the sphere the viewing scale is solved for, in
  * that sphere's radii: the mesh is sculpted within 1.3 true radii (`ROCK_RADIUS_MAX`), the rocks of
  * both fixture days reach 1.24 at most, and a spinning rock turns its far point toward the card at
- * some moment. The rock is kept clear of the card with this reach, so no turn of it touches the card.
+ * some moment. The rock is kept clear of the caption with this reach, so no turn of it touches it.
  */
 export const NEO_VIEW_ROCK_REACH = 1.25;
 

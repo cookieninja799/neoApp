@@ -17,6 +17,8 @@ export const DISC_EARTH_LABEL = "Earth from here";
 export const PHA_BADGE_LABEL = "Potentially hazardous";
 
 export const NASA_WATCH_LABEL = "How NASA watches NEOs";
+/** The cue at the caption's foot while more of it is below (the user, 2026-12-11: "a scroll cue is fine"). */
+export const CAPTION_MORE_LABEL = "More below";
 export const NASA_WATCH_URL = "https://science.nasa.gov/planetary-defense/";
 
 const NUMBER_LOCALE = "en-US";
