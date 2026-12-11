@@ -346,6 +346,8 @@ describe('dispatch: runner orchestration', () => {
       '--no-focus',
       '--env',
       'GIT_PAGER=cat',
+      '--env',
+      'CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false',
     ]);
     expect(calls[3].args).toEqual(['pane', 'rename', 'w5:p9', 'bcheck-1: runtime-check (fixture-grok)']);
     expect(calls[4].args).toEqual([
@@ -2333,7 +2335,7 @@ describe('dispatch: a builder pane in its lane\'s builders tab', () => {
       ['pane', 'get', 'wF:pX'],
       ['tab', 'list', '--workspace', 'wF'],
       ['pane', 'list', '--workspace', 'wF'],
-      ['pane', 'split', 'wF:p22', '--direction', 'right', '--cwd', '/work/example-repo-as-21', '--no-focus', '--env', 'GIT_PAGER=cat'],
+      ['pane', 'split', 'wF:p22', '--direction', 'right', '--cwd', '/work/example-repo-as-21', '--no-focus', '--env', 'GIT_PAGER=cat', '--env', 'CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false'],
       ['tab', 'rename', 'wF:tF', 'Lane A builders'],
       ['pane', 'rename', 'wF:p23', 'as-21: builder (fixture-grok)'],
     ]);
@@ -2357,7 +2359,7 @@ describe('dispatch: a builder pane in its lane\'s builders tab', () => {
     expect(herdr.slice(0, 5)).toEqual([
       ['pane', 'get', 'wF:pX'],
       ['tab', 'list', '--workspace', 'wF'],
-      ['tab', 'create', '--workspace', 'wF', '--cwd', '/work/example-repo-as-21', '--label', 'Lane B builders', '--no-focus', '--env', 'GIT_PAGER=cat'],
+      ['tab', 'create', '--workspace', 'wF', '--cwd', '/work/example-repo-as-21', '--label', 'Lane B builders', '--no-focus', '--env', 'GIT_PAGER=cat', '--env', 'CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false'],
       ['tab', 'rename', 'wF:tH', 'Lane B builders'],
       ['pane', 'rename', 'wF:p30', 'as-21: builder (fixture-grok)'],
     ]);
@@ -2370,7 +2372,7 @@ describe('dispatch: a builder pane in its lane\'s builders tab', () => {
     await dispatch(laneArgs('A'), { roles: ROLES, repoRoot: '/work/example-repo', runner, callerPaneId: 'wF:pX', delay: async () => {} });
     const herdr = calls.filter((c) => c.command === 'herdr').map((c) => c.args);
     expect(herdr.some((a) => a[0] === 'tab' && a[1] === 'create')).toBe(false);
-    expect(herdr).toContainEqual(['pane', 'split', 'wF:p22', '--direction', 'right', '--cwd', '/work/example-repo-as-21', '--no-focus', '--env', 'GIT_PAGER=cat']);
+    expect(herdr).toContainEqual(['pane', 'split', 'wF:p22', '--direction', 'right', '--cwd', '/work/example-repo-as-21', '--no-focus', '--env', 'GIT_PAGER=cat', '--env', 'CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false']);
   });
 
   it('records the lane pane in the trust slot, so a parallel dispatch waits on it', async () => {
@@ -2648,6 +2650,8 @@ describe('dispatch: the workspace is resolved before a pane is placed', () => {
       '--no-focus',
       '--env',
       'GIT_PAGER=cat',
+      '--env',
+      'CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false',
     ]);
   });
 
@@ -2722,6 +2726,8 @@ describe('dispatch: the workspace is resolved before a pane is placed', () => {
       '--no-focus',
       '--env',
       'GIT_PAGER=cat',
+      '--env',
+      'CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false',
     ]);
     expect(herdr.some((a) => a.includes('--current'))).toBe(false);
     assertPlacementsScoped(herdr, 'wJ');
@@ -2823,6 +2829,8 @@ describe('dispatch: the workspace is resolved before a pane is placed', () => {
       '--no-focus',
       '--env',
       'GIT_PAGER=cat',
+      '--env',
+      'CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false',
     ]);
     assertPlacementsScoped(herdr, 'wJ');
   });
@@ -2965,7 +2973,7 @@ describe('dispatch: a lane tab names its ticket', () => {
     const logs: string[] = [];
     await dispatch(args('B'), base(runner, logs));
     const herdr = calls.filter((c) => c.command === 'herdr').map((c) => c.args);
-    expect(herdr).toContainEqual(['pane', 'split', 'wF:p10', '--direction', 'right', '--cwd', '/work/example-repo-billing-35', '--no-focus', '--env', 'GIT_PAGER=cat']);
+    expect(herdr).toContainEqual(['pane', 'split', 'wF:p10', '--direction', 'right', '--cwd', '/work/example-repo-billing-35', '--no-focus', '--env', 'GIT_PAGER=cat', '--env', 'CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false']);
     expect(herdr).toContainEqual(['tab', 'rename', 'wF:tG', LABEL]);
     expect(logs.some((m) => m.includes('2 tabs') && m.includes('Lane B builders') && m.includes('lane b'))).toBe(true);
   });
@@ -3355,7 +3363,10 @@ describe('dispatch: lanes, the pager and the builder provider', () => {
       .map((c) => c.args)
       .filter((a) => (a[0] === 'pane' && a[1] === 'split') || (a[0] === 'tab' && a[1] === 'create'));
     expect(made.length).toBe(2);
-    for (const args of made) expect(args.join(' ')).toContain('--env GIT_PAGER=cat');
+    for (const args of made) {
+      expect(args.join(' ')).toContain('--env GIT_PAGER=cat');
+      expect(args.join(' ')).toContain('--env CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false');
+    }
   });
 
   it('refuses a review without --builder-provider, even a dry run, and not a resume', async () => {

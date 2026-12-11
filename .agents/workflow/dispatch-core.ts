@@ -912,8 +912,12 @@ function parseResultList(stdout: string, key: string): Record<string, unknown>[]
   throw new Error(`could not parse ${key} from herdr output: ${stdout.trim()}`);
 }
 
-/** The environment every pane dispatch makes starts with: git prints instead of opening a pager the agent cannot quit. */
-const PANE_ENV = ['--env', 'GIT_PAGER=cat'];
+/**
+ * The environment every pane dispatch makes starts with: git prints instead of opening a pager the agent
+ * cannot quit, and Claude Code shows no greyed-out suggested prompt in its input box (a status agent reading
+ * the pane with `herdr pane read` took one for unsent text a human had typed).
+ */
+const PANE_ENV = ['--env', 'GIT_PAGER=cat', '--env', 'CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false'];
 
 /**
  * Splits `target` (a pane id in the resolved workspace) right, unfocused, in `cwd`; returns the new pane.
