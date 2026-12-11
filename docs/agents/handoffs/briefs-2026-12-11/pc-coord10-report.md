@@ -12,7 +12,25 @@ No Antigravity until 2026-12-13 00:16 EST: reviews of 20 run on Sonnet (`--model
 
 | Ticket | Builder (pane, model) | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|
-| connected-system 20, drag orbits the rock | `cs20`, `wS:p2` (tab "Lane A: connected-system 20 (opus)"), Opus; dispatch gave rung `trusted` | — | — | — | 09:47 EST: building (`briefs/cs20-build.md`) |
+| connected-system 20, drag orbits the rock | `cs20`, `wS:p2` (tab "Lane A: connected-system 20 (opus)"), Opus; dispatch gave rung `trusted` | `adebd21` | `cs20-spec1`, Sonnet, `wS:p4` (moved into the lane tab), `briefs/cs20-spec1.md`: running | not yet | 09:47 EST: building (`briefs/cs20-build.md`). Built: see below. Spec review 1 started |
+
+**cs20's done line:** `DONE builder cs20: 20 committed on connected-system-20 at adebd21, 879 tests green, runtime run6 124/124; ./wf check fails only at build because of the linked node_modules (same on master); turning is pointer-only by the user's word; fixes after 14bb4aa not yet reviewed`
+
+- `src/` changes stay within the ticket's files: `NeoViewLayer.tsx`, `copy.view.ts` and its test, a new `neoViewOrbit.ts` and its test, and `track.test.ts`.
+- `./wf check`: plans, typecheck, lint and tests pass (74 files, 879 tests). The build fails because the worktree's `node_modules` is a symlink to the main checkout's, and Turbopack will not resolve `next` outside the root. `./wf baseline -- npm run build` fails the same way on master. `npx next build --webpack` passes on the branch. The ticket's `./wf check` box is left unticked for a run where `node_modules` is real.
+- Runtime check: run6 passed 124 of 124 (both sizes, both days). Run4 passed 17 of 17 (keys, a drag during the move in, reduced motion).
+  - On the phone, the rock's lowest row sits 29 to 38 px above the caption. On the desktop, the rock stays at least 73 px right of the caption column.
+  - Touch was tested with CDP touch events in headless Chromium.
+  - Not seen: the feel of the drag, a real phone, a real GPU, a screen reader, a pinch, a drag during the tour's rock beat, and 1877x1057.
+- The arrow keys turned the view in the first build; they are now removed. The hint reads "[ and ] step between NEOs. A drag turns the view around the rock. Esc leaves this view."
+- Decided without the user:
+  - Previous and Next go back to the next view's own angle, easing from the turned camera.
+  - A drag or wheel during the move in re-bases the move on the current pose and settles in 0.35 s.
+  - One wheel notch moves about 10 % farther on a log scale, clamped to 1x to 2x of the view's distance. A pinch uses the same clamp; it was added so two fingers do not move the track behind the view.
+- Left open: after a turn, the card's Earth sentence can claim Earth is on screen when it is not. The fix is in `NeoViewHud.tsx`, which the ticket does not allow.
+- The builder's own review subagents ran on `14bb4aa`. The commits after it are covered by spec1's brief.
+
+Dispatch, spec1: "same-provider review: sonnet reviews a build from its own provider (anthropic) because every other provider's spec-review row is paused or out of usage (paused: [2] gemini-4-hydrogen-low until 2026-12-13T00:16:00-05:00, [3] gemini-4-hydrogen-medium until 2026-12-13T00:16:00-05:00; out of usage: [4] grok-4.7)"
 
 `briefs/cs20-build.md` in short: the ticket; 05's pose and Comments (wheel decided, the "Earth is off screen" sentence, NeoViewHud.tsx not its file); VariantC's OrbitControls and the drag shots by path; the runtime check at both sizes and both days with a `--label` check.mjs in `runtime-checks/2026-12-06-ticket-20/`; the builder sets Status and ticks boxes; no push.
 
