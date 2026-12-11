@@ -36,6 +36,10 @@ Files you own: `src/lib/scene/copy.ruler.ts` and `copy.ruler.test.ts`, `src/lib/
 - Decided without the user: the words are "Next to be reached: NAME, in 13.7 s" (this ticket's example), with the time written as the NEO's own countdown writes it.
 - Decided without the user: no NASA tag or live-region reading on the line; the clock has neither, and the NEO's countdown carries the tag.
 - Decided without the user: no line when the ruler is stopped or under reduced motion, since no light is on its way.
+- 2026-12-11 (reviews of `b22b2d6`): spec, nothing missing or wrong; one disclosed scope addition (the name fix above), no change asked. Standards, no written-rule violation; three judgement-call smells left as they are:
+  - `nextArrival` works out a stop's light seconds the same way `RulerLayer.tsx` does for its countdown; a shared helper would keep them from drifting.
+  - `TrackNeoInput.name` is optional with an id fallback; making it required would mean editing the track tests' hand-built inputs.
+  - `TrackReadout.tsx` and `NeoViewHud.tsx` still look the name up separately, though `stop.name` now carries it.
 
 - 2026-12-11 (triage, for the chief of staff): Prototype gap (coverage row 13). Decided without the user: build it, in the clock line's place and no new surface (the ticket's own rule), so it is not judged redundant: it is the one line prototype B printed and the connected-system spec kept. Steps as written: a pure pick in `src/lib/scene/copy.ruler.ts` (or `rulerController.ts`) of the nearest not-yet-reached NEO and its seconds left, printed where `RulerHud.tsx:140` prints `clockLine`; tests first.
 
