@@ -24,7 +24,7 @@ Before deleting, re-run the audit's "Before any deletion" steps ([skills.md](../
 
 **Size:** S.
 
-**Status:** ready-for-agent
+**Status:** wontfix
 
 - [ ] Tests first: `./wf check` (agent files) is seen failing on a scratch deletion that leaves a dangling `.claude/skills` link or a card naming a deleted skill (`skill-unknown`), then passes on the real change.
 - [ ] One commit deletes the skills, their links and their `skills-lock.json` entries together.
@@ -32,3 +32,5 @@ Before deleting, re-run the audit's "Before any deletion" steps ([skills.md](../
 - [ ] `./wf check` passes, including typecheck without the kit's `.ts` files.
 
 ## Comments
+
+- 2026-12-11, chief of staff: set to `wontfix`. Told this ticket would delete grill-me, improve-codebase-architecture, wayfinder and workflow-setup with its kit, the user said: "don't delete 27". Not built; 28, which it blocks, waits with it.
