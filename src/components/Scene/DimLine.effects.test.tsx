@@ -347,18 +347,18 @@ describe("DimLine's measuring and pointer, in the component", () => {
     p.report();
     p.line.wrapper.clientWidth = 200;
     p.report();
-    expect(sets()).toEqual(["fit 1000/240 (in the commit)", "fit 176/240 (in the commit)"]);
+    expect(sets(), "while settling, a measurement only finds the layout: is `measured` kept false while settling?").toEqual(["fit 1000/240 (in the commit)", "fit 176/240 (in the commit)"]);
     // Settled: the measuring is attached again, so it measures at once, even with what the line
     // holds unchanged (no day's stops here, no distance control). The full line, as drawn, no
     // longer fits: it opens nothing.
     tourController.layoutSettled();
-    expect(p.commit(render(false, { again: true })), "measured again once settled").toBe(true);
+    expect(p.commit(render(false, { again: true })), "measured again once settled: is `settling` in the measuring effect's dependencies?").toBe(true);
     p.report();
-    expect(sets()).toEqual(["fit 1000/240 (in the commit)", "fit 176/240 (in the commit)", "fit 176/240 (in the commit)"]);
+    expect(sets(), "the first measurement after settling only finds the layout: was `measured` set while settling?").toEqual(["fit 1000/240 (in the commit)", "fit 176/240 (in the commit)", "fit 176/240 (in the commit)"]);
     // Drawn compact, the window widens: the visitor's crossing, the line full again.
     p.commit(render(false, { again: true, fit: { room: 176, need: 240 } }));
     p.line.wrapper.clientWidth = 1024;
     p.report();
-    expect(sets().slice(3)).toEqual(["fit 1000/240 (in the commit)", "fold null (in the commit)"]);
+    expect(sets().slice(3), "once settled and measured, a crossing is the visitor's again: does `live.settling` follow the tour back to false?").toEqual(["fit 1000/240 (in the commit)", "fold null (in the commit)"]);
   });
 });
