@@ -9,7 +9,7 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
 | 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 3 | `19f7b4b` (round 3; round 2 `7a8a341`) | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)` | round 3: spec `DONE spec-review wt26-spec3: none`; standards `DONE standards-review workflow-tooling-26: no findings` | landed (`fc2c6fb`..`acf04c6`) from ready to land at `113bc65` (below) |
-| 29 | `wt29`, Opus, `w6:pW`, lane C (`w6:t8`), worktree `~/projects/neoApp-workflow-tooling-29`, from master | 1 | | | | building |
+| 29 | `wt29`, Opus, `w6:pW`, lane C (`w6:t8`), worktree `~/projects/neoApp-workflow-tooling-29`, from master | 1 | `fc618f5` | round 1: running (`wt29-spec1`, `w6:p12`) | round 1: waits | round 1 reviews |
 | 30 | Opus (to come) | | | | | waits on 29 |
 | 32 | Opus (to come) | | | | | waits on 30 (same test file) |
 | 31 | Opus (to come) | | | | | waits on 32 |
@@ -45,6 +45,8 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 - 10:05 EST: from `lead-coord1`: new grant (`da2ef90`, `permissions.md` "Before going away", item 4), read there: I may answer Yes on approval cards in this repo's panes whose command stays inside the repo and its worktrees; never sudo, permission or settings files, pushes other than to `master` or a ticket branch, deletes outside a worktree, or money (those go under "Waits on the user"). Pulled to `27801f4`.
 - 10:06 EST: 26 has landed on `origin/master` (`fc2c6fb`, `ea17347`, `acf04c6`). `wt29` branched from master before it; 29 rebases onto `origin/master` at zero blocking.
 - About 10:30 EST: from `cos37`, under the staffing grant (`da2ef90`): workflow-tooling 32 (ticket at `a3d4f16`) joins my queue right after 30 (both touch `context-size.test.ts`). Order now 29, 30, 32, 31. Brief `…/briefs/wt32-builder.md` (branches from `workflow-tooling-30` if 30 has not landed).
+- 09:51 EST (seen 10:34, from `lead-coord1`): `DONE builder workflow-tooling-29: 29 committed at fc618f5 on workflow-tooling-29, selftest 1043 pass / 6 fail (same on master), ./wf check green but build (known Mac mini worktree failure), live probe prompted on Opus`. No memory refusal, no `--force`; probe pane, worktree and branch removed; JSON in the ticket's Comments. Not shown at runtime: a refused coordinator start on a real machine (tests only). Selftest says 6 failures on master, not the 3 known: the reviews check it.
+- 10:34 EST: `wt29-spec1` (Sonnet) `prompted` first try, `w6:p12`, moved into lane C; same-provider line as above.
 
 ## Waits on the user
 
@@ -62,6 +64,7 @@ None yet.
 ## Friction
 
 - 10:06 EST: I left a report edit uncommitted in the shared Mac clone, which blocked `mac-coord3`'s `./wf push` (`lead-coord1` caught it). From then on: commit at once, by path (`git commit -- <my report>`), never `-a`.
+- 10:34 EST: my `wait.sh` missed `wt29`'s done line for 43 minutes: Claude Code printed a "※ recap" block after it, pushing the line out of the 15 lines read. Now reads 60 lines (`lead-coord1` saw `mac-coord3` hit the same miss).
 
 ## Models that ran
 
