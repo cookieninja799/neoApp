@@ -12,7 +12,7 @@ Brief: [coordinate-lead-1.md](coordinate-lead-1.md); the 12:00 stop is lifted (c
 | guided-tour 26 | mac-coord6 | Opus spec and standards reviews 0 blocking; final rebase and recheck running. Also edits `track.ts` (connected-system 20's file): whichever of 26 and cs20 lands second rebases | `1777349` | ready to land after the rebase | — |
 | guided-tour 24 | mac-coord6 | building on Sonnet (lane A) | — | Opus spec, then standards review | — |
 | workflow-tooling 26 | mac-coord5 | landed | `fc2c6fb`..`acf04c6` | — | — |
-| workflow-tooling 29 | mac-coord7 (from mac-coord5) | built (Opus `wt29`); round-1 reviews 2 + 2 findings, none blocking; fix round 1 written, to send | `fc618f5` | fix round 1, round-2 reviews, rebase | — |
+| workflow-tooling 29 | mac-coord7 (from mac-coord5) | built (Opus `wt29`); round-1 reviews 2 + 2 findings, none blocking; fix round 1 building | `fc618f5` | fix round 1, round-2 reviews, rebase | — |
 | workflow-tooling 30 | mac-coord7 | waits on 29 | — | Opus build after 29 | — |
 | workflow-tooling 32 | mac-coord7 | filed `a3d4f16` (context-size hook's missing `spawnSync` import); queued after 30 (same test file), Opus | — | Opus build after 30 | — |
 | workflow-tooling 31 | mac-coord7 | waits on 32 (order 29, 30, 32, 31) | — | Opus build after 32 | — |
@@ -31,4 +31,5 @@ Nothing.
 - 10:21 EST: mac-coord3 handed over at about 150k (`04a7a83`): scene-rebuild 12 ready to land at `0d9fdcc`, guided-tour 27 and 26 building, 24 not started. Wrote [coordinate-mac-6.md](coordinate-mac-6.md) and started `mac-coord6` (Opus, supervised) on the Mac.
 - 10:24 EST: `mac-coord6` working in `w6:p11` (tab `w6:tD`); closed mac-coord3's pane `w6:pD` (handed over).
 - 10:37 EST: `wt29` was done at `fc618f5` while mac-coord5 sat idle since 10:11 (its wait did not wake it); nudged mac-coord5 to start 29's reviews and fix its wait to match an indented done line. scene-rebuild 12 landed.
-- 10:50 EST: mac-coord5 handed over at about 155k (`e66e959`, `NEEDS coordinator mac-coord5: … a successor coordinator takes over`). Wrote [coordinate-mac-7.md](coordinate-mac-7.md) and started `mac-coord7` (Opus, supervised) on the Mac. guided-tour 27 ready to land at `439e831`.
+- 10:45 EST: mac-coord5 handed over at about 155k (`e66e959`, `NEEDS coordinator mac-coord5: … a successor coordinator takes over`). Wrote [coordinate-mac-7.md](coordinate-mac-7.md) and started `mac-coord7` (Opus, supervised) on the Mac. guided-tour 27 ready to land at `439e831`.
+- 10:46 EST: `mac-coord7` working in `w6:p15` (tab `w6:tE`), wt29's fix round 1 sent; closed mac-coord5's pane `w6:pQ` (handed over).
