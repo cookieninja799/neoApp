@@ -53,6 +53,7 @@ Running now:
 - 11:40 EST: workflow-tooling 30 ready to land at `ecf3f94` (`b93c40b`); its selftest has to run on the main PC before landing. wt32 built at `5d77557`, in review. cs20 fix round 1 still running (runtime run7). Nothing idle.
 - 11:55 EST: workflow-tooling 30 landed (cos37); the main-PC selftest left 4 failures, filed as workflow-tooling 33. mac-coord8 handed over at about 155k after only about 25 minutes (`d70fc71`); wt32's round-2 standards review is held on an approval card that auto mode will not let a coordinator answer (see "Waits on the user"). Wrote [coordinate-mac-9.md](coordinate-mac-9.md) (`6d14054`) and started `mac-coord9` (Opus, supervised) in `w6:p1P`.
 - 12:00 EST: cos37 answered Yes on the `wt32-std2` card (`w6:p1M`); the reviewer is working again. Cleared from "Waits on the user". From cos37: when auto mode refuses send-keys to a card, put it in the NEEDS column as "approval card" with the pane id, and cos37 answers it.
+- 12:02 EST: **wrap-up.** The user (via cos37, 11:56 EST): "tell the coordinators to wrap up too and just finish up what they and their sub agents are working on and don't start new work". cos37 told pc-coord10 and mac-coord9 directly. lead-coord2 keeps this digest until both write their done lines, starts a successor only if one fills up before its in-flight work is done, starts nothing else, then pushes a final state and ends.
 
 ## Friction (for a retro)
 
