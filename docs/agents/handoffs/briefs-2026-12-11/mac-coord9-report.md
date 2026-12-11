@@ -9,10 +9,23 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/309613779588/
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
 | workflow-tooling 32 | `wt32`, Opus, `w6:p1H`, lane C, `~/projects/neoApp-workflow-tooling-32` | fix 1 | `50026bc` (on `workflow-tooling-30`, landed) | round 1: none | round 2: none | rebase + checks |
-| workflow-tooling 31 | `wt31`, Opus, `w6:p1N`, lane C, `~/projects/neoApp-workflow-tooling-31` | build | `cfd5ee4` | round 1: none | round 1: none | rebase + checks |
-| workflow-tooling 33 | `wt33`, Opus, `w6:p1S`, lane C, `~/projects/neoApp-workflow-tooling-33` | build | | | | building |
+| workflow-tooling 31 | `wt31`, Opus, `w6:p1N`, lane C, `~/projects/neoApp-workflow-tooling-31` | build | `22f5e86` (rebased) | round 1: none | round 1: none | **ready to land** |
+| workflow-tooling 33 | `wt33`, Opus, `w6:p1S`, lane C, `~/projects/neoApp-workflow-tooling-33` | build | `8d584ce` (notes only) | | | stopped: `NEEDS` (the Mac cannot reach the main PC over ssh) |
 | guided-tour 24 | `gt24`, Sonnet, `w6:p14`, lane A | build 1 | `f2d140f` (answer logged) | | | held: connected-system 20 landing (the user answered: side-lit layout) |
 | workflow-tooling 34 | Sonnet (to come) | | | | | filed, queued after 33 |
+
+## Ready to land
+
+### Workflow tooling 31: dispatch's capacity check reads macOS memory correctly
+
+- **Merge danger:** none of the one-way doors. **Removes:** when it lands, the user's `--force` grant on ai-server ends; moving that entry of `docs/agents/permissions.md` to the history is the chief of staff's.
+- **Branch** `workflow-tooling-31` at `22f5e86` (one commit), rebased onto `origin/master` after 30 landed (one conflict, the spec table, both rows `done`). Not pushed. Worktree `~/projects/neoApp-workflow-tooling-31`. Ticket Status: done on the branch.
+- **Builder:** `DONE builder workflow-tooling-31: rebased onto origin/master, head 22f5e86 (spec.md conflict resolved, 30 and 31 both done); ./wf selftest 898 passed, 0 failed; ./wf check fails only on build (known on this Mac)`.
+- **Reviews (Sonnet, same-provider: the gemini rows paused, grok out of usage):** `DONE spec-review wt31-spec1: none`; `DONE standards-review wt31-std1: none` (three mutations caught; the darwin reader falls back on empty output, exit 1, missing binary and a hang).
+- **Summary:** on `darwin`, `readSystemCapacitySnapshot` reads `/usr/bin/memory_pressure -Q` (free percentage × total, pure parser `parseMemoryPressureAvailableGiB`, injectable reader and platform, 5 s timeout); Linux still reads `/proc/meminfo` `MemAvailable`; `os.freemem()` is the last fallback on both. Chose `memory_pressure` over the ticket's recommended `vm_stat` (Comments): the spec review accepts it and notes it is about 14 GiB more lenient than the `vm_stat` sum today.
+- **Evidence:** live on ai-server, builder and spec review each: snapshot 60.16 GiB = 94% of 64 GiB, against `os.freemem()` about 32.5 GiB. Capacity-check tests 19/19; selftest 898/898.
+- **Blast radius:** `./wf dispatch`'s capacity gate on macOS only. Revert undoes it.
+- **Land from another machine:** `./wf land` runs `./wf check`, whose build step fails in a worktree on the Mac mini.
 
 ## Log
 
@@ -27,6 +40,9 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/309613779588/
 - 11:52 EST: zero blocking on 31. Sent `wt31` (`--resume`, Opus, `…/briefs/wt31-rebase.md`): rebase onto `origin/master`, `./wf check`, `./wf selftest`. The first send went into Claude Code's "Teach auto mode" dialog (selected Yes); I cancelled it with Escape and resent: `prompted`.
 - 11:54 EST: from `cos37`, the user's answers ([permissions.md](../../permissions.md), "On return, 2026-12-11"). (1) Guided-tour 24: "Yes, side-lit layout"; logged in the ticket's Comments on its branch (`f2d140f` on `guided-tour-24`, not pushed). Still held: connected-system 20 has not landed. (2) Filed [workflow-tooling 34](../../../plans/workflow-tooling/issues/34-land-rebases-past-docs-only-commits.md) (`ready-for-agent`, queued after 33, Sonnet builder): after its check, `./wf land` rebases past new `origin/master` commits that `codeFiles()` finds docs-only, reruns only the plan check, at most 3 looks; otherwise refuses as today.
 - 11:55 EST: `wt32-std2`'s card was answered by `cos37`: `DONE standards-review wt32-std2: no findings` (tests reach no real `herdr`; `./wf check` all but the known build failure, workflow step 897; note: the builder's "31 pass" in a stubbed rerun was 26 for the reviewer). Pane closed. Zero blocking: sent `wt32` (`--resume`, Opus, `…/briefs/wt32-rebase.md`): rebase onto `origin/master`, `./wf check`, `./wf selftest`, correct the 31/26 figure.
+- 11:56 EST: from `cos37`, the user: wrap up, finish what is in flight, start nothing new (no 33, no 34 build, no gt24 resume).
+- 11:57 EST: `wt33` had already stopped at 11:51: `NEEDS builder wt33-builder: How should ticket 33 reach the main PC from here? I recommend giving it to a builder on the main PC or omarchy, starting from my notes in the ticket. The other way is for you to set up an ssh key from the Mac to the PC, which only you can do because it means adding the key to the PC's authorized_keys.` Three ssh failures; no tests run. Commit `8d584ce` on `workflow-tooling-33` adds only notes (likely causes) to the ticket. My wait missed it; stopped.
+- 11:57 EST: `wt31` done (see "Ready to land"); its wait also missed the line; stopped.
 - 11:49 EST: cleanup: removed worktrees `neoApp-workflow-tooling-30`, `-25`, `-26` (clean; all landed, 26 after a rebase, same subjects on master). Branches kept.
 
 ## Waits on the user
