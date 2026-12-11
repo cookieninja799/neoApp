@@ -23,6 +23,8 @@ None yet.
 - About 10:46 EST: fix round 1 sent to `wt29` (`--resume`, Opus, `…/briefs/wt29-fix1.md`): `prompted`, working. Fix rounds: 1 of 6.
 - 10:50 EST: `DONE builder workflow-tooling-29: fix round 1 committed at d78ce49 on workflow-tooling-29, all four findings fixed, selftest 3 known failures (ticket 30), ./wf check green but build (known Mac mini worktree failure), live probe landed in tab 1 on Opus`.
 - About 10:52 EST: `wt29-spec2` (Sonnet) `prompted` first try, `w6:p17`, moved into lane C (`w6:t8`). Same-provider line as `mac-coord5`'s (Gemini rows paused to 2026-12-13 00:16, Grok out of usage). Brief `…/briefs/wt29-spec2.md` reviews only `d78ce49`.
+- 10:51 EST: `DONE spec-review wt29-spec2: 3 minor findings, none blocking; all four round-1 findings are answered`. (1) `dispatch-core.ts:714`: the `--lane` refusal still says the chiefs' tab is "the one dispatch runs from"; it is now the first tab; the comment at `:1823` is stale too. (2) `:1103` takes the lowest-numbered tab without checking its label, so if the first tab was closed a coordinator could land in a lane (ticket item 3: "not in a lane"). (3) Not asked for: the floor now refuses Opus 4.x (`claude-opus-4-1`); ticket and grant set no version; recorded in Comments. Dry runs: `--model claude-opus-3` refused naming the grant (exit 2); `--model opus` passes. `./wf check` 858 tests, known build failure; selftest only the 3 known. Pane closed.
+- 10:52 EST: `wt29-std2` (Sonnet) `prompted` first try, `w6:p18`, moved into lane C; same-provider line as above, with `standards-review`.
 
 ## Waits on the user
 
