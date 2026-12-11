@@ -18,12 +18,14 @@ Wanted, for triage to shape: the canvas writes the pose to the Scene store; `sce
 
 **Size:** S to M.
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] Tests first, seen failing: the caption placement uses the pose from the Scene store (a unit test with a store value, no canvas).
 - [ ] No "getServerSnapshot should be cached" warning in the console on a tour run.
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-11 (triage, for the chief of staff): Still needed: `src/components/Scene/sceneCameraView.ts` still reads `_roots` from `@react-three/fiber`. Not parity; no visible change. Decided without the user: the canvas publishes the pose (azimuth and elevation offset, rounded as now) into the Scene store from the track layer (`src/components/Scene/TrackLayer.tsx`, which already owns the camera's azimuth), `pullbackCaptionLayout.ts` reads it from the store, and `sceneCameraView.ts` is deleted with its test replaced by a store-value test. Steps: test first (placement from a store value, no canvas), then the writer in `TrackLayer.tsx`, then the reader; find where `TourCaptions.tsx` triggers the `getServerSnapshot should be cached` warning (a `useSyncExternalStore` whose snapshot returns a new object) and cache it.
 
 - 2026-12-08 (filed by an agent for the twenty-seventh chief-of-staff session, from handoff 2026-12-08f): `needs-triage`, not read by the user. Not run by the filer.

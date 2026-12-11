@@ -30,4 +30,6 @@ Wanted, for triage to shape: a caption has one kind of place per showing from it
 
 ## Comments
 
+- 2026-12-11 (triage, for the chief of staff): Missing: reproduction. Only item 1 (the Earth caption starting on the bottom edge at 800 by 600) was seen; items 2 and 3 are reviewers' notes never reproduced, and ticket 16 item 2.1 says on small phones the caption now waits for a clear place by design (the user accepted that). Reproduce item 1 on `master` in a browser, then it is ready.
+
 - 2026-12-08 (filed by an agent for the twenty-seventh chief-of-staff session, from handoff 2026-12-08f): `needs-triage`, not read by the user. Items 2 and 3 are the reviewers' notes, not reproduced by the filer. Not run.

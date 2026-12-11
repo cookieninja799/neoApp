@@ -29,4 +29,6 @@ Note for triage: the builder's later commit `e28b1bb` ("ring labels search the w
 
 ## Comments
 
+- 2026-12-11 (triage, for the chief of staff): Missing: a look on `master`. The commits the ticket names as possibly later (`e28b1bb`, `6358e09`, `a70b681`) landed with 04 itself (`e054981` and `d87070a` are in its test history), so they are already in the screenshots' code or not; retake the two shots (phone far day; desktop close day at 1.3 s) and say what shows. Close if all three labels show or the rule in the ring-label test already holds.
+
 - 2026-12-11 (filed by an agent for the chief of staff, on the user's "yes land it and file the follow ups", 2026-12-11 about 00:50 EST): `needs-triage`, not read by the user. Evidence is reviewer run `std2` at `dfd26e7`, not rerun by the filer; the later commits above may have changed it.

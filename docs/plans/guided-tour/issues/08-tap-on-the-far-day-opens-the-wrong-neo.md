@@ -22,7 +22,7 @@ Wanted, for triage to shape: a tap or click opens the NEO the visitor sees named
 
 **Size:** S to M.
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] Triage: the user decides how a covered NEO is reached on a phone.
 - [ ] Tests first, seen failing: a tap at `fx-far-3`'s center opens `fx-far-3`'s panel; hover and click name the same NEO.
@@ -30,5 +30,7 @@ Wanted, for triage to shape: a tap or click opens the NEO the visitor sees named
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-11 (triage, for the chief of staff): Rank 8 of the non-parity tickets. Decided without the user: a covered NEO on a phone is reached through the existing "Today's NEOs list" button in the dim line (GT 01 and 03), not a new control; and a tap or click opens the NEO whose marker centre, projected to the screen, is nearest the pointer, and hover names that same one. Steps: in `src/components/Scene/NeoObject.tsx` (`handleClick`, `handlePointerOver`, the `hitRef` sprite at `NEO_MIN_PICK_PX`) resolve overlapping hits to the nearest-centre NEO using the event's `intersections` and the marker's projected position, then make the first failing test (two markers 2 px apart: a tap at one's centre opens that one; hover and click agree). Runtime check as listed.
 
 - 2026-12-08 (filed by an agent for the twenty-seventh chief-of-staff session, from handoff 2026-12-08f to-do 4): `needs-triage`, not read by the user. Not run by the filer.

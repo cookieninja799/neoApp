@@ -21,12 +21,14 @@ Both must stay at true size and ratio (principles 2 and 3); only drawn aids may 
 
 **Size:** S to M.
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] Tests first, seen failing: <the new test>.
 - [ ] Runtime check: Earth can be picked out in the far-day beat-4 shot; the close-day Moon disc is findable, still at the true ratio.
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-11 (triage, for the chief of staff): Prototype parity (weak spots of coverage rows 5 and 7). Decided without the user: both aids are drawn, thin and tagged "drawn" the way "Distances compressed DRAWN" is, never changing true size or ratio (principles 2 and 3): a thin locator ring around Earth's dash when Earth is under about 4 px at a NEO view, and a thin outline ring around the Moon's disc in the two-disc picture when it is under about 6 px. Steps: tests first in `src/lib/scene/neoView.test.ts` (the ring's radius is `max(true, floor)` and the `drawn` flag is set only when the floor applies); `skyOverlay` in `src/lib/scene/neoView.ts`, drawn by `src/components/Scene/NeoViewLayer.tsx`; the two-disc picture in `NeoViewHud.tsx` with `src/lib/scene/copy.tourRock.ts` for the tag words. Size S to M.
 
 - 2026-12-11 (filed by an agent for the chief of staff, on the user's "let gt5 land"): `needs-triage`, not read by the user. Two small visibility notes in one ticket; split at triage if they go to different builders.

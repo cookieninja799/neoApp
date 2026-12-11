@@ -22,7 +22,7 @@ Wanted: at every NEO view on both fixture days, the rock shows a visible lit sid
 
 **Size:** S to M.
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 Triage note: the bar is "a lit side and a dark side on every rock", reached with a fill or rim, not by moving the sun; that is what prototype C showed and what the user's "really dark" asked for. If triage finds a backlit rock with only a thin rim should be accepted when Earth is in frame, raise it with the user then.
 
@@ -33,5 +33,7 @@ Files you own: `src/components/Scene/sceneLightRig.ts` and `sceneLightRig.test.t
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-11 (triage, for the chief of staff): Prototype gap (coverage row 4), the biggest one still without an owner. Decided without the user: the bar is a lit side and a dark side on every rock, with the sun's direction and Earth's place unchanged; the builder tries the fill or rim in `NEO_VIEW_FILL_LIGHT_*` first (no camera nudge), because it is the smallest change and the easiest to walk back. The ticket's own triage note stands: if a backlit rock with only a thin rim must be accepted to keep Earth in frame, ask the user then.
 
 - 2026-12-11 (filed by an agent for the chief of staff, from the coverage research): `needs-triage`, not read by the user. The user's art-direction wait means this is about matching the first prototype, not choosing a look.

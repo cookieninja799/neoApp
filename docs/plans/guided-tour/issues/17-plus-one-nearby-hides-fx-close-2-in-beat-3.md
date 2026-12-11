@@ -18,7 +18,7 @@ Idea, not decided: let beat 3's arrival lines unfold the group, so a NEO the lig
 
 **Size:** S to M.
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] Triage: choose the fix (unfold in beat 3, spec change, or relax the check) and say so in Comments.
 - [ ] Tests first, seen failing: <the new test, once the fix is chosen>.
@@ -26,5 +26,7 @@ Idea, not decided: let beat 3's arrival lines unfold the group, so a NEO the lig
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-11 (triage, for the chief of staff): Decided without the user: the ticket 04 line "every NEO counts down" wins over `spec.md:208`'s allowance, so in beat 3 a NEO the light is about to reach or has reached is unfolded from the "+N nearby" group and gets its name and countdown, while the rest stay folded (no new surface; the spec line is amended to say so). Steps: in `src/lib/scene/labelLayout.ts` take a set of NEO ids to keep unfolded; `src/components/Scene/SceneLabels.tsx` passes the ids the ruler's arrival times mark as reached or due within a few seconds in beat 3; tests first on `labelLayout.test.ts` (close day, `fx-close-2` named at 2.3 s); the two failing run4 phone assertions then pass. Size S to M; not parity.
 
 - 2026-12-11 (filed by an agent for the chief of staff, on the user's "yes land it and file the follow ups", 2026-12-11 about 00:50 EST): `needs-triage`, not read by the user. Evidence is reviewer run `std2` at `dfd26e7` as judged by the chief of staff's reading of the coordinator report (`docs/agents/handoffs/briefs-2026-12-11/pc-coord9-report.md`); not rerun by the filer.

@@ -22,12 +22,14 @@ Also, not reproduced: in a short desktop window the wheel may not scroll the cap
 
 **Size:** S to M.
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] Tests first, each seen failing under the mutation it names.
 - [ ] The short-window wheel tried, and what was seen written in Comments.
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-11 (triage, for the chief of staff): Ready: the three mutation groups name their files (`neoView.ts:178`, `NeoViewLayer.tsx`, `NeoViewHud.tsx`) and the proof of each fix. Decided without the user: the wheel-in-a-short-window item is tried last in a browser, and ticketed on its own only if it reproduces. Not parity; test net only; size S to M.
 
 - 2026-12-11 (filed by an agent for the chief of staff, on the user's "let gt5 land"): `needs-triage`, not read by the user. From the reviewers' reports; the filer did not rerun the mutations.

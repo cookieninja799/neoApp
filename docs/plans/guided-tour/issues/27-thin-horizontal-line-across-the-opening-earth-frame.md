@@ -20,7 +20,7 @@ Wanted: find what draws the line (disable the layers one at a time in a browser,
 
 **Size:** S.
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 Files you own: whichever of `src/components/Scene/MoonOrbitRing.tsx`, `src/lib/scene/ringFade.ts` and `ringFade.test.ts`, `src/components/Scene/NeoTrail.tsx`, `src/components/Scene/earthShaders.ts` the cause turns out to be; say which.
 
@@ -29,5 +29,7 @@ Files you own: whichever of `src/components/Scene/MoonOrbitRing.tsx`, `src/lib/s
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-11 (triage, for the chief of staff): Prototype gap (gap list item 3, coverage row 24). Ready as an investigation with its own exit: disable the layers one at a time in a browser (ring first: `MoonOrbitRing.tsx`, `ringFade.ts`), name the cause, hide or fade it; if it is a software-rendering artifact, close as wontfix saying so. Decided without the user: if the cause is the Moon's ring, the fix is a zero opacity at the opening camera distance, not a new fade curve.
 
 - 2026-12-11 (filed by an agent for the chief of staff, from the coverage research): `needs-triage`, not read by the user. The line was seen only in headless software rendering; confirm it is not an artifact before changing code. Related but different: connected-system 23 (a pale line across the rock at a NEO view, needs-triage) and guided-tour 20 (a ring around the rock at a NEO view).

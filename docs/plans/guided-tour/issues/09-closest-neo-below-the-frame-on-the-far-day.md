@@ -26,4 +26,6 @@ Wanted, for triage to shape: the framing for "All of today's NEOs" keeps the clo
 
 ## Comments
 
+- 2026-12-11 (triage, for the chief of staff): Missing: a fresh look. Seen 2026-12-08 before guided-tour 02, 03 and 15 landed and connected-system 15 changed the overview framing; recheck `?fixture=far` at 1280 by 800 on `master` and say in Comments whether `fx-far-1` is in frame. If it is, close as overtaken; if not, the ticket is ready (a pure framing test).
+
 - 2026-12-08 (filed by an agent for the twenty-seventh chief-of-staff session, from handoff 2026-12-08f to-do 4): `needs-triage`, not read by the user. The review that saw it is not named in the handoff. Not run by the filer.

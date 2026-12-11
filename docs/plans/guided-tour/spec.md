@@ -30,26 +30,26 @@ Cut 2026-12-07 by a researcher for the chief of staff, after the user's 21:18 an
 | 05 | [Beat 4: beside the closest rock, with Earth and the Moon in its sky](issues/05-beat-4-beside-a-rock.md) | 01, 03, connected-system 17 | done (2026-12-11, landed on `master` as `2a49504`; follow-ups 19 to 23) |
 | 06 | [Ticket 01's small leftovers: silent beats, a flight Next cannot land, nits and cut-off labels](issues/06-ticket-01-leftovers.md) | - | needs-triage |
 | 07 | [The tour's text types itself, so each step says what is going on](issues/07-typing-animation-for-the-tours-text.md) | 02, 04, 05 | needs-triage |
-| 08 | [On the far day a tap can open the wrong NEO, and a phone cannot reach a covered one](issues/08-tap-on-the-far-day-opens-the-wrong-neo.md) | 03 | needs-triage |
+| 08 | [On the far day a tap can open the wrong NEO, and a phone cannot reach a covered one](issues/08-tap-on-the-far-day-opens-the-wrong-neo.md) | 03 | ready-for-agent |
 | 09 | [Far day, compressed, 1280 px: the closest NEO is below the frame at "All of today's NEOs"](issues/09-closest-neo-below-the-frame-on-the-far-day.md) | 02, 03 | needs-triage |
-| 10 | [Focus is left on nothing when the tour ends, and after "Back to Earth"](issues/10-focus-is-left-on-nothing-when-the-tour-ends.md) | 02, 03 | needs-triage |
+| 10 | [Focus is left on nothing when the tour ends, and after "Back to Earth"](issues/10-focus-is-left-on-nothing-when-the-tour-ends.md) | 02, 03 | ready-for-agent |
 | 11 | [Captions that start on the bottom edge, switch place on a drag, or sit over a marker](issues/11-caption-places-that-jump-or-start-wrong.md) | 02 | needs-triage |
 | 12 | [On a phone the distance line counts kilometers in the first second under "Distances compressed"](issues/12-phone-distance-line-counts-km-under-compressed.md) | 02 | needs-triage |
-| 13 | [The canvas publishes its camera pose to the Scene store](issues/13-canvas-publishes-its-camera-pose-to-the-scene-store.md) | 02 | needs-triage |
+| 13 | [The canvas publishes its camera pose to the Scene store](issues/13-canvas-publishes-its-camera-pose-to-the-scene-store.md) | 02 | ready-for-agent |
 | 14 | ["+1 nearby" at 1024 by 768](issues/14-plus-one-nearby-at-1024-by-768.md) | 02 | needs-triage |
 | 15 | [Ticket 03's missing test net for the line's fit wiring, its standards notes, and More opening by itself after Skip on an iPad](issues/15-ticket-03-test-net-and-ipad-skip.md) | 03 | done (2026-12-11, on branch `guided-tour-15`, not merged) |
-| 17 | ["+1 nearby" hides fx-close-2 in beat 3 on the close-pass day](issues/17-plus-one-nearby-hides-fx-close-2-in-beat-3.md) | 04 | needs-triage |
+| 17 | ["+1 nearby" hides fx-close-2 in beat 3 on the close-pass day](issues/17-plus-one-nearby-hides-fx-close-2-in-beat-3.md) | 04 | ready-for-agent |
 | 18 | [Ring labels missing in beat 3](issues/18-ring-labels-missing-in-beat-3.md) | 04 | needs-triage |
-| 19 | [On a phone in free exploration, "More below" prints over the NEO view's buttons](issues/19-phone-scroll-cue-over-the-buttons.md) | 05 | needs-triage |
-| 20 | [A thick white ring around the rock when the NEO panel is open at a NEO view](issues/20-white-ring-around-the-rock-with-the-neo-panel-open.md) | 05 | needs-triage |
-| 21 | [SceneHud's `sidePanelOpen` shift now moves an empty wrapper](issues/21-scenehud-side-panel-shift-moves-an-empty-wrapper.md) | 05 | needs-triage |
-| 22 | [Earth and the Moon hard to find in beat 4](issues/22-earth-and-moon-hard-to-find-in-beat-4.md) | 05 | needs-triage |
-| 23 | [Ticket 05's missing test net, and the wheel over the caption in a short window](issues/23-ticket-05-test-net-and-the-short-window-wheel.md) | 05 | needs-triage |
-| 24 | [At a NEO view some rocks are lit head-on and flat, others backlit](issues/24-rock-lighting-at-a-neo-view-is-flat-or-backlit.md) | 05 | needs-triage |
-| 25 | [ArrowUp and ArrowDown step between NEOs at a NEO view, beside the arrow keys that turn it](issues/25-arrow-up-and-down-step-between-neos.md) | connected-system 20 | needs-info |
-| 26 | [A single "Next arrival" line in the light beat](issues/26-next-arrival-line-in-the-light-beat.md) | 04 | needs-triage |
-| 27 | [A thin horizontal line crosses the opening Earth frame](issues/27-thin-horizontal-line-across-the-opening-earth-frame.md) | 01 | needs-triage |
-| 16 | [Ticket 02's non-blocking review notes: four unguarded or stale spots in the captions, and two gaps in its runtime check](issues/16-ticket-02-review-notes.md) | 02 | needs-triage |
+| 19 | [On a phone in free exploration, "More below" prints over the NEO view's buttons](issues/19-phone-scroll-cue-over-the-buttons.md) | 05 | ready-for-agent |
+| 20 | [A thick white ring around the rock when the NEO panel is open at a NEO view](issues/20-white-ring-around-the-rock-with-the-neo-panel-open.md) | 05 | ready-for-agent |
+| 21 | [SceneHud's `sidePanelOpen` shift now moves an empty wrapper](issues/21-scenehud-side-panel-shift-moves-an-empty-wrapper.md) | 05 | ready-for-agent |
+| 22 | [Earth and the Moon hard to find in beat 4](issues/22-earth-and-moon-hard-to-find-in-beat-4.md) | 05 | ready-for-agent |
+| 23 | [Ticket 05's missing test net, and the wheel over the caption in a short window](issues/23-ticket-05-test-net-and-the-short-window-wheel.md) | 05 | ready-for-agent |
+| 24 | [At a NEO view some rocks are lit head-on and flat, others backlit](issues/24-rock-lighting-at-a-neo-view-is-flat-or-backlit.md) | 05 | ready-for-agent |
+| 25 | [ArrowUp and ArrowDown step between NEOs at a NEO view, beside the arrow keys that turn it](issues/25-arrow-up-and-down-step-between-neos.md) | connected-system 20 | wontfix |
+| 26 | [A single "Next arrival" line in the light beat](issues/26-next-arrival-line-in-the-light-beat.md) | 04 | ready-for-agent |
+| 27 | [A thin horizontal line crosses the opening Earth frame](issues/27-thin-horizontal-line-across-the-opening-earth-frame.md) | 01 | ready-for-agent |
+| 16 | [Ticket 02's non-blocking review notes: four unguarded or stale spots in the captions, and two gaps in its runtime check](issues/16-ticket-02-review-notes.md) | 02 | ready-for-agent |
 
 ## Problem Statement
 

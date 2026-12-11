@@ -26,4 +26,6 @@ Wanted, for triage to shape: the line shows only a number that is true or labele
 
 ## Comments
 
+- 2026-12-11 (triage, for the chief of staff): Missing: the defect's exact shape. The filer did not have the numbers; read the guided-tour 02 runtime check report, reproduce at 390 by 844 (first second of beat 2 under "Distances compressed"), and name the function that prints the km count; then it is ready.
+
 - 2026-12-08 (filed by an agent for the twenty-seventh chief-of-staff session, from handoff 2026-12-08f to-do 4): `needs-triage`, not read by the user. Wording of the defect is thin in the handoff; read the 02 runtime check's report for the exact numbers. Not run by the filer.

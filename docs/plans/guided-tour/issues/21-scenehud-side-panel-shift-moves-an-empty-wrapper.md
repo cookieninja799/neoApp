@@ -18,11 +18,13 @@ Remove the dead shift and stale comments, or give it back a job, and check the N
 
 **Size:** S.
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] Tests first, seen failing: <the new test>.
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-11 (triage, for the chief of staff): Still needed: `SceneHud.tsx:138` still computes `besidePanel` and applies it at line 144 to a wrapper whose only child, `NeoViewHud`, now portals to `body` (`NeoViewHud.tsx:258`), and `SceneLoader.tsx:494` still passes `sidePanelOpen`. Decided without the user: remove the dead shift, the prop and the stale comments; first check in a browser at 1280 by 800 that the NEO panel does not cover a right-side caption (if it does, move that rule into `NeoViewHud.tsx`'s portal instead). Files: `SceneHud.tsx`, `SceneLoader.tsx:494`, `NeoViewHud.tsx` only if needed. Size S; not parity.
 
 - 2026-12-11 (filed by an agent for the chief of staff, on the user's "let gt5 land"): `needs-triage`, not read by the user. From the reviewers' reports; the filer did not reread `SceneHud.tsx`.

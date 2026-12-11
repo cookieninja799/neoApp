@@ -26,4 +26,6 @@ Wanted, for triage: read the re-review 3 reports of 02 (the spec and standards f
 
 ## Comments
 
+- 2026-12-11 (triage, for the chief of staff): Missing: the defect. The ticket never said what is wrong with "+1 nearby" at 1024 by 768; look at `?fixture=far` and `?fixture=close` at that size on `master` (the label code is `labelLayout.ts` and `SceneLabels.tsx`), say what is wrong, or close it. Likely folds into 17 or 08.
+
 - 2026-12-08 (filed by an agent for the twenty-seventh chief-of-staff session, from handoff 2026-12-08f): `needs-triage`, not read by the user. Thin: the handoff names only the mark and the size. Not run by the filer.

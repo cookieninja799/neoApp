@@ -20,7 +20,7 @@ If at triage this is judged redundant with the per-NEO countdowns (the HUD verdi
 
 **Size:** S.
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 Files you own: `src/lib/scene/copy.ruler.ts` and `copy.ruler.test.ts`, `src/lib/scene/rulerController.ts` and its test (only the pure "next arrival" pick), `src/components/Scene/RulerHud.tsx` or `TourHud.tsx` (where the clock line is printed).
 
@@ -29,5 +29,7 @@ Files you own: `src/lib/scene/copy.ruler.ts` and `copy.ruler.test.ts`, `src/lib/
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-11 (triage, for the chief of staff): Prototype gap (coverage row 13). Decided without the user: build it, in the clock line's place and no new surface (the ticket's own rule), so it is not judged redundant: it is the one line prototype B printed and the connected-system spec kept. Steps as written: a pure pick in `src/lib/scene/copy.ruler.ts` (or `rulerController.ts`) of the nearest not-yet-reached NEO and its seconds left, printed where `RulerHud.tsx:140` prints `clockLine`; tests first.
 
 - 2026-12-11 (filed by an agent for the chief of staff, from the coverage research): `needs-triage`, not read by the user. The research marks it "small, may be dropped".

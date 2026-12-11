@@ -24,9 +24,7 @@ How they can coexist (the proposal; the user's call, see the question below):
 
 **Size:** S.
 
-**Status:** needs-info
-
-- Open question (user): (2026-12-11, from the first-prototype check) When you are looking at a rock, should the up and down arrow keys step to the next rock, or turn the view? The drag ticket (connected-system 20) is making the arrow keys turn the view, like a drag. Example: at the closest rock, pressing ArrowDown today does nothing; after the drag ticket it tilts the view; with this ticket as proposed it would instead step to the next rock only if you hold Shift. Recommended: leave the arrows to turning the view and keep `[`, `]` and the Previous and Next buttons for stepping (this ticket closes as `wontfix`). (`NeoViewHud.tsx`, `copy.view.ts`)
+**Status:** wontfix (2026-12-11, no change owed: the arrow keys turn the view in connected-system 20; stepping stays on the buttons, `[` and `]`)
 
 Files you own, if it is built: `src/components/Scene/NeoViewHud.tsx` (the key handler only), `src/lib/scene/copy.view.ts` and `copy.view.test.ts` (the keys hint), a new test beside the handler. Not `NeoViewLayer.tsx`.
 
@@ -35,5 +33,7 @@ Files you own, if it is built: `src/components/Scene/NeoViewHud.tsx` (the key ha
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-11 (triage, for the chief of staff): Decided without the user: closed as the ticket's own recommendation. The question does not pass the product-question test: it is a key binding, easy to change later, and it sets no precedent, and connected-system 20 (ready-for-agent) already makes the arrow keys turn the view, which is the existing pattern. Prototype C's "Closer" and "Farther" are covered by Previous NEO, Next NEO, `[` and `]`. If the user later wants arrow stepping, Shift plus ArrowUp or ArrowDown is free; reopen then.
 
 - 2026-12-11 (filed by an agent for the chief of staff, from the coverage research): `needs-info`. The coexistence rule is a product call (keys turn the view, or keys step), so it goes to the user with a recommendation; no code is owed until they answer. Connected-system 20 is not changed by this ticket; if the user says "step", add a line to 20's Comments so its builder leaves Shift plus the arrows free.

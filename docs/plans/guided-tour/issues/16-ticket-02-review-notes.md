@@ -26,7 +26,7 @@ The audience is the next agent who edits the tour's captions.
 
 **Size:** S.
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 Builder: the Assignment's `claude` `opus` builder row built 02 and knows the files; a `sonnet` row fits a ticket this size.
 
@@ -38,5 +38,7 @@ Files you own: `src/lib/scene/tourCaptions.ts` and its test, `src/components/Sce
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-11 (triage, for the chief of staff): Ready: it names files, items and the mutation checks; the visitor sees nothing except possibly item 1.4 (reproduce first, as the ticket says). Item 3's duplicates are still present (`TourCaptions.tsx:42` and `:51`, `TourHud.tsx:271`, `TrackReadout.tsx:36`). Not parity; small, test-only and cleanup. Decided without the user: the single home for `readDrawnCompressed` and `NasaTag` is the file that owns them today (`TrackReadout.tsx` for the tag), exported and imported by the others.
 
 - 2026-12-09 (filed by the chief of staff, thirtieth session, after landing 02 as `e68d2f8`): sources are the two reports named at the top, not rerun by this session. Left at `needs-triage` because nothing here is something a visitor sees, except item 1.4, which nobody has seen.

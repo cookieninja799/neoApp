@@ -23,12 +23,14 @@ The user, 2026-12-11, on ticket 05: "keep the rock at half, a scroll cue is fine
 
 **Size:** S.
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] Tests first, seen failing: at 390 by 844 in free exploration, the cue's box does not intersect any button's box.
 - [ ] Runtime check at 390 by 844 and 390 by 664, both days: the cue clear of the buttons, the badge reachable by scrolling.
 - [ ] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-11 (triage, for the chief of staff): Decided without the user: the button row stays put and the cue moves up so it sits above the row, over the caption text only. Steps: in `src/components/Scene/NeoViewHud.tsx` (scroll cue near line 358, the footer row near line 473) move the cue's fade and "More below" above the sticky button row; the test is a DOM box test (cue box does not intersect any button box at 390 by 844, free exploration). Size S; not parity.
 
 - 2026-12-11 (filed by an agent for the chief of staff, on the user's "let gt5 land"): `needs-triage`, not read by the user. Evidence is ticket 05's run4 shot, looked at by the filer, and gt05-spec2's finding 4.
