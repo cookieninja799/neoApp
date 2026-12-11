@@ -9,7 +9,7 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
 | 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 3 | `19f7b4b` (round 3; round 2 `7a8a341`) | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)` | round 3: spec `DONE spec-review wt26-spec3: none`; standards `DONE standards-review workflow-tooling-26: no findings` | **ready to land** at `113bc65` (below) |
-| 29 | Opus (to come) | | | | | waits on 26 |
+| 29 | `wt29`, Opus, `w6:pW`, lane C (`w6:t8`), worktree `~/projects/neoApp-workflow-tooling-29`, from master | 1 | | | | building |
 | 30 | Opus (to come) | | | | | waits on 29 |
 | 31 | Opus (to come) | | | | | waits on 30 |
 
@@ -40,6 +40,7 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 - 09:41 EST: `wt26-std3` (Sonnet) `prompted` first try, `w6:pV`, moved into lane C; same-provider line as above.
 - 09:42 EST: `DONE standards-review workflow-tooling-26: no findings` (`wt26-std3`; it named the ticket, not itself). Both round-2 items hold; no live copy of the test says otherwise (`builder.md:20`, `chief-of-staff.md:21-22`, `implement-ticket/SKILL.md:18` point to it; the kit's `workflow.md:55` left as shipped, as the ticket says); no new duplication. `./wf check` as before. Pane closed. Zero blocking: sent `wt26` (`--resume`, Opus) `…/briefs/wt26-rebase.md`: rebase onto `origin/master` (25 landed), `./wf check`, `./wf selftest`.
 - 09:43 EST: `wt26` done (line under "Ready to land"); its `./wf push --dry-run` fetched, then printed "Push refused" for the known build failure and sent nothing. 26 ready to land at `113bc65`. `wt26` (`w6:pK`) left open, idle.
+- 09:43 EST: `wt29` (Opus, `--worktree workflow-tooling-29 --lane C`) `prompted` on the first try, `w6:pW`, in lane C's tab; no capacity refusal, no `--force`. Brief `…/briefs/wt29-builder.md`.
 
 ## Waits on the user
 
