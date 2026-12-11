@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { afterAll, beforeAll, describe, expect, it } from './_jest.mjs';
-import { dispatchRoleRows, parseAssignment, type RoleRow } from '../assignment.ts';
+import { assignmentWarnings, dispatchRoleRows, parseAssignment, type RoleRow } from '../assignment.ts';
 import { decideBalance, formatBalanceReport, roleBalanceGuidance, rowMayTakeWork, type AgentPane } from '../balance-core.ts';
 import { dispatch, dispatchHelp, parseDispatchArgs, selectRoleRow, selectRoleRowDetail, type RoleConfig } from '../dispatch-core.ts';
 import { isOutOfUsageOn, isPausedOn, localDate } from '../row-state.ts';
@@ -149,6 +149,94 @@ describe('out of usage: a date field, not words', () => {
     const grok = assignmentRows()['builder'][2];
     expect(rowMayTakeWork(grok, 'builder', { today: '2026-12-14' })).toBe(false);
     expect(rowMayTakeWork(grok, 'builder', { today: OUT_UNTIL })).toBe(true);
+  });
+});
+
+describe('until an instant: a date-time with an offset', () => {
+  const BACK = '2026-12-15T11:41:00-05:00';
+  const MINUTE_BEFORE = new Date('2026-12-15T16:40:00Z');
+  const AT = new Date('2026-12-15T16:41:00Z');
+  const AFTER = new Date('2026-12-15T16:42:00Z');
+
+  it('holds a row until the instant, and frees it at and after it, in both fields', () => {
+    for (const held of [isOutOfUsageOn, isPausedOn]) {
+      expect(held(BACK, MINUTE_BEFORE)).toBe(true);
+      expect(held(BACK, AT)).toBe(false);
+      expect(held(BACK, AFTER)).toBe(false);
+    }
+  });
+
+  it('a date still holds through the day before it when the clock is a Date', () => {
+    expect(isOutOfUsageOn(OUT_UNTIL, new Date(2026, 11, 14, 23, 59))).toBe(true);
+    expect(isOutOfUsageOn(OUT_UNTIL, new Date(2026, 11, 15, 0, 0))).toBe(false);
+  });
+
+  it('reads a day given as YYYY-MM-DD from its local midnight', () => {
+    expect(isOutOfUsageOn(BACK, '2026-12-14')).toBe(true);
+    expect(isOutOfUsageOn(BACK, '2026-12-16')).toBe(false);
+  });
+
+  it('the loader accepts it in both fields and hands it to dispatch', () => {
+    const data = fixture();
+    data.contexts.local.builder[2].outOfUsageUntil = BACK;
+    data.contexts.local.builder[0].pausedUntil = '2026-12-13T09:00Z';
+    expect(assignmentRows(data).builder[2].outOfUsageUntil).toBe(BACK);
+    expect(dispatchRows(data).builder?.[0]).toMatchObject({ pausedUntil: '2026-12-13T09:00Z' });
+  });
+
+  it('refuses a date-time with no offset, or out of range', () => {
+    for (const bad of ['2026-12-15T11:41', '2026-12-15T11:41:00', '2026-12-15T25:00-05:00', '2026-12-15T11:61Z', '2026-12-32T11:41Z']) {
+      const data = fixture();
+      data.contexts.local.builder[2].outOfUsageUntil = bad;
+      expect(() => parseAssignment(data)).toThrow(/"outOfUsageUntil" must be a date written YYYY-MM-DD/);
+    }
+  });
+
+  it('dispatch and balance read the instant', () => {
+    const data = fixture();
+    data.contexts.local['spec-review'].splice(2, 1);
+    data.contexts.local['spec-review'][2].outOfUsageUntil = BACK;
+    const review = (now: Date) =>
+      selectRoleRowDetail('spec-review', dispatchRows(data)['spec-review'], { model: 'sonnet' }, { today: now, builderProvider: 'anthropic' });
+    expect(review(MINUTE_BEFORE).sameProviderReview?.outOfUsageRows).toEqual([{ row: 2, model: 'grok-4.7' }]);
+    expect(() => review(AT)).toThrow(/live: \[2\] grok-4\.7/);
+    const grok = assignmentRows(data)['spec-review'][2];
+    expect(rowMayTakeWork(grok, 'spec-review', { builderProvider: 'anthropic', today: MINUTE_BEFORE })).toBe(false);
+    expect(rowMayTakeWork(grok, 'spec-review', { builderProvider: 'anthropic', today: AT })).toBe(true);
+  });
+
+  it('the real Assignment holds every grok row until 2026-12-15 11:41 AM ET', () => {
+    const real = JSON.parse(fs.readFileSync(path.join(HERE, '..', '..', '..', 'docs', 'agents', 'assignment.json'), 'utf8'));
+    const grokRows = Object.values(parseAssignment(real).contexts.local)
+      .flat()
+      .filter((row) => row.harness === 'grok');
+    expect(grokRows.length).toBe(4);
+    for (const row of grokRows) {
+      expect(row.outOfUsageUntil).toBe(BACK);
+      expect(isOutOfUsageOn(row.outOfUsageUntil, MINUTE_BEFORE)).toBe(true);
+      expect(isOutOfUsageOn(row.outOfUsageUntil, AT)).toBe(false);
+    }
+  });
+});
+
+describe('out of usage or a pause in words only: a warning', () => {
+  it('warns on "out of usage" or "paused until" in `when` or `note` without the matching field', () => {
+    const data = fixture();
+    data.contexts.local['spec-review'][2].note = 'Paused until the user says';
+    delete data.contexts.local['spec-review'][2].pausedUntil;
+    delete data.contexts.local['spec-review'][3].outOfUsageUntil;
+    data.contexts.local['spec-review'][3].when = 'a lightweight review; out of usage until 2026-12-15 11:41 AM ET';
+    expect(assignmentWarnings(parseAssignment(data))).toEqual([
+      'contexts.local.spec-review[2]: "note" says "paused until" but the row has no "pausedUntil", so nothing pauses it',
+      'contexts.local.spec-review[3]: "when" says "out of usage" but the row has no "outOfUsageUntil", so nothing holds it out',
+    ]);
+  });
+
+  it('says nothing when the field is there', () => {
+    const data = fixture();
+    data.contexts.local.builder[2].note = 'Out of usage: see the wiki.';
+    data.contexts.local.builder[0].when = 'paused until the 13th';
+    expect(assignmentWarnings(parseAssignment(data))).toEqual([]);
   });
 });
 

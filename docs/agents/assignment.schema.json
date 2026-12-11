@@ -25,10 +25,10 @@
   },
   "$defs": {
     "text": { "type": "string", "minLength": 1 },
-    "date": {
-      "description": "A local YYYY-MM-DD date: the row is held through the day before it and runs again on it. A past date is inert; remove it when convenient.",
+    "until": {
+      "description": "A local YYYY-MM-DD date (the row is held through the day before it and runs again on it), or an ISO date-time with an offset such as 2026-12-15T11:41:00-05:00 (held until that instant). A past value is inert; remove it when convenient.",
       "type": "string",
-      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2}))?$"
     },
     "rows": {
       "description": "A role's rows: one row, or a list whose first row is the default and whose every further row says `when` it applies.",
@@ -56,8 +56,8 @@
         },
         "userPick": { "description": "Only the user picks this builder.", "type": "boolean" },
         "chiefMayPick": { "description": "The chief of staff may pick this same-provider builder without asking.", "type": "boolean" },
-        "pausedUntil": { "description": "The user paused this row's provider or model.", "$ref": "#/$defs/date" },
-        "outOfUsageUntil": { "description": "The row's harness has no usage left until this date.", "$ref": "#/$defs/date" },
+        "pausedUntil": { "description": "The user paused this row's provider or model.", "$ref": "#/$defs/until" },
+        "outOfUsageUntil": { "description": "The row's harness has no usage left until this date or instant.", "$ref": "#/$defs/until" },
         "sameProviderWhenOthersPaused": {
           "description": "A review row whose reviews hold its own provider: it reviews that provider's build only while every other provider's row of its role is paused or out of usage.",
           "type": "boolean"

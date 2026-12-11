@@ -111,7 +111,7 @@
           "effort": "medium",
           "rung": "supervised",
           "when": "narrow tickets that name exact files and steps",
-          "outOfUsageUntil": "2026-12-15",
+          "outOfUsageUntil": "2026-12-15T11:41:00-05:00",
           "note": "Supervised: checked by the strongest review row plus an extra adversarial reviewer. Out of usage: wiki/grok-and-cursor-agent.md."
         },
         {
@@ -205,7 +205,7 @@
             "openai"
           ],
           "when": "a lightweight review of a build from another provider; its findings count only next to a Standard-or-above reviewer's",
-          "outOfUsageUntil": "2026-12-15",
+          "outOfUsageUntil": "2026-12-15T11:41:00-05:00",
           "note": "Headless and read-only (models.md, \"How to set the model\"). Out of usage: wiki/grok-and-cursor-agent.md."
         }
       ],
@@ -273,7 +273,7 @@
             "openai"
           ],
           "when": "a lightweight review of a build from another provider; its findings count only next to a Standard-or-above reviewer's",
-          "outOfUsageUntil": "2026-12-15",
+          "outOfUsageUntil": "2026-12-15T11:41:00-05:00",
           "note": "Headless and read-only (models.md, \"How to set the model\"). Out of usage: wiki/grok-and-cursor-agent.md."
         }
       ],
@@ -307,7 +307,7 @@
           "effort": "medium",
           "rung": "supervised",
           "when": "web research that benefits from posts and discussion as well as primary sources, in a Herdr pane",
-          "outOfUsageUntil": "2026-12-15",
+          "outOfUsageUntil": "2026-12-15T11:41:00-05:00",
           "note": "Writes one file in docs/research/; posts are leads, cited as such, not primary sources. Out of usage: wiki/grok-and-cursor-agent.md."
         },
         {

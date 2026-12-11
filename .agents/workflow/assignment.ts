@@ -10,7 +10,7 @@ import path from 'node:path';
 import { ASSIGNMENT_FILE } from './settings.mjs';
 import type { Role, RoleConfig } from './dispatch-core.ts';
 import { validateSchema } from './json-schema.ts';
-import { isCalendarDate, modelProvider } from './row-state.ts';
+import { isUntil, modelProvider } from './row-state.ts';
 
 export { modelProvider };
 
@@ -55,9 +55,12 @@ export interface RoleRow {
   userPick?: boolean;
   /** The chief of staff may pick this same-provider builder without the user. The loader refuses it on a row whose model is the chief of staff's own. */
   chiefMayPick?: boolean;
-  /** A local `YYYY-MM-DD` date: the row is paused through the day before it and runs again on it. */
+  /**
+   * A local `YYYY-MM-DD` date (the row is paused through the day before it and runs again on it), or a date-time with
+   * an offset (paused until that instant).
+   */
   pausedUntil?: string;
-  /** A local `YYYY-MM-DD` date: the row's harness has no usage left through the day before it, and has again on it. */
+  /** As `pausedUntil`: the row's harness has no usage left until that date or instant. */
   outOfUsageUntil?: string;
   /**
    * A review row whose `reviews` holds its own provider: it may review that provider's build only while every other
@@ -255,9 +258,9 @@ function parseRow(raw: unknown, where: string, needsWhen: boolean, context: stri
   }
   for (const key of ['pausedUntil', 'outOfUsageUntil'] as const) {
     if (o[key] === undefined) continue;
-    if (!isCalendarDate(o[key])) {
+    if (!isUntil(o[key])) {
       throw new Error(
-        `${where}: "${key}" must be a date written YYYY-MM-DD, the local day the row runs again (got ${JSON.stringify(o[key])})`,
+        `${where}: "${key}" must be a date written YYYY-MM-DD, the local day the row runs again, or a date-time with an offset (YYYY-MM-DDTHH:MM[:SS] then Z or ±HH:MM), the instant it does (got ${JSON.stringify(o[key])})`,
       );
     }
     row[key] = o[key];
@@ -358,6 +361,36 @@ export function parseAssignment(data: unknown): Assignment {
     contexts,
     machines,
   };
+}
+
+// Prose that reads like a hold but holds nothing: only the date fields take a row out.
+const HOLD_WORDS = [
+  { words: 'out of usage', key: 'outOfUsageUntil', effect: 'nothing holds it out' },
+  { words: 'paused until', key: 'pausedUntil', effect: 'nothing pauses it' },
+] as const;
+
+/**
+ * What the loader warns about without refusing the file: a row whose `when` or `note` says "out of usage" or "paused
+ * until" with no `outOfUsageUntil` or `pausedUntil` field. The agents check prints each as a warning.
+ */
+export function assignmentWarnings(assignment: Assignment): string[] {
+  const warnings: string[] = [];
+  for (const [context, roles] of Object.entries(assignment.contexts)) {
+    for (const [role, rows] of Object.entries(roles)) {
+      rows.forEach((row, i) => {
+        for (const field of ['when', 'note'] as const) {
+          const text = row[field]?.toLowerCase();
+          if (text === undefined) continue;
+          for (const { words, key, effect } of HOLD_WORDS) {
+            if (text.includes(words) && row[key] === undefined) {
+              warnings.push(`contexts.${context}.${role}[${i}]: "${field}" says "${words}" but the row has no "${key}", so ${effect}`);
+            }
+          }
+        }
+      });
+    }
+  }
+  return warnings;
 }
 
 export function loadAssignment(filePath: string): Assignment {

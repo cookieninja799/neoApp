@@ -2,7 +2,7 @@
 // Written in erasable TypeScript only, so Node runs it directly without a build step.
 
 import { isReviewRole, modelProvider, rowModel, type Provider, type RoleRow } from './assignment.ts';
-import { isOutOfUsageOn, isPausedOn, localDate } from './row-state.ts';
+import { isOutOfUsageOn, isPausedOn, type Clock } from './row-state.ts';
 
 export const DEFAULT_MAX_SHARE = 0.6;
 export const DEFAULT_MIN_AGENTS = 3;
@@ -65,8 +65,8 @@ export interface DecideBalanceParams {
   loadWeights?: Record<string, number>;
   thresholds?: Partial<BalanceThresholds>;
   builderProvider?: Provider;
-  /** Today's local date (`YYYY-MM-DD`), for `pausedUntil`; defaults to the machine's clock. */
-  today?: string;
+  /** The clock for `pausedUntil` and `outOfUsageUntil` (a Date, or a local `YYYY-MM-DD`); defaults to now. */
+  today?: Clock;
 }
 
 function formatPct(value: number): string {
@@ -244,11 +244,11 @@ export function computeBalance(agents: readonly AgentPane[]): BalanceSummary {
 export function rowMayTakeWork(
   row: RoleRow,
   role: string,
-  options: { builderProvider?: Provider; today?: string } = {},
+  options: { builderProvider?: Provider; today?: Clock } = {},
 ): boolean {
   if (row.harness === 'human' || row.harness === 'cursor') return false;
   if (row.userPick === true) return false;
-  const today = options.today ?? localDate();
+  const today = options.today ?? new Date();
   if (isPausedOn(row.pausedUntil, today)) return false;
   if (isOutOfUsageOn(row.outOfUsageUntil, today)) return false;
   if (isReviewRole(role)) {
@@ -358,8 +358,8 @@ export interface BalanceReportOptions {
   roles: Record<string, readonly RoleRow[]>;
   loadWeights?: Record<string, number>;
   thresholds?: Partial<BalanceThresholds>;
-  /** Today's local date (`YYYY-MM-DD`), for `pausedUntil`; defaults to the machine's clock. */
-  today?: string;
+  /** The clock for `pausedUntil` (a Date, or a local `YYYY-MM-DD`); defaults to now. */
+  today?: Clock;
 }
 
 /**
@@ -367,7 +367,7 @@ export interface BalanceReportOptions {
  * as `./wf dispatch` picks it; the note names the paused rows skipped to reach it.
  */
 export function roleBalanceGuidance(agents: readonly AgentPane[], options: BalanceReportOptions): RoleGuidance[] {
-  const today = options.today ?? localDate();
+  const today = options.today ?? new Date();
   const guidance: RoleGuidance[] = [];
   for (const [role, rows] of Object.entries(options.roles)) {
     if (role === 'chief-of-staff' || rows.length === 0) continue;

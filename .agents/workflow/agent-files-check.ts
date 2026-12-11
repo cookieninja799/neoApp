@@ -28,20 +28,24 @@ export const HANDOFF_WARN_BYTES = 6000;
 
 /**
  * What the check reports without failing: `handoff-too-large` when the newest dated handoff (the last by name) is
- * over `HANDOFF_WARN_BYTES` bytes.
+ * over `HANDOFF_WARN_BYTES` bytes, and `assignment-prose` for each of the Assignment loader's warnings (a row whose
+ * prose says "out of usage" or "paused until" with no date field to make it so).
  */
 export function agentFileWarnings(files: AgentFiles): Finding[] {
-  const newest = files.newestHandoff ?? [...files.handoffs].sort((a, b) => a.path.localeCompare(b.path)).at(-1);
-  if (newest === undefined) return [];
-  const bytes = new TextEncoder().encode(newest.text).length;
-  if (bytes <= HANDOFF_WARN_BYTES) return [];
-  return [
-    {
+  const warnings: Finding[] = [];
+  const newest = [...files.handoffs].sort((a, b) => a.path.localeCompare(b.path)).at(-1);
+  const bytes = newest === undefined ? 0 : new TextEncoder().encode(newest.text).length;
+  if (newest !== undefined && bytes > HANDOFF_WARN_BYTES) {
+    warnings.push({
       kind: 'handoff-too-large',
       path: newest.path,
       message: `${bytes} bytes, over ${HANDOFF_WARN_BYTES}: the next session reads it whole; move detail to the wiki or a ticket and link it`,
-    },
-  ];
+    });
+  }
+  if ('warnings' in files.assignment) {
+    for (const message of files.assignment.warnings ?? []) warnings.push({ kind: 'assignment-prose', path: ASSIGNMENT_FILE, message });
+  }
+  return warnings;
 }
 
 export const FINDING_KINDS = [
@@ -57,6 +61,7 @@ export const FINDING_KINDS = [
   'model-in-instructions',
   'wiki-index-line',
   'handoff-too-large',
+  'assignment-prose',
 ] as const;
 
 export type FindingKind = (typeof FINDING_KINDS)[number];
@@ -78,22 +83,17 @@ export type AgentFiles = {
   claudeSkills: SkillEntry[];
   /** CLAUDE.md's text; undefined when there is none. */
   claudeMd: string | undefined;
-  /** Each role the Assignment fills, per context; or why the Assignment could not be read. */
-  assignment: { roles: { context: string; role: string }[] } | { error: string };
+  /** Each role the Assignment fills, per context, and the loader's warnings; or why the Assignment could not be read. */
+  assignment: { roles: { context: string; role: string }[]; warnings?: string[] } | { error: string };
   /** The role cards: each file in docs/agents/roles but the README, by name without `.md`, with its text. */
   roleCards: { name: string; text: string }[];
   /** docs/agents/roles/README.md. Its "## Every card's sections" list is the sections every card must have. */
   rolesReadme: string;
   /**
-   * Dated handoffs (`docs/agents/handoffs/YYYY-MM-DD-*.md`). A date before `HANDOFF_LINT_FROM` is history and is not
-   * checked.
+   * Dated handoffs (`docs/agents/handoffs/YYYY-MM-DD-*.md`, a session letter after the date included:
+   * `2026-12-10a-*.md`). A date before `HANDOFF_LINT_FROM` is history and is not checked.
    */
   handoffs: HandoffFile[];
-  /**
-   * The newest handoff by name, a session letter after the date included (`2026-12-10a-…`), which `handoffs` leaves
-   * out. Undefined falls back to the last of `handoffs`.
-   */
-  newestHandoff?: HandoffFile;
   /** docs/agents/wiki: index.md's text and the other `.md` file names in the folder. Undefined when there is no index. */
   wiki?: { index: string; pages: string[] };
 };

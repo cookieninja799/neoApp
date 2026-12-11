@@ -51,11 +51,11 @@ import {
   selectRoleRow,
 } from './dispatch-core.ts';
 import { repoRoot as findRepoRoot } from './repo-root.mjs';
-import { localDate } from './row-state.ts';
 import { BALANCE, machineKey, PLANS_DIR } from './settings.mjs';
 
-// A row's pausedUntil is read against today's date in this machine's local time zone.
-const today = localDate(new Date());
+// A row's pausedUntil and outOfUsageUntil are read against now: a date in this machine's local time zone, a date-time
+// with an offset as that instant.
+const today = new Date();
 
 let parsed;
 try {

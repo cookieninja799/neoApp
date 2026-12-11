@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import type { Provider, RoleRow, Rung } from './assignment.ts';
 import type { AgentPane, BalanceDecision, BalanceThresholds, DecideBalanceParams } from './balance-core.ts';
 import type { CapacityDecision, CapacitySnapshot, CapacityThresholds } from './capacity-check.ts';
-import { isOutOfUsageOn, isPausedOn, localDate, modelProvider } from './row-state.ts';
+import { clockDay, isCalendarDate, isOutOfUsageOn, isPausedOn, modelProvider, type Clock } from './row-state.ts';
 import { ROLES_DIR, TRUNK, WORKSPACE_LABEL } from './settings.mjs';
 
 export type Role = 'builder' | 'runtime-check' | 'standards-review' | 'spec-review' | 'researcher';
@@ -31,9 +31,9 @@ export interface RoleConfig {
   when?: string;
   /** The Assignment row's trust-ladder `rung`, when rated (absent on a Cursor row). */
   rung?: Rung;
-  /** The row's `pausedUntil` (a local `YYYY-MM-DD`): dispatch skips or refuses the row before that day. */
+  /** The row's `pausedUntil` (a local `YYYY-MM-DD`, or a date-time with an offset): dispatch skips or refuses the row before it. */
   pausedUntil?: string;
-  /** The row's `outOfUsageUntil` (a local `YYYY-MM-DD`): before that day it counts as out of usage for a same-provider review. */
+  /** The row's `outOfUsageUntil` (same forms): before it the row counts as out of usage for a same-provider review. */
   outOfUsageUntil?: string;
   /** A review row's `reviews` (the builder providers it may review). */
   reviews?: Provider[];
@@ -42,7 +42,7 @@ export interface RoleConfig {
 }
 
 /** A role's rows, one line each, marking a row paused on `today` with its date. */
-export function formatRoleRows(rows: readonly RoleConfig[], today?: string): string {
+export function formatRoleRows(rows: readonly RoleConfig[], today?: Clock): string {
   return rows
     .map(
       (r, i) =>
@@ -69,8 +69,8 @@ export interface RowSelection {
 }
 
 export interface RowSelectionContext {
-  /** Today's local date (`YYYY-MM-DD`); defaults to the machine's clock. */
-  today?: string;
+  /** The clock: a Date, or a local `YYYY-MM-DD` read from its midnight; defaults to now. */
+  today?: Clock;
   /** For a review role: the builder's provider, so a review from that same provider is checked. */
   builderProvider?: Provider;
 }
@@ -88,7 +88,7 @@ function checkSameProviderReview(
   rows: readonly RoleConfig[],
   index: number,
   builderProvider: Provider,
-  today: string,
+  today: Clock,
 ): SameProviderReview {
   const row = rows[index];
   if (row.sameProviderWhenOthersPaused !== true) {
@@ -140,7 +140,7 @@ export function selectRoleRowDetail(
   selector: { row?: number; model?: string } = {},
   context: RowSelectionContext = {},
 ): RowSelection {
-  const today = context.today ?? localDate();
+  const today = context.today ?? new Date();
   const rows: readonly RoleConfig[] =
     roleEntry === undefined ? [] : Array.isArray(roleEntry) ? roleEntry : [roleEntry as RoleConfig];
   if (rows.length === 0) {
@@ -181,7 +181,7 @@ export function selectRoleRowDetail(
   const selected = rows[index];
   if (isPausedOn(selected.pausedUntil, today)) {
     throw new Error(
-      `row [${index}] ${selected.kind} ${selected.model} of role "${role}" is paused until ${selected.pausedUntil} (it runs again on that day); pick another row:\n${formatRoleRows(rows, today)}`,
+      `row [${index}] ${selected.kind} ${selected.model} of role "${role}" is paused until ${selected.pausedUntil} (it runs again ${isCalendarDate(selected.pausedUntil) ? 'on that day' : 'at that moment'}); pick another row:\n${formatRoleRows(rows, today)}`,
     );
   }
 
@@ -215,8 +215,8 @@ export function selectRoleRow(
 }
 
 /** Every dispatchable role's rows, for `./wf dispatch --help`, paused rows marked as of `today`. */
-export function formatAssignmentRows(roles: Partial<Record<Role, readonly RoleConfig[]>>, today: string): string {
-  const lines = [`Rows in the Assignment (local context) as of ${today}:`];
+export function formatAssignmentRows(roles: Partial<Record<Role, readonly RoleConfig[]>>, today: Clock): string {
+  const lines = [`Rows in the Assignment (local context) as of ${clockDay(today)}:`];
   for (const role of ROLE_NAMES) {
     const rows = roles[role];
     if (rows === undefined || rows.length === 0) continue;
@@ -460,16 +460,17 @@ export const DISPATCH_USAGE =
  * Flag contract for `./wf dispatch --help`: the flags, refusals and exits the command actually implements.
  * Given the Assignment's rows, it also lists them, marking the ones paused today.
  */
-export function dispatchHelp(listing?: { roles: Partial<Record<Role, readonly RoleConfig[]>>; today: string }): string {
+export function dispatchHelp(listing?: { roles: Partial<Record<Role, readonly RoleConfig[]>>; today: Clock }): string {
   const tail = listing ? ['', formatAssignmentRows(listing.roles, listing.today)] : [];
   return [
     DISPATCH_USAGE,
     '',
     `Roles: ${ROLE_NAMES.join(', ')}. The role card is read from ${ROLES_DIR}/<role>.md.`,
     'Start the Assignment\'s local row for <role> (its first row not paused, unless --row or --model) in a labeled Herdr pane.',
-    'A row with pausedUntil (YYYY-MM-DD, local time) is paused through the day before that date: the default skips it,',
-    'and --row or --model naming it is refused with the date (exit 2, nothing made). A row with outOfUsageUntil (same form)',
-    'counts as out of usage before that date for a same-provider review and for balance\'s alternatives; the default does not skip it.',
+    'A row with pausedUntil (YYYY-MM-DD, local time) is paused through the day before that date, or (a date-time with an',
+    'offset, 2026-12-15T11:41:00-05:00) until that instant: the default skips it, and --row or --model naming it is',
+    'refused with the date (exit 2, nothing made). A row with outOfUsageUntil (same forms) counts as out of usage before',
+    'it for a same-provider review and for balance\'s alternatives; the default does not skip it.',
     'The JSON on stdout names that row\'s when and, when the row has one, its rung.',
     'Dispatch sets the pane label (ticket or agent, role, model, rung). It does not answer approval cards, and closes a pane only for a claude row stopped at Claude Code\'s trust dialog in a worktree it made.',
     '',
@@ -791,8 +792,8 @@ export interface DispatchEnv {
   balanceThresholds?: Partial<BalanceThresholds>;
   /** Pure provider-balance decision function (dispatch.mjs passes `decideBalance` from balance-core.ts). */
   decideBalance?: (params: DecideBalanceParams) => BalanceDecision;
-  /** Today's local date (`YYYY-MM-DD`), for a row's `pausedUntil`; defaults to `now` (or the clock) in local time. */
-  today?: string;
+  /** The clock for a row's `pausedUntil` (a Date, or a local `YYYY-MM-DD`); defaults to `now` (or the clock). */
+  today?: Clock;
 }
 
 /** Exclusive-create storage for the trust slot. Content is an opaque string (JSON of a SlotRecord). */
@@ -1562,7 +1563,7 @@ function checkStartArgs(args: ParsedDispatchArgs, env: DispatchEnv): void {
 
 export async function dispatch(args: ParsedDispatchArgs, env: DispatchEnv): Promise<DispatchResult> {
   checkStartArgs(args, env);
-  const today = env.today ?? localDate(new Date(env.now?.() ?? Date.now()));
+  const today = env.today ?? new Date(env.now?.() ?? Date.now());
   const selection = selectRoleRowDetail(
     args.role,
     env.roles[args.role],

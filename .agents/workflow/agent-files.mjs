@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { parseAllowed } from './agent-files-check.ts';
-import { loadAssignment } from './assignment.ts';
+import { assignmentWarnings, loadAssignment } from './assignment.ts';
 import { ASSIGNMENT_FILE, HANDOFFS_DIR, ROLES_DIR, WIKI_DIR, WORKFLOW_DIR } from './settings.mjs';
 
 /** The allowed list's path under a repo root. */
@@ -52,20 +52,8 @@ export function readAgentFiles(root) {
       .map((d) => ({ name: d.name.slice(0, -3), text: fs.readFileSync(path.join(root, ROLES_DIR, d.name), 'utf8') })),
     rolesReadme: readRolesReadme(root),
     handoffs: readHandoffs(root),
-    newestHandoff: readNewestHandoff(root),
     wiki: readWiki(root),
   };
-}
-
-/** The last `YYYY-MM-DD[letter]-*.md` handoff by name, or undefined when there is none. */
-function readNewestHandoff(root) {
-  const name = list(path.join(root, HANDOFFS_DIR))
-    .filter((d) => d.isFile() && /^\d{4}-\d{2}-\d{2}[a-z]?-.+\.md$/.test(d.name))
-    .map((d) => d.name)
-    .sort()
-    .at(-1);
-  if (name === undefined) return undefined;
-  return { path: `${HANDOFFS_DIR}/${name}`, text: fs.readFileSync(path.join(root, HANDOFFS_DIR, name), 'utf8'), date: name.slice(0, 10) };
 }
 
 /** The wiki index's text and the other top-level `.md` pages; undefined when there is no index. */
@@ -84,10 +72,13 @@ function readWiki(root) {
   return { index, pages };
 }
 
-/** Top-level `YYYY-MM-DD-*.md` handoffs. The date is the file name's first ten characters. */
+/**
+ * Top-level `YYYY-MM-DD-*.md` handoffs, a session letter after the date included (`2026-12-10a-*.md`). The date is the
+ * file name's first ten characters.
+ */
 function readHandoffs(root) {
   return list(path.join(root, HANDOFFS_DIR))
-    .filter((d) => d.isFile() && /^\d{4}-\d{2}-\d{2}-.+\.md$/.test(d.name))
+    .filter((d) => d.isFile() && /^\d{4}-\d{2}-\d{2}[a-z]?-.+\.md$/.test(d.name))
     .map((d) => ({
       path: `${HANDOFFS_DIR}/${d.name}`,
       text: fs.readFileSync(path.join(root, HANDOFFS_DIR, d.name), 'utf8'),
@@ -108,7 +99,10 @@ function readRolesReadme(root) {
 function readAssignmentRoles(root) {
   try {
     const assignment = loadAssignment(path.join(root, ASSIGNMENT_FILE));
-    return { roles: Object.entries(assignment.contexts).flatMap(([context, roles]) => Object.keys(roles).map((role) => ({ context, role }))) };
+    return {
+      roles: Object.entries(assignment.contexts).flatMap(([context, roles]) => Object.keys(roles).map((role) => ({ context, role }))),
+      warnings: assignmentWarnings(assignment),
+    };
   } catch (err) {
     return { error: err.message };
   }

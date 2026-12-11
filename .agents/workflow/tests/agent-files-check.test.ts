@@ -1,4 +1,9 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
 import { describe, it, expect } from './_jest.mjs';
+import { readAgentFiles } from '../agent-files.mjs';
 import {
   agentFileWarnings,
   checkAgentFiles,
@@ -274,6 +279,28 @@ active
       expect(kinds(checkAgentFiles(files))).toEqual([['handoff-done-line', `docs/chief-of-staff/${HANDOFF_LINT_FROM}-notes.md`]]);
     });
 
+    it('reads and checks a lettered handoff (`YYYY-MM-DDa-*.md`) as well as a plain one', () => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-files-handoffs-'));
+      try {
+        const dir = path.join(root, 'docs', 'agents', 'handoffs');
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, `${HANDOFF_LINT_FROM}-notes.md`), 'DONE builder b: done\n');
+        fs.writeFileSync(path.join(dir, `${HANDOFF_LINT_FROM}a-chief-of-staff.md`), 'State only.\n');
+        fs.writeFileSync(path.join(dir, 'README.md'), 'Not a handoff.\n');
+        const read = readAgentFiles(root).handoffs;
+        expect(read.map((h: { path: string }) => h.path)).toEqual([
+          `docs/agents/handoffs/${HANDOFF_LINT_FROM}-notes.md`,
+          `docs/agents/handoffs/${HANDOFF_LINT_FROM}a-chief-of-staff.md`,
+        ]);
+        expect(kinds(checkAgentFiles({ ...withCos(), handoffs: read }))).toEqual([
+          ['handoff-done-line', `docs/agents/handoffs/${HANDOFF_LINT_FROM}a-chief-of-staff.md`],
+          ['handoff-interventions', `docs/agents/handoffs/${HANDOFF_LINT_FROM}a-chief-of-staff.md`],
+        ]);
+      } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+      }
+    });
+
     it('passes a new handoff that ends on a done line, including a chief-of-staff handoff with both lines', () => {
       const files = {
         ...withCos(),
@@ -309,9 +336,23 @@ active
       ]);
     });
 
-    it('takes the reader\'s newest handoff, a lettered one included, over the dated list', () => {
-      const files = { ...clean(), handoffs: [handoff('2026-12-10-new.md', big)], newestHandoff: handoff('2026-12-10b-later.md', small) };
+    it('a lettered handoff is newer than the unlettered one of its day', () => {
+      const files = { ...clean(), handoffs: [handoff('2026-12-10b-later.md', small), handoff('2026-12-10-new.md', big)] };
       expect(agentFileWarnings(files)).toEqual([]);
+    });
+  });
+
+  describe('assignment-prose (a warning)', () => {
+    it('warns once per loader warning, and never fails the check', () => {
+      const base = clean();
+      const files = { ...base, assignment: { ...(base.assignment as { roles: [] }), warnings: ['row a: says out of usage', 'row b: says paused until'] } };
+      expect(checkAgentFiles(files)).toEqual([]);
+      const warnings = agentFileWarnings(files);
+      expect(kinds(warnings)).toEqual([
+        ['assignment-prose', 'docs/agents/assignment.json'],
+        ['assignment-prose', 'docs/agents/assignment.json'],
+      ]);
+      expect(warnings[0].message).toBe('row a: says out of usage');
     });
   });
 
