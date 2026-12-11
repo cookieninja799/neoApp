@@ -38,6 +38,7 @@ Built blockers-first. The build order and which tickets can run at once are unde
 | 26 | [Trim the builder's start-up path to what a check cannot catch](issues/26-trim-the-builders-start-up-path.md) | 25 | ready-for-agent |
 | 27 | [Delete the skills no role uses, and the `workflow-setup` kit copy](issues/27-delete-unused-skills-and-the-workflow-setup-kit.md) | - | wontfix |
 | 28 | [The audit's other skills to delete, which the cards still name](issues/28-skills-the-cards-still-name.md) | 27 | needs-info |
+| 29 | [`./wf dispatch coordinator` starts a coordinator on Opus or stronger, in the first tab](issues/29-dispatch-starts-a-coordinator-on-opus.md) | - | needs-info |
 
 ## Problem Statement
 
