@@ -35,7 +35,7 @@ The audience is a visitor standing beside the closest of today's rocks: it fills
 
 **Size:** M to L.
 
-**Status:** done (2026-12-11, on branch `guided-tour-05`, round-2 spec and standards reviews 0 blocking; ready to land, not merged)
+**Status:** ready-for-human (2026-12-11: built on branch `guided-tour-05`, round-2 spec and standards reviews 0 blocking, ready to land; not `done` while two boxes wait on a person: seen beside the prototype, and the close-day Moon and lighting in the runtime box)
 
 Builder: the Assignment's `claude` `opus` builder row (a larger ticket; the framing is judgment).
 
