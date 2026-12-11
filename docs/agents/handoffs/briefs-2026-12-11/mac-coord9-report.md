@@ -1,0 +1,38 @@
+# mac-coord9 report (Mac mini, `ai-server`, workspace `w6`, pane `w6:p1P`)
+
+Coordinator, Claude Opus (`claude-opus-5-5`), `supervised`. Brief: [coordinate-mac-9.md](coordinate-mac-9.md). Takes over [mac-coord8-report.md](mac-coord8-report.md) (workflow-tooling 32, 31, 33; guided-tour 24 held). Started 2026-12-11 about 11:46 EST.
+
+Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/309613779588/scratchpad/` on the Mac mini (lost on reboot), copied from `mac-coord8`'s.
+
+## Tickets
+
+| Ticket | Builder | Round | Commit | Spec review | Standards review | State |
+|---|---|---|---|---|---|---|
+| workflow-tooling 32 | `wt32`, Opus, `w6:p1H`, lane C, `~/projects/neoApp-workflow-tooling-32` | fix 1 | `50026bc` (on `workflow-tooling-30`, landed) | round 1: none | round 2 `wt32-std2` (`w6:p1M`) held on a card | round-2 review, waits on the user |
+| workflow-tooling 31 | `wt31`, Opus, `w6:p1N`, lane C, `~/projects/neoApp-workflow-tooling-31` | build | `cfd5ee4` | round 1: none | round 1 `wt31-std1` (`w6:p1R`), running | round-1 reviews |
+| workflow-tooling 33 | `wt33`, Opus, `w6:p1S`, lane C, `~/projects/neoApp-workflow-tooling-33` | build | | | | building |
+| guided-tour 24 | `gt24`, Sonnet, `w6:p14`, lane A | build 1 | `6724bd9` | | | held: the user's answer and connected-system 20 landing |
+
+## Log
+
+- 11:46 EST: started; preflight OK, master at `6d14054`. Pane labelled.
+- 11:47 EST: `wt31` had finished at 11:43: `DONE builder workflow-tooling-31: 31 committed on workflow-tooling-31 at cfd5ee4; capacity-check tests 19/19; ./wf check fails only on build (known on this Mac); selftest fails only the known context-size ×2 and h2h-judge` (the branch sits before 30 landed). Chose `memory_pressure -Q` over `vm_stat` (its Comments); live figure 60.16 GiB, 94% of 64 GiB, against `os.freemem()` 32.60 GiB. Its pane shows Claude Code's "Teach auto mode about your environment?" dialog; left alone.
+- 11:48 EST: `wt31-spec1` and `wt31-std1` (Sonnet, `--builder-provider anthropic`, same-provider: the gemini rows paused, grok out of usage) `prompted` on the first try, moved into lane C tab `w6:t8`. No `--force`. Briefs `…/briefs/wt31-spec1.md`, `wt31-std1.md`.
+- 11:48 EST: closed `wt30`'s pane (`w6:p1B`, landed).
+- 11:48 EST: my Yes on `wt32-std2`'s card was refused by auto mode (see "Waits on the user").
+- 11:49 EST: `wt33` (Opus, `--worktree workflow-tooling-33 --lane C`) `prompted` on the first try, `w6:p1S`, tab "Lane C: workflow-tooling 33 (opus)". Brief `…/briefs/wt33-builder.md` (reproduce and check over `ssh pc` in its own detached temp worktree; reviews to run on the main PC). Started while 31 is in review: 31's build is done and the two are independent (see "Decided without the user").
+- 11:49 EST: `DONE spec-review wt31-spec1: none`. Its own live run matched the Comments (`memory_pressure -Q` 94%, snapshot 60.16 GiB, `os.freemem()` 32.33 GiB); accepts `memory_pressure` over `vm_stat`, noting a trade-off the Comments omit: about 14 GiB more lenient than the `vm_stat` sum today. `capacity-check.test.ts` alone 15/16 (a post-slot refusal case fails the same on master without selftest's fixture `WF_CONFIG`; 16/16 with it). `./wf check` all but the known build failure (906 tests); selftest the 3 known (pre-30 base). Pane closed.
+- 11:49 EST: cleanup: removed worktrees `neoApp-workflow-tooling-30`, `-25`, `-26` (clean; all landed, 26 after a rebase, same subjects on master). Branches kept.
+
+## Waits on the user
+
+- **`wt32-std2` (`w6:p1M`) approval card:** `grep -nE "spawnSync|…|process\.env|PATH" .agents/workflow/tests/context-size.test.ts .agents/workflow/tests/preflight.test.ts`, read-only, inside the worktree, caught by the shared rule `Bash(grep *.env*)`. Within permissions item 4, but auto mode refused my `herdr pane send-keys` Yes (as it did for `mac-coord8` and `lead-coord2`). Answer 1 (Yes) in that pane.
+- **`neoApp-scene-rebuild-12` worktree:** landed; holds untracked reviewer screenshots (`docs/plans/scene-rebuild/runtime-checks/2026-12-11-ticket-12/shots-spec1/`). `git worktree remove --force` was refused by auto mode. Remove it, or say to keep the screenshots.
+
+## Decided without the user
+
+- `wt33` started before 31 is ready to land: the hand-over queued it "after 31" for builder order; 31's build is done, the tickets touch different files, and memory is ample (60 GiB available).
+
+## Friction
+
+- Auto mode refuses coordinators' Yes on cards that permissions item 4 grants (third coordinator today).
