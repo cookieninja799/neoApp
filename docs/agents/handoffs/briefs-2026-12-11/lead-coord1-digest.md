@@ -32,8 +32,6 @@ Running now:
 ## Waits on the user
 
 - **Guided-tour 24 (rock lighting at a NEO view).** Once connected-system 20 lands, may `track.ts` pick the other, more side-lit camera layout at the rocks the sun lights head-on? On desktop the sun angle then goes from 21° to 57° at `fx-far-1`, and from 33-45° to 71-82° at `fx-close-1`, `-2` and `-4`. The cost: **`fx-far-1` stays nearly flat on phones** (36° → 43°), and on desktop the caption card moves to the other side at those views. The ticket's triage note makes this the user's call; the builder recommends yes. Detail: [mac-coord6-report.md](mac-coord6-report.md), "Waits on the user". Until then the chief of staff can land the fill fix (`6724bd9`) alone as a partial, or hold it.
-- **Small, pc-coord10 asks:** may the cs20 standards reviewer's scratch copies be deleted (`copy`, `mut`, `copy.tar` in `/tmp/claude-1000/s/218683222192/scratchpad/` on the main PC)? They are outside a worktree, so the grant does not cover them; a reboot clears them anyway.
-
 ## Log
 
 - 09:55 EST: started. All three coordinators are waiting on their builders with background waits; none idle with finished work.
@@ -49,6 +47,7 @@ Running now:
 - 11:00 EST: `lead-coord2` started (brief [coordinate-lead-2.md](coordinate-lead-2.md)). mac-coord6 handed over at about 10:58 (`7fa206b`): 26 ready to land, 24 stopped on the user and on cs20, lane B free. No successor started yet: no Mac work can run until the user answers or cs20 lands, and one starts then. mac-coord7: wt29's round-3 reviews found 0 blocking, rebase running. pc-coord10: cs20's Sonnet reviews still running.
 - 11:12 EST: guided-tour 26 and workflow-tooling 29 landed. wt30 built at `1ff9fad`; its standards review found 1 blocking finding, and fix round 1 is running. Told pc-coord10 that 26 changed `track.ts`, so cs20 rebases onto it (and about the `getKnownNeo(id)?.name` way out).
 - 11:25 EST: mac-coord7 handed over at about 151k (`d823b36`, `NEEDS coordinator mac-coord7: … a successor coordinator takes over`). Wrote [coordinate-mac-8.md](coordinate-mac-8.md) (`b378295`) and started `mac-coord8` (Opus, supervised) in `w6:p1E`. It takes both Mac coordinators' work: 30, 32, 31, and guided-tour 24 held until I prompt it that the user answered and cs20 landed. cs20: standards review 1 blocking, fix round 1 running. mac-coord8 working; closed mac-coord7's pane `w6:p15` and mac-coord6's `w6:p11` (both handed over).
+- 11:30 EST: cos37 (relayed by lead-coord1) answered pc-coord10's scratch-copy question: leave them, a reboot clears them. Taken off "Waits on the user". From cos37: a lead coordinator answers a question that small (cheap, reversible) itself; only product calls and things past the grants go under "Waits on the user".
 
 ## Friction (for a retro)
 
