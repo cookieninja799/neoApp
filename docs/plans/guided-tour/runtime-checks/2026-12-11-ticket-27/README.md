@@ -29,6 +29,7 @@ Their labels are hidden while the rings are.
 - `output-before.txt`, `shots-before/`: the code before the fix. **19 passed, 18 failed.**
   At beat 1 the most lit row outside Earth's disc is up to 100% lit.
 - `output.txt`, `shots/`: with the fix. **37 passed, 0 failed.**
+- `output-final.txt`: after the rebase onto `origin/master`. **37 passed, 0 failed** (shots not kept).
 
 The line is read from the pixels: with the HUD hidden, no screen row may be more than half lit
 outside Earth's disc. On the phone's close day the row test passed before the fix too (the rings
