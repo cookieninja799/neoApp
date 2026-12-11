@@ -14,8 +14,9 @@
 // Starts agents one at a time: a trust slot in the git common dir (shared by all worktrees) makes a second
 // dispatch wait for the first pane's trust to settle, then refuse (`busy`) naming that pane. A pane stuck on
 // "Trusting workspace…" comes back as `trust_stuck`. A builder with `--lane A` gets its pane in the tab
-// 'Lane A builders' of this pane's workspace (made if missing); without --lane, and for other roles, the pane splits
-// right of this one, in the chiefs' tab. Never closes panes or answers approval cards. Prints JSON to stdout.
+// 'Lane A builders' of this pane's workspace (made if missing). A coordinator goes in the workspace's first tab that is
+// not a lane, wherever dispatch runs from. A builder without --lane, and any other role, splits right of this pane.
+// Never closes panes or answers approval cards. Prints JSON to stdout.
 // Each role's harness and model come from the Assignment (docs/agents/assignment.json, context `local`), and the
 // trust timeouts from its section for this machine (the machine key is the host's name; ASSIGNMENT_MACHINE
 // overrides). A machine with no section there gets the defaults and a WARN line.
