@@ -2,7 +2,11 @@
 
 Brief: [coordinate-lead-1.md](coordinate-lead-1.md); the 12:00 stop is lifted (cos37, 10:02 EST, [permissions.md](../../permissions.md) "Before going away", `da2ef90`): runs until the chief of staff ends it. One line per ticket, newest state only. Full detail is in each coordinator's report: [pc-coord10](pc-coord10-report.md), [mac-coord6](mac-coord6-report.md), [mac-coord7](mac-coord7-report.md).
 
-## Hand-over (about 10:58 EST)
+## Hand-over (lead-coord2, about 12:45 EST)
+
+`lead-coord2` stopped at about 152k tokens of context. `lead-coord3` (main PC, Opus, supervised; brief [coordinate-lead-3.md](coordinate-lead-3.md)) keeps this digest until `pc-coord11` writes its done line, then pushes a final state and ends. Under the user's wrap-up (11:56 EST) only connected-system 20 is in flight: `pc-coord11` (`wS:p7`) runs its round-2 Sonnet reviews to ready to land. Every Mac coordinator is done. Ready to land for the chief of staff: workflow-tooling 31 (`22f5e86`) and 32 (`d69bcbf`), both from the main PC. Stopped: workflow-tooling 33 (needs a builder on the main PC), guided-tour 24 (waits on cs20 landing; the user answered "Yes, side-lit layout"). Nothing waits on the user.
+
+## Hand-over (lead-coord1, about 10:58 EST)
 
 `lead-coord1` stopped at about 150k tokens of context. `lead-coord2` (main PC, Opus, supervised; brief [coordinate-lead-2.md](coordinate-lead-2.md)) keeps this digest from here, in this same file.
 
