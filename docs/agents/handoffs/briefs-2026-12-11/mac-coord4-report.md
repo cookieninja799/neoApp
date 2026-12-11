@@ -9,7 +9,7 @@ Briefs I wrote: `/private/tmp/claude-501/s/042140979443/scratchpad/briefs/` on t
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
 | 25 | `wt25`, Opus, `w6:p8`, lane C, worktree `~/projects/neoApp-workflow-tooling-25` | 3 | `51d16b9` (rebased; reviewed as `7ae2f67`) | round 3: `DONE spec-review wt25-spec3: no findings` | round 3: `DONE standards-review wt25-std3: 1 finding, not blocking (no test catches a wrong NUL split in land.mjs:223)` | **ready to land** (below) |
-| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 1 | | | | building |
+| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 1 | `288b56e` | round 1: running | round 1: to come | round 1 reviews |
 | 29 | Sonnet (to come) | | | | | waits on 26 |
 | 30 | Sonnet (to come) | | | | | waits on 29 |
 | 31 | Sonnet (to come) | | | | | waits on 30 |
@@ -37,6 +37,8 @@ Briefs I wrote: `/private/tmp/claude-501/s/042140979443/scratchpad/briefs/` on t
 - 08:49 EST: zero blocking. Sent `wt25` (`--resume`, Opus) `…/briefs/wt25-rebase.md`: `./wf push --dry-run`, `git rebase origin/master`, `./wf check`, `./wf selftest`.
 - 08:50 EST: `wt25` done (line under "Ready to land"). 25 ready to land.
 - 08:51 EST: `wt26` dispatch (`--worktree workflow-tooling-26 --model opus --lane C`) made the worktree and pane `w6:pJ`, then failed: `herdr agent start failed: {"error":{"code":"agent_pane_busy","message":"agent target pane w6:pJ is not an available shell"}}` (the shell was still starting). Closed `w6:pJ`, redispatched with `--cwd ~/projects/neoApp-workflow-tooling-26`: `prompted` in `w6:pK`, tab "Lane C: workflow-tooling 26 (opus)". The brief has the builder `git reset --keep workflow-tooling-25` first (dispatch branches from the trunk).
+- About 08:56 EST: `DONE builder wt26: workflow-tooling 26 committed 288b56e on workflow-tooling-26; ./wf check green but build (fails same on master in a worktree on the Mac mini), 858 tests pass; selftest not run this time`. Bytes before → after: `roles/builder.md` 3594 → 3227; `workflow.md` 5384 → 5409 (step 5 rewritten for the land gate); `implement-ticket/SKILL.md` 4307 → 2689; `issue-tracker.md` 3338 → 3237; `environments.md` 9573 → 9228; `models.md` 5872 → 5832. New `Decided without the user:` in the ticket: every Builder sets its ticket's Status to done on its branch and the Coordinator records the landing commit (25's land gate reads Status on the branch). Left undone by the builder: the upstream `tdd` skill still says to read `GLOSSARY.md`; the kit copies under `.agents/skills/workflow-setup/kit/`. Its "To file" list is under "To file".
+- 08:57 EST: `wt26-spec1` (Sonnet) `prompted` first try, `w6:pM`, moved into lane C; same-provider line as 25's. Brief asks it to judge whether the Status decision follows from 25 or is the user's.
 
 ## Waits on the user
 
@@ -50,6 +52,7 @@ None.
 ## To file
 
 - **Workflow tooling 25 follow-up: no end-to-end test of the NUL split in `land.mjs:223`.** From `wt25-std3`: if `listed.split('\0')` became `split('\n')` while git keeps `-z`, every land test passes; the listing would read as one path, so a `<Plan> NN:` commit changing a `docs/` file and a later-sorting `src/` file would count as docs-only and its unfinished ticket would land. Correct today. Test asked: `./wf land --dry-run` end to end with such a commit on a branch not named `<plan>-NN` (the existing code+docs test calls `ticketRefs` directly).
+- **From `wt26` (code gaps, not built in a docs ticket):** branch names like `zz02` escape the land gate's ticket detection; `./wf land --dry-run` ignores open boxes on a ticket marked done; no commit-msg hook checks the `<Plan> NN:` subject prefix; `./wf land` has no gate for "new test fails on master, passes on branch"; nothing checks that a `Removes:` line's target is gone.
 
 ## Friction
 
