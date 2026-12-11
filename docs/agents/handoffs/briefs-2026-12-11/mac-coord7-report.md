@@ -27,6 +27,8 @@ None yet.
 - 10:52 EST: `wt29-std2` (Sonnet) `prompted` first try, `w6:p18`, moved into lane C; same-provider line as above, with `standards-review`.
 - 10:53 EST: `DONE standards-review wt29-std2: 2 minor findings (stale placement wording, a duplicated pane-list call), none blocking`. (1) Same wording as the spec review's (1), `:714` and `:1823`. (2) `splitInChiefsTab` (`:1106`) parses `herdr pane list` itself; `panesInWorkspace` (`:993`) does that. Every mutation caught (caller ignored, caller used from a lane tab, tab numbers ignored, `claude-opus-3`, `opus-mini`, two-digit major). Unseen names fail closed (`claude-mythos-6`, typos, `claude-opus-10`); `claude-opus-6`..`9-9` and any one-digit Fable pass; `claude-opus-5-20261001` passes but `claude-opus-5-5-20261001` is refused. `./wf check` 858, known build failure; selftest 3 known. Scratch delete refused (under "Waits on the user"). Pane closed.
 - 10:54 EST: zero blocking, but both reviews flag a refusal message that now says the wrong thing, so fix round 2 sent to `wt29` (`--resume`, Opus, `…/briefs/wt29-fix2.md`): the wording, skip lane tabs (refuse if only lanes are left), reuse `panesInWorkspace`. Opus floor left as is. Fix rounds: 2 of 6.
+- 10:55 EST: `DONE builder workflow-tooling-29: fix round 2 committed at a1b4829 on workflow-tooling-29, all three findings fixed, selftest 3 known failures (ticket 30), ./wf check green but build (known Mac mini worktree failure)`.
+- 10:56 EST: `wt29-spec3` (Sonnet) `prompted` first try, `w6:p19`, moved into lane C; same-provider line as above. Briefs `wt29-spec3.md`, `wt29-std3.md` review only `a1b4829`.
 
 ## Waits on the user
 
