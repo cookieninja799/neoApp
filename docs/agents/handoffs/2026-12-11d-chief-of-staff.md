@@ -39,6 +39,8 @@ All four answered: 24 side-lit yes (relayed to mac-coord9), click-drag reading c
 
 Running at wrap-up, all in Herdr panes, nothing held by this session: `lead-coord2` (main PC `wS:p6`, keeps the digest, starts successors), `pc-coord10` (connected-system 20, fix round 1), `mac-coord9` (Mac `w6:p1P`: workflow-tooling 32 re-review, 31 building, then 33 and the new `./wf land` ticket; guided-tour 24 resumes side-lit after 20 lands). The coordinators are `supervised`: nothing lands until a chief of staff does.
 
+At 11:56 EST the user: "teel the coorinaters to wrap up too and just finsh up what they and their sub agents are working on and don't start new work". Relayed to all three: finish what is in flight (connected-system 20; workflow-tooling 32 and 31), start nothing new (33, the `./wf land` ticket build and guided-tour 24 wait for the next session), then done lines. Expect their panes idle with reports and done lines; ready-to-land tickets wait in the digest.
+
 ## To do, next session
 
 1. Read the digest's NEEDS column (`briefs-2026-12-11/lead-coord1-digest.md`); land what says `land` through subagents from omarchy (the recipe is in this session's landing briefs: fetch the branch from the Mac clone, `./wf land` here, rerun when master moved). Answer `approval card` NEEDS by `herdr pane send-keys <pane> 1` after reading the card.
