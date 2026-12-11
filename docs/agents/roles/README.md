@@ -45,3 +45,4 @@ A card points here for these too.
 - **A review reads the diff and reports findings.** The reviewer's harness stays read-only ([models.md](../models.md), "How to set the model"). A review never runs on the builder's model, and where the Assignment has rows from more than one provider, not on the builder's provider.
 - **Push with `./wf push`**, and only a role whose card allows it ([environments.md](../environments.md)).
 - **An agent works only in this repo's Herdr workspace.** After a dispatch, verify where the pane opened.
+- **A pane closes when its agent is done**; a builder's and a reviewer's follow [herdr.md](../herdr.md).

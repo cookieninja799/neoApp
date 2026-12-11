@@ -1,5 +1,7 @@
 # Vision
 
+Settled with the user on 2026-12-06; a rewording needs the user's yes.
+
 ## What this is
 
 NEO Tracker is a showpiece web app that turns today's NEOs into a 3D scene. A curious visitor with no astronomy background arrives from the author's GitHub or portfolio, sees in ten seconds what is passing Earth today, how close and how big, and leaves having learned something. The scene is different every day because the day's NEOs drive it.
