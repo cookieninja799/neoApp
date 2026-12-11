@@ -34,7 +34,7 @@ Built blockers-first. The build order and which tickets can run at once are unde
 | 22 | [`allowedDevOrigins` in `next.config.mjs`, so the dev server can be opened from another machine by address](issues/22-allowed-dev-origins-for-the-dev-server.md) | - | needs-info |
 | 23 | [A `./wf` command that deletes an agent's scratch folder, so reviewers stop leaving them for the user](issues/23-wf-command-to-delete-an-agents-scratch-folder.md) | - | needs-triage |
 | 24 | [`./wf dispatch` waits for capacity itself, so agents stop writing their own retry loops](issues/24-dispatch-waits-for-capacity.md) | - | needs-triage |
-| 25 | [The checks hold a built ticket's Status, its boxes, its runtime-check evidence and the done line](issues/25-plan-check-holds-status-and-the-done-line.md) | - | ready-for-agent |
+| 25 | [The checks hold a built ticket's Status, its boxes, its runtime-check evidence and the done line](issues/25-plan-check-holds-status-and-the-done-line.md) | - | done |
 | 26 | [Trim the builder's start-up path to what a check cannot catch](issues/26-trim-the-builders-start-up-path.md) | 25 | ready-for-agent |
 | 27 | [Delete the skills no role uses, and the `workflow-setup` kit copy](issues/27-delete-unused-skills-and-the-workflow-setup-kit.md) | - | wontfix |
 | 28 | [The audit's other skills to delete, which the cards still name](issues/28-skills-the-cards-still-name.md) | 27 | needs-info |

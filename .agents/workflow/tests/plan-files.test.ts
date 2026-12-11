@@ -204,6 +204,37 @@ console.log(JSON.stringify(branches === undefined ? null : [...branches].sort())
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('lists the commits on the remote trunk as last fetched, and undefined when it has not been fetched', () => {
+    const dir = makeTempDir('wf-plan-files-trunk-');
+    try {
+      const git = (...args: string[]) => {
+        const r = spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+        if (r.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${r.stderr}`);
+        return r.stdout.trim();
+      };
+      git('init', '-q');
+      const commit = (m: string) => git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-q', '--allow-empty', '-m', m);
+      commit('one');
+      commit('two');
+      const list = () =>
+        runNode(
+          `import { trunkCommits } from ${JSON.stringify(PLAN_FILES_URL)};
+const commits = trunkCommits(${JSON.stringify(dir)});
+console.log(JSON.stringify(commits === undefined ? null : [...commits].sort()));`,
+        );
+
+      expect(JSON.parse(list().stdout)).toBeNull();
+
+      git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+      commit('three, not fetched');
+      const some = list();
+      expect(some.status).toBe(0);
+      expect(JSON.parse(some.stdout)).toEqual([git('rev-parse', 'HEAD~1'), git('rev-parse', 'HEAD~2')].sort());
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('check-plans.mjs overall watchdog', () => {

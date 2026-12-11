@@ -10,6 +10,7 @@
   "runSchedule": { "timeZone": "America/New_York", "starts": ["01:30", "04:30", "07:30", "10:30", "13:30", "16:30", "19:30", "22:30"], "marginMinutes": 15, "allowanceMinutes": 120 },
   "herdr": { "workspace": "example-repo" },
   "handoffLintFrom": "2026-12-04",
+  "reportLintFrom": "2026-12-05",
   "smartZoneTokens": 150000,
   "preflight": { "ports": [], "env": { "file": ".env", "required": [], "optional": [] }, "nodeMajor": null, "peers": [] }
 }

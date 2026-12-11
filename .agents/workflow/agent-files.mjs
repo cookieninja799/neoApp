@@ -1,6 +1,7 @@
 // Reads the disk for the agent files check (agent-files-check.ts): the folders in .agents/skills, the entries in
 // .claude/skills (each link's target as written and whether it resolves), CLAUDE.md, the allowed list, the roles the
-// Assignment fills, the role cards, the roles README, the dated handoffs and the wiki index with its pages. Used by `./wf check-agents`
+// Assignment fills, the role cards, the roles README, the dated handoffs, the coordinator reports and the wiki index
+// with its pages. Used by `./wf check-agents`
 // (check-agents.mjs) and the pre-commit hook. It reads the working tree, not the index: a link staged in part is
 // checked as it is on disk.
 
@@ -52,8 +53,30 @@ export function readAgentFiles(root) {
       .map((d) => ({ name: d.name.slice(0, -3), text: fs.readFileSync(path.join(root, ROLES_DIR, d.name), 'utf8') })),
     rolesReadme: readRolesReadme(root),
     handoffs: readHandoffs(root),
+    reports: readReports(root),
     wiki: readWiki(root),
   };
+}
+
+/**
+ * Coordinator reports: `briefs-YYYY-MM-DD/<name>-report.md` and `reports-YYYY-MM-DD/<name>.md` in the handoffs folder,
+ * dated by their folder. The briefs beside them are not reports.
+ */
+function readReports(root) {
+  const handoffs = path.join(root, HANDOFFS_DIR);
+  return list(handoffs)
+    .filter((d) => d.isDirectory() && /^(?:briefs|reports)-\d{4}-\d{2}-\d{2}$/.test(d.name))
+    .flatMap((dir) => {
+      const isReport = dir.name.startsWith('reports-') ? (name) => name.endsWith('.md') : (name) => name.endsWith('-report.md');
+      return list(path.join(handoffs, dir.name))
+        .filter((f) => f.isFile() && isReport(f.name))
+        .map((f) => ({
+          path: `${HANDOFFS_DIR}/${dir.name}/${f.name}`,
+          text: fs.readFileSync(path.join(handoffs, dir.name, f.name), 'utf8'),
+          date: dir.name.slice(-10),
+        }));
+    })
+    .sort((a, b) => a.path.localeCompare(b.path));
 }
 
 /** The wiki index's text and the other top-level `.md` pages; undefined when there is no index. */

@@ -26,11 +26,22 @@ Files: `.agents/workflow/plan-check.ts`, `land-decision.ts` / `land.mjs`, `agent
 
 **Size:** M.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-11, on branch workflow-tooling-25, not merged)
 
-- [ ] Tests first, seen failing: `./wf land --dry-run` on a fixture branch whose ticket says `ready-for-agent` is refused with the ticket path and line; the same branch with `**Status:** done …` and every box ticked passes; a branch that names no ticket passes as today.
-- [ ] Tests first, seen failing: plan-check flags a `done (…, merged to master as <sha>)` whose sha is not among the commits passed in, and passes one that is; existing done tickets on `master` either pass or are grandfathered by name with the date.
-- [ ] The done-line lint covers coordinator reports, with a test for a report that ends without one, or the ticket's Comments say why it was left out.
-- [ ] `./wf check` passes on the branch, and `./wf check:plans` on `master`'s plans reports no new finding.
+- [x] Tests first, seen failing: `./wf land --dry-run` on a fixture branch whose ticket says `ready-for-agent` is refused with the ticket path and line; the same branch with `**Status:** done …` and every box ticked passes; a branch that names no ticket passes as today.
+- [x] Tests first, seen failing: plan-check flags a `done (…, merged to master as <sha>)` whose sha is not among the commits passed in, and passes one that is; existing done tickets on `master` either pass or are grandfathered by name with the date.
+- [x] The done-line lint covers coordinator reports, with a test for a report that ends without one, or the ticket's Comments say why it was left out.
+- [x] `./wf check` passes on the branch, and `./wf check:plans` on `master`'s plans reports no new finding. (Every step but `build`, which fails the same way on `master` on the Mac mini: see Comments.)
 
 ## Comments
+
+Built 2026-12-11 by `wt25` (Opus, Mac mini).
+
+- **Status at landing.** `./wf land <branch>` (and `--dry-run`) finds the tickets the branch builds: its name `<plan>-NN`, and each commit to land whose subject starts `<Plan> NN:` (`Guided tour 04:` is `guided-tour`). It reads each ticket file as it is on the branch and refuses unless its Status is `done`, naming `<path>:<line>` and the Status line. A plan or ticket file that isn't there is no ticket, so a chore or docs branch lands as before. The boxes stay with `done-with-open-boxes`, which the land's `./wf check` runs. `ticketRefs`, `ticketFileFor`, `ticketNotDoneRefusal` in `land-decision.ts`; `ticketStatusLine` in `plan-check.ts`.
+- **A done Status names a commit.** New plan-check kind `done-commit-not-on-trunk`: a `done` Status that says `merged to <trunk> as <sha>` or `landed on <trunk> at <sha>` (backticks or not, several shas with `,` and `and`) must name commits that are on `origin/<trunk>` as last fetched. `check-plans.mjs` passes them in (`trunkCommits` in `plan-files.mjs`); without them (pre-commit, plan:next) the rule is skipped, as `gone-branch` is. All 35 shas in master's done tickets are on `origin/master`, so nothing is grandfathered.
+- **Coordinator reports.** New agents-check kind `report-done-line`: `briefs-<date>/<name>-report.md` and `reports-<date>/<name>.md` end with a done line, from `reportLintFrom` in `config.json`. A builder's done line is in its pane, not a file, so it isn't checked.
+- Decided without the user: coordinator reports are linted from 2026-12-12 (`reportLintFrom`), not from the handoff lint's date. Only one report on master ends with a done line, and the agents check refuses every commit repo-wide on a finding, so an earlier date would block the coordinators running today (mac-coord1, mac-coord2, pc-coord9) until they edited their reports. The closest pattern is `handoffLintFrom`. From that day on, a report ends with a done line on every commit, as a chief-of-staff handoff already does: a coordinator still running writes `DONE coordinator <name>: <where things stand>` or `NEEDS …`.
+- The kit copy under `.agents/skills/workflow-setup/kit/` is left as shipped (an upstream skill).
+- `./wf check` on the branch: plans, agents, typecheck, lint and test (72 files, 824 tests) pass. `build` fails: Turbopack loads `next` from `~/projects/neoApp/node_modules` and can't find `next/package.json` from this worktree's root. `./wf baseline -- npm run build` fails the same way on `master` (926cf61), and this ticket changes nothing the build reads (`.agents/` and `docs/` only). The build step still has to pass on a machine where it works. The land's own `./wf check` does that.
+- `./wf check:plans --baseline origin/master`: `Plans OK`, with no "already on" findings, so the new rules find nothing in `master`'s plans either.
+- `./wf selftest`: the 3 tests that fail here (`context-size.test.ts` twice, on the `.claude/settings.json` rules; `h2h-judge.test.ts` on `/private/var` against `/var`) fail the same way on `master` (`./wf baseline -- ./wf selftest`). This ticket didn't touch them.

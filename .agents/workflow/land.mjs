@@ -5,8 +5,9 @@
 //   2. fetch the remote (git-remote.mjs, the same credentials as `push`);
 //   3. refuse inside a run window, as `push` does (windowDecision in push-decision.ts, shared);
 //   4. pick the branch to land (the local one, else <remote>/<branch>), and refuse when <remote>/<branch> has work the
-//      local one lacks, when the local trunk has unpushed commits, or when a commit to land names another author; a
-//      branch already on the remote trunk is a no-op;
+//      local one lacks, when the local trunk has unpushed commits, when a commit to land names another author, or when
+//      the branch builds a ticket (its name `<plan>-NN`, or a commit to land `<Plan> NN:`) whose Status on the branch
+//      is not done; a branch already on the remote trunk is a no-op;
 //   5. rebase it onto the remote trunk on a throwaway local branch `land/<branch>`; the branch and <remote>/<branch>
 //      are never moved. A conflict stops with the files and the commands to resume (`./wf land <branch> --continue`)
 //      or abandon, except one confined to a spec's ticket-table Status cells, which takes each row's status from its
@@ -33,12 +34,22 @@ import { fileURLToPath } from 'node:url';
 
 import { authorRefusal } from './author-check.mjs';
 import { fetchRemote, remoteGit } from './git-remote.mjs';
-import { conflictStop, isSpecPath, planLand, resolveSpecTableConflict, startRefusal, tempBranch } from './land-decision.ts';
+import {
+  conflictStop,
+  isSpecPath,
+  planLand,
+  resolveSpecTableConflict,
+  startRefusal,
+  tempBranch,
+  ticketFileFor,
+  ticketNotDoneRefusal,
+  ticketRefs,
+} from './land-decision.ts';
 import { ticketStatus } from './plan-check.ts';
 import { LAST_RUNS_COMMIT_ARGS, formatTime, listFiles, parseRemoteOnly, windowDecision } from './push-decision.ts';
 import { readTree } from './push-tree.ts';
 import { repoRoot as defaultRepoRoot } from './repo-root.mjs';
-import { ORIGIN_TRUNK, REMOTE, TRUNK } from './settings.mjs';
+import { ORIGIN_TRUNK, PLANS_DIR, REMOTE, TRUNK } from './settings.mjs';
 import { isInsideTmpdir } from './test-hooks.mjs';
 
 const FLAGS = ['--continue', '--dry-run', '--force-window'];
@@ -183,10 +194,12 @@ if (!continuing) {
   const toLandLines = exists
     ? nonEmptyLines(must(['cherry', ORIGIN_TRUNK, source], `comparing ${source} with ${ORIGIN_TRUNK}`)).filter((r) => r.startsWith('+'))
     : [];
-  const authors = toLandLines.map((row) => {
+  const commits = toLandLines.map((row) => {
     const hash = row.slice(1).trim().split(/\s+/)[0];
-    return must(['log', '-1', '--format=%an <%ae>', hash], `reading the author of ${hash}`);
+    const [author, ...subject] = must(['log', '-1', '--format=%an <%ae>%n%s', hash], `reading the author of ${hash}`).split('\n');
+    return { author, subject: subject.join('\n') };
   });
+  const authors = commits.map((c) => c.author);
   const plan = planLand({
     target,
     hasLocal,
@@ -203,6 +216,22 @@ if (!continuing) {
     process.exit(0);
   }
   line('OK', 'branch', `${plan.source}: ${plan.toLand} commit(s) to land${plan.rebase ? `, behind ${ORIGIN_TRUNK}` : ''}`);
+
+  // The tickets the branch builds, read as they are on the branch; one whose plan or file isn't there is no ticket.
+  const tickets = ticketRefs(target, commits.map((c) => c.subject)).flatMap((ref) => {
+    const issues = `${PLANS_DIR}/${ref.plan}/issues`;
+    const listed = git(['ls-tree', '--name-only', `${plan.source}:${issues}`]);
+    const file = listed.ok ? ticketFileFor(ref.number, nonEmptyLines(listed.out)) : undefined;
+    if (file === undefined) return [];
+    const ticketPath = `${issues}/${file}`;
+    return [{ path: ticketPath, text: must(['show', `${plan.source}:${ticketPath}`], `reading ${ticketPath}`) }];
+  });
+  const notDone = ticketNotDoneRefusal(target, tickets);
+  if (notDone) {
+    line('FAIL', 'ticket', 'not done');
+    stop(notDone.reason);
+  }
+  if (tickets.length) line('OK', 'ticket', `${tickets.map((t) => t.path).join(', ')}: done`);
 
   if (dryRun) {
     const steps = [

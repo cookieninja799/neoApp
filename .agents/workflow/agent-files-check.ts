@@ -11,14 +11,16 @@
 // name with no `.agents/skills/<name>` folder is `skill-unknown`, and a card that names a model is
 // `model-in-instructions`: the Assignment names models, cards do not. A handoff dated on or after `HANDOFF_LINT_FROM`
 // whose last line is not a done line is `handoff-done-line`, and a chief-of-staff handoff from that day with no
-// `Interventions:` line is `handoff-interventions`. In the wiki index, an entry line (`- [slug](page.md): ...`) longer
+// `Interventions:` line is `handoff-interventions`. A coordinator report (`briefs-<date>/<name>-report.md` or
+// `reports-<date>/<name>.md` under the handoffs folder) dated on or after `REPORT_LINT_FROM` whose last line is not a
+// done line is `report-done-line`; a builder's done line is in its pane, not a file, and is not checked. In the wiki index, an entry line (`- [slug](page.md): ...`) longer
 // than `WIKI_INDEX_LINE_MAX` characters, or a wiki page with no entry, is `wiki-index-line`: detail goes in the page.
 // Written in erasable TypeScript only, so node runs it without a build step.
 
 import { modelTokensIn } from './plan-check.ts';
-import { ASSIGNMENT_FILE, HANDOFF_LINT_FROM, ROLES_DIR, WIKI_DIR } from './settings.mjs';
+import { ASSIGNMENT_FILE, HANDOFF_LINT_FROM, REPORT_LINT_FROM, ROLES_DIR, WIKI_DIR } from './settings.mjs';
 
-export { ASSIGNMENT_FILE, HANDOFF_LINT_FROM, ROLES_DIR };
+export { ASSIGNMENT_FILE, HANDOFF_LINT_FROM, REPORT_LINT_FROM, ROLES_DIR };
 
 /** The longest a wiki index entry line may be, in characters. */
 export const WIKI_INDEX_LINE_MAX = 160;
@@ -58,6 +60,7 @@ export const FINDING_KINDS = [
   'skill-unknown',
   'handoff-done-line',
   'handoff-interventions',
+  'report-done-line',
   'model-in-instructions',
   'wiki-index-line',
   'handoff-too-large',
@@ -94,6 +97,12 @@ export type AgentFiles = {
    * `2026-12-10a-*.md`). A date before `HANDOFF_LINT_FROM` is history and is not checked.
    */
   handoffs: HandoffFile[];
+  /**
+   * Coordinator reports: `docs/agents/handoffs/briefs-YYYY-MM-DD/<name>-report.md` and
+   * `docs/agents/handoffs/reports-YYYY-MM-DD/<name>.md`, dated by their folder. A date before `REPORT_LINT_FROM` is not
+   * checked. Left out, none are.
+   */
+  reports?: HandoffFile[];
   /** docs/agents/wiki: index.md's text and the other `.md` file names in the folder. Undefined when there is no index. */
   wiki?: { index: string; pages: string[] };
 };
@@ -377,6 +386,17 @@ function checkHandoffs(files: AgentFiles): Finding[] {
         message: 'a chief-of-staff handoff needs an `Interventions:` line',
       });
     }
+  }
+  for (const report of files.reports ?? []) {
+    if (!DATE.test(report.date) || report.date < REPORT_LINT_FROM) continue;
+    if (parseDoneLine(lastNonEmpty(report.text), roles)) continue;
+    findings.push({
+      kind: 'report-done-line',
+      path: report.path,
+      message:
+        'a coordinator report ends with a done line, "DONE coordinator <name>: <where things stand>" or "NEEDS coordinator ' +
+        '<name>: <question>", on every commit of it: docs/agents/roles/README.md ("The done line")',
+    });
   }
   return findings;
 }

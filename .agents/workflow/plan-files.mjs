@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { PLANS_DIR } from './settings.mjs';
+import { ORIGIN_TRUNK, PLANS_DIR } from './settings.mjs';
 
 /** The files the module reads, relative to the plans folder; it ignores any other path. */
 const PLAN_FILE = /^(?:QUEUE\.md|findings\/INBOX\.md|[^/]+\/(?:spec\.md|HANDOFF\.md|RUNS\.md|issues\/[^/]+\.md))$/;
@@ -137,6 +137,21 @@ export function originBranches(repoRoot, opts) {
       .filter((name) => name !== 'HEAD'),
   );
   return branches.size === 0 ? undefined : branches;
+}
+
+/**
+ * The commits on the remote trunk as last fetched (full hashes), for the plan check's done-commit-not-on-trunk
+ * finding. Never fetches. Undefined when the remote trunk hasn't been fetched, so the caller skips that check.
+ */
+export function trunkCommits(repoRoot, opts) {
+  let out;
+  try {
+    out = git(repoRoot, ['rev-list', `${ORIGIN_TRUNK}^{commit}`, '--'], undefined, opts).toString('utf8');
+  } catch (err) {
+    if (err && typeof err === 'object' && err.code === 'ETIMEDOUT') throw err;
+    return undefined;
+  }
+  return new Set(out.split('\n').filter(Boolean));
 }
 
 /** The plan files as they are in the index (GIT_INDEX_FILE when git sets it for `commit -a` or `commit <paths>`). */

@@ -11,13 +11,15 @@
 //
 // The gone-branch finding compares notes against the origin/* branches as last fetched; both the
 // working tree and the baseline are checked against the same list, so a note on <ref> that went stale is "already on".
+// The done-commit-not-on-trunk finding compares each done ticket's landed-as sha with the commits on the remote trunk
+// as last fetched, the same way.
 
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { checkPlans, splitByBaseline } from './plan-check.ts';
-import { filesAt, formatSeconds, originBranches, parseTimeoutMs, workingTreeFiles } from './plan-files.mjs';
+import { filesAt, formatSeconds, originBranches, parseTimeoutMs, trunkCommits, workingTreeFiles } from './plan-files.mjs';
 import { ORIGIN_TRUNK, REPO_ROOT } from './settings.mjs';
 
 const DEFAULT_WATCHDOG_MS = 60_000;
@@ -60,13 +62,14 @@ if (process.env.CHECK_PLANS_WORKER !== '1') {
 
 let checkOptions;
 try {
-  checkOptions = { originBranches: originBranches(repoRoot) };
+  checkOptions = { originBranches: originBranches(repoRoot), trunkCommits: trunkCommits(repoRoot) };
 } catch (err) {
   // A git timeout: say so and fail, as for the baseline below.
   console.error(err instanceof Error ? err.message : String(err));
   process.exit(1);
 }
 if (!checkOptions.originBranches) console.log('no origin/* branches found (fetch first?): gone-branch not checked');
+if (!checkOptions.trunkCommits) console.log(`${ORIGIN_TRUNK} not found (fetch first?): done-commit-not-on-trunk not checked`);
 const findings = checkPlans(workingTreeFiles(repoRoot), checkOptions);
 
 if (baselineRef === undefined) {

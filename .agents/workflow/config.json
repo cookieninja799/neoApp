@@ -49,6 +49,7 @@
     "minAgents": 3
   },
   "handoffLintFrom": "2026-12-06",
+  "reportLintFrom": "2026-12-12",
   "smartZoneTokens": 150000,
   "preflight": {
     "ports": [

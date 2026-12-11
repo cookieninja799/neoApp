@@ -5,6 +5,7 @@
 // The run-window decision is `windowDecision` in push-decision.ts, shared with `./wf push`.
 
 import { authorRefusal } from './author-check.mjs';
+import { ticketStatus, ticketStatusLine } from './plan-check.ts';
 import type { RemoteOnlyCommit } from './push-decision.ts';
 import { ORIGIN_TRUNK, PLANS_DIR, REMOTE, TRUNK } from './settings.mjs';
 
@@ -121,6 +122,62 @@ export function planLand(input: PlanInput): LandPlan {
   const author = authorRefusal(authors.length ? authors : ['']);
   if (author) return refuse(author);
   return { action: 'land', source, toLand, rebase: !onOriginTrunk };
+}
+
+/** A ticket a branch builds: its plan's folder name and its number as written (`04`, `7`). */
+export type TicketRef = { plan: string; number: string };
+
+/** `<plan>-NN`, the name a ticket branch is given: `workflow-tooling-25`. */
+const TICKET_BRANCH = /^([a-z][a-z0-9-]*?)-(\d+)$/;
+/** `<Plan> NN:` at the start of a commit subject (docs/agents/issue-tracker.md): `Guided tour 04: ...`. */
+const TICKET_SUBJECT = /^([A-Za-z][A-Za-z -]*?)\s+(\d+):/;
+
+/**
+ * The tickets a branch builds: the one its name gives (`<plan>-NN`) and each one a commit to land names with
+ * `<Plan> NN:` (the plan as written, `Guided tour` for the folder `guided-tour`). Each ticket once; a ticket number
+ * written `4` and `04` is one ticket. Whether the plan and the ticket file exist is the caller's to find out.
+ */
+export function ticketRefs(branch: string, subjects: string[]): TicketRef[] {
+  const refs: TicketRef[] = [];
+  const add = (plan: string, number: string) => {
+    if (!refs.some((r) => r.plan === plan && Number(r.number) === Number(number))) refs.push({ plan, number });
+  };
+  const fromBranch = branch.match(TICKET_BRANCH);
+  if (fromBranch) add(fromBranch[1], fromBranch[2]);
+  for (const subject of subjects) {
+    const m = subject.match(TICKET_SUBJECT);
+    if (m) add(m[1].trim().toLowerCase().replace(/[\s-]+/g, '-'), m[2]);
+  }
+  return refs;
+}
+
+/** The file among a plan's `issues/` file names that is ticket `number` (`NN-<slug>.md`), or undefined. */
+export function ticketFileFor(number: string, files: string[]): string | undefined {
+  return files.find((f) => {
+    const m = f.match(/^(\d+)-[^/]*\.md$/);
+    return m !== null && Number(m[1]) === Number(number);
+  });
+}
+
+/**
+ * A ticket branch lands only once the ticket it builds says `done`: the refusal names the first ticket (its path,
+ * as read on the branch) whose Status is anything else, and its Status line. The ticket's boxes are the plan check's
+ * `done-with-open-boxes`, which the land's `./wf check` runs. No tickets (a chore or docs branch): no refusal.
+ */
+export function ticketNotDoneRefusal(target: string, tickets: { path: string; text: string }[]): LandRefusal | undefined {
+  for (const { path, text } of tickets) {
+    if (ticketStatus(text) === 'done') continue;
+    const status = ticketStatusLine(text);
+    const where = status === undefined ? `${path} has no Status line` : `${path}:${status.line} says "${status.text}"`;
+    return {
+      action: 'refuse',
+      reason:
+        `${target} builds a ticket that is not done: ${where}. A ticket branch lands only once its ticket says done: on ` +
+        `${target}, set "**Status:** done (<date>, on branch ${target}, not merged)", tick its boxes and commit, then run ` +
+        `./wf land ${target} again.`,
+    };
+  }
+  return undefined;
 }
 
 /** The message a rebase conflict stops with: the files, and how to resume or abandon. The tree is left as it is. */

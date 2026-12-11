@@ -878,3 +878,43 @@ describe('runtime-check-without-evidence and done-with-open-boxes', () => {
     ]);
   });
 });
+
+describe('done-commit-not-on-trunk: a done Status names commits on the trunk', () => {
+  const full = (prefix: string) => prefix.padEnd(40, '0');
+  const trunk = { trunkCommits: new Set([full('abc1234'), full('def5678'), full('1f27bf5')]) };
+  const files = (status: string) => ({ 'p/issues/03-ticket.md': ticket(status) });
+
+  it('flags a done ticket that says it was merged as a commit the trunk lacks, naming the commit', () => {
+    const found = checkPlans(files('**Status:** done (2026-12-11, merged to main as 9999999)'), trunk);
+    expect(kinds(found)).toEqual([['p', '03', 'done-commit-not-on-trunk']]);
+    expect(found[0].message).toContain('9999999');
+    expect(found[0].message).toContain('origin/main');
+  });
+
+  it('passes one whose commits are all on the trunk, in each way a landing is written', () => {
+    for (const status of [
+      '**Status:** done (2026-12-11, merged to main as abc1234)',
+      '**Status:** done (2026-12-11, landed on main at abc1234)',
+      '**Status:** done (2026-12-11, landed on `main` as `abc1234`; follow-up ticket 16)',
+      '**Status:** done (2026-12-11, merged to main as abc1234 and 1f27bf5)',
+      '**Status:** done (2026-12-11, merged to main as abc1234, def5678 and 1f27bf5)',
+      '**Status:** done (2026-12-11, merged to main as abc12340000)',
+    ]) {
+      expect(checkPlans(files(status), trunk)).toEqual([]);
+    }
+  });
+
+  it('flags only the commits the trunk lacks when a Status names several', () => {
+    const found = checkPlans(files('**Status:** done (2026-12-11, merged to main as abc1234, 7777777 and 1f27bf5)'), trunk);
+    expect(found.map((f) => f.message.includes('7777777') && !f.message.includes('abc1234'))).toEqual([true]);
+  });
+
+  it('leaves a Status that names no landing, or a ticket not done, alone', () => {
+    expect(checkPlans(files('**Status:** done (2026-12-11, on branch p-03, not merged)'), trunk)).toEqual([]);
+    expect(checkPlans(files('**Status:** ready-for-agent (merged to main as 9999999 by mistake)'), trunk)).toEqual([]);
+  });
+
+  it('is skipped when the caller passes no trunk commits', () => {
+    expect(checkPlans(files('**Status:** done (2026-12-11, merged to main as 9999999)'))).toEqual([]);
+  });
+});

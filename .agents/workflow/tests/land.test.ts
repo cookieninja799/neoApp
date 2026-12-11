@@ -138,6 +138,51 @@ describe('land.mjs end-to-end', () => {
     expect(git(clone, 'branch', '--list', 'land/*')).toBe('');
   });
 
+  describe('a branch that builds a ticket', () => {
+    const TICKET = 'docs/plans/p/issues/02-two.md';
+    const ticket = (status: string, box: string, note = '') => `# Two\n\n**Status:** ${status}\n\n- [${box}] Tests first\n\n## Comments\n${note}`;
+
+    /** A `p-02` branch off main whose last commit sets ticket 02 to `status`; main has the ticket as ready. */
+    function ticketBranch(status: string, box: string) {
+      git(clone, 'pull', '-q', 'origin', 'main');
+      commitFile(clone, TICKET, 'P 02: file it', ticket('ready-for-agent', ' '));
+      git(clone, 'push', '-q', 'origin', 'main');
+      git(clone, 'checkout', '-q', '-b', 'p-02');
+      commitFile(clone, 'two.txt', 'P 02: build it', 'two\n');
+      commitFile(clone, TICKET, 'P 02: ticket notes', ticket(status, box, '\nBuilt.\n'));
+      git(clone, 'checkout', '-q', 'main');
+    }
+
+    it('a dry run refuses it while its ticket says ready-for-agent, naming the ticket and the line', () => {
+      ticketBranch('ready-for-agent', ' ');
+      const res = runLand(['p-02', '--dry-run']);
+      expect(res.status).toBe(1);
+      expect(res.output).toContain(`${TICKET}:3`);
+      expect(res.output).toContain('**Status:** ready-for-agent');
+    });
+
+    it('a dry run passes it once its ticket says done with every box ticked', () => {
+      ticketBranch('done (2026-12-11, on branch p-02, not merged)', 'x');
+      const res = runLand(['p-02', '--dry-run']);
+      expect(res.output).toContain('Dry run OK');
+      expect(res.status).toBe(0);
+    });
+
+    it('reads the ticket from a `<Plan> NN:` commit when the branch name names none', () => {
+      ticketBranch('ready-for-agent', ' ');
+      git(clone, 'branch', '-m', 'p-02', 'some-work');
+      const res = runLand(['some-work', '--dry-run']);
+      expect(res.status).toBe(1);
+      expect(res.output).toContain(`${TICKET}:3`);
+    });
+  });
+
+  it('a dry run of a branch that names no ticket passes as before', () => {
+    const res = runLand(['feature', '--dry-run']);
+    expect(res.status).toBe(0);
+    expect(res.output).not.toContain('Status');
+  });
+
   it('is a no-op with a message for a branch already on main', () => {
     git(clone, 'checkout', '-q', '-b', 'old', 'origin/main');
     git(clone, 'checkout', '-q', 'main');

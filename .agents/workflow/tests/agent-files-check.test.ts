@@ -10,6 +10,7 @@ import {
   HANDOFF_LINT_FROM,
   HANDOFF_WARN_BYTES,
   parseAllowed,
+  REPORT_LINT_FROM,
   type AgentFiles,
   type Finding,
   type SkillEntry,
@@ -313,6 +314,63 @@ active
         ],
       };
       expect(checkAgentFiles(files)).toEqual([]);
+    });
+  });
+
+  describe('report-done-line: a coordinator report ends with a done line', () => {
+    const withCoordinator = () => ({
+      ...clean(),
+      roleCards: [...clean().roleCards, card('coordinator', 'retired (2026-12-04, fixture)')],
+    });
+    const report = (rel: string, text: string) => ({
+      path: `docs/agents/handoffs/${rel}`,
+      text,
+      date: rel.match(/\d{4}-\d{2}-\d{2}/)![0],
+    });
+
+    it('flags a report from REPORT_LINT_FROM on whose last line is not a done line, and not an older one', () => {
+      const body = '# pc-coord report\n\n## Models that ran\n\n- Coordinator: some model.\n';
+      const files = {
+        ...withCoordinator(),
+        reports: [report(`briefs-${REPORT_LINT_FROM}/pc-coord-report.md`, body), report('briefs-2020-01-01/old-report.md', body)],
+      };
+      const found = checkAgentFiles(files);
+      expect(kinds(found)).toEqual([['report-done-line', `docs/agents/handoffs/briefs-${REPORT_LINT_FROM}/pc-coord-report.md`]]);
+      expect(found[0].message).toContain('DONE');
+    });
+
+    it('passes a report that ends with a DONE or NEEDS line naming a role card', () => {
+      const files = {
+        ...withCoordinator(),
+        reports: [
+          report(`briefs-${REPORT_LINT_FROM}/a-report.md`, 'Log.\n\nDONE coordinator a: 25 landed\n'),
+          report(`reports-${REPORT_LINT_FROM}/b.md`, 'Log.\n\nNEEDS coordinator b: land 26 over the finding?\n\n'),
+        ],
+      };
+      expect(checkAgentFiles(files)).toEqual([]);
+    });
+
+    it('reads `briefs-*/<name>-report.md` and `reports-*/<name>.md`, and not a brief', () => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-files-reports-'));
+      try {
+        const handoffs = path.join(root, 'docs', 'agents', 'handoffs');
+        fs.mkdirSync(path.join(handoffs, `briefs-${REPORT_LINT_FROM}`), { recursive: true });
+        fs.mkdirSync(path.join(handoffs, `reports-${REPORT_LINT_FROM}`), { recursive: true });
+        fs.writeFileSync(path.join(handoffs, `briefs-${REPORT_LINT_FROM}`, 'c1-report.md'), 'No ending.\n');
+        fs.writeFileSync(path.join(handoffs, `briefs-${REPORT_LINT_FROM}`, 'coordinate-1.md'), 'A brief.\n');
+        fs.writeFileSync(path.join(handoffs, `reports-${REPORT_LINT_FROM}`, 'c2.md'), 'No ending.\n');
+        const read = readAgentFiles(root).reports;
+        expect(read.map((r: { path: string; date: string }) => [r.path, r.date])).toEqual([
+          [`docs/agents/handoffs/briefs-${REPORT_LINT_FROM}/c1-report.md`, REPORT_LINT_FROM],
+          [`docs/agents/handoffs/reports-${REPORT_LINT_FROM}/c2.md`, REPORT_LINT_FROM],
+        ]);
+        expect(kinds(checkAgentFiles({ ...withCoordinator(), reports: read }))).toEqual([
+          ['report-done-line', `docs/agents/handoffs/briefs-${REPORT_LINT_FROM}/c1-report.md`],
+          ['report-done-line', `docs/agents/handoffs/reports-${REPORT_LINT_FROM}/c2.md`],
+        ]);
+      } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+      }
     });
   });
 

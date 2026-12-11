@@ -82,6 +82,9 @@ export const BALANCE = {
 /** Handoffs dated on or after this day must end with a done line (YYYY-MM-DD). */
 export const HANDOFF_LINT_FROM = CONFIG.handoffLintFrom ?? '1970-01-01';
 
+/** Coordinator reports (`handoffs/briefs-<date>/<name>-report.md`, `handoffs/reports-<date>/<name>.md`) dated on or after this day must end with a done line. */
+export const REPORT_LINT_FROM = CONFIG.reportLintFrom ?? '1970-01-01';
+
 /** Past this many context tokens the UserPromptSubmit hook tells the session to wrap up. */
 export const SMART_ZONE_TOKENS = CONFIG.smartZoneTokens ?? 150_000;
 

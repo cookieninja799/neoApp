@@ -13,11 +13,13 @@
 // A ticket's acceptance boxes (above `## Comments`): a ticked `Runtime check` box must name a `runtime-checks/` path
 // that exists (the caller lists `<plan>/runtime-checks/**` with empty text), and a `done` ticket has none unticked.
 // Landed tickets that broke either rule before it existed are grandfathered by name (GRANDFATHERED).
+// Given the commits on the remote trunk (the caller reads them), a done ticket whose Status says it landed as a commit
+// (`merged to <trunk> as <sha>`, `landed on <trunk> at <sha>`) must name commits the trunk has.
 // Given the branches origin has (as last fetched: the caller reads them, this module never asks git), `QUEUE.md` and
 // each `<plan>/HANDOFF.md` are checked for a backticked reference to a branch origin no longer has.
 // Written in erasable TypeScript only, so node runs it without a build step.
 
-import { TRUNK } from './settings.mjs';
+import { ORIGIN_TRUNK, TRUNK } from './settings.mjs';
 
 export type FindingKind =
   | 'open-question-not-needs-info'
@@ -32,7 +34,8 @@ export type FindingKind =
   | 'gone-branch'
   | 'review-on-builder-model'
   | 'runtime-check-without-evidence'
-  | 'done-with-open-boxes';
+  | 'done-with-open-boxes'
+  | 'done-commit-not-on-trunk';
 
 export type Finding = {
   plan: string;
@@ -108,6 +111,13 @@ const statusWord = (text: string): string | undefined => text.match(/^[\s*_`]*([
 export function ticketStatus(text: string): string | undefined {
   const statusText = text.match(STATUS_LINE)?.[1].trim();
   return statusText === undefined ? undefined : statusWord(statusText);
+}
+
+/** A ticket file's first Status line, as written, and its 1-based line number; undefined without one. */
+export function ticketStatusLine(text: string): { line: number; text: string } | undefined {
+  const m = STATUS_LINE.exec(text);
+  if (!m) return undefined;
+  return { line: text.slice(0, m.index).split('\n').length, text: m[0].trim() };
 }
 
 type Ticket = { file: string; number: string; text: string };
@@ -255,7 +265,31 @@ function checkBoxes(plan: string, ticket: Ticket, evidence: ReadonlySet<string>)
   return out;
 }
 
-function checkPlan(name: string, plan: Plan, evidence: ReadonlySet<string>): Finding[] {
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * Where a done Status says the ticket landed: `merged to <trunk> as <sha>`, `landed on <trunk> at <sha>`, the trunk and
+ * the shas backticked or not, several shas joined by `,` and `and`. Group 1 is the text after `as`/`at`, up to `;` or `)`.
+ */
+const LANDED_AS = new RegExp(`\\b(?:merged|landed)\\s+(?:to|on|into)\\s+\`?${escapeRegExp(TRUNK)}\`?\\s+(?:as|at)\\s+([^;)]*)`, 'i');
+const SHA = /\b[0-9a-f]{7,40}\b/g;
+
+/**
+ * A done ticket whose Status says it landed names commits that are on the trunk: each sha it names must start one of
+ * `trunkCommits` (full hashes). Returns one finding per sha the trunk lacks.
+ */
+function checkLandedCommits(ticket: Ticket, trunkCommits: readonly string[]): { kind: FindingKind; message: string }[] {
+  if (ticketStatus(ticket.text) !== 'done') return [];
+  const landed = ticket.text.match(STATUS_LINE)?.[1].match(LANDED_AS)?.[1];
+  if (landed === undefined) return [];
+  return [...new Set(landed.match(SHA) ?? [])]
+    .filter((sha) => !trunkCommits.some((c) => c.startsWith(sha)))
+    .map((sha) => ({
+      kind: 'done-commit-not-on-trunk' as FindingKind,
+      message: `issues/${ticket.file} is done and says it landed as ${sha}, which is not on ${ORIGIN_TRUNK} (as last fetched); name the commit the land put on ${TRUNK}`,
+    }));
+}
+
+function checkPlan(name: string, plan: Plan, evidence: ReadonlySet<string>, trunkCommits: readonly string[] | undefined): Finding[] {
   const findings: Finding[] = [];
   const add = (ticket: string, kind: FindingKind, message: string) => findings.push({ plan: name, ticket, kind, message });
   const table = plan.spec === undefined ? undefined : ticketTable(plan.spec);
@@ -313,6 +347,7 @@ function checkPlan(name: string, plan: Plan, evidence: ReadonlySet<string>): Fin
     for (const f of checkBoxes(name, ticket, evidence)) {
       if (!isGrandfathered(name, ticket.number, f.kind)) add(ticket.number, f.kind, f.message);
     }
+    if (trunkCommits) for (const f of checkLandedCommits(ticket, trunkCommits)) add(ticket.number, f.kind, f.message);
   }
 
   if (table) {
@@ -338,6 +373,7 @@ const KIND_ORDER: FindingKind[] = [
   'review-on-builder-model',
   'runtime-check-without-evidence',
   'done-with-open-boxes',
+  'done-commit-not-on-trunk',
 ];
 
 const uniqueMatches = (text: string, pattern: RegExp): string[] => {
@@ -529,12 +565,18 @@ export type CheckOptions = {
    * HANDOFF.md are checked for `gone-branch`; left out, that check is skipped.
    */
   originBranches?: ReadonlySet<string>;
+  /**
+   * The commits on the remote trunk as last fetched (full hashes). Given, a done ticket whose Status says it landed as
+   * a commit is checked for `done-commit-not-on-trunk`; left out, that check is skipped.
+   */
+  trunkCommits?: ReadonlySet<string>;
 };
 
 /** Every finding across the given plan files, sorted by plan, then ticket number, then kind. */
-export function checkPlans(files: Record<string, string>, { originBranches }: CheckOptions = {}): Finding[] {
+export function checkPlans(files: Record<string, string>, { originBranches, trunkCommits }: CheckOptions = {}): Finding[] {
   const evidence = new Set(Object.keys(files).filter((p) => EVIDENCE_FILE.test(p)));
-  const findings = [...groupByPlan(files)].flatMap(([name, plan]) => checkPlan(name, plan, evidence));
+  const commits = trunkCommits ? [...trunkCommits] : undefined;
+  const findings = [...groupByPlan(files)].flatMap(([name, plan]) => checkPlan(name, plan, evidence, commits));
   if (files['QUEUE.md'] !== undefined) {
     findings.push(...checkQueueNotes(files['QUEUE.md']));
     if (originBranches) findings.push(...checkGoneBranches('QUEUE.md', files['QUEUE.md'], originBranches));

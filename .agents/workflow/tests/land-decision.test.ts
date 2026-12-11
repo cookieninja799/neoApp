@@ -1,5 +1,15 @@
 import { describe, expect, it } from './_jest.mjs';
-import { conflictStop, isSpecPath, planLand, resolveSpecTableConflict, startRefusal, tempBranch } from '../land-decision.ts';
+import {
+  conflictStop,
+  isSpecPath,
+  planLand,
+  resolveSpecTableConflict,
+  startRefusal,
+  tempBranch,
+  ticketFileFor,
+  ticketNotDoneRefusal,
+  ticketRefs,
+} from '../land-decision.ts';
 import { windowDecision } from '../push-decision.ts';
 
 // The pure decisions of `./wf land <branch>`. `land.test.ts` runs the sequence on a scratch repo.
@@ -122,6 +132,60 @@ describe('planLand', () => {
   it('refuses when the local main has unpushed commits', () => {
     const p = plan({ trunkAhead: ['ccccccc local'] });
     expect(p.action === 'refuse' && p.reason).toContain('./wf push');
+  });
+});
+
+describe('ticketRefs', () => {
+  it('reads the ticket from a <plan>-NN branch name', () => {
+    expect(ticketRefs('workflow-tooling-25', [])).toEqual([{ plan: 'workflow-tooling', number: '25' }]);
+  });
+
+  it('reads the ticket from a `<Plan> NN:` commit subject, whatever the case and spacing of the plan', () => {
+    expect(ticketRefs('feature', ['Guided tour 04: beat 3', 'Connected system 7: fix'])).toEqual([
+      { plan: 'guided-tour', number: '04' },
+      { plan: 'connected-system', number: '7' },
+    ]);
+    expect(ticketRefs('feature', ['workflow-tooling 18: add a check'])).toEqual([{ plan: 'workflow-tooling', number: '18' }]);
+  });
+
+  it('names each ticket once, the branch name and the commits agreeing', () => {
+    expect(ticketRefs('guided-tour-04', ['Guided tour 04: a', 'Guided tour 4: b'])).toEqual([{ plan: 'guided-tour', number: '04' }]);
+  });
+
+  it('names no ticket for a chore or docs branch', () => {
+    expect(ticketRefs('feature', ['Fix a typo', 'Handoff 11a: notes', 'Workflow tooling 25-28: file tickets', '02: bare number'])).toEqual([]);
+  });
+});
+
+describe('ticketFileFor', () => {
+  it('finds the ticket file by number, leading zeros or not', () => {
+    expect(ticketFileFor('4', ['03-a.md', '04-b.md'])).toBe('04-b.md');
+    expect(ticketFileFor('04', ['04-b.md'])).toBe('04-b.md');
+    expect(ticketFileFor('05', ['04-b.md', 'notes.txt'])).toBeUndefined();
+  });
+});
+
+describe('ticketNotDoneRefusal', () => {
+  const ticket = (status: string) => `# T\n\nSome text.\n\n**Status:** ${status}\n\n- [ ] a box\n`;
+  const path = 'docs/plans/p/issues/02-two.md';
+
+  it('refuses a ticket whose Status is not done, naming the file, the line and the fix', () => {
+    const reason = ticketNotDoneRefusal('p-02', [{ path, text: ticket('ready-for-agent') }])?.reason;
+    expect(reason).toContain(`${path}:5`);
+    expect(reason).toContain('**Status:** ready-for-agent');
+    expect(reason).toContain('done');
+  });
+
+  it('refuses a ticket with no Status line', () => {
+    expect(ticketNotDoneRefusal('p-02', [{ path, text: '# T\n' }])?.reason).toContain('no Status line');
+  });
+
+  it('lets a done ticket through', () => {
+    expect(ticketNotDoneRefusal('p-02', [{ path, text: ticket('done (2026-12-11, on branch p-02, not merged)') }])).toBeUndefined();
+  });
+
+  it('lets a branch that builds no ticket through', () => {
+    expect(ticketNotDoneRefusal('feature', [])).toBeUndefined();
   });
 });
 
