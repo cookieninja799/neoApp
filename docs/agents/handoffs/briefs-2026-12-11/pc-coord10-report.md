@@ -12,7 +12,7 @@ No Antigravity until 2026-12-13 00:16 EST: reviews of 20 run on Sonnet (`--model
 
 | Ticket | Builder (pane, model) | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|
-| connected-system 20, drag orbits the rock | `cs20`, `wS:p2` (tab "Lane A: connected-system 20 (opus)"), Opus; dispatch gave rung `trusted` | `adebd21` | `cs20-spec1`, Sonnet, `wS:p4` (moved into the lane tab), `briefs/cs20-spec1.md`: running | `cs20-std1`, Sonnet, `wS:p5` (moved into the lane tab), `briefs/cs20-std1.md`: running (same-provider line as spec1's) | 09:47 EST: building (`briefs/cs20-build.md`). Built: see below. Spec review 1 started |
+| connected-system 20, drag orbits the rock | `cs20`, `wS:p2` (tab "Lane A: connected-system 20 (opus)"), Opus; dispatch gave rung `trusted` | `adebd21` | `cs20-spec1`, Sonnet, `wS:p4` (moved into the lane tab), `briefs/cs20-spec1.md`: `DONE spec-review cs20-spec1: 4 findings, none blocking (1 should fix, 2 to file, 1 minor)`. Pane closed; findings in `briefs/cs20-spec1-findings.md` | `cs20-std1`, Sonnet, `wS:p5` (moved into the lane tab), `briefs/cs20-std1.md`: running (same-provider line as spec1's) | 09:47 EST: building (`briefs/cs20-build.md`). Built: see below. Spec review 1 started |
 
 **cs20's done line:** `DONE builder cs20: 20 committed on connected-system-20 at adebd21, 879 tests green, runtime run6 124/124; ./wf check fails only at build because of the linked node_modules (same on master); turning is pointer-only by the user's word; fixes after 14bb4aa not yet reviewed`
 
@@ -29,6 +29,12 @@ No Antigravity until 2026-12-13 00:16 EST: reviews of 20 run on Sonnet (`--model
   - One wheel notch moves about 10 % farther on a log scale, clamped to 1x to 2x of the view's distance. A pinch uses the same clamp; it was added so two fingers do not move the track behind the view.
 - Left open: after a turn, the card's Earth sentence can claim Earth is on screen when it is not. The fix is in `NeoViewHud.tsx`, which the ticket does not allow.
 - The builder's own review subagents ran on `14bb4aa`. The commits after it are covered by spec1's brief.
+
+**cs20-spec1, in short.** The reviewer ran `./wf check` itself. Tests passed (879). The build failed with the known symlink error, and the plans step failed on done-with-open-boxes because the `./wf check` box is unticked. `npx next build --webpack` passed. Runtime check `spec1` on port 3077: 155 passed, 0 failed. A probe of a drag during beat 4 and a pinch on the phone passed. Its server is stopped, and its scratch files are in `/tmp/claude-1000/s/031574984567/scratchpad/`.
+1. Should fix: a drag during the move into a view makes the camera lurch about 6 times faster. `NeoViewLayer.tsx:267-274` and `:490` finish the move in 0.35 s with an ease-out instead of cancelling it. This was judged from the math and the frame steps, not by eye.
+2. To file, high priority: after a turn, the card's "Earth is 28 degrees …" sentence is false; the edge marker says 113. The fix is in `NeoViewHud.tsx`, which this ticket does not own.
+3. To file: at 390x844 on the far day, Earth can hide under the caption with no edge marker (`neoView.ts:235-242`).
+4. Minor: `NeoViewLayer.tsx:329` swallows clicks for 350 ms after any drag, so a quick tap after a touch drag can be lost.
 
 Dispatch, spec1: "same-provider review: sonnet reviews a build from its own provider (anthropic) because every other provider's spec-review row is paused or out of usage (paused: [2] gemini-4-hydrogen-low until 2026-12-13T00:16:00-05:00, [3] gemini-4-hydrogen-medium until 2026-12-13T00:16:00-05:00; out of usage: [4] grok-4.7)"
 
