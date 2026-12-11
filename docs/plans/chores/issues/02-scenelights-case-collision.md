@@ -19,13 +19,13 @@ What was seen: onboarding the Mac mini (`ai-server`, `docs/agents/environments.m
 
 **Size:** S.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-11, landed on `master` as `5260a9f`; standards review by a Sonnet subagent, no blocking finding)
 
 Files you own: `src/components/Scene/sceneLights.ts`, `sceneLights.test.ts` and `SceneLights.tsx` (imports only), and the new guard test.
 
-- [ ] Test first, seen failing on `master`: the guard test (`src/lib/tracked-file-names.test.ts`) lists the tracked files with `git ls-files` and fails on the `SceneLights` / `sceneLights` pair; it passes after the rename.
-- [ ] No two tracked paths differ only in case, and no two tracked modules in a folder share a name apart from case.
-- [ ] `./wf check` passes on omarchy and on the Mac mini.
+- [x] Test first, seen failing on `master`: the guard test (`src/lib/tracked-file-names.test.ts`) lists the tracked files with `git ls-files` and fails on the `SceneLights` / `sceneLights` pair; it passes after the rename.
+- [x] No two tracked paths differ only in case, and no two tracked modules in a folder share a name apart from case.
+- [x] `./wf check` passes on omarchy and on the Mac mini.
 
 ## Comments
 
