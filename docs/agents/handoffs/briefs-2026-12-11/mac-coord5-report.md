@@ -8,7 +8,7 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 2 | `7a8a341` | round 2: running (`wt26-spec2`, `w6:pR`) | round 2: waits | round 2 reviews |
+| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 2 | `7a8a341` | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: running (`wt26-std2`, `w6:pS`) | round 2 reviews |
 | 29 | Opus (to come) | | | | | waits on 26 |
 | 30 | Opus (to come) | | | | | waits on 29 |
 | 31 | Opus (to come) | | | | | waits on 30 |
@@ -17,6 +17,8 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 
 - 09:35 EST: preflight OK, `master` at `71301ce`: 25 has landed (`a52ef50`, `052fcfc`, `71301ce`), so `wt26` rebases onto `origin/master` at zero blocking. `w6` panes: `p1` (user), `p5` (`sr12`), `pP` (`sr12-std1`), `p6` (`gt15`), `p8` (`wt25`, done), `pK` (`wt26`, done), `pD` (`mac-coord3`), `pE` (`mac-coord4`).
 - 09:37 EST: `wt26-spec2` (Sonnet) `prompted` on the first try, `w6:pR`, moved into lane C. `same-provider review: sonnet reviews a build from its own provider (anthropic) because every other provider's spec-review row is paused or out of usage (paused: [2] gemini-4-hydrogen-low until 2026-12-13T00:16:00-05:00, [3] gemini-4-hydrogen-medium until 2026-12-13T00:16:00-05:00; out of usage: [4] grok-4.7)`.
+- 09:38 EST: `DONE spec-review wt26-spec2: no findings`. All five round-1 items hold: implement-ticket commits and finishes the ticket before review (`SKILL.md:15-16`, `builder.md:15`); VISION's "Not doing" and "Open questions" back in `workflow.md:28`, "Vision wins" in `NEOAPP.md:7`; standards-sources line restored (`SKILL.md:16`); wiki split into three indexed pages, cited commits exist, no links to the old page; Status hand-off only in `builder.md` "Hands back". `./wf check`: 73 files, 858 tests pass; build the known worktree failure. Pane closed.
+- 09:38 EST: `wt26-std2` (Sonnet) `prompted` on the first try, `w6:pS`, moved into lane C; same-provider line as above, with `standards-review`.
 
 ## Waits on the user
 
@@ -38,4 +40,5 @@ None yet.
 
 - Coordinator: Claude Opus 5.5 (`claude-opus-5-5`).
 - `wt26`: Claude Opus (builder row, `--model opus`).
-- `wt26-spec2`: Claude Sonnet (review row 1, `--model sonnet`), same-provider review.
+- `wt26-spec2`, `wt26-std2`: Claude Sonnet (review row 1, `--model sonnet`), same-provider review.
+- Report extraction: Claude Haiku subagents of this session.
