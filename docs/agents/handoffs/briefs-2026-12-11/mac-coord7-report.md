@@ -8,7 +8,7 @@ Briefs: `/private/tmp/claude-501/s/415707889042/scratchpad/briefs/` on the Mac m
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| 29 | `wt29`, Opus, `w6:pW`, lane C, worktree `~/projects/neoApp-workflow-tooling-29` | 3 | `92e22cb` (rebased) | round 3: 1 minor | round 3: 3 judgement calls | ready to land |
+| 29 | `wt29`, Opus, `w6:pW`, lane C, worktree `~/projects/neoApp-workflow-tooling-29` | 3 | `92e22cb` (rebased) | round 3: 1 minor | round 3: 3 judgement calls | landed (`7405d8e`..`63c3559`) |
 | 30 | `wt30`, Opus, `w6:p1B`, lane C, worktree `~/projects/neoApp-workflow-tooling-30` | 1 | `1ff9fad` | round 1 running | | reviews |
 | 32 | Opus (to come) | | | | | waits on 30 |
 | 31 | Opus (to come) | | | | | waits on 32 |
@@ -46,6 +46,9 @@ Briefs: `/private/tmp/claude-501/s/415707889042/scratchpad/briefs/` on the Mac m
 - 10:59 EST: `wt30` (Opus, `--worktree workflow-tooling-30 --lane C`) `prompted` on the first try, `w6:p1B`, tab "Lane C: workflow-tooling 30 (opus)". No capacity refusal, no `--force`. Brief `…/briefs/wt30-builder.md`.
 - 11:04 EST: `DONE builder wt30: Workflow tooling 30 committed on workflow-tooling-30 at 1ff9fad, selftest 871/871 green, ./wf check runs it and passes every step but build (fails in a worktree on this Mac mini, same on master)`. `./wf check` about 16 s longer. Builder notes: ticket 13 asks for the same check step and is still `ready-for-agent` (left: the summary naming the failing file, its Removes line); the kit's copies of the tests (`.agents/skills/workflow-setup/kit/workflow/tests/`) untouched.
 - 11:05 EST: `wt30-spec1` (Sonnet) `prompted` first try, `w6:p1C`, moved into `wt30`'s lane tab (`w6:t8`, shared with `wt29`); same-provider line as 29's. Closed `wt29` (`w6:pW`, idle, 29 ready to land) to give the lane room; its worktree stays.
+- 11:06 EST: `DONE spec-review wt30-spec1: 1 finding (the new gate step likely fails ./wf check on the main PC, per ticket 20); the ticket's requirements are otherwise met`. `config.json:29-32` adds `./wf selftest` to every `./wf check`; ticket 20 (`needs-triage`) records 27 failing self-test names on the main PC (WSL2, git 2.25), mostly `git init -b` (`preflight.test.ts:24`, `:205`), so `./wf check` (and `./wf land`'s check) would go red there unless git was upgraded. Otherwise: `.claude/` unchanged; both context-size tests match the ticket and the real settings (Edit and Write ask rules for all 11 `.git/` targets, `.git/briefs/**` in allow; `./wf land` prompts as the ticket says, not on `--dry-run` or `-x`); h2h-judge fix is `realpathSync` on both sides only (`h2h-judge.test.ts:238-239`), logged as `Decided without the user:`; gate is a `workflow` step after test, before build, not pre-commit; scratch-branch logs agree with Comments. Its runs: selftest pass; `./wf check` all but build (899 tests). Pane closed.
+- 11:07 EST: 29 has landed on `origin/master` (`7405d8e`, `f61632a`, `810bee2`, `63c3559`).
+- 11:07 EST: `wt30-std1` (Sonnet) `prompted` first try, `w6:p1D`, moved into lane C; same-provider line as above. Plan: one fix round after it, which also makes the `git init -b` calls portable (ticket 20's item 1, tests only).
 
 ## Waits on the user
 
