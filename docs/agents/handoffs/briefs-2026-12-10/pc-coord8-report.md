@@ -4,6 +4,13 @@ Coordinator `pc-coord8`, Claude Opus 5.5, `supervised`, pane `wM:p19`. Brief: [c
 
 ## Hand-over (20:14 EST; I stop here at about 150k tokens of context)
 
+**20:20 EST: the review rounds are capped.** The user, relayed by the chief of staff: "at some point we will have to stop sending it back to reviewers until we get more usage", and "try to stay cheap the tokens are running low rn". The chief of staff reads this as below; the user has not confirmed it:
+- Finish 04's round 2, and give 05 one review round only.
+- 0 blocking means ready to land.
+- Blocking findings get one fix from the builder. Then the ticket is parked with its open findings listed here, and is not reviewed again.
+
+On that word I carry on cheaply in this session rather than hand over.
+
 Neither ticket is ready to land yet. No pane waits on the user. My background waits end with my session, so the next coordinator starts its own waits (`herdr agent wait <name>`, then look for the done line).
 
 | Pane | Agent | State at 20:14 | Next step |
