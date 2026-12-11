@@ -4,7 +4,11 @@ Coordinator `pc-coord9`, Claude Opus 5.5, `supervised`, pane `wM:p1H`. Brief: [c
 
 No Antigravity until 2026-12-13 00:16 EST: reviews of 05 run on Sonnet (`--model sonnet --builder-provider anthropic`).
 
-## 04: ready to land
+## 04: landed
+
+00:42 EST, from the chief of staff: guided-tour 04 landed on `master` at `e054981`. gt04's pane and worktree are removed. 05 rebases onto it before its ready to land. 04 and 05 change no `src/` file in common (I checked both diffs from `21d1079`). Since the base, master has also changed `src/lib/pure-modules.test.ts` and `src/lib/terms.test.ts`, and 05's new `copy.tourRock.ts` may need a line in one of them. The rebase and `./wf check` will show it.
+
+## 04: ready to land (written 00:35 EST, before it landed)
 
 **Guided-tour 04 is ready to land: `guided-tour-04` at `a70b681`**, rebased onto `origin/master` (`41133ba`) with no conflicts. It is not pushed. The worktree is `~/projects/neoApp-guided-tour-04`.
 
