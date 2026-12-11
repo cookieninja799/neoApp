@@ -40,6 +40,7 @@ Files you own: `src/lib/scene/copy.ruler.ts` and `copy.ruler.test.ts`, `src/lib/
   - `nextArrival` works out a stop's light seconds the same way `RulerLayer.tsx` does for its countdown; a shared helper would keep them from drifting.
   - `TrackNeoInput.name` is optional with an id fallback; making it required would mean editing the track tests' hand-built inputs.
   - `TrackReadout.tsx` and `NeoViewHud.tsx` still look the name up separately, though `stop.name` now carries it.
+- 2026-12-11 (reviews on Claude Opus, no fix round): `DONE spec-review gt26-spec1: 0 blocking findings, 6 non-blocking`; `DONE standards-review gt26-std1: 0 blocking findings, 4 non-blocking`. The `src/lib/scene/track.ts` change is the one connected-system 20's branch may conflict with; the standards review's alternative is `getKnownNeo(id)?.name` at the caller.
 
 - 2026-12-11 (triage, for the chief of staff): Prototype gap (coverage row 13). Decided without the user: build it, in the clock line's place and no new surface (the ticket's own rule), so it is not judged redundant: it is the one line prototype B printed and the connected-system spec kept. Steps as written: a pure pick in `src/lib/scene/copy.ruler.ts` (or `rulerController.ts`) of the nearest not-yet-reached NEO and its seconds left, printed where `RulerHud.tsx:140` prints `clockLine`; tests first.
 

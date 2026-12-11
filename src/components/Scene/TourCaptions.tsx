@@ -346,6 +346,8 @@ export function TourCaptions({
       ? pullbackDistanceLine(track, u, drawnCompressed)
       : null;
 
+  // `!still` is only a guard: under reduced motion no run starts, so `rulerHoldsLine` (inside
+  // `nextArrivalWords`) is what keeps the line off.
   const nextArrival =
     inBeat3 && !still && track ? nextArrivalWords(ruler, track.neoStops) : null;
 
