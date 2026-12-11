@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Build one ticket on its own branch, test-first, have it reviewed, and commit it. The Coordinator lands it.
+Build one ticket on its own branch, test-first, commit it, have it reviewed, and commit the fixes. The Coordinator lands it.
 
 ## Given
 

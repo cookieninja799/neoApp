@@ -1,6 +1,6 @@
 ---
 name: implement-ticket
-description: Implement one ticket from a local spec (docs/plans/<feature>/issues/NN-*.md) on its own branch, test-first, then review and commit. Use when asked to implement, build or work a ticket.
+description: Implement one ticket from a local spec (docs/plans/<feature>/issues/NN-*.md) on its own branch, test-first, commit, then review and commit the fixes. Use when asked to implement, build or work a ticket.
 ---
 
 Adapted from Matt Pocock's `/implement` (github.com/mattpocock/skills, MIT, Copyright (c) Matt Pocock), for the workflow in `docs/agents/`.
