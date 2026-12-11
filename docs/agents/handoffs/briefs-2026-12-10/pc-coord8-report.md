@@ -6,7 +6,7 @@ Coordinator `pc-coord8`, Claude Opus 5.5, `supervised`, pane `wM:p19`. Brief: [c
 
 | Ticket | Builder (pane, model) | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| 04 beat 3 | `gt04`, `wM:p1A`, lane A, Opus (rung `trusted`) | 1 | `097d134` plus a ring-label fix (run1: 56 checks held, 9 did not) | – | – | 18:57 NEEDS answered from the repo at 18:58; finishing, then run2 |
+| 04 beat 3 | `gt04`, `wM:p1A`, lane A, Opus (rung `trusted`) | 1 | `2207adb` (19:16: `DONE builder gt04: 04 committed on guided-tour-04 at 2207adb, ./wf check green, runtime check run2`) | `gt04-spec1`, `wM:p1D`, Hydrogen medium: **waits on the user's Trust answer** (19:17) | not started (after spec1) | in review |
 | 05 beat 4 | `gt05`, `wM:p1C`, lane B, Opus (rung `trusted`), second session | 1 | design only: `d998add` | – | – | building since 18:26 EST |
 
 Both dispatches returned `prompted` on the first try; dispatch did not refuse the second Opus builder for provider balance.
@@ -15,7 +15,9 @@ Briefs: the builder template, plus: split.md's row is the file list, the other l
 
 ## Waits on the user
 
-Nothing. (Checked 18:17 EST.)
+- **19:17 EST: Antigravity's trust dialog in pane `wM:p1D`** (lane A tab, "spec review 04 (Hydrogen)"): "Do you trust the contents of this project? … /home/cookieninja/projects/neoApp-guided-tour-04", with "Yes, I trust this folder" selected. Dispatch with `--cwd` does not answer Trust, and my brief says a trust dialog is the user's. Once it is answered: `./wf dispatch --resume gt04-spec1 spec-review <brief> --model gemini-4-hydrogen-medium` (the brief is `briefs/gt04-spec1.md`). Then the standards review of 04 goes into the same trusted folder. 05's reviews will hit the same dialog in `~/projects/neoApp-guided-tour-05`.
+
+gt04's run2 still did not hold four things, which go to the reviewers to judge: fx-close-2 is grouped as "+1 nearby" and has no arrival line; under reduced motion at 1280 the jet caption sits over fx-close-4's name; on the phone's far day under reduced motion no ring label shows; the glow is paler than B's. The builder also left the ticket's Status and boxes unset. That gets fixed before ready to land.
 
 ## Decided without the user
 
