@@ -45,3 +45,15 @@ Models: chief of staff `claude` `opus`, on omarchy; builder `gt02`, `claude` `op
 **Friction.** `./wf pull` could not rebase `guided-tour-02` onto `master`, because it only fast-forwards a branch from its own remote copy and the branch was never pushed; the builder fetched with `./wf push --dry-run` and ran `git rebase origin/master` itself. Ticket 03's `check.mjs` has no label option, so running it against 02 wrote over 03's committed output; the builder restored it with `git checkout` (noted on ticket 15).
 
 Next in this plan: 04 (beat 3) is unblocked now that 02 and 03 are on `master`; 05 (beat 4) was already unblocked. Both are `ready-for-agent`.
+
+## 2026-12-11: ticket 04, beat 3 where light crosses the rings, landed
+
+Landed on `master` at `e054981` (8 commits, rebased onto `4f7c2c6` by landing; branch head was `a70b681`) and pushed, by the chief of staff with `./wf land guided-tour-04` on the main PC at about 00:40 EST, on the user's word ("yes land it and file the follow ups", 2026-12-11 about 00:50 EST). `./wf check` passed at landing (plans, agents, typecheck, lint, test: 71 files, 820 tests, build).
+
+Models: builder `gt04`, `claude` `opus` (rung `trusted`); round 2 reviews `gt04-spec2` and `gt04-std2`, `claude` `sonnet` rows (`trusted`); coordination by pc-coord9 (`claude` `opus`).
+
+**Evidence.** Round 2 on `dfd26e7`: spec 0 blocking, 4 other; standards 0 blocking, 3 other. Runtime check run4: 106 passed, 2 failed (both on the phone close day, fx-close-2 has no arrival line because it is folded into "+1 nearby"; reviewers judged it within the ticket). Not run: a real GPU, a real phone. "Seen beside the prototype" is unticked.
+
+**Merge danger.** Not a one-way door: UI and pure logic behind tests, no key, no deploy; `git revert` of the 8 commits undoes it. Blast radius: the guided tour's beat 3, one screen. Open: [ticket 17](issues/17-plus-one-nearby-hides-fx-close-2-in-beat-3.md) (fx-close-2 hidden in "+1 nearby"), [ticket 18](issues/18-ring-labels-missing-in-beat-3.md) (ring labels, recheck after `e28b1bb`); the glow is paler than prototype B's (rulerPulse 0.55/0.30 against 0.92/0.34), not filed.
+
+Next in this plan: 05 (beat 4) rebases onto `e054981` before it lands.
