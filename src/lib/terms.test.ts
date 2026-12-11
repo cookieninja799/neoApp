@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { describe, expect, it } from "vitest";
 import {
   TERMS,
@@ -16,24 +19,24 @@ const REQUIRED_TERM_IDS: readonly TermId[] = [
   "lightTravelTime",
 ];
 
-const GLOSSARY_AVOID_PATTERNS: readonly RegExp[] = [
-  /\bdangerous\b/i,
-  /\bthreat\b/i,
-  /\bmeteor\b/i,
-  /\bspace rock\b/i,
-  /\bdaily feed\b/i,
-  /\bcurrent neos\b/i,
-  /\bglobe\b/i,
-  /\borbital visualization\b/i,
-  /\bdashboard\b/i,
-  /\bflyby\b/i,
-  /\bnear miss\b/i,
-  /\bdistance from earth\b/i,
-  /\bcloseness\b/i,
-];
+const GLOSSARY = readFileSync(resolve(__dirname, "../../GLOSSARY.md"), "utf8");
 
-function stripPotentiallyHazardous(text: string): string {
-  return text.replace(/potentially hazardous/gi, "");
+/** GLOSSARY.md's defined terms: each `**Term**:` heading. */
+const GLOSSARY_TERMS: readonly string[] = [...GLOSSARY.matchAll(/^\*\*(.+?)\*\*:\s*$/gm)].map((m) => m[1]);
+
+/** Every word GLOSSARY.md's `_Avoid_:` lines list, without its parenthetical note. */
+const GLOSSARY_AVOID: readonly string[] = [...GLOSSARY.matchAll(/^_Avoid_:\s*(.+)$/gm)].flatMap((m) =>
+  m[1].split(",").map((w) => w.replace(/\([^)]*\)/g, "").trim()).filter(Boolean)
+);
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * The text with every defined term taken out, so an Avoid word scans only where it stands on its own:
+ * "hazardous" outside "Potentially hazardous", "scene" (avoided for a Stop) outside the term Scene.
+ */
+function withoutTerms(text: string): string {
+  return GLOSSARY_TERMS.reduce((t, term) => t.replace(new RegExp(`\\b${escape(term)}\\b`, "gi"), ""), text);
 }
 
 describe("terms content", () => {
@@ -57,14 +60,20 @@ describe("terms content", () => {
     }
   });
 
+  it("reads the Avoid words from GLOSSARY.md, the hand-kept list's included", () => {
+    const avoid = GLOSSARY_AVOID.map((w) => w.toLowerCase());
+    for (const word of ["dangerous", "threat", "hazardous", "meteor", "space rock", "daily feed", "dashboard", "flyby", "closeness"]) {
+      expect(avoid).toContain(word);
+    }
+    expect(GLOSSARY_TERMS).toContain("Potentially hazardous");
+  });
+
   it("avoids alarmist wording and glossary Avoid terms in all explanations", () => {
     for (const term of TERM_LIST) {
-      for (const pattern of GLOSSARY_AVOID_PATTERNS) {
-        expect(term.explanation).not.toMatch(pattern);
+      const text = withoutTerms(term.explanation);
+      for (const word of GLOSSARY_AVOID) {
+        expect(text).not.toMatch(new RegExp(`\\b${escape(word)}\\b`, "i"));
       }
-      expect(stripPotentiallyHazardous(term.explanation)).not.toMatch(
-        /\bhazardous\b/i
-      );
     }
   });
 
