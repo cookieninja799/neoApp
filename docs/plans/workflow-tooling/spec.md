@@ -39,7 +39,7 @@ Built blockers-first. The build order and which tickets can run at once are unde
 | 27 | [Delete the skills no role uses, and the `workflow-setup` kit copy](issues/27-delete-unused-skills-and-the-workflow-setup-kit.md) | - | wontfix |
 | 28 | [The audit's other skills to delete, which the cards still name](issues/28-skills-the-cards-still-name.md) | 27 | needs-info |
 | 29 | [`./wf dispatch coordinator` starts a coordinator on Opus or stronger, in the first tab](issues/29-dispatch-starts-a-coordinator-on-opus.md) | - | done |
-| 30 | [Two self-tests fail on master, and `./wf check` does not run the self-tests](issues/30-selftest-fails-and-the-gate-does-not-run-it.md) | - | ready-for-agent |
+| 30 | [Two self-tests fail on master, and `./wf check` does not run the self-tests](issues/30-selftest-fails-and-the-gate-does-not-run-it.md) | - | done |
 | 31 | [Dispatch's capacity check reads macOS memory correctly](issues/31-capacity-check-reads-macos-memory.md) | - | ready-for-agent |
 | 32 | [The context-size hook never detects a chief of staff, and its test file's amend test fails](issues/32-context-size-hook-chief-detection-and-its-test-file.md) | - | ready-for-agent |
 
