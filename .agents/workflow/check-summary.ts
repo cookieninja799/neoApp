@@ -58,13 +58,21 @@ export type StepRun = {
   /** The limit it ran past, in minutes. */
   timeoutMinutes?: number;
   seconds?: number;
+  /** The step's `proof`: a pattern (multiline) its output must match for an exit 0 to count as a pass. */
+  proof?: string;
 };
 
-/** A repo step's result: it passes when it exits 0; a failure names the exit code (or the time limit) and keeps the output's tail. */
+/**
+ * A repo step's result: it passes when it exits 0 and, if it has a `proof`, its output matches it (so a stub that
+ * exits 0 and prints nothing fails); a failure names the exit code (or the time limit) and keeps the output's tail.
+ */
 export function stepResult(name: string, run: StepRun): StepResult {
   const base = { name, ...(run.seconds === undefined ? {} : { seconds: run.seconds }) };
   if (run.timedOut) {
     return { ...base, ok: false, detail: `timed out after ${run.timeoutMinutes} min`, tail: lastLines(run.output) };
+  }
+  if (run.code === 0 && run.proof !== undefined && !new RegExp(run.proof, 'm').test(run.output)) {
+    return { ...base, ok: false, detail: `exit 0 but no output matched /${run.proof}/`, tail: lastLines(run.output) };
   }
   if (run.code === 0) return { ...base, ok: true };
   return { ...base, ok: false, detail: `exit ${run.code}`, tail: lastLines(run.output) };

@@ -2,11 +2,14 @@
 // `./wf <command> [args]`: maps a command name to a script in this folder and runs it with the same arguments,
 // exiting with its code. `./wf help` (or no arguments) lists the commands; an unknown command lists them and
 // exits 2. A leading `--` is dropped, so `./wf push -- --dry-run` still works for anyone used to npm's form.
-// `./wf selftest` runs the kit's own tests (tests/) under the fixture config, so they pass whatever this
-// repo's config says.
+// `./wf selftest` runs the kit's own tests (tests/) under the fixture config (WF_CONFIG), so the code under test
+// does not read this repo's settings; the few tests that check this repo's own files (config.json's check steps,
+// .claude/settings.json) read them on purpose. It ends with a `wf selftest: N tests passed, M failed` line and
+// fails when no test ran.
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -49,11 +52,30 @@ function selftest() {
     console.error(`wf selftest: no tests found in ${testsDir}`);
     return 1;
   }
-  const result = spawnSync(process.execPath, ['--test', '--test-reporter=dot', '--test-reporter-destination=stdout', ...files], {
-    stdio: 'inherit',
-    env: { ...process.env, WF_CONFIG: path.join(testsDir, 'fixtures', 'config.json') },
-  });
-  return result.status ?? 1;
+  // A second reporter writes TAP to a temp file, for its `# pass N` / `# fail N` totals: the closing count line
+  // is the proof `./wf check`'s workflow step looks for, and a run of no tests fails.
+  const tapDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wf-selftest-'));
+  const tapFile = path.join(tapDir, 'report.tap');
+  try {
+    const result = spawnSync(
+      process.execPath,
+      ['--test', '--test-reporter=dot', '--test-reporter-destination=stdout', '--test-reporter=tap', `--test-reporter-destination=${tapFile}`, ...files],
+      { stdio: 'inherit', env: { ...process.env, WF_CONFIG: path.join(testsDir, 'fixtures', 'config.json') } },
+    );
+    const tap = fs.existsSync(tapFile) ? fs.readFileSync(tapFile, 'utf8') : '';
+    const total = (label) => Number(tap.match(new RegExp(`^# ${label} (\\d+)$`, 'm'))?.[1] ?? 0);
+    // Node reports a file that defines no tests as one passing test named by its path: that is not a test run.
+    const emptyFiles = files.filter((file) => tap.split('\n').some((line) => /^ok \d+ - /.test(line) && line.replace(/^ok \d+ - /, '') === file)).length;
+    const [passed, failed] = [total('pass') - emptyFiles, total('fail')];
+    if (passed + failed === 0) {
+      console.error('wf selftest: no tests ran');
+      return 1;
+    }
+    console.log(`wf selftest: ${passed} tests passed, ${failed} failed`);
+    return result.status ?? 1;
+  } finally {
+    fs.rmSync(tapDir, { recursive: true, force: true });
+  }
 }
 
 function main(argv) {

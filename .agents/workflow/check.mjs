@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // `./wf check`: "are the checks green?" in one command. Runs, in order, the plan check (new findings against
 // the remote trunk fail, older ones are printed as "already on <remote>/<trunk>"), the agent files check, then
-// each repo step from `check.steps` in .agents/workflow/config.json ({ name, cmd, preCommit? }, `cmd` run through
-// the shell at the repo root, passing when it exits 0). Runs every step even when one fails; prints one summary
+// each repo step from `check.steps` in .agents/workflow/config.json ({ name, cmd, preCommit?, timeoutMinutes?,
+// proof? }, `cmd` run through the shell at the repo root, passing when it exits 0 and, with `proof`, prints it). Runs every step even when one fails; prints one summary
 // line naming what failed (and, for a repo step, its exit code and the last lines of its output); exits 1 if
 // anything failed. The full output of each run is saved to .agents/workflow/check-results/ (gitignored) and the
 // summary names the file.
 //
-// A repo step may set `timeoutMinutes` (default 30): a step that runs longer is killed and fails.
+// A repo step may set `timeoutMinutes` (default 30): a step that runs longer is killed and fails. It may set
+// `proof`, a pattern (multiline) its output must match: a step that exits 0 without printing it fails, so a stub
+// in place of the real command cannot pass.
 //
 // Machine-wide lock: a second check started while one is running prints `waiting for another check (pid N)` and
 // waits (lock = mkdir in the OS temp dir; released in `finally` and on SIGINT/SIGTERM; a lock whose pid is gone is
@@ -130,7 +132,7 @@ export async function runCheck({ root, steps = [], runPlans, runAgents, log = ()
   for (const step of steps) {
     log(`\n=== ${step.name}: ${step.cmd}\n`);
     const r = await runShell(step.cmd, { cwd: root, timeoutMinutes: step.timeoutMinutes ?? DEFAULT_TIMEOUT_MINUTES, onOutput: log });
-    results.push(stepResult(step.name, { ...r, timeoutMinutes: step.timeoutMinutes ?? DEFAULT_TIMEOUT_MINUTES }));
+    results.push(stepResult(step.name, { ...r, timeoutMinutes: step.timeoutMinutes ?? DEFAULT_TIMEOUT_MINUTES, proof: step.proof }));
   }
 
   const report = failureReport(results);

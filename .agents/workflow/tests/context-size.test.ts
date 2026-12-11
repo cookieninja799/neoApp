@@ -38,7 +38,8 @@ type Permissions = { allow: string[]; deny: string[]; ask: string[] };
 type Settings = { permissions: Permissions; hooks: Record<string, unknown> };
 
 // The settings fragment the kit ships (beside the workflow folder in the kit), or, once the kit is installed,
-// the repo's own .claude/settings.json. These tests assert only on the hook wiring and on the deny and ask rules.
+// the repo's own .claude/settings.json. These tests assert only on the hook wiring, the deny and ask
+// rules, and the one allow rule that an ask rule would otherwise cover (`.git/briefs/**`).
 function loadSettings(): Settings {
   const candidates = [path.resolve(HERE, '..', '..', 'claude-settings.json'), path.join(REPO_ROOT, '.claude', 'settings.json')];
   const found = candidates.find((file) => fs.existsSync(file));

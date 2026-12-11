@@ -56,6 +56,16 @@ describe('runCheck', () => {
     expect(logged).not.toContain('    out 5\n');
   });
 
+  it('fails a step with a proof pattern that exits 0 without printing it, and passes one that prints it', async () => {
+    const proof = '^ran [1-9]\\d* tests$';
+    const stub = await run([{ name: 'workflow', cmd: 'exit 0', proof }]);
+    expect(stub.ok).toBe(false);
+    expect(stub.summary).toMatch(/^Check FAILED: workflow \(exit 0 but no output matched \/\^ran \[1-9\]\\d\* tests\$\/, .*\)\./);
+    logged = '';
+    const real = await run([{ name: 'workflow', cmd: node('console.log("....\\nran 12 tests")'), proof }]);
+    expect(real.ok).toBe(true);
+  });
+
   it('runs every step even when an earlier one failed, and names each failure', async () => {
     const r = await run([
       { name: 'one', cmd: node('process.exit(1)') },
@@ -162,8 +172,19 @@ describe("this repo's check steps", () => {
   const names = steps.map((step) => step.name);
 
   it('run ./wf selftest as the workflow step, after test and before build, not before a commit', () => {
-    expect(steps.find((step) => step.name === 'workflow')).toEqual({ name: 'workflow', cmd: './wf selftest' });
+    const workflow = steps.find((step) => step.name === 'workflow');
+    expect(workflow).toEqual({ name: 'workflow', cmd: './wf selftest', proof: expect.any(String) });
     expect(names.indexOf('workflow')).toBe(names.indexOf('test') + 1);
     expect(names.indexOf('build')).toBe(names.indexOf('workflow') + 1);
+  });
+
+  it('take as proof only the closing count of a selftest that ran tests', () => {
+    const { proof } = steps.find((step) => step.name === 'workflow') as unknown as { proof: string };
+    const proves = (output: string) => new RegExp(proof, 'm').test(output);
+    expect(proves('....\nwf selftest: 871 tests passed, 0 failed\n')).toBe(true);
+    expect(proves('wf selftest: 1 tests passed, 0 failed')).toBe(true);
+    expect(proves('')).toBe(false);
+    expect(proves('wf selftest: 0 tests passed, 0 failed')).toBe(false);
+    expect(proves('wf selftest: 10 tests passed, 1 failed')).toBe(false);
   });
 });

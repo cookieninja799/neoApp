@@ -28,7 +28,8 @@
       },
       {
         "name": "workflow",
-        "cmd": "./wf selftest"
+        "cmd": "./wf selftest",
+        "proof": "^wf selftest: [1-9]\\d* tests passed, 0 failed$"
       },
       {
         "name": "build",

@@ -21,7 +21,9 @@ function git(cwd: string, ...args: string[]) {
 /** A repo with one commit on `main` and the fixture author configured locally. */
 function makeRepo(identity = true) {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'preflight-'));
-  git(repo, 'init', '-q', '-b', 'main');
+  // No `git init -b`: git 2.25 (the main PC) lacks it.
+  git(repo, 'init', '-q');
+  git(repo, 'symbolic-ref', 'HEAD', 'refs/heads/main');
   if (identity) {
     git(repo, 'config', 'user.name', 'Test User');
     git(repo, 'config', 'user.email', 'user@example.com');
@@ -202,7 +204,8 @@ describe('preflight.mjs: a remote', () => {
   it('fetches from it, compares with origin/<branch> and origin/main, and says run ./wf pull when behind', () => {
     const upstream = fs.mkdtempSync(path.join(os.tmpdir(), 'preflight-upstream-'));
     extras.push(upstream);
-    git(upstream, 'init', '-q', '--bare', '-b', 'main');
+    git(upstream, 'init', '-q', '--bare');
+    git(upstream, 'symbolic-ref', 'HEAD', 'refs/heads/main');
     git(dir, 'remote', 'add', 'origin', upstream);
     git(dir, 'push', '-q', 'origin', 'main');
     const other = fs.mkdtempSync(path.join(os.tmpdir(), 'preflight-other-'));

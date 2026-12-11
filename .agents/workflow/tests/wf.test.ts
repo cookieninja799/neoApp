@@ -119,11 +119,22 @@ describe('./wf', () => {
       expect(r.status).toBe(0);
       // The dot reporter prints one dot per passing test; the test itself asserts on WF_CONFIG.
       expect(r.stdout).toContain('.');
+      // The closing count is what `./wf check`'s workflow step takes as proof that tests ran.
+      expect(r.stdout.trimEnd().split('\n').pop()).toBe('wf selftest: 1 tests passed, 0 failed');
     });
 
     it('exits non-zero when a test fails', () => {
       setUpTests("import { test } from 'node:test';\ntest('breaks', () => { throw new Error('boom'); });\n");
-      expect(cli(['selftest']).status).toBe(1);
+      const r = cli(['selftest']);
+      expect(r.status).toBe(1);
+      expect(r.stdout).toContain('wf selftest: 0 tests passed, 1 failed');
+    });
+
+    it('fails when the test files hold no tests', () => {
+      setUpTests('// no tests here\n');
+      const r = cli(['selftest']);
+      expect(r.status).toBe(1);
+      expect(r.stderr).toContain('wf selftest: no tests ran');
     });
 
     it('says so when there are no tests', () => {
@@ -156,5 +167,25 @@ describe('./wf', () => {
       expect(r.stderr).toContain('Node v18.0.0');
       expect(r.stderr).toContain('22.18');
     });
+  });
+});
+
+// The main PC runs git 2.25, which has no `git init -b` / `--initial-branch` (git 2.28): a test that needs a
+// branch name runs `git init`, then `git symbolic-ref HEAD refs/heads/<name>`.
+describe("the kit's tests on git 2.25", () => {
+  it('never pass -b or --initial-branch to git init, nor set init.defaultBranch', () => {
+    const own = path.basename(fileURLToPath(import.meta.url));
+    const offending = fs
+      .readdirSync(HERE)
+      .filter((file) => /\.test\.(ts|mjs)$/.test(file) && file !== own)
+      .flatMap((file) =>
+        fs
+          .readFileSync(path.join(HERE, file), 'utf8')
+          .split('\n')
+          .map((line, i) => ({ where: `${file}:${i + 1}`, line }))
+          .filter(({ line }) => /\binit\b/.test(line) && /(['"\s]-b['"\s]|--initial-branch|init\.defaultBranch)/.test(line)),
+      )
+      .map(({ where }) => where);
+    expect(offending).toEqual([]);
   });
 });
