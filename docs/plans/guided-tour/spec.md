@@ -27,7 +27,7 @@ Cut 2026-12-07 by a researcher for the chief of staff, after the user's 21:18 an
 | 02 | [Beat 2: the 12-second pull-back, with words beside what they name](issues/02-beat-2-pull-back-and-captions.md) | 01 | done (2026-12-09, landed on `master` as `e68d2f8`; follow-up ticket 16) |
 | 03 | [Free exploration as the HUD verdict asks: hidden names, one dim line, summoned numbers](issues/03-free-exploration-hud.md) | 01 | done (2026-12-09, landed on `master` as `c941f2a`; the last standards re-review had one blocking finding, landed over it on the user's word, follow-up ticket 15) |
 | 04 | [Beat 3: light crosses the rings while the camera holds still](issues/04-beat-3-light-crosses-the-rings.md) | 01, 02, 03, connected-system 17 | done (2026-12-11, landed on `master` as `e054981`; follow-ups 17 and 18) |
-| 05 | [Beat 4: beside the closest rock, with Earth and the Moon in its sky](issues/05-beat-4-beside-a-rock.md) | 01, 03, connected-system 17 | ready-for-human (2026-12-11: built on branch `guided-tour-05`, round-2 spec and standards reviews 0 blocking, ready to land; not `done` while two boxes wait on a person: seen beside the prototype, and the close-day Moon and lighting in the runtime box) |
+| 05 | [Beat 4: beside the closest rock, with Earth and the Moon in its sky](issues/05-beat-4-beside-a-rock.md) | 01, 03, connected-system 17 | done (2026-12-11, landed on `master` as `2a49504`; follow-ups 19 to 23) |
 | 06 | [Ticket 01's small leftovers: silent beats, a flight Next cannot land, nits and cut-off labels](issues/06-ticket-01-leftovers.md) | - | needs-triage |
 | 07 | [The tour's text types itself, so each step says what is going on](issues/07-typing-animation-for-the-tours-text.md) | 02, 04, 05 | needs-triage |
 | 08 | [On the far day a tap can open the wrong NEO, and a phone cannot reach a covered one](issues/08-tap-on-the-far-day-opens-the-wrong-neo.md) | 03 | needs-triage |
@@ -40,6 +40,11 @@ Cut 2026-12-07 by a researcher for the chief of staff, after the user's 21:18 an
 | 15 | [Ticket 03's missing test net for the line's fit wiring, its standards notes, and More opening by itself after Skip on an iPad](issues/15-ticket-03-test-net-and-ipad-skip.md) | 03 | ready-for-agent |
 | 17 | ["+1 nearby" hides fx-close-2 in beat 3 on the close-pass day](issues/17-plus-one-nearby-hides-fx-close-2-in-beat-3.md) | 04 | needs-triage |
 | 18 | [Ring labels missing in beat 3](issues/18-ring-labels-missing-in-beat-3.md) | 04 | needs-triage |
+| 19 | [On a phone in free exploration, "More below" prints over the NEO view's buttons](issues/19-phone-scroll-cue-over-the-buttons.md) | 05 | needs-triage |
+| 20 | [A thick white ring around the rock when the NEO panel is open at a NEO view](issues/20-white-ring-around-the-rock-with-the-neo-panel-open.md) | 05 | needs-triage |
+| 21 | [SceneHud's `sidePanelOpen` shift now moves an empty wrapper](issues/21-scenehud-side-panel-shift-moves-an-empty-wrapper.md) | 05 | needs-triage |
+| 22 | [Earth and the Moon hard to find in beat 4](issues/22-earth-and-moon-hard-to-find-in-beat-4.md) | 05 | needs-triage |
+| 23 | [Ticket 05's missing test net, and the wheel over the caption in a short window](issues/23-ticket-05-test-net-and-the-short-window-wheel.md) | 05 | needs-triage |
 | 16 | [Ticket 02's non-blocking review notes: four unguarded or stale spots in the captions, and two gaps in its runtime check](issues/16-ticket-02-review-notes.md) | 02 | needs-triage |
 
 ## Problem Statement

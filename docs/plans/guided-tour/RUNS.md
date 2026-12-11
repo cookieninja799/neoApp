@@ -57,3 +57,15 @@ Models: builder `gt04`, `claude` `opus` (rung `trusted`); round 2 reviews `gt04-
 **Merge danger.** Not a one-way door: UI and pure logic behind tests, no key, no deploy; `git revert` of the 8 commits undoes it. Blast radius: the guided tour's beat 3, one screen. Open: [ticket 17](issues/17-plus-one-nearby-hides-fx-close-2-in-beat-3.md) (fx-close-2 hidden in "+1 nearby"), [ticket 18](issues/18-ring-labels-missing-in-beat-3.md) (ring labels, recheck after `e28b1bb`); the glow is paler than prototype B's (rulerPulse 0.55/0.30 against 0.92/0.34), not filed.
 
 Next in this plan: 05 (beat 4) rebases onto `e054981` before it lands.
+
+## 2026-12-11: ticket 05, beat 4 beside the closest rock, landed
+
+Landed on `master` at `2a49504` (13 commits, rebased onto `8bb0515` by landing; branch head was `2d9f0be`) and pushed, by an agent for the chief of staff with `./wf land guided-tour-05` on the main PC at about 08:46 EST, on the user's word ("let gt5 land", 2026-12-11 about 03:45 EST). Three commits were added on the branch first: the runtime box ticked on the user's word (the close day may show Earth without the Moon), 05 added to `plan-check.ts`'s grandfather list beside 02 to 04, and the ticked box naming its evidence folder (the first land attempt failed `plans` on that). `./wf check` passed at landing (plans, agents, typecheck, lint, test: 73 files, 858 tests, build).
+
+Models: builder `gt05`, `claude` `opus` (rung `trusted`); round 1 and 2 reviews `gt05-spec1/2` and `gt05-std1/2`, `claude` `sonnet` rows (`trusted`; same-provider, agy paused and grok out of usage); coordination by pc-coord9 (`claude` `opus`).
+
+**Evidence.** Round 2 on `09a8460`: spec 0 blocking, 6 other; standards 0 blocking, 4 other. Runtime check run4 after the rebase: 478 passed, 0 failed, no page errors. 17 mutations seen failing a test. Not run: touch, a real GPU, a real screen reader, live NASA days. Not held, accepted: the close day's beat 4 has no Moon in frame (the user's word); some rocks have no clear lit and dark side (lighting, connected-system 17). "Seen beside the prototype" is unticked.
+
+**Merge danger.** Not a one-way door: UI and pure logic behind tests, no key, no deploy; `git revert` of the 13 commits undoes it. Blast radius: a screen (the NEO view, in the tour and in free exploration). Open: [19](issues/19-phone-scroll-cue-over-the-buttons.md) (phone "More below" over the buttons), [20](issues/20-white-ring-around-the-rock-with-the-neo-panel-open.md) (white ring with the NEO panel open), [21](issues/21-scenehud-side-panel-shift-moves-an-empty-wrapper.md) (`SceneHud`'s dead shift), [22](issues/22-earth-and-moon-hard-to-find-in-beat-4.md) (Earth and the Moon hard to find), [23](issues/23-ticket-05-test-net-and-the-short-window-wheel.md) (test net, short-window wheel); drag and wheel leaving the view stay connected-system 20's.
+
+Next in this plan: connected-system 20 (drag orbits the rock) builds on 05's pose.
