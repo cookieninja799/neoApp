@@ -8,10 +8,23 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 3 | `19f7b4b` (round 3; round 2 `7a8a341`) | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)` | round 3: spec `DONE spec-review wt26-spec3: none`; standards `DONE standards-review workflow-tooling-26: no findings` | rebasing onto `origin/master` |
+| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 3 | `19f7b4b` (round 3; round 2 `7a8a341`) | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)` | round 3: spec `DONE spec-review wt26-spec3: none`; standards `DONE standards-review workflow-tooling-26: no findings` | **ready to land** at `113bc65` (below) |
 | 29 | Opus (to come) | | | | | waits on 26 |
 | 30 | Opus (to come) | | | | | waits on 29 |
 | 31 | Opus (to come) | | | | | waits on 30 |
+
+## Ready to land
+
+### Workflow tooling 26: trim the builder's start-up path
+
+- **Branch** `workflow-tooling-26` at `113bc65` (three commits: `112facc`, `8a8c328`, `113bc65`), rebased onto `origin/master` (which holds 25's landed `71301ce`), no conflicts. Not pushed. Worktree `~/projects/neoApp-workflow-tooling-26`. Ticket Status: done on the branch (25's land gate reads it there).
+- **Builder:** `DONE builder wt26: workflow-tooling 26 rebased onto origin/master, head 113bc65 (112facc, 8a8c328, 113bc65); no conflicts; ./wf check green but build (fails same on master in a worktree on the Mac mini), 858 tests; selftest 3 failures, all ticket 30's known ones`.
+- **Reviews (round 3, Sonnet, same-provider):** `DONE spec-review wt26-spec3: none`; `DONE standards-review workflow-tooling-26: no findings` (`wt26-std3`). Earlier rounds: 3 + 4 findings (round 1), 0 + 2 (round 2), all fixed.
+- **Summary:** the builder card, `implement-ticket`, `issue-tracker.md`, `environments.md` and `models.md` drop what a check now holds (25's checks), so a builder reads less at start-up (`builder.md` 3594 → about 3227 bytes, `implement-ticket/SKILL.md` 4307 → about 2689). The builder commits and sets its ticket's Status to done on its branch before review; the hand-off is said once, in `builder.md` "Hands back". The product-question test keeps VISION.md (with "Not doing") and sends any question touching VISION's "Open questions" to the user. The old wiki page is split into three dated, indexed pages.
+- **Evidence:** docs only, no new test (none in the ticket). `./wf check`: plans, agents, typecheck, lint, tests (73 files, 858 tests) pass; build fails with Turbopack's "Could not find the Next.js package", the same on `master` in a worktree on this machine. `./wf selftest`: only the 3 known failures (ticket 30). Reviewers checked every link and anchor the fixes touched, and that each deleted rule is held by a check. No runtime check (none in the ticket).
+- **Merge danger:** none; no one-way door. Blast radius: agent-facing docs (how a builder starts and hands back). Revert undoes it.
+- **Behaviour change to know:** a ticket's Status reads done once its builder commits, before review and landing; done no longer means reviewed (spec review round 1 judged this follows from 25's land gate, not the user's).
+- **Land from another machine:** `./wf land` runs `./wf check`, whose build step fails in a worktree on the Mac mini.
 
 ## Log
 
@@ -26,6 +39,7 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 - 09:41 EST: `DONE spec-review wt26-spec3: none`. `workflow.md:28` now sends a question touching VISION's Open questions to the user, matching `VISION.md:29`; "Not doing" still counts under (b); both summaries say commit, then review; nothing else deleted. `./wf check` as before. Pane closed.
 - 09:41 EST: `wt26-std3` (Sonnet) `prompted` first try, `w6:pV`, moved into lane C; same-provider line as above.
 - 09:42 EST: `DONE standards-review workflow-tooling-26: no findings` (`wt26-std3`; it named the ticket, not itself). Both round-2 items hold; no live copy of the test says otherwise (`builder.md:20`, `chief-of-staff.md:21-22`, `implement-ticket/SKILL.md:18` point to it; the kit's `workflow.md:55` left as shipped, as the ticket says); no new duplication. `./wf check` as before. Pane closed. Zero blocking: sent `wt26` (`--resume`, Opus) `…/briefs/wt26-rebase.md`: rebase onto `origin/master` (25 landed), `./wf check`, `./wf selftest`.
+- 09:43 EST: `wt26` done (line under "Ready to land"); its `./wf push --dry-run` fetched, then printed "Push refused" for the known build failure and sent nothing. 26 ready to land at `113bc65`. `wt26` (`w6:pK`) left open, idle.
 
 ## Waits on the user
 
