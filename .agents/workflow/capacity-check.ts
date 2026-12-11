@@ -1,6 +1,7 @@
 // Pure capacity decision check for `./wf dispatch`.
 // Written in erasable TypeScript only, so Node runs it directly without a build step.
 
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 
@@ -102,6 +103,22 @@ export function parseMemAvailableGiB(meminfoText: string): number | null {
   return kib / KIB_PER_GIB;
 }
 
+/**
+ * Extracts available memory in GiB from macOS `memory_pressure -Q` output: its
+ * "System-wide memory free percentage" times the byte total its header names, or null if either is absent.
+ * That percentage is the kernel's own count of memory it can hand out at once (free pages plus
+ * reclaimable ones), where `os.freemem()` on macOS counts free pages only.
+ */
+export function parseMemoryPressureAvailableGiB(memoryPressureText: string): number | null {
+  const total = /^The system has (\d+) /m.exec(memoryPressureText);
+  const percent = /^System-wide memory free percentage:\s*(\d+)%/m.exec(memoryPressureText);
+  if (!total || !percent) return null;
+  const totalBytes = Number(total[1]);
+  const freePercent = Number(percent[1]);
+  if (!Number.isFinite(totalBytes) || totalBytes <= 0 || !Number.isFinite(freePercent)) return null;
+  return (totalBytes * (freePercent / 100)) / BYTES_PER_GIB;
+}
+
 function defaultReadMeminfo(): string | null {
   try {
     return fs.readFileSync('/proc/meminfo', 'utf8');
@@ -110,21 +127,42 @@ function defaultReadMeminfo(): string | null {
   }
 }
 
+function defaultReadMemoryPressure(): string | null {
+  try {
+    return execFileSync('/usr/bin/memory_pressure', ['-Q'], {
+      encoding: 'utf8',
+      timeout: 5000,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } catch {
+    return null;
+  }
+}
+
 export interface SystemSnapshotOptions {
   activeAgents?: number;
   estimatedPerAgentGiB?: number;
+  platform?: NodeJS.Platform;
   readMeminfo?: () => string | null;
+  readMemoryPressure?: () => string | null;
+}
+
+function readAvailableMemGiB(options: SystemSnapshotOptions): number | null {
+  if ((options.platform ?? process.platform) === 'darwin') {
+    const text = (options.readMemoryPressure ?? defaultReadMemoryPressure)();
+    return text !== null ? parseMemoryPressureAvailableGiB(text) : null;
+  }
+  const meminfo = (options.readMeminfo ?? defaultReadMeminfo)();
+  return meminfo !== null ? parseMemAvailableGiB(meminfo) : null;
 }
 
 /**
- * Reads the current machine's capacity snapshot using Linux `/proc/meminfo` `MemAvailable`
- * when present, falling back to `os.freemem()`, along with `os.totalmem()`, `os.loadavg()`,
- * and `os.cpus()`.
+ * Reads the current machine's capacity snapshot. Available memory comes from `memory_pressure -Q`
+ * on macOS and from `/proc/meminfo` `MemAvailable` elsewhere, falling back to `os.freemem()` when
+ * neither can be read; with `os.totalmem()`, `os.loadavg()`, and `os.cpus()`.
  */
 export function readSystemCapacitySnapshot(options: SystemSnapshotOptions = {}): CapacitySnapshot {
-  const readMeminfo = options.readMeminfo ?? defaultReadMeminfo;
-  const meminfo = readMeminfo();
-  const parsedAvailable = meminfo !== null ? parseMemAvailableGiB(meminfo) : null;
+  const parsedAvailable = readAvailableMemGiB(options);
   const availableMemGiB = parsedAvailable ?? os.freemem() / BYTES_PER_GIB;
   const totalMemGiB = os.totalmem() / BYTES_PER_GIB;
   const loadAvg1m = os.loadavg()[0] ?? 0;

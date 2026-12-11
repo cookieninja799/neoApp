@@ -1,3 +1,4 @@
+import os from 'node:os';
 import { describe, it, expect } from './_jest.mjs';
 import { machineSettings, type Assignment } from '../assignment.ts';
 import {
@@ -7,6 +8,7 @@ import {
   decideCapacity,
   parseActiveAgentCount,
   parseMemAvailableGiB,
+  parseMemoryPressureAvailableGiB,
   readSystemCapacitySnapshot,
   resolveCapacityThresholds,
 } from '../capacity-check.ts';
@@ -34,6 +36,12 @@ const FIXTURE_ASSIGNMENT: Assignment = {
     'example-machine': { capacity: { minAvailableAfterStartGiB: 3, maxLoadPerCpu: 0.5 } },
   },
 };
+
+/** `memory_pressure -Q` on ai-server (Mac mini, 64 GiB), 2026-12-11, verbatim. */
+const MEMORY_PRESSURE_AI_SERVER = [
+  'The system has 68719476736 (4194304 pages with a page size of 16384).',
+  'System-wide memory free percentage: 94%',
+].join('\n');
 
 function startArgs(argv: string[]): ParsedDispatchArgs {
   const parsed = parseDispatchArgs(argv);
@@ -227,18 +235,65 @@ describe('readSystemCapacitySnapshot', () => {
 
     expect(parseMemAvailableGiB(sample)).toBeCloseTo(4.0, 5);
 
+    let memoryPressureReads = 0;
     const snapshot = readSystemCapacitySnapshot({
       activeAgents: 2,
+      platform: 'linux',
       readMeminfo: () => sample,
+      readMemoryPressure: () => {
+        memoryPressureReads += 1;
+        return MEMORY_PRESSURE_AI_SERVER;
+      },
     });
     expect(snapshot.availableMemGiB).toBeCloseTo(4.0, 5);
+    expect(memoryPressureReads).toBe(0);
     expect(snapshot.activeAgents).toBe(2);
     expect(snapshot.cpuCount).toBeGreaterThan(0);
     expect(snapshot.totalMemGiB).toBeGreaterThan(0);
   });
 
+  it('parses the system-wide free percentage of memory_pressure -Q output from a real Mac into GiB', () => {
+    // 94% of the 68719476736 bytes (64 GiB) the header names, not the ~32 GiB of free pages alone.
+    expect(parseMemoryPressureAvailableGiB(MEMORY_PRESSURE_AI_SERVER)).toBeCloseTo(60.16, 5);
+    // The day the bug was seen: 58% free while free pages gave about 2 GiB.
+    expect(
+      parseMemoryPressureAvailableGiB(
+        MEMORY_PRESSURE_AI_SERVER.replace('percentage: 94%', 'percentage: 58%'),
+      ),
+    ).toBeCloseTo(37.12, 5);
+  });
+
+  it('returns null for memory_pressure output missing the total or the free percentage', () => {
+    const [header, percentage] = MEMORY_PRESSURE_AI_SERVER.split('\n');
+    expect(parseMemoryPressureAvailableGiB(header)).toBeNull();
+    expect(parseMemoryPressureAvailableGiB(percentage)).toBeNull();
+    expect(parseMemoryPressureAvailableGiB('')).toBeNull();
+  });
+
+  it('on darwin reads memory_pressure, not /proc/meminfo', () => {
+    let meminfoReads = 0;
+    const snapshot = readSystemCapacitySnapshot({
+      platform: 'darwin',
+      readMeminfo: () => {
+        meminfoReads += 1;
+        return 'MemAvailable:    1048576 kB\n';
+      },
+      readMemoryPressure: () => MEMORY_PRESSURE_AI_SERVER,
+    });
+    expect(snapshot.availableMemGiB).toBeCloseTo(60.16, 5);
+    expect(meminfoReads).toBe(0);
+  });
+
+  it('on darwin falls back to os.freemem() when memory_pressure output cannot be read or parsed', () => {
+    for (const readMemoryPressure of [() => null, () => 'System-wide memory free percentage: 94%\n']) {
+      const snapshot = readSystemCapacitySnapshot({ platform: 'darwin', readMemoryPressure });
+      expect(snapshot.availableMemGiB).toBeCloseTo(os.freemem() / 1024 ** 3, 0);
+    }
+  });
+
   it('falls back to os.freemem() when /proc/meminfo is absent', () => {
     const snapshot = readSystemCapacitySnapshot({
+      platform: 'linux',
       readMeminfo: () => null,
     });
     expect(snapshot.availableMemGiB).toBeGreaterThan(0);
@@ -256,6 +311,7 @@ describe('readSystemCapacitySnapshot', () => {
 
     const snapshot = readSystemCapacitySnapshot({
       activeAgents: 3,
+      platform: 'linux',
       readMeminfo: () => 'MemAvailable:    1048576 kB\n',
     });
     expect(snapshot.activeAgents).toBe(3);
