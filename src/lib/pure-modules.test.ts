@@ -18,9 +18,15 @@ describe("pure modules under src/lib", () => {
     ['import * as THREE from "three";\nexport const x = THREE;\n'],
     ['import { useFrame } from "@react-three/fiber";\nexport const x = useFrame;\n'],
     ['import { useState } from "react";\nexport const x = useState;\n'],
+    ['import { createPortal } from "react-dom";\nexport const x = createPortal;\n'],
+    ['import { jsx } from "react/jsx-runtime";\nexport const x = jsx;\n'],
+    ['import { createRoot } from "react-dom/client";\nexport const x = createRoot;\n'],
   ])("refuse %s", async (code) => {
     expect(await restricted("src/lib/scene/space.ts", code)).toHaveLength(1);
     expect(await restricted("src/lib/neo/day.ts", code)).toHaveLength(1);
+    // A name that starts with "use" but is not a hook (`use` then a capital) is a module like any other.
+    expect(await restricted("src/lib/neo/userData.ts", code)).toHaveLength(1);
+    expect(await restricted("src/lib/neo/usefulness.ts", code)).toHaveLength(1);
   }, 60_000);
 
   it("leave a use* hook, a test and a component free to import them", async () => {

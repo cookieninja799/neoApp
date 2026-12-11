@@ -2,10 +2,11 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 
 // The specs call the src/lib modules pure (scene-rebuild "Scene-values module", connected-system "Pure space
-// module"): no three, no react-three-fiber, no React. A `use*` hook and a test may import them.
+// module"): no three, no react-three-fiber, no React. A hook (`use` then a capital: useSceneTier, not userData) and a
+// test may import them.
 const pureModules = {
   files: ["src/lib/**/*.{ts,tsx}"],
-  ignores: ["src/lib/**/use*.{ts,tsx}", "src/lib/**/*.test.{ts,tsx}"],
+  ignores: ["src/lib/**/use[A-Z]*.{ts,tsx}", "src/lib/**/*.test.{ts,tsx}"],
   rules: {
     "no-restricted-imports": [
       "error",
@@ -17,6 +18,7 @@ const pureModules = {
         ],
         patterns: [
           { group: ["three/*", "@react-three/*"], message: "src/lib modules are pure: draw in src/components/Scene." },
+          { group: ["react/*", "react-dom/*"], message: "src/lib modules are pure: put React in a use* hook or a component." },
         ],
       },
     ],
