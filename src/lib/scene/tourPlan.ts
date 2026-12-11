@@ -36,6 +36,9 @@ export const HANDOVER_DURATION_SEC = NEO_VIEW_MOVE_SEC;
 /** Beat 3 uses the compressed view (labeled) whenever the Moon's orbit is under this radius in px. */
 export const MOON_ORBIT_MIN_RADIUS_PX = 40;
 
+/** On a close-pass day, beat 3 compresses only under this share of `MOON_ORBIT_MIN_RADIUS_PX`. */
+export const CLOSE_PASS_MIN_SHARE = 0.5;
+
 export type TourBeatId = "intro" | "pullback" | "light" | "rock" | "handover";
 export type TourLayout = "true" | "compressed";
 export type TourLabelException =
@@ -122,7 +125,12 @@ export function planTour(input: TourPlanInput): TourPlan {
     ? getTodayStop(track)
     : track.trackStops.find((s) => s.kind === "moon") ?? getTodayStop(track);
   const moonPx = moonOrbitRadiusPx(beat3Stop.distance, viewport.height, fovDeg);
-  const lightCompressed = phone || moonPx < MOON_ORBIT_MIN_RADIUS_PX;
+  // A close-pass day (its closest NEO inside the Moon's orbit) stays in true proportion while
+  // its Moon's orbit is about 40 px (spec: "true proportion otherwise, as on a close-pass day";
+  // the close-pass fixture reads 39.2 px at 1280 by 800). Under half that, it compresses too.
+  const closePass = closestNeo !== null && closestNeo.missDistanceLunar < 1;
+  const minPx = closePass ? MOON_ORBIT_MIN_RADIUS_PX * CLOSE_PASS_MIN_SHARE : MOON_ORBIT_MIN_RADIUS_PX;
+  const lightCompressed = phone || moonPx < minPx;
   const lightLayout: TourLayout = lightCompressed ? "compressed" : "true";
 
   const overviewStopKind = hasNeos ? "today" : "moon";

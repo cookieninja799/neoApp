@@ -124,6 +124,8 @@ export function tourVisibility(input: TourVisibilityInput): TourVisibility {
   if (input.phase === "ended") {
     const inNeoView = input.inNeoView === true;
     const canCompress = input.canCompress !== false && !inNeoView;
+    const revealed = revealedTarget(input.phone === true, input.reveal);
+    const revealedNeo = revealed !== null && revealed !== EARTH_TARGET;
     return {
       showTourControls: false,
       showIntroBlock: false,
@@ -136,13 +138,14 @@ export function tourVisibility(input: TourVisibilityInput): TourVisibility {
       showNeoPicker: !inNeoView,
       neoViewCardMode: "full",
       showNeoLabels: false,
-      // Never at rest: only while the light run the visitor started holds the line.
-      showArrivalLabels: input.lightRunActive === true && !inNeoView,
+      // While the light run the visitor started holds the line; at rest only with a revealed
+      // NEO, whose arrival time shows with its name (guided-tour 04: RulerLayer asks only for it).
+      showArrivalLabels: (input.lightRunActive === true || revealedNeo) && !inNeoView,
       showMoonLabel: true,
       showEarthLabel: true,
       showRulerRingLabels: true,
       labelsOnlyWhenRevealed: true,
-      revealed: revealedTarget(input.phone === true, input.reveal),
+      revealed,
     };
   }
 

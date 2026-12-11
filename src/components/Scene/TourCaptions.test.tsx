@@ -7,6 +7,7 @@ import { FAR_DAY } from "@/lib/scene/space.fixtures";
 import { createCameraTrack } from "@/lib/scene/track";
 import { toTrackInput } from "@/lib/scene/trackAdapter";
 import {
+  lightBeatCaption,
   liveCaptionText,
   pullbackDistanceLine,
   pullbackStillLines,
@@ -102,6 +103,17 @@ describe("TourCaptionsView", () => {
     const html = render({ phone: true });
     expect(html).toContain('data-placement="bottom-edge"');
     expect(html).not.toContain('data-placement="beside"');
+  });
+
+  it("gives beat 3's jet line one line on a phone, and reads the whole sentence (guided-tour 04)", () => {
+    const light = lightBeatCaption(closest)!;
+    const phoneHtml = render({ phone: true, captions: [light], shownIds: ["light"], liveText: liveCaptionText([light]) });
+    expect(phoneHtml).toContain("By jet to the closest: about 5.1 years");
+    expect(phoneHtml).toMatch(/class="whitespace-nowrap">By jet to the closest/);
+    expect(liveRegions(phoneHtml)[0]).toContain("A passenger jet would take about 5.1 years.");
+    const desktopHtml = render({ captions: [light], shownIds: ["light"], liveText: liveCaptionText([light]) });
+    expect(desktopHtml).toContain("Light takes 2 min 14 s to reach (fixture far 1).");
+    expect(desktopHtml).not.toContain("By jet to the closest");
   });
 
   it("keeps the phone's distance line to one row: heading and number side by side", () => {

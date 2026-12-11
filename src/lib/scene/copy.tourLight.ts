@@ -57,6 +57,11 @@ export function jetTimePhrase(kilometers: number): string {
 
 // The beat's one caption, beside the closest NEO: "Light takes 18 s to reach (2016 NV). A
 // passenger jet would take about 254 days."
+/** Beat 3's jet line on a phone, one line beside its tag: "By jet to the closest: about 5.1 years". */
+export function jetPhoneCaption(kilometers: number): string {
+  return `By jet to the closest: ${jetTimePhrase(kilometers)}`;
+}
+
 export function jetCaption(name: string, lightSeconds: number, kilometers: number): string {
   return `Light takes ${formatDuration(lightSeconds)} to reach ${name}. A passenger jet would take ${jetTimePhrase(kilometers)}.`;
 }

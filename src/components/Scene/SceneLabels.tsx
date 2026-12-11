@@ -654,7 +654,9 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
   } else {
     // A pick outside free exploration (during the tour) names nothing afterwards.
     layer.pointer.pickSeen = scenePicks.last();
-    if (!vis.showNeoLabels) {
+    // Beat 3 (guided-tour 04) hides the pills but shows the light's arrival lines, each stacked
+    // under its NEO's name: placed below, as in free exploration.
+    if (!vis.showNeoLabels && !vis.showArrivalLabels) {
       // The tour hides the pills, not the markers: each marker on screen stays reachable by Tab
       // and Enter at every beat, and shows its pill while focused.
       keepMarkersFocusable(labels, scene, world, toScreen, viewport);
@@ -682,7 +684,8 @@ function frameLabels(layer: LayerState, state: RootState, scene: THREE.Scene): v
     const revealed = freeExploration
       ? arrivalWanted || labelShows(vis, label.neo.id)
       : arrivalWanted ||
-        showNeoLabel({ cameraDistance, neoDistance: world.length(), earthShare });
+        (vis.showNeoLabels &&
+          showNeoLabel({ cameraDistance, neoDistance: world.length(), earthShare }));
     if (!revealed) continue;
     const at = toScreen(world);
     if (!at) continue;

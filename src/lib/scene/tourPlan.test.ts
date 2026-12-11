@@ -125,7 +125,9 @@ describe("planTour", () => {
     expect(farLight.layoutLabeled).toBe(true);
     expect(farLight.durationSec).toBe(LIGHT_BEAT_DURATION_SEC);
 
-    // CLOSE_PASS_DAY (max 8.2 LD) at 1280x800: Moon's orbit is ~39.2 px (< 40 px) -> compressed, labeled.
+    // CLOSE_PASS_DAY (closest 0.3 LD, inside the Moon's orbit; max 8.2 LD) at 1280x800: the
+    // Moon's orbit is ~39.2 px, about 40 px -> a close-pass day stays in true proportion
+    // (guided-tour 04; spec: "true proportion otherwise, as on a close-pass day").
     const closeDesktop = planTour({
       neos: CLOSE_PASS_DAY,
       phone: false,
@@ -133,8 +135,27 @@ describe("planTour", () => {
       viewport: DESKTOP,
     });
     const closeDesktopLight = closeDesktop.beats.find((b) => b.id === "light")!;
-    expect(closeDesktopLight.layout).toBe("compressed");
-    expect(closeDesktopLight.layoutLabeled).toBe(true);
+    expect(closeDesktopLight.layout).toBe("true");
+    expect(closeDesktopLight.layoutLabeled).toBe(false);
+
+    // A day with no NEO inside the Moon's orbit keeps the 40 px rule at ~39 px: compressed.
+    const noClosePass = planTour({
+      neos: CLOSE_PASS_DAY.map((n, i) => (i === 0 ? { ...n, missDistanceLunar: 1.5, missDistanceKm: 576_600 } : n)),
+      phone: false,
+      reducedMotion: false,
+      viewport: DESKTOP,
+    });
+    expect(noClosePass.beats.find((b) => b.id === "light")!.layout).toBe("compressed");
+
+    // A close pass on a day that also has a far NEO: the Moon's orbit is a few px, nowhere near
+    // 40 -> compressed, labeled, as on a far day.
+    const closeAndFar = planTour({
+      neos: [CLOSE_PASS_DAY[0], ...FAR_DAY],
+      phone: false,
+      reducedMotion: false,
+      viewport: DESKTOP,
+    });
+    expect(closeAndFar.beats.find((b) => b.id === "light")!.layout).toBe("compressed");
 
     // Close-pass day on a taller viewport (Moon's orbit > 40 px) -> true proportion.
     const closeTall = planTour({

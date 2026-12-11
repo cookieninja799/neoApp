@@ -12,6 +12,7 @@ import { toTrackInput } from "@/lib/scene/trackAdapter";
 import { easeTourPullback } from "@/lib/scene/trackController";
 import {
   CAPTION_SAFE_BOTTOM_PX,
+  ARRIVAL_ROW_PX,
   NAME_ROW_HALF_HEIGHT_PX,
   NAME_ROW_REACH_PX,
   TRACK_VIEW,
@@ -777,9 +778,15 @@ describe("beat 3's caption and clock (guided-tour 04)", () => {
     expect(far).toEqual({
       id: "light",
       text: "Light takes 2 min 14 s to reach (fixture far 1). A passenger jet would take about 5.1 years.",
+      phoneText: "By jet to the closest: about 5.1 years",
       tag: "NASA",
       note: "worked from NASA's Miss distance",
     });
+    // The phone's one line (ticket 04: "one line each"): short enough for 390 px with its tag.
+    expect(lightBeatCaption(closestOf(CLOSE_PASS_DAY))?.phoneText).toBe(
+      "By jet to the closest: about 5 days",
+    );
+    expect(far!.phoneText!.length).toBeLessThanOrEqual(40);
     const close = lightBeatCaption(closestOf(CLOSE_PASS_DAY));
     expect(close?.text).toBe(
       "Light takes 0.38 s to reach (fixture close 1). A passenger jet would take about 5 days.",
@@ -842,5 +849,26 @@ describe("beat 3's caption and clock (guided-tour 04)", () => {
       distanceMode: 1,
     });
     expect(compressed.kind).toBe("bottom-edge");
+  });
+
+  it("beside the closest NEO, clears every NEO's name and the arrival line under it (run1: over a pill)", () => {
+    const viewport = { width: 1280, height: 800 };
+    const track = trackFor(CLOSE_PASS_DAY, viewport);
+    const u = getTodayStop(track).trackPosition;
+    const size = { width: 256, height: 58 };
+    const placed = placePullbackCaption({ id: "light", track, u, viewport, size, view: TRACK_VIEW, distanceMode: 0 });
+    expect(placed.kind).toBe("beside");
+    if (placed.kind !== "beside") return;
+    for (const p of neoScreenPoints(track, u, viewport)) {
+      const stack = {
+        x0: p.x - NAME_ROW_REACH_PX,
+        x1: p.x + NAME_ROW_REACH_PX,
+        y0: p.y - NAME_ROW_HALF_HEIGHT_PX,
+        y1: p.y + NAME_ROW_HALF_HEIGHT_PX + ARRIVAL_ROW_PX,
+      };
+      const overlaps =
+        placed.box.x0 < stack.x1 && placed.box.x1 > stack.x0 && placed.box.y0 < stack.y1 && placed.box.y1 > stack.y0;
+      expect(overlaps, p.id).toBe(false);
+    }
   });
 });

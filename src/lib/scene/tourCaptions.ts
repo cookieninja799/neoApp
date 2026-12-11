@@ -19,6 +19,7 @@ import { READOUT_HEADING, closestTodayLine } from "@/lib/scene/copy.opening";
 import {
   LIGHT_CLOCK_HEADING,
   jetCaption,
+  jetPhoneCaption,
   tourClockAmount,
   tourClockLine,
 } from "@/lib/scene/copy.tourLight";
@@ -41,6 +42,11 @@ export type PullbackCaptionId = "earth" | "moon" | "today" | "light";
 export interface PullbackCaption {
   readonly id: PullbackCaptionId;
   readonly text: string;
+  /**
+   * A shorter line shown on a phone, where the caption gets one line (beat 3); `text` is still
+   * what is read (live region, screen reader).
+   */
+  readonly phoneText?: string;
   readonly tag: "NASA" | null;
   /** "worked from NASA's Miss distance" where a number is derived. */
   readonly note: string | null;
@@ -296,6 +302,8 @@ const BOTTOM_SLIDE_STEP_PX = 8;
 export const NAME_ROW_HALF_HEIGHT_PX = 14;
 /** ...and up to this far either side of it (the widest name pill, with its gap). */
 export const NAME_ROW_REACH_PX = 250;
+/** In beat 3 the light's arrival line sits under each name pill: this much farther below. */
+export const ARRIVAL_ROW_PX = 22;
 /** Earth's label (`EarthPip`) sits centered under Earth's disc: at most this wide... */
 const EARTH_LABEL_HALF_WIDTH_PX = 120;
 /** ...and this tall, from just under the disc. */
@@ -733,7 +741,14 @@ function candidatesAt(
       const marker = points.find((p) => p.closest);
       if (!marker) return null;
       const others = points.filter((p) => !p.closest);
-      const rows = others.map(nameRow);
+      // Beat 3 stacks the light's arrival line under every name, the closest's own included.
+      const rows =
+        id === "light"
+          ? points.map((p) => {
+              const row = nameRow(p);
+              return { ...row, y1: row.y1 + ARRIVAL_ROW_PX };
+            })
+          : others.map(nameRow);
       const list: Candidate[] = [];
       // Off the marker's row, so its own name pill keeps it: nearest first.
       for (const [across, up] of MARKER_OFFSETS_PX) {
@@ -828,6 +843,7 @@ export function lightBeatCaption(closest: ClosestNeo | null): PullbackCaption | 
   return {
     id: "light",
     text: jetCaption(closest.name, lightTravelSeconds(kilometers), kilometers),
+    phoneText: jetPhoneCaption(kilometers),
     tag: "NASA",
     note: WORKED_FROM_NOTE,
   };

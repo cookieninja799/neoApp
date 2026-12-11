@@ -204,13 +204,21 @@ describe("tourVisibility in ended (free exploration)", () => {
     expect(v.showMoonLabel).toBe(true);
   });
 
-  it("shows the light's arrival labels only while the light run holds the line, never at rest", () => {
-    // The tour's light beat can leave every NEO's arrival marked (reduced motion jumps to the end):
-    // at rest that would be every pill on screen again.
+  it("shows the light's arrival labels while the light run holds the line, and at rest only with a revealed NEO (guided-tour 04)", () => {
+    // At rest nothing is revealed: no arrival line, so not every pill on screen again.
     expect(tourVisibility({ ...ENDED, phone: false }).showArrivalLabels).toBe(false);
     expect(tourVisibility({ ...ENDED, phone: false, lightRunActive: true }).showArrivalLabels).toBe(true);
     expect(
       tourVisibility({ ...ENDED, phone: false, lightRunActive: true, inNeoView: true }).showArrivalLabels,
+    ).toBe(false);
+    // The revealed NEO's arrival time shows with its name (RulerLayer asks only for that NEO's).
+    expect(tourVisibility({ ...ENDED, phone: false, reveal: { hovered: "neo-a" } }).showArrivalLabels).toBe(true);
+    expect(tourVisibility({ ...ENDED, phone: false, reveal: { focused: "neo-a" } }).showArrivalLabels).toBe(true);
+    expect(tourVisibility({ ...ENDED, phone: true, reveal: { tapped: "neo-a" } }).showArrivalLabels).toBe(true);
+    // Earth has no arrival time; the NEO view shows none.
+    expect(tourVisibility({ ...ENDED, phone: false, reveal: { hovered: EARTH_TARGET } }).showArrivalLabels).toBe(false);
+    expect(
+      tourVisibility({ ...ENDED, phone: false, inNeoView: true, reveal: { hovered: "neo-a" } }).showArrivalLabels,
     ).toBe(false);
   });
 

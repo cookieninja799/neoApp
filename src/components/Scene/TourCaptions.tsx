@@ -56,7 +56,23 @@ function NasaTag() {
   );
 }
 
-function CaptionWords({ caption }: { readonly caption: PullbackCaption }) {
+function CaptionWords({
+  caption,
+  phone = false,
+}: {
+  readonly caption: PullbackCaption;
+  readonly phone?: boolean;
+}) {
+  if (phone && caption.phoneText) {
+    // One line on a phone (guided-tour 04): the short words and the tag; the live region still
+    // reads the whole sentence with its note.
+    return (
+      <span className="whitespace-nowrap">
+        {caption.phoneText}
+        {caption.tag && <NasaTag />}
+      </span>
+    );
+  }
   return (
     <>
       {caption.text}
@@ -133,7 +149,7 @@ export function TourCaptionsView({
               }`
         }
       >
-        <CaptionWords caption={caption} />
+        <CaptionWords caption={caption} phone={phone} />
       </p>
     );
   });
