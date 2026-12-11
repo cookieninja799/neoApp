@@ -11,7 +11,7 @@ Running now:
 | Machine | Coordinator | Pane | Tickets |
 |---|---|---|---|
 | Main PC, `wS` | `pc-coord10` | `wS:p1` | connected-system 20 |
-| Mac, `w6` | `mac-coord6` | `w6:p11` (tab `w6:tD`) | guided-tour 26, 24 (handed over about 11:15: 26 ready to land, 24 stopped) |
+| Mac, `w6` | `mac-coord6` | `w6:p11` (tab `w6:tD`) | guided-tour 26, 24 (handed over about 10:58: 26 ready to land, 24 stopped) |
 | Mac, `w6` | `mac-coord7` | `w6:p15` (tab `w6:tE`) | workflow-tooling 29, 30, 32, 31 |
 
 ## Tickets
@@ -22,13 +22,13 @@ Running now:
 | scene-rebuild 12 | mac-coord3 | landed | `0f16718`..`92efe27` | — | — |
 | guided-tour 27 | mac-coord6 | landed | `ff312ce`..`862f98f` | — | — |
 | workflow-tooling 26 | mac-coord5 | landed | `fc2c6fb`..`acf04c6` | — | — |
-| guided-tour 26 | mac-coord6 | **ready to land** (branch `guided-tour-26`, Mac worktree, not pushed; Opus spec and standards reviews 0 blocking). Edits `track.ts` (3 lines), connected-system 20's file: whichever lands second rebases; the reviewer says the change could move to the caller (`getKnownNeo(id)?.name`) if it conflicts | `5af0f7e` | chief of staff lands | land |
-| guided-tour 24 | mac-coord6 (handed over) | **stopped** at about 11:15: fill fix committed (branch `guided-tour-24`, Mac worktree, not reviewed); runtime check 69 pass, 4 fail, all at rocks the sun lights head-on | `6724bd9` | resume `gt24` (`w6:p14`) once the user answers and connected-system 20 lands (`track.ts`); then Opus spec and standards reviews | waits on the user, and on cs20 |
-| workflow-tooling 29 | mac-coord7 | **ready to land** (branch `workflow-tooling-29`, Mac worktree, not pushed; round-3 reviews 0 blocking, rebased onto `7fa206b`). Land from the main PC: `./wf check`'s build fails in a Mac mini worktree | `92e22cb` | chief of staff lands | land |
-| workflow-tooling 30 | mac-coord7 | building on Opus (`wt30`, `w6:p1B`, lane C, since 10:59) | — | spec and standards reviews | — |
+| guided-tour 26 | mac-coord6 | landed | `8950a5d`..`8bd9ee1` | — | — |
+| guided-tour 24 | mac-coord6 (handed over) | **stopped** at about 10:58: fill fix committed (branch `guided-tour-24`, Mac worktree, not reviewed); runtime check 69 pass, 4 fail, all at rocks the sun lights head-on | `6724bd9` | resume `gt24` (`w6:p14`) once the user answers and connected-system 20 lands (`track.ts`); then Opus spec and standards reviews | waits on the user, and on cs20 |
+| workflow-tooling 29 | mac-coord7 | landed | `7405d8e`..`63c3559` | — | — |
+| workflow-tooling 30 | mac-coord7 | built at `1ff9fad` (Opus `wt30`, `w6:p1B`, lane C); spec review 1 finding (main PC gate), standards review 1 blocking; fix round 1 running | `1ff9fad` | round-2 reviews | — |
 | workflow-tooling 32 | mac-coord7 | queued after 30 (same test file) | — | Opus build after 30 | — |
 | workflow-tooling 31 | mac-coord7 | waits on 32 (order 29, 30, 32, 31) | — | Opus build after 32 | — |
-| connected-system 20 | pc-coord10 | built (Opus `cs20`); Sonnet spec and standards reviews running | `adebd21` | fix round or ready to land | — |
+| connected-system 20 | pc-coord10 | built (Opus `cs20`); Sonnet spec and standards reviews running. Must rebase onto guided-tour 26 (`track.ts`) before landing | `adebd21` | fix round or rebase, then ready to land | — |
 
 ## Waits on the user
 
@@ -46,7 +46,8 @@ Running now:
 - 10:45 EST: mac-coord5 handed over at about 155k (`e66e959`, `NEEDS coordinator mac-coord5: … a successor coordinator takes over`). Wrote [coordinate-mac-7.md](coordinate-mac-7.md) and started `mac-coord7` (Opus, supervised) on the Mac. guided-tour 27 ready to land at `439e831`.
 - 10:46 EST: `mac-coord7` working in `w6:p15` (tab `w6:tE`), wt29's fix round 1 sent; closed mac-coord5's pane `w6:pQ` (handed over).
 - 10:58 EST: guided-tour 27 landed; guided-tour 26 ready to land at `5af0f7e`; cs20 built at `adebd21`, in review. lead-coord1 at about 150k: wrote [coordinate-lead-2.md](coordinate-lead-2.md) and started `lead-coord2` (standing grant 5: "Start the next coordinator without asking when one fills up").
-- 11:20 EST: `lead-coord2` started (brief [coordinate-lead-2.md](coordinate-lead-2.md)). mac-coord6 handed over at about 11:15 (`7fa206b`): 26 ready to land, 24 stopped on the user and on cs20, lane B free. No successor started yet: no Mac work can run until the user answers or cs20 lands, and one starts then. mac-coord7: wt29's round-3 reviews found 0 blocking, rebase running. pc-coord10: cs20's Sonnet reviews still running.
+- 11:00 EST: `lead-coord2` started (brief [coordinate-lead-2.md](coordinate-lead-2.md)). mac-coord6 handed over at about 10:58 (`7fa206b`): 26 ready to land, 24 stopped on the user and on cs20, lane B free. No successor started yet: no Mac work can run until the user answers or cs20 lands, and one starts then. mac-coord7: wt29's round-3 reviews found 0 blocking, rebase running. pc-coord10: cs20's Sonnet reviews still running.
+- 11:12 EST: guided-tour 26 and workflow-tooling 29 landed. wt30 built at `1ff9fad`; its standards review found 1 blocking finding, and fix round 1 is running. Told pc-coord10 that 26 changed `track.ts`, so cs20 rebases onto it (and about the `getKnownNeo(id)?.name` way out).
 
 ## Friction (for a retro)
 
