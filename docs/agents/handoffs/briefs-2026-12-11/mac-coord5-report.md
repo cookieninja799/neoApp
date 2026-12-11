@@ -8,7 +8,7 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 3 | `19f7b4b` (round 3; round 2 `7a8a341`) | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)` | round 3: spec `DONE spec-review wt26-spec3: none`; standards `DONE standards-review workflow-tooling-26: no findings` | **ready to land** at `113bc65` (below) |
+| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 3 | `19f7b4b` (round 3; round 2 `7a8a341`) | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)` | round 3: spec `DONE spec-review wt26-spec3: none`; standards `DONE standards-review workflow-tooling-26: no findings` | landed (`fc2c6fb`..`acf04c6`) from ready to land at `113bc65` (below) |
 | 29 | `wt29`, Opus, `w6:pW`, lane C (`w6:t8`), worktree `~/projects/neoApp-workflow-tooling-29`, from master | 1 | | | | building |
 | 30 | Opus (to come) | | | | | waits on 29 |
 | 31 | Opus (to come) | | | | | waits on 30 |
@@ -42,6 +42,7 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 - 09:43 EST: `wt26` done (line under "Ready to land"); its `./wf push --dry-run` fetched, then printed "Push refused" for the known build failure and sent nothing. 26 ready to land at `113bc65`. `wt26` (`w6:pK`) left open, idle.
 - 09:43 EST: `wt29` (Opus, `--worktree workflow-tooling-29 --lane C`) `prompted` on the first try, `w6:pW`, in lane C's tab; no capacity refusal, no `--force`. Brief `…/briefs/wt29-builder.md`.
 - 10:05 EST: from `lead-coord1`: new grant (`da2ef90`, `permissions.md` "Before going away", item 4), read there: I may answer Yes on approval cards in this repo's panes whose command stays inside the repo and its worktrees; never sudo, permission or settings files, pushes other than to `master` or a ticket branch, deletes outside a worktree, or money (those go under "Waits on the user"). Pulled to `27801f4`.
+- 10:06 EST: 26 has landed on `origin/master` (`fc2c6fb`, `ea17347`, `acf04c6`). `wt29` branched from master before it; 29 rebases onto `origin/master` at zero blocking.
 
 ## Waits on the user
 
