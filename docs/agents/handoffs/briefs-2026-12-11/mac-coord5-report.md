@@ -41,6 +41,7 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 - 09:42 EST: `DONE standards-review workflow-tooling-26: no findings` (`wt26-std3`; it named the ticket, not itself). Both round-2 items hold; no live copy of the test says otherwise (`builder.md:20`, `chief-of-staff.md:21-22`, `implement-ticket/SKILL.md:18` point to it; the kit's `workflow.md:55` left as shipped, as the ticket says); no new duplication. `./wf check` as before. Pane closed. Zero blocking: sent `wt26` (`--resume`, Opus) `…/briefs/wt26-rebase.md`: rebase onto `origin/master` (25 landed), `./wf check`, `./wf selftest`.
 - 09:43 EST: `wt26` done (line under "Ready to land"); its `./wf push --dry-run` fetched, then printed "Push refused" for the known build failure and sent nothing. 26 ready to land at `113bc65`. `wt26` (`w6:pK`) left open, idle.
 - 09:43 EST: `wt29` (Opus, `--worktree workflow-tooling-29 --lane C`) `prompted` on the first try, `w6:pW`, in lane C's tab; no capacity refusal, no `--force`. Brief `…/briefs/wt29-builder.md`.
+- 10:05 EST: from `lead-coord1`: new grant (`da2ef90`, `permissions.md` "Before going away", item 4), read there: I may answer Yes on approval cards in this repo's panes whose command stays inside the repo and its worktrees; never sudo, permission or settings files, pushes other than to `master` or a ticket branch, deletes outside a worktree, or money (those go under "Waits on the user"). Pulled to `27801f4`.
 
 ## Waits on the user
 
