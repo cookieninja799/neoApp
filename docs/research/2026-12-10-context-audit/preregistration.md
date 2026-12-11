@@ -37,6 +37,15 @@ A condition's score is the mean over the two tasks of its per-task median.
 
 Both tasks are builder tasks. Text read only by other roles (chief of staff, coordinator, reviews: their cards, `permissions.md`, `herdr.md`, `environments.md`, the wiki, handoffs) is not tested here. That text is pruned by the audit alone: restated text is deleted, enforceable rules become checks, and judgment is kept only when short. `permissions.md` is the user's record of grants: its history may be split from its current grants, but no grant is removed.
 
+## Amendments, written before the first scored run (2026-12-10, harness at `context-eval@3f61954`)
+
+- **Tasks:** connected-system 13 (pull-back on every load; base `7bbe2f6`, 46 probes of which 5 tell the base from the landed code) and workflow-tooling 03 (refuse an Agent call with no model; base `920dccd`, 12 probes).
+- **Ceiling risk:** one smoke run per task (Haiku, condition A only) passed every probe and got 10 of 10 from the judge. If every condition scores at the ceiling, rule 3 still applies (the smaller set wins), and the report says the result holds for tickets of this size only.
+- **One commit per run:** each run's repo holds a single commit (base tree with the condition applied) and no remote, so no condition can read deleted text or the landed code from history. Each task's own build and review briefs are removed from the tree in every condition.
+- **Scored diff:** edits to instruction files are left out of the diff in every condition (in B and C the files do not exist).
+- **`docs/agents/assignment.json` stays in B and C:** `./wf` reads it as data.
+- **Where:** the user's Mac mini, 3 runs at a time (one of each condition), agent flags as printed by `ce.mjs command`. User-level settings, skills and connectors are off in every run; the project's hooks run in every run.
+
 ## Invalid runs
 
 - A run whose transcript shows it opened the landed solution, another run's directory, or instruction files its condition should not have, is discarded and rerun once. A second leak is scored 0 and reported.
