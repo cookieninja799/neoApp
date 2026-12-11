@@ -4,12 +4,22 @@ Coordinator, Claude Opus (`claude-opus-5-5`), `supervised`. Brief: [coordinate-m
 
 Briefs I wrote: `/private/tmp/claude-501/s/042140979443/scratchpad/briefs/` on the Mac mini (lost on reboot). Dispatch retry: `…/scratchpad/retry-dispatch.sh` (retries a load refusal every 90 s; on a memory refusal reruns once with `--force`, the user's grant until 31 lands).
 
+## Hand-over (09:03 EST)
+
+I stopped at about 151k tokens of context, at a phase boundary.
+
+- **25: ready to land** at `51d16b9` (section below). Land it before 26. `wt25` (`w6:p8`) is idle; leave it open until 25 lands.
+- **26:** `wt26` (Opus, `w6:pK`, lane C tab `w6:t8`, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25) finished fix round 1 at `7a8a341` ("commit the ticket before review, VISION back in the product-question test, Status hand-off said once, wiki split by topic"); idle. **Next:** round 2 reviews, Sonnet, one at a time, with my briefs `wt26-spec2.md` then `wt26-std2.md` in `/private/tmp/claude-501/s/042140979443/scratchpad/briefs/`: `zsh /private/tmp/claude-501/s/042140979443/scratchpad/retry-dispatch.sh spec-review wt26-spec2 <brief> --cwd /Users/macadmin/projects/neoApp-workflow-tooling-26 --model sonnet --builder-provider anthropic`, then move the pane into `w6:t8` (`herdr pane move <pane> --tab w6:t8 --target-pane w6:p8 --split right --no-focus`), wait (`…/scratchpad/wait.sh <agent>`), read the report with a Haiku subagent, close the pane. At zero blocking: if 25 has landed, `wt26` rebases onto `origin/master` (`./wf push --dry-run`, `git rebase origin/master`), reruns `./wf check`; if not, it stays on 25's head and the ready-to-land says "land after 25". Fix round 1 of 6 done.
+- **29, 30, 31: not started.** Builder briefs written (`wt29-builder.md`, `wt30-builder.md`, `wt31-builder.md`, same folder), aimed at a Sonnet builder. But see "Waits on the user": a Sonnet build has no review row here. My stated default, if no answer by the time 26 is ready: build on Opus with Sonnet reviews (edit the briefs' "you are Claude Sonnet" line, `--model opus`), and log it under "Decided without the user". Each on its own `--worktree workflow-tooling-NN --lane C`, from master. If dispatch fails with `agent_pane_busy … not an available shell`, close that pane and redispatch with `--cwd` on the worktree it made (Friction).
+- **`--force`:** my retry script adds it on a memory refusal only; none was needed today (every dispatch went through on the first try). The grant ends when 31 is ready to land.
+- **Open panes I started:** `w6:pK` (`wt26`). All reviewer panes are closed. `w6:p8` (`wt25`) was `mac-coord2`'s.
+
 ## Tickets
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
 | 25 | `wt25`, Opus, `w6:p8`, lane C, worktree `~/projects/neoApp-workflow-tooling-25` | 3 | `51d16b9` (rebased; reviewed as `7ae2f67`) | round 3: `DONE spec-review wt25-spec3: no findings` | round 3: `DONE standards-review wt25-std3: 1 finding, not blocking (no test catches a wrong NUL split in land.mjs:223)` | **ready to land** (below) |
-| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 1 | `288b56e` | round 1: `DONE spec-review wt26-spec1: 3 findings (implement-ticket finishes the ticket after review; product-question test lost part of the Vision; one deletion unlisted)` | round 1: `DONE standards-review wt26-std1: 4 findings (3 cite written rules, 1 judgement call)` | fix round 1 of 6 |
+| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 2 | `7a8a341` (round 2; round 1 `288b56e`) | round 1: `DONE spec-review wt26-spec1: 3 findings (implement-ticket finishes the ticket after review; product-question test lost part of the Vision; one deletion unlisted)` | round 1: `DONE standards-review wt26-std1: 4 findings (3 cite written rules, 1 judgement call)` | fix round 1 done at `7a8a341`; round 2 reviews not started (hand-over) |
 | 29 | Sonnet (to come) | | | | | waits on 26 |
 | 30 | Sonnet (to come) | | | | | waits on 29 |
 | 31 | Sonnet (to come) | | | | | waits on 30 |
@@ -43,6 +53,7 @@ Briefs I wrote: `/private/tmp/claude-501/s/042140979443/scratchpad/briefs/` on t
 - 08:59 EST: `wt26-std1` (Sonnet) `prompted` first try, `w6:pN`, moved into lane C.
 - About 09:01 EST: `DONE standards-review wt26-std1: 4 findings (3 cite written rules, 1 judgement call)`. (1) and (2) are the spec review's (1) and (2), with `workflow.md:10` too. (3) `docs/agents/wiki/builder-path-trim-2026-12-11.md:10,16` covers three topics and makes code claims without commits (against `wiki/index.md:4`): split, cite. (4) judgement: the Status hand-off is said in five places (`builder.md:15`, `coordinator.md:15`, `spec-review.md:24`, `standards-review.md:27`, `workflow.md:10`): keep one. Note: `awwwards/NEOAPP.md:7` dropped "Vision wins". No dangling links; MIT attribution kept; `./wf check` as before. No scratch copy. Pane closed.
 - 09:02 EST: fix round 1 sent to `wt26` (`--resume`, Opus, `…/briefs/wt26-fix1.md`): blocking: implement-ticket's step order; VISION back in the product-question test and NEOAPP's "Vision wins"; not blocking: the standards-sources line, the wiki page split, the Status hand-off in one place.
+- About 09:02 EST: `DONE builder wt26: workflow-tooling 26 fix round 1` at `7a8a341`. Hand-over written at about 151k tokens.
 
 ## Waits on the user
 
@@ -66,5 +77,7 @@ None.
 
 - Coordinator: Claude Opus 5.5 (`claude-opus-5-5`).
 - `wt25`, `wt26`: Claude Opus (builder row 4, `--model opus`).
-- `wt25-spec3`, `wt25-std3`: Claude Sonnet (review row 1, `--model sonnet`), same-provider review.
-- Report extraction: a Claude Haiku subagent of this session.
+- `wt25-spec3`, `wt25-std3`, `wt26-spec1`, `wt26-std1`: Claude Sonnet (review row 1, `--model sonnet`), same-provider review.
+- Report extraction: four Claude Haiku subagents of this session.
+
+NEEDS coordinator mac-coord4: handed over at ~151k context with 25 ready to land at 51d16b9, 26 at 7a8a341 awaiting round-2 reviews, and 29-31 not started; may 29, 30 and 31 be built on Opus with Sonnet reviews, since a Sonnet build has no review row on the Mac?
