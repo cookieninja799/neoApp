@@ -1,0 +1,40 @@
+# mac-coord6 report (coordinator on the Mac mini, 2026-12-11)
+
+Brief: [coordinate-mac-6.md](coordinate-mac-6.md). Pane `w6:p11`, labeled `mac-coord6 (opus, supervised)`. Started about 10:18 EST (preflight OK, `master` at `c672cdb` after `./wf pull`). Takes over `mac-coord3`'s tickets ([mac-coord3-report.md](mac-coord3-report.md)). Left alone: `w6:p1` (the user's), `mac-coord5` (`w6:pQ`) and its panes, `mac-coord3` (`w6:pD`).
+
+Briefs, review reports and `waitdone.sh`: `/private/tmp/claude-501/s/943765870071/scratchpad/` on the Mac mini (`briefs/`, `reviews/`).
+
+## Ready to land
+
+### scene-rebuild-12 at `0d9fdcc`
+
+Unchanged from [mac-coord3-report.md](mac-coord3-report.md), "Ready to land". Pane `w6:p5` (`sr12`) and its worktree kept until it lands.
+
+## Tickets
+
+| Ticket | Builder | Pane | Round | Commit | Spec review | Standards review | State |
+|---|---|---|---|---|---|---|---|
+| scene-rebuild 12 | claude opus (`sr12`) | `w6:p5` | final | `0d9fdcc` | 0 blocking (`sr12-spec2`) | 0 blocking (`sr12-std2`) | **ready to land** |
+| guided-tour 27 | claude sonnet (`gt27`), lane A, `~/projects/neoApp-guided-tour-27` | `w6:pZ` | build 1 | `c9487d0` | `gt27-spec1` (claude opus subagent) running since 10:25 EST | | `DONE builder gt27-builder: guided-tour 27 committed on guided-tour-27 (d553528, c9487d0), ./wf check 869 tests passed, runtime check 37/37; both reviews ran on the builder's own model (sonnet)`. Its own Sonnet reviews do not count (builder's model); fresh reviews on Opus |
+| guided-tour 26 | claude sonnet (`gt26`), lane B, `~/projects/neoApp-guided-tour-26` | `w6:p0` | build 1 | | | | building |
+| guided-tour 24 | | | | | | | next, when lane A or B frees; brief `gt24-builder.md` written (Sonnet, port 3051, stop and say so if it needs `track.ts`) |
+
+## Waits on the user
+
+Nothing.
+
+## Decided without the user
+
+- **Reviews of the Sonnet builds run as Claude Opus subagents of mine.** The Assignment's local review rows are haiku and sonnet only (agy paused, grok out of usage), so `--model opus` would be refused, and a review may not run on the builder's model. An Opus subagent is the strongest reviewer available, as `lead-coord1` suggested. Each writes its full report to `reviews/` in my scratchpad.
+- **gt27's own reviews set aside.** `gt27` ran a spec and a standards review on Sonnet, its own model; they are kept as notes, and fresh reviews run on Opus.
+- **Guided-tour 24 on the Sonnet builder row.** Size S to M, names its files and steps, with a test the ticket specifies (the 2026-12-11 grant). Its Where line says desktop-2o35kmv; the brief from `lead-coord1` sends it here.
+
+## To file
+
+## Friction
+
+## Models that ran
+
+- Coordinator: Claude Opus 5.5 (`mac-coord6`).
+- Builders: claude sonnet (`gt27`, `gt26`).
+- Reviews: claude opus subagent (`gt27-spec1`).
