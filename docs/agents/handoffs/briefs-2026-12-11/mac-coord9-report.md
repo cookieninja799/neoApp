@@ -4,11 +4,22 @@ Coordinator, Claude Opus (`claude-opus-5-5`), `supervised`. Brief: [coordinate-m
 
 Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/309613779588/scratchpad/` on the Mac mini (lost on reboot), copied from `mac-coord8`'s.
 
+## Hand-over (about 11:58 EST)
+
+Wrapped up on the user's word (via `cos37`, 11:56): nothing in flight, nothing new started.
+
+- **31 and 32: ready to land** (below), both rebased onto `origin/master` at about 11:57, selftest 898/898 and 897/897. Land from another machine (the Mac mini's worktree build fails).
+- **33: stopped**, `NEEDS`: this Mac cannot `ssh pc` (three failures). Branch `workflow-tooling-33` at `8d584ce` holds only notes in the ticket (likely causes). The builder recommends a builder on the main PC (or omarchy) starting from those notes; the other way is an ssh key from the Mac to the PC, which only the user can add. Brief `…/briefs/wt33-builder.md` assumes ssh; rewrite it for a builder on the PC.
+- **34: filed** (`ready-for-agent`, after 33, Sonnet). Not started.
+- **Guided-tour 24: held.** The user's answer ("Yes, side-lit layout") is logged on its branch (`f2d140f`, not pushed). Waits only on connected-system 20 landing; then rebase, `--resume gt24` (Sonnet) with the side-lit layout at the head-on rocks, then Opus spec and standards reviews.
+- **Panes left open** (lane C, `w6:t8` and its own tabs): `wt31` (`w6:p1N`), `wt32` (`w6:p1H`), `wt33` (`w6:p1S`), all idle; `gt24` (`w6:p14`). Reviews all closed. Close the builders' panes and worktrees after their tickets land.
+- **Cleanup left:** `neoApp-scene-rebuild-12` worktree (see "Waits on the user"); branch `guided-tour-26` (landed after a rebase, kept); reviewer `wt31-std1`'s scratch in `/private/tmp/claude-501/s/019414357536/scratchpad/`.
+
 ## Tickets
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| workflow-tooling 32 | `wt32`, Opus, `w6:p1H`, lane C, `~/projects/neoApp-workflow-tooling-32` | fix 1 | `50026bc` (on `workflow-tooling-30`, landed) | round 1: none | round 2: none | rebase + checks |
+| workflow-tooling 32 | `wt32`, Opus, `w6:p1H`, lane C, `~/projects/neoApp-workflow-tooling-32` | fix 1 | `d69bcbf` (rebased) | round 1: none | round 2: none | **ready to land** |
 | workflow-tooling 31 | `wt31`, Opus, `w6:p1N`, lane C, `~/projects/neoApp-workflow-tooling-31` | build | `22f5e86` (rebased) | round 1: none | round 1: none | **ready to land** |
 | workflow-tooling 33 | `wt33`, Opus, `w6:p1S`, lane C, `~/projects/neoApp-workflow-tooling-33` | build | `8d584ce` (notes only) | | | stopped: `NEEDS` (the Mac cannot reach the main PC over ssh) |
 | guided-tour 24 | `gt24`, Sonnet, `w6:p14`, lane A | build 1 | `f2d140f` (answer logged) | | | held: connected-system 20 landing (the user answered: side-lit layout) |
@@ -27,6 +38,16 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/309613779588/
 - **Blast radius:** `./wf dispatch`'s capacity gate on macOS only. Revert undoes it.
 - **Land from another machine:** `./wf land` runs `./wf check`, whose build step fails in a worktree on the Mac mini.
 
+### Workflow tooling 32: the context-size hook detects a chief of staff, and its test file passes
+
+- **Merge danger:** none of the one-way doors. Behaviour change to know: past 150k tokens, a pane labelled as a chief of staff now gets "rely on compaction" instead of the hand-over line (that was the intent of `7903d77`, which never worked: `spawnSync` was not imported). Every other pane, coordinators included, still gets the hand-over line.
+- **Branch** `workflow-tooling-32` at `d69bcbf` (three commits: `b4c6659`, `9df5d35`, `d69bcbf`), rebased onto `origin/master` after 30 landed (30's commits dropped out; one conflict, the spec table, both sides kept). Not pushed. Worktree `~/projects/neoApp-workflow-tooling-32`. Ticket Status: done on the branch. 31 and 32 each change one row of `spec.md`; whichever lands second rebases past the other.
+- **Builder:** `DONE builder wt32-builder: 32 rebased onto origin/master, head d69bcbf (d69bcbf, 9df5d35, b4c6659); only spec.md conflicted, both sides kept; ./wf selftest 897 passed, 0 failed; ./wf check green except the build step, which is the known worktree failure on this Mac`.
+- **Reviews (Sonnet, same-provider):** spec round 1: none. Standards round 1: 1 blocking (the tests reached the real `herdr` through an inherited `HERDR_PANE_ID`), fixed in round 1; round 2 `DONE standards-review wt32-std2: no findings`. Fix rounds: 1 of 6. No spec re-review (`mac-coord8`'s "Decided without the user").
+- **Summary:** `context-size.mjs` imports `spawnSync`; end-to-end tests run the hook with a stub `herdr` (cos label, `lead-coord1` label, no `HERDR_PANE_ID`, a failing stub, junk output, no `herdr`, a hang past the timeout); the amend test computes its author as `author-check.mjs` does; the tests drop `HERDR_PANE_ID` so they pass in any pane. `d69bcbf` corrects the Comments' stubbed-rerun figure to 26.
+- **Blast radius:** the `UserPromptSubmit` context-size hook in every pane (one `herdr` call, 2 s timeout, only past 150k). Revert undoes it.
+- **Land from another machine:** `./wf land` runs `./wf check`, whose build step fails in a worktree on the Mac mini.
+
 ## Log
 
 - 11:46 EST: started; preflight OK, master at `6d14054`. Pane labelled.
@@ -43,6 +64,7 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/309613779588/
 - 11:56 EST: from `cos37`, the user: wrap up, finish what is in flight, start nothing new (no 33, no 34 build, no gt24 resume).
 - 11:57 EST: `wt33` had already stopped at 11:51: `NEEDS builder wt33-builder: How should ticket 33 reach the main PC from here? I recommend giving it to a builder on the main PC or omarchy, starting from my notes in the ticket. The other way is for you to set up an ssh key from the Mac to the PC, which only you can do because it means adding the key to the PC's authorized_keys.` Three ssh failures; no tests run. Commit `8d584ce` on `workflow-tooling-33` adds only notes (likely causes) to the ticket. My wait missed it; stopped.
 - 11:57 EST: `wt31` done (see "Ready to land"); its wait also missed the line; stopped.
+- 11:58 EST: `wt32` done (see "Ready to land").
 - 11:49 EST: cleanup: removed worktrees `neoApp-workflow-tooling-30`, `-25`, `-26` (clean; all landed, 26 after a rebase, same subjects on master). Branches kept.
 
 ## Waits on the user
@@ -57,4 +79,14 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/309613779588/
 ## Friction
 
 - Claude Code's "Teach auto mode about your environment?" dialog sits on idle agent panes; a `--resume` prompt sent into it selects Yes and starts its setup flow (`unconfirmed`). Escape clears it. `./wf dispatch --resume` could check for it.
-- Auto mode refuses coordinators' Yes on cards that permissions item 4 grants (third coordinator today).
+- Auto mode refuses coordinators' Yes on cards that permissions item 4 grants (third coordinator today). The user chose a fix: (b), coordinators answer cards (permissions.md, "On return", item 4).
+- `wait.sh` missed the done lines of `wt31` and `wt33` (both ended while the Teach-auto-mode dialog or a narrow pane wrapped the line); reading the pane caught them. Fourth and fifth miss today.
+- This Mac cannot `ssh pc`; ticket 33's "Where" assumed it could.
+
+## Models that ran
+
+- `mac-coord9`: Claude Opus 5.5, coordinator.
+- `wt31`, `wt32`, `wt33`: Claude Opus, builders.
+- `wt31-spec1`, `wt31-std1`, `wt32-std2`: Claude Sonnet, reviews (same-provider).
+
+DONE coordinator mac-coord9: 31 and 32 ready to land (22f5e86, d69bcbf); 33 stopped, NEEDS a builder on the main PC or an ssh key from the Mac; 34 filed; guided-tour 24 held for connected-system 20 (the user's answer logged); wrapped up on the user's word
