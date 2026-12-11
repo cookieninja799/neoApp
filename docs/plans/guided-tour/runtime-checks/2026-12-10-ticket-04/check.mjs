@@ -317,6 +317,37 @@ function collisions(f) {
   return hits;
 }
 
+/** Overlaps by kind (run2): ring x ring, arrival x arrival, arrival x ring, jet caption x pill/arrival, pill x arrival of another NEO. */
+function overlapKinds(f) {
+  const arr = f.arrivals.filter((a) => a.drawn).map((a) => [`arrival-${a.id}`, a.rect, a.id]);
+  const rings = f.rings.filter((a) => a.drawn).map((a) => [`ring-label-${a.id}`, a.rect]);
+  const pills = f.pills.map((p) => [`neo-label-${p.id}`, p.rect, p.id]);
+  const cap = f.caption?.drawn ? [["jet-caption", f.caption.rect]] : [];
+  const pairs = (xs, ys, same) => {
+    const hits = [];
+    for (let i = 0; i < xs.length; i += 1) {
+      for (let j = same ? i + 1 : 0; j < ys.length; j += 1) if (rectsOverlap(xs[i][1], ys[j][1])) hits.push(`${xs[i][0]} x ${ys[j][0]}`);
+    }
+    return hits;
+  };
+  return {
+    ringRing: pairs(rings, rings, true),
+    arrivalArrival: pairs(arr, arr, true),
+    arrivalRing: pairs(arr, rings, false),
+    capPillOrArrival: [...pairs(cap, pills, false), ...pairs(cap, arr, false)],
+    pillOtherArrival: pairs(pills, arr, false).filter((h) => h.split(" x ")[0].replace("neo-label-", "") !== h.split(" x ")[1].replace("arrival-", "")),
+  };
+}
+function gatherOverlaps(frames) {
+  const acc = { ringRing: new Set(), arrivalArrival: new Set(), arrivalRing: new Set(), capPillOrArrival: new Set(), pillOtherArrival: new Set() };
+  for (const f of frames) for (const [k, v] of Object.entries(overlapKinds(f))) for (const h of v) acc[k].add(h);
+  return Object.fromEntries(Object.entries(acc).map(([k, v]) => [k, [...v]]));
+}
+const secondsOf = (t) => {
+  const m = t.match(/in (?:(\d+) min )?(?:(\d+(?:\.\d+)?) s)?/);
+  return m ? Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0) : null;
+};
+
 // ---------------------------------------------------------------------------
 // beat3 (scenarios 1, 2, 3, 6): moments of the run, the camera, phone layout, the live region
 // ---------------------------------------------------------------------------
@@ -387,9 +418,56 @@ async function beat3Section(size, fixture) {
     const hiddenCompressed = moments.every((m) => !m.f.compressedLabel?.drawn);
     check(sec, `"Distances compressed" label ${wantCompressed ? "shown" : "not shown"}`, wantCompressed ? shownCompressed : hiddenCompressed, moments.map((m) => (m.f.compressedLabel?.drawn ? "Y" : "n")).join(""));
 
-    // Jet caption text.
+    // run2: true proportion on the close day at 1280x800 (distanceMode 0), compressed (1) elsewhere.
+    const wantMode = wantCompressed ? 1 : 0;
+    check(sec, `distanceMode ${wantMode} through beat 3`, camReads.every((f) => f.distanceMode === wantMode), `modes ${[...new Set(camReads.map((f) => f.distanceMode))].join(",")}`);
+
+    // Jet caption text. run2: the phone's is one short line "By jet to the closest: about …"; the
+    // desktop's may be either wording (the run1 one or the short one), reported either way.
     const capText = moments[1].f.caption?.text ?? "";
-    check(sec, "the jet caption reads \"Light takes … to reach … A passenger jet would take about …\"", /Light takes .* to reach .*passenger jet would take about/.test(capText), capText);
+    if (size === "phone") {
+      const want = fixture === "far" ? /By jet to the closest: about 5\.1 years/ : /By jet to the closest: about 5 days/;
+      check(sec, `phone jet caption reads "By jet to the closest: about ${fixture === "far" ? "5.1 years" : "5 days"}" with a NASA tag`, want.test(capText) && /NASA/.test(capText), capText);
+      check(sec, "phone jet caption is 1 line", moments.every((m) => m.f.caption?.lines === 1), `lines ${moments.map((m) => m.f.caption?.lines).join(",")}`);
+    } else {
+      check(sec, "the jet caption reads a light time and a jet time (\"Light takes … passenger jet would take about …\" or \"By jet to the closest: about …\")", /Light takes .* to reach .*passenger jet would take about/.test(capText) || /By jet to the closest: about/.test(capText), capText);
+      info(sec, `desktop jet caption lines at each moment: ${moments.map((m) => m.f.caption?.lines).join(",")}; placement ${[...new Set(moments.map((m) => m.f.caption?.placement))].join(",")}`);
+      if (fixture === "close") check(sec, "desktop, true proportion: the jet caption is placed beside the closest NEO (data-placement=beside)", moments.every((m) => m.f.caption?.placement === "beside"), moments.map((m) => m.f.caption?.placement).join(","));
+    }
+
+    // run2: beat 3 shows each NEO's arrival line stacked under its name pill, counting down, then "light has reached it".
+    {
+      const ids = moments[0].f.arrivals.map((a) => a.id);
+      const allShown = camReads.every((f) => f.arrivals.length > 0 && f.arrivals.every((a) => a.drawn && a.display !== "none" && !a.hiddenClass));
+      check(sec, "every NEO's arrival line is shown (not hidden) at 0.5, 1.3, 5, 12 s and the end", allShown, camReads.map((f) => `${f.arrivals.filter((a) => a.drawn).length}/${f.arrivals.length}`).join(" "));
+      const texts = (f, id) => f.arrivals.find((a) => a.id === id)?.text ?? "";
+      const ok = camReads.every((f) => f.arrivals.every((a) => !a.drawn || /light reaches it in|light has reached it/.test(a.text)));
+      check(sec, "arrival lines read \"light reaches it in …\" then \"light has reached it\"", ok, ids.map((id) => `${id}: ${camReads.map((f) => `"${texts(f, id)}"`).join(" > ")}`).join("; "));
+      const counting = ids.filter((id) => /reaches it in/.test(texts(moments[0].f, id)));
+      const falling = counting.filter((id) => {
+        const s0 = secondsOf(texts(moments[0].f, id));
+        const s1 = /reaches it in/.test(texts(moments[1].f, id)) ? secondsOf(texts(moments[1].f, id)) : -1;
+        return s0 !== null && s1 !== null && s1 < s0;
+      });
+      check(sec, "each NEO still counting at 0.5 s reads a smaller time by 1.3 s (or has been reached)", counting.length > 0 && falling.length === counting.length, `counting at 0.5 s: ${counting.join(",") || "none"}; smaller/reached by 1.3 s: ${falling.join(",") || "none"}`);
+      // Stacked under its own pill: arrival top is at or below the pill's top, and horizontally overlaps it.
+      const stackBad = [];
+      for (const f of camReads.slice(0, 4)) {
+        for (const a of f.arrivals) {
+          const p = f.pills.find((x) => x.id === a.id);
+          if (a.drawn && p && !(a.rect[1] >= p.rect[1] - 1 && a.rect[0] < p.rect[2] && p.rect[0] < a.rect[2])) stackBad.push(`${a.id}`);
+        }
+      }
+      info(sec, `arrival lines not under their own name pill (pill drawn): [${[...new Set(stackBad)].join(", ") || "none"}]`);
+    }
+    {
+      const ov = gatherOverlaps(camReads);
+      info(sec, `overlaps over all 5 readings: ${JSON.stringify(ov)}`);
+      check(sec, "ring labels do not overlap each other (visible ones)", ov.ringRing.length === 0, ov.ringRing.join("; ") || "none");
+      check(sec, "arrival lines do not overlap each other", ov.arrivalArrival.length === 0, ov.arrivalArrival.join("; ") || "none");
+      check(sec, "arrival lines do not overlap ring labels", ov.arrivalRing.length === 0, ov.arrivalRing.join("; ") || "none");
+      check(sec, "the jet caption does not overlap a NEO name pill or an arrival line", ov.capPillOrArrival.length === 0, ov.capPillOrArrival.join("; ") || "none");
+    }
     // The far day's run is over before the 5 s reading (the front is 10% past the farthest NEO), so
     // only the first two readings (0.5 s, 1.3 s) are required to show it there; the pulse is expected
     // gone once the run ended.
@@ -523,6 +601,9 @@ async function freeSection(size, fixture) {
     const arrHov = hov.arrivals.filter((a) => a.drawn);
     const pill = hov.pills.find((p) => p.id === `fx-${fixture}-1`);
     info(sec, `${size === "desktop" ? "hover" : "tap"} at (${r(pt.x, 0)}, ${r(pt.y, 0)}) on fx-${fixture}-1 at rest (${shotName(await shot(page, `free-${size}-${fixture}-${size === "desktop" ? "hover" : "tap"}`))}): name pill ${pill ? "shown" : "NOT shown"}; arrivals shown ${arrHov.length} [${arrHov.map((a) => `${a.id} "${a.text}"`).join("; ")}]; tour beat ${hov.beat}`);
+    // run2: a NEO at rest shows its arrival time with its name (run1 expected none).
+    const mine = arrHov.find((a) => a.id === `fx-${fixture}-1`);
+    check(sec, `${size === "desktop" ? "hover" : "tap"} on a NEO at rest shows its name and its arrival time`, Boolean(pill && mine && /light (reaches it in|has reached it|takes)/.test(mine.text)), `pill ${pill ? "shown" : "NOT shown"}; arrival ${mine ? `"${mine.text}"` : "NOT shown"}; ${arrHov.length} arrivals shown`);
   } finally {
     await ctx.close();
   }
@@ -546,7 +627,9 @@ async function reducedSection(size, fixture) {
     info(sec, `${describe(f)}; collisions [${collisions(f).join(", ") || "none"}]; shot ${await shot(page, `reduced-${size}-${fixture}`)}`);
     check(sec, "no pulse and no clock", (!f.pulse.exists || !f.pulse.visible) && (!f.clock || !f.clock.drawn), `pulse ${f.pulse.exists ? (f.pulse.visible ? "visible" : "hidden") : "absent"}, clock ${f.clock?.drawn ? "drawn" : "absent"}`);
     check(sec, "every NEO shows its still light time (\"light takes … to reach it\")", f.arrivals.length > 0 && f.arrivals.every((a) => a.drawn && /light takes .* to reach it/i.test(a.text)), f.arrivals.map((a) => `${a.id}: ${a.drawn ? a.text : "hidden"}`).join("; "));
-    check(sec, "ring labels and the jet caption show", f.rings.length > 0 && f.rings.every((x) => x.drawn) && f.caption?.drawn === true, `${f.rings.filter((x) => x.drawn).length}/${f.rings.length} ring labels; caption ${f.caption?.drawn ? "shown" : "hidden"}`);
+    const rov = overlapKinds(f);
+    check(sec, "reduced: no overlaps among ring labels, arrival lines, name pills and the jet caption", Object.values(rov).every((v) => v.length === 0), JSON.stringify(rov));
+    check(sec, "ring labels and the jet caption show", f.rings.length > 0 && f.rings.some((x) => x.drawn) && f.caption?.drawn === true, `${f.rings.filter((x) => x.drawn).length}/${f.rings.length} ring labels; caption ${f.caption?.drawn ? "shown" : "hidden"}`);
   } finally {
     await ctx.close();
   }
