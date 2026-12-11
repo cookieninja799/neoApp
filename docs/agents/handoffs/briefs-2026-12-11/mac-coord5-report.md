@@ -8,7 +8,7 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 3 | `19f7b4b` (round 3; round 2 `7a8a341`) | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)` | round 3 reviews (spec running, `w6:pT`) |
+| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 3 | `19f7b4b` (round 3; round 2 `7a8a341`) | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)` | round 3: spec `DONE spec-review wt26-spec3: none`; standards `DONE standards-review workflow-tooling-26: no findings` | rebasing onto `origin/master` |
 | 29 | Opus (to come) | | | | | waits on 26 |
 | 30 | Opus (to come) | | | | | waits on 29 |
 | 31 | Opus (to come) | | | | | waits on 30 |
@@ -23,6 +23,9 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 - 09:39 EST: fix round 2 sent to `wt26` (`--resume`, Opus, `…/briefs/wt26-fix2.md`): (b) keeps "Not doing"; a question on an Open question always goes to the user; both summaries say commit, then review.
 - 09:40 EST: `DONE builder wt26: workflow-tooling 26 fix round 2 committed 19f7b4b on workflow-tooling-26; ./wf check green but build (fails same on master in a worktree on the Mac mini)`. 4 files, +4 −3. The builder's context is past about 150k tokens: if a further fix round is needed, consider a fresh builder.
 - 09:40 EST: `wt26-spec3` (Sonnet) `prompted` first try, `w6:pT`, moved into lane C; same-provider line as above. Briefs `wt26-spec3.md`, `wt26-std3.md` review only `19f7b4b`.
+- 09:41 EST: `DONE spec-review wt26-spec3: none`. `workflow.md:28` now sends a question touching VISION's Open questions to the user, matching `VISION.md:29`; "Not doing" still counts under (b); both summaries say commit, then review; nothing else deleted. `./wf check` as before. Pane closed.
+- 09:41 EST: `wt26-std3` (Sonnet) `prompted` first try, `w6:pV`, moved into lane C; same-provider line as above.
+- 09:42 EST: `DONE standards-review workflow-tooling-26: no findings` (`wt26-std3`; it named the ticket, not itself). Both round-2 items hold; no live copy of the test says otherwise (`builder.md:20`, `chief-of-staff.md:21-22`, `implement-ticket/SKILL.md:18` point to it; the kit's `workflow.md:55` left as shipped, as the ticket says); no new duplication. `./wf check` as before. Pane closed. Zero blocking: sent `wt26` (`--resume`, Opus) `…/briefs/wt26-rebase.md`: rebase onto `origin/master` (25 landed), `./wf check`, `./wf selftest`.
 
 ## Waits on the user
 
