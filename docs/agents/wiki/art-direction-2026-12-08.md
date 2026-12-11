@@ -81,3 +81,11 @@ The user, about ten minutes after "yes to both":
 - Reading (the chief of staff's, unconfirmed): "the other gripes" means the six in this page's ticket table (rock high and dark, pill labels, low-poly rocks in the wide view, light run in compressed view, the HUD, the tour's typed text); the tickets that need the direction (connected-system 25 and 27, guided-tour 07) wait for it; no spec, grilling brief or prototype is started until then.
 - What happened: an Opus builder (`proto-art`) was dispatched at the earlier yes on the branch `prototype-art-direction` (main PC, not pushed). The chief of staff stopped it. It ended at `713e4e3` with only a dials module and `PROTOTYPE-NOTES.md` (nothing mounted, no screenshots). The branch is kept for when the direction is decided. Its brief lived in `/tmp` only.
 - Dispatched about 11:15 to 11:20 EST on the main PC, all Opus, on the user's pause (Gemini): `gt02` (guided-tour 02, lane C), `gt03` (guided-tour 03, lane D), `wt19` (workflow-tooling 19, lane B).
+
+## A further condition, 2026-12-11 about 09:55 EST
+
+With guided-tour 01 to 05 landed, the thirty-sixth chief-of-staff session asked whether to triage the tour follow-ups first or start art direction now. The user, after hearing that orbiting a rock is connected-system 20 and not 05:
+
+> "i don't think we should set an art direction if we are still not covering all the items from the original prototype yet"
+
+- Added to the 11:17 order above (not superseding it): the art direction also waits until `master` covers every item of the first prototype. The gap lists are [prototype-gap-list-2026-12-06](prototype-gap-list-2026-12-06.md) and [prototype-audit-2026-12-07](prototype-audit-2026-12-07.md); a fresh check of each item against `master` was started the same morning.

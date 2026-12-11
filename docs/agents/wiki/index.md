@@ -24,7 +24,7 @@ A page covers one thing, dates every claim, cites the commit for a claim about c
 - [hud-at-the-right-moment-2026-12-07](hud-at-the-right-moment-2026-12-07.md): 2026-12-07, verdicts on 15 to 17 and the HUD prototype.
 - [guided-tour-2026-12-07](guided-tour-2026-12-07.md): 2026-12-07, the app opens as a guided tour, then free exploration; 06, 07, 15 reversed.
 - [awwwards-audit-2026-12-08](awwwards-audit-2026-12-08.md): 2026-12-08, the awwwards audit (5.6), the path to 8.5, art direction after the tour.
-- [art-direction-2026-12-08](art-direction-2026-12-08.md): 2026-12-08, the first art direction (low poly, JetBrains Mono, Omarchy widgets), gripes.
+- [art-direction-2026-12-08](art-direction-2026-12-08.md): 2026-12-08, art direction, gripes; 2026-12-11, waits for prototype parity.
 
 ## Carried over
 - [carried-over-lessons](carried-over-lessons.md): 2026-12-06, lessons from the repo this workflow was proven in: leads to check, not rules.
