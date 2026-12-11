@@ -29,7 +29,7 @@ Any machine: the tests run anywhere; the real run needs a machine whose repo roo
 
 **Size:** M.
 
-**Status:** needs-info
+**Status:** ready-for-agent
 
 - [ ] Tests first, seen failing: the cases in (6).
 - [ ] `./wf dispatch --help` lists `coordinator` and the Opus-or-stronger rule; `docs/agents/herdr.md` names the command.
@@ -38,5 +38,5 @@ Any machine: the tests run anywhere; the real run needs a machine whose repo roo
 
 ## Comments
 
-- Open question (user): (2026-12-11, from filing 29) Which model and rung should the new local `coordinator` Assignment row carry? A new row is the user's call (models.md). Recommended: Claude Opus, effort `default`, rung `supervised` (it takes a ticket to ready to land and stops; the chief of staff lands), as the hand-started Opus coordinators have run. The 2026-12-08 grant fixes "Opus or above" but not the rung.
-- Overlap (2026-12-11, from filing 29): ticket 05 asks for the same row on Sonnet, which the 2026-12-08 grant rules out. Recommended: whoever triages this sets 05's row item to Opus and folds it into 29, or marks 05 `wontfix` and moves its report-path sentence (05, item 3) here. Not decided; the Builder of either ticket must read both first so the two do not collide on `ROLE_NAMES`.
+- Decided (user, 2026-12-11): the local `coordinator` row is Claude Opus, effort `default`, rung `supervised` (it takes a ticket to ready to land and stops; the chief of staff lands). The user answered "yes to all three" (permissions.md, "A local coordinator row, and workflow-tooling 29 to the Mac"). The row now exists in `docs/agents/assignment.json` (`contexts.local.coordinator`), so item 1 is done: the Builder checks it, adds no second row, and drops the "row" parts of the tests that would duplicate it. The Builder is a Sonnet builder (permissions.md, 2026-12-11: Sonnet builds well-specified smaller tickets).
+- Decided (chief of staff, 2026-12-11): ticket 05 is `wontfix`, folded into 29, on the user's "yes to all three". 05's report-path sentence (05, item 3) is not carried over; file it separately if wanted. No collision on `ROLE_NAMES` remains.

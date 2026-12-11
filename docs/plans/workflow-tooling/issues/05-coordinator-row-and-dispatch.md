@@ -21,7 +21,7 @@ What to change:
 
 **Removes:** Nothing.
 
-**Status:** ready-for-agent
+**Status:** wontfix
 
 - [ ] Tests first, seen failing: the four cases in (4).
 - [ ] `./wf dispatch --help` lists `coordinator` in its roles.
@@ -36,3 +36,4 @@ What to change:
   - **agy `gemini-4-neon-medium`, supervised.** Builds and reviews then sit on the other provider from the Claude chief of staff, and it spends Google quota instead of Anthropic's. But nobody has watched it coordinate: it was a builder and reviewer, and its prompts have come back `unconfirmed` at an empty prompt today (ticket 11). Not recommended for a first row.
   - **Claude Haiku.** Cheapest; reads and drives a pane, but a coordinator reads review findings and decides, which the Assignment gives Haiku only for simple reviews. Not recommended.
   There is no head-to-head trial: the incumbent is the chief of staff coordinating in its own session. The trial rule in [workflow.md](../../../agents/workflow.md) ("Decided") is for replacing a row; this adds one. The first three tickets a coordinator drives go in the tally; promote to standard after they land clean.
+- 2026-12-11, chief of staff: `wontfix`, folded into 29. The user, asked whether to mark it wontfix: "yes to all three". It asked for a Sonnet coordinator; coordinators run on Opus or stronger (permissions.md, 2026-12-08).

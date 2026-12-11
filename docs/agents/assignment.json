@@ -89,6 +89,15 @@
           "note": "At supervised it dispatches, files tickets and starts reviews, lands only with the user's yes, and never edits the Assignment or any rung."
         }
       ],
+      "coordinator": [
+        {
+          "harness": "claude",
+          "model": "opus",
+          "effort": "default",
+          "rung": "supervised",
+          "note": "Takes a ticket to ready to land and stops; the chief of staff lands. Runs on Opus or stronger (permissions.md, 2026-12-08). Started by hand until workflow-tooling 29 lands."
+        }
+      ],
       "builder": [
         {
           "harness": "agy",

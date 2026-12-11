@@ -14,7 +14,7 @@ Built blockers-first. The build order and which tickets can run at once are unde
 | 02 | [Handing a step to the user: a stated check, the chief of staff only, no agent writes Claude's trust files](issues/02-handing-a-step-to-the-user.md) | - | done |
 | 03 | [A subagent call with no model is refused, by a hook](issues/03-subagent-model-hook.md) | - | done |
 | 04 | [A leftover subagent worktree no longer blocks `./wf push`](issues/04-leftover-subagent-worktrees.md) | - | done |
-| 05 | [A local `coordinator` row, and `./wf dispatch coordinator` starts one in its own pane](issues/05-coordinator-row-and-dispatch.md) | - | ready-for-agent |
+| 05 | [A local `coordinator` row, and `./wf dispatch coordinator` starts one in its own pane](issues/05-coordinator-row-and-dispatch.md) | - | wontfix |
 | 06 | [One tab per ticket: where dispatch puts coordinator, builder and reviewer panes, and at what size](issues/06-ticket-tab-placement.md) | 05 | ready-for-agent |
 | 07 | [`./wf panes`: this repo's panes by tab, with state and what may close](issues/07-wf-panes.md) | - | ready-for-agent |
 | 08 | [`./wf cleanup` and `./wf land`: close the ticket's panes and tab, its worktree and stale sessions](issues/08-wf-cleanup-and-land.md) | 07 | ready-for-agent |
@@ -38,7 +38,7 @@ Built blockers-first. The build order and which tickets can run at once are unde
 | 26 | [Trim the builder's start-up path to what a check cannot catch](issues/26-trim-the-builders-start-up-path.md) | 25 | ready-for-agent |
 | 27 | [Delete the skills no role uses, and the `workflow-setup` kit copy](issues/27-delete-unused-skills-and-the-workflow-setup-kit.md) | - | wontfix |
 | 28 | [The audit's other skills to delete, which the cards still name](issues/28-skills-the-cards-still-name.md) | 27 | needs-info |
-| 29 | [`./wf dispatch coordinator` starts a coordinator on Opus or stronger, in the first tab](issues/29-dispatch-starts-a-coordinator-on-opus.md) | - | needs-info |
+| 29 | [`./wf dispatch coordinator` starts a coordinator on Opus or stronger, in the first tab](issues/29-dispatch-starts-a-coordinator-on-opus.md) | - | ready-for-agent |
 
 ## Problem Statement
 
