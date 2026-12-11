@@ -4,6 +4,36 @@ Coordinator `pc-coord9`, Claude Opus 5.5, `supervised`, pane `wM:p1H`. Brief: [c
 
 No Antigravity until 2026-12-13 00:16 EST: reviews of 05 run on Sonnet (`--model sonnet --builder-provider anthropic`).
 
+## Hand-over (02:51 EST)
+
+04 has landed. 05 is ready to land, but it waits on the user's answer about the close-day Moon (see "Waits on the user"). I stop here.
+
+| Pane | Agent | State | Next step |
+|---|---|---|---|
+| `wM:p1C` (lane B tab `wM:tH`) | `gt05`, builder, Opus | idle after `DONE builder gt05: rebased onto origin/master at a618903, ./wf check green, runtime check run4` | Leave it open until 05 lands. If the user's answer on the Moon needs a change, send it a brief with `./wf dispatch --resume gt05 builder <brief> --model opus`. |
+
+No reviewer pane is open. Agy stays paused until 2026-12-13 00:16 EST.
+
+## 05: ready to land, once the user answers about the close-day Moon
+
+**Guided-tour 05: `guided-tour-05` at `a618903`**, rebased onto `origin/master` (`02fb32e`, which includes 04's `e054981`). It is not pushed. The worktree is `~/projects/neoApp-guided-tour-05`, and it is clean.
+
+- Builder: `DONE builder gt05: rebased onto origin/master at a618903, ./wf check green, runtime check run4`.
+  - `./wf check` ran 858 tests in 73 files and passed.
+  - Run4 had 478 passed and 0 failed, with no page errors.
+  - The rebase conflicted only in spec.md's ticket table. The builder kept master's 04 row and its own 05 row. `pure-modules.test.ts` and `terms.test.ts` needed no line.
+  - The comment at `track.ts:91` is now true: the builder added the test it claimed, which compares the caption CSS box to the pose's box at 4 sizes and was seen failing on a 1 px nudge.
+- Reviews, round 2 (on `09a8460`): `DONE spec-review gt05-spec2: 0 blocking, 6 other` and `DONE standards-review gt05-std2: 0 blocking, 4 other`. Both ran on Sonnet, a same-provider review allowed by `sameProviderWhenOthersPaused`.
+- **Ticket Status is `ready-for-human`, not done.** Master's new plans rule fails `./wf check` on a done ticket that has unticked boxes. Two boxes stay unticked: "Seen beside the prototype", and the runtime box that asks for Earth and the Moon on both days and for a lit and a dark side. The way past the rule is a grandfather entry in `.agents/workflow/plan-check.ts`. The builder would not weaken that gate file, and neither do I: the call is the chief of staff's or the user's. The alternative is a person ticking the boxes after looking.
+- **Merge danger:** none of `merge-danger.md`'s one-way doors applies: no deploy, no key, no secret and no history rewrite. `git revert` undoes it. Blast radius: a screen (the NEO view, in the tour and in free exploration). Ticket 20 touches the same pose and layer files and builds on top of 05.
+- **For the user to look at before landing:**
+  1. The close day has no Moon in frame. This is the open question.
+  2. Lighting: fx-far-1 reads flat grey, and fx-far-2/3/4 and fx-close-3 are lit from behind (ticket 17's).
+  3. The "More below" scroll cue on the phone. The user said a cue is fine. In free exploration it prints over the buttons.
+  4. The caption says "a size chosen to fill about half of the frame", which is recorded in Comments as a decision.
+  5. Nobody has yet compared the build with the prototype side by side.
+- Still not done: drag and wheel leave the NEO view (ticket 20).
+
 ## 04: landed
 
 00:42 EST, from the chief of staff: guided-tour 04 landed on `master` at `e054981`. gt04's pane and worktree are removed. 05 rebases onto it before its ready to land. 04 and 05 change no `src/` file in common (I checked both diffs from `21d1079`). Since the base, master has also changed `src/lib/pure-modules.test.ts` and `src/lib/terms.test.ts`, and 05's new `copy.tourRock.ts` may need a line in one of them. The rebase and `./wf check` will show it.
@@ -147,3 +177,7 @@ Nothing yet.
 
 - Coordinator: Claude Opus 5.5 (`claude-opus-5-5`).
 - Builders 04, 05: Assignment row `builder` / `claude` / `opus`.
+- Reviews of 05, rounds 1 and 2: `spec-review` and `standards-review` / `claude` / `sonnet`, same-provider because agy is paused and grok is out of usage.
+- Subagents that read panes and reports: Sonnet.
+
+DONE coordinator pc-coord9: 04 landed (e054981); 05 ready to land at a618903 once the user answers whether the close day may show Earth without the Moon
