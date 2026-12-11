@@ -42,6 +42,6 @@ Interventions: staffing 1 · guidance 0 · product 0 · reserved 1 · counted ye
 
 Staffing: the user proposed the Mac for the eval (I had the laptop, then the PC). Reserved: the trust dialog.
 
-Update 20:50 EST: the user said yes to landing `context-checks`.
+Update 20:55 EST: the user said yes; `context-checks` landed on `master` at `d9582c5` (`./wf check` green), so to-do 1 is done. Its two worktrees and branches are removed; `../neoApp-context-eval` (branch `context-eval`, not landed) stays. `pc-coord8` was told of the new dispatch rules. The first landing try was refused by the new handoff lint on this file's last line, which was then fixed.
 
 NEEDS chief-of-staff 2026-12-10b: apply the scorecard's four to-dos, and land guided-tour 04 and 05 as `pc-coord8` calls each ready to land.
