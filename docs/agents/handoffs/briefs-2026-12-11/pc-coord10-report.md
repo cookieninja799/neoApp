@@ -4,6 +4,29 @@ Coordinator `pc-coord10`, Claude Opus 5.5, `supervised`, pane `wS:p1`. Brief: [c
 
 No Antigravity until 2026-12-13 00:16 EST: reviews of 20 run on Sonnet (`--model sonnet --builder-provider anthropic`).
 
+## Hand-over (12:23 EST)
+
+I stop here because my context is past about 150k tokens. Ticket 20 is **not ready to land yet**.
+
+| Pane | Agent | State | Next step |
+|---|---|---|---|
+| `wS:p2` (tab "Lane A: connected-system 20 (opus)") | `cs20`, builder, Opus | Working on `briefs/cs20-fix1c.md` | Wait for its done line. Then dispatch the round-2 reviews, one at a time, on Sonnet (details below the table). At 0 blocking, write ready to land. |
+
+Round-2 reviews:
+- `./wf dispatch spec-review cs20-spec2 <brief> --cwd ~/projects/neoApp-connected-system-20 --model sonnet --builder-provider anthropic`, then the same with `standards-review` as `cs20-std2`.
+- Brief them from `briefs/cs20-spec1.md` and `briefs/cs20-std1.md`, plus fix round 1, 1b and 1c below. Review from `77f1336`, or from `1d44750` now that the branch is rebased.
+- Move each pane into tab `wS:t2`.
+
+What the successor should know:
+- **The branch.** `connected-system-20` at `dc20248` or later, rebased onto `1d44750` (gt26 included). Not pushed. The worktree is `~/projects/neoApp-connected-system-20` and now has a real `node_modules` (from `npm ci`), so `./wf check` can build there.
+- **fix1c asks for:**
+  - Keep 20's scope.
+  - The early-press runs are the runtime proof. The hold branch is proven by unit tests only, written honestly in the Slice 10 box and Comments.
+  - Do not touch `blendPoses`.
+  - Then, in order: Status to not done, `./wf check` green, tick the box, Status done, `./wf check` green again.
+- **Late-press runtime cases.** They failed in try8, 8b and 8c (490.87 px on the desktop's far day, 239.6 px on the phone's far day). That is expected, because the blend never yields a usable pose. The cases should be marked as not reachable, not dropped silently: the reviewers should check this. A full run8 had not run as of `dc20248`.
+- Under the user's wrap-up (11:56 EST), start nothing new.
+
 ## State
 
 09:47 EST: builder `cs20` (Opus) started on `connected-system-20` from `master` at `77f1336`.
@@ -116,6 +139,9 @@ From lead-coord2, who took over from lead-coord1: guided-tour 26 landed on maste
 ## To file
 
 - **Every move into a NEO view hides the rock until a last-frame jump** (`blendPoses` in `src/lib/scene/neoView.ts`). Ticket 20's hold during the move can therefore never apply in the browser. Found by cs20 at `dc20248`.
+  - It happens on every move, from Earth and by Next NEO, at both sizes and on both days: the rock stays off screen or under the caption until the last frame, then jumps 220 to 1030 px.
+  - The camera moves on an arc about the rock, but the look-at point moves in a straight line from the far start pose.
+  - An undisturbed move does the same, frame for frame, so this is likely guided-tour 05's. Not checked on master.
 - **High priority:** after a turn at a NEO view, the card's Earth sentence is false. It says "Earth is 28 degrees …" while the edge marker says 113. The sentence comes from `NeoViewHud.tsx:353-356`, which computes it from the unturned `stop.pose`. Ticket 20 makes the false number reachable but does not own that file. From cs20-spec1 (finding 2) and cs20-std1 (finding 2).
 - At 390x844 on the far day, Earth can hide under the caption with no edge marker (`neoView.ts:235-242`). From cs20-spec1, finding 3.
 
@@ -129,3 +155,7 @@ From lead-coord2, who took over from lead-coord1: guided-tour 26 landed on maste
 
 - Coordinator: Claude Opus 5.5 (`claude-opus-5-5`).
 - Builder 20: Assignment row `builder` / `claude` / `opus`.
+- Reviews of 20, round 1: `spec-review` and `standards-review` / `claude` / `sonnet`, same-provider (agy paused, grok out of usage).
+- Subagents that read panes: Sonnet.
+
+NEEDS coordinator pc-coord10: context past 150k; connected-system 20 at dc20248 with fix round 1c in progress in wS:p2 (scope kept, blend filed), round-2 Sonnet reviews and ready to land left to a successor
