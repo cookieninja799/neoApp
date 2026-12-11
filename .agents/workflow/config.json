@@ -27,6 +27,10 @@
         "preCommit": true
       },
       {
+        "name": "workflow",
+        "cmd": "./wf selftest"
+      },
+      {
         "name": "build",
         "cmd": "npm run build"
       }

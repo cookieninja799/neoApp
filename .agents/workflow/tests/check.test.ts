@@ -153,3 +153,17 @@ describe('check.mjs as a command', () => {
     }
   }, 90_000);
 });
+
+// The repo's own config, not the fixture: the gate runs the kit's tests, which `npm test` (vitest, `src/**`)
+// never sees.
+describe("this repo's check steps", () => {
+  const config = JSON.parse(fs.readFileSync(path.resolve(HERE, '..', 'config.json'), 'utf8'));
+  const steps: { name: string }[] = config.check.steps;
+  const names = steps.map((step) => step.name);
+
+  it('run ./wf selftest as the workflow step, after test and before build, not before a commit', () => {
+    expect(steps.find((step) => step.name === 'workflow')).toEqual({ name: 'workflow', cmd: './wf selftest' });
+    expect(names.indexOf('workflow')).toBe(names.indexOf('test') + 1);
+    expect(names.indexOf('build')).toBe(names.indexOf('workflow') + 1);
+  });
+});

@@ -98,8 +98,32 @@ describe('the Claude Code settings', () => {
     ]) {
       expect(permissions.deny).toContain(rule);
     }
-    for (const rule of ['Edit(.claude/settings.json)', 'Write(.git/**)', 'Edit(.githooks/**)', 'Bash(cat .env*)', 'Bash(cat ~/*)']) {
+    for (const rule of ['Edit(.claude/settings.json)', 'Edit(.githooks/**)', 'Bash(cat .env*)', 'Bash(cat ~/*)']) {
       expect(permissions.ask).toContain(rule);
+    }
+  });
+
+  it('asks before an edit or write in each folder of .git/ that git reads, and allows .git/briefs/', () => {
+    const { permissions } = loadSettings();
+    for (const target of [
+      '.git/config',
+      '.git/HEAD',
+      '.git/index',
+      '.git/packed-refs',
+      '.git/hooks/**',
+      '.git/refs/**',
+      '.git/objects/**',
+      '.git/info/**',
+      '.git/logs/**',
+      '.git/worktrees/**',
+      '.git/modules/**',
+    ]) {
+      expect(permissions.ask).toContain(`Edit(${target})`);
+      expect(permissions.ask).toContain(`Write(${target})`);
+    }
+    for (const rule of ['Edit(.git/briefs/**)', 'Write(.git/briefs/**)']) {
+      expect(permissions.allow).toContain(rule);
+      expect(permissions.ask).not.toContain(rule);
     }
   });
 
@@ -108,7 +132,7 @@ describe('the Claude Code settings', () => {
     expect(permissions.deny.filter((rule: string) => rule.includes('git push'))).toEqual([]);
   });
 
-  it('denies a pipe from ./wf land into a shell and asks for any flag or expansion', () => {
+  it('denies a pipe from ./wf land into a shell', () => {
     const { permissions } = loadSettings();
     expect(refusals(permissions.deny, ['./wf land branch | sh', './wf land branch|bash'])).toHaveLength(2);
     expect(refusals(permissions.deny, ['./wf push'])).toEqual([]);
@@ -302,9 +326,9 @@ describe('the settings against the scheduled run commands', () => {
   });
 });
 
-// `./wf land <branch>` runs with no prompt; anything more prompts. A glob can't tell `--continue` or
-// `--dry-run` from `--force-window`, which lifts the run-window refusal, so every word starting with `-` asks,
-// and so do `$` and backticks, which can expand to one.
+// `./wf land <branch>` runs with no prompt, and so does any flag but two: `--continue` and `--force-window`
+// (which lifts the run-window refusal) ask, in their quoted, tabbed and backslashed forms too. `$` and backticks
+// ask, since they can expand to one of those; a pipe into a shell is denied.
 describe('the ask and deny rules for ./wf land', () => {
   const { permissions } = loadSettings();
   const prompts = (command: string) => refusals([...permissions.deny, ...permissions.ask], [command]).length > 0;
@@ -314,12 +338,17 @@ describe('the ask and deny rules for ./wf land', () => {
     expect(prompts('./wf land feature/search-39')).toBe(false);
   });
 
-  it('prompts for any flag and for an expansion', () => {
+  it('runs any other flag with no prompt', () => {
+    expect(prompts('./wf land billing-12 --dry-run')).toBe(false);
+    expect(prompts('./wf land -x billing-12')).toBe(false);
+  });
+
+  it('prompts for --continue, --force-window, an expansion and a pipe', () => {
     const flagged = [
       './wf land billing-12 --continue',
-      './wf land billing-12 --dry-run',
+      './wf land --continue',
       './wf land billing-12 --force-window',
-      './wf land -x billing-12',
+      './wf land --force-window billing-12',
       "./wf land billing-12 '--force-window'",
       './wf land billing-12\t--force-window',
       './wf land billing-12 \\--force-window',

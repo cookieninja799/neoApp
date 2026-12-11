@@ -235,7 +235,8 @@ describe('h2h-judge.mjs', () => {
     const result = run(pair, linked);
     expect(result.status).toBe(0);
     const common = commonGitDir(linked);
-    expect(common).toBe(commonGitDir(dir));
+    // realpath both sides: on macOS the tmpdir is /var/..., a symlink to /private/var/..., and git prints one or the other.
+    expect(fs.realpathSync(common)).toBe(fs.realpathSync(commonGitDir(dir)));
     expect(fs.existsSync(path.join(common, 'h2h-03-key.json'))).toBe(true);
     const privateDir = path.resolve(
       linked,
