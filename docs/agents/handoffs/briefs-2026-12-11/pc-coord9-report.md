@@ -54,6 +54,21 @@ gt04's pane (`wM:p1A`) stays open. Nothing more is sent to it.
 - Cheap tidying.
 - Run3.
 
+**Fix round 1 done:** `DONE builder gt05: fix round 1 committed on guided-tour-05 at 09a8460, ./wf check green, runtime check run3` (799 tests; run3 478 passed, 0 failed).
+- The caption frame is now z-10, under the list (z-20) and the panel (z-30). In red1, 0 of 49 points hit the list. In run3, 49 of 49 hit it in all four cases.
+- The tolerances are back to 0.01.
+- A "More below" cue shows at the caption's foot. Run3 saw it at 390x844 and at 390x664, and a scroll reached the link. The user's words are in Comments.
+- 17 mutations were each seen failing a test. The Moon-label and edge-marker rules moved into `skyOverlay` (neoView.ts), and the caption CSS into `neoViewCaptionCss` (track.ts). The orbit target is still not unit-tested.
+- The Moon runtime box is unticked. The sun dot products are written in Comments.
+- No file outside row 05 changed.
+
+Still not holding, per the builder:
+- The Moon is out of frame on the close day.
+- "A lit and a dark side" fails for fx-far-1, 2, 3 and 4 and for fx-close-3 (it calls this ticket 17's lighting).
+- The cue sits over a partly cut last line, as a fade.
+
+Round 2 started at 01:45 EST: `gt05-spec2`, Sonnet, `wM:p1M` (`briefs/gt05-spec2.md`). Then `gt05-std2` (`briefs/gt05-std2.md`).
+
 Earth's locator ring, the short-window wheel, the small disc's ring, SceneLabels' obstacle search and ticket 20's drag are left as notes. The rebase onto `e054981` comes after the re-review.
 
 **gt05-spec1, in short.** The reviewer ran `./wf check` itself (784 tests, green) and the full runtime check with label `spec1` on port 3081 (448 passed, 0 failed). It added its own probes for the list drawer, the lighting and the phone overflow, because the check covers none of them.
