@@ -32,7 +32,7 @@ The audience is the next agent who edits `DimLine.tsx`, and an iPad visitor.
 
 **Size:** S to M.
 
-**Status:** ready-for-agent (built 2026-12-11 on branch `guided-tour-15`, not merged; reviews pending)
+**Status:** done (2026-12-11, on branch guided-tour-15, not merged)
 
 Builder: the Assignment's `claude` `opus` builder row (the same row built 03 and knows the file).
 
@@ -41,7 +41,7 @@ Files you own: `src/components/Scene/DimLine.tsx`, `DimLine.test.tsx`, `DimLine.
 - [x] Tests first for each of the seven mutations, seen failing against the mutation (named in Comments) and passing on the real code.
 - [x] The three item 2 notes closed, the two tests seen failing against their mutation.
 - [x] Item 3: a failing runtime step first (Skip at 1024 px, coarse pointer, both days), then the fix; More stays closed; the full runtime run is all passed.
-- [ ] `./wf check` passes.
+- [x] `./wf check` passes.
 
 ## Comments
 

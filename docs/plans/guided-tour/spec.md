@@ -37,7 +37,7 @@ Cut 2026-12-07 by a researcher for the chief of staff, after the user's 21:18 an
 | 12 | [On a phone the distance line counts kilometers in the first second under "Distances compressed"](issues/12-phone-distance-line-counts-km-under-compressed.md) | 02 | needs-triage |
 | 13 | [The canvas publishes its camera pose to the Scene store](issues/13-canvas-publishes-its-camera-pose-to-the-scene-store.md) | 02 | needs-triage |
 | 14 | ["+1 nearby" at 1024 by 768](issues/14-plus-one-nearby-at-1024-by-768.md) | 02 | needs-triage |
-| 15 | [Ticket 03's missing test net for the line's fit wiring, its standards notes, and More opening by itself after Skip on an iPad](issues/15-ticket-03-test-net-and-ipad-skip.md) | 03 | ready-for-agent |
+| 15 | [Ticket 03's missing test net for the line's fit wiring, its standards notes, and More opening by itself after Skip on an iPad](issues/15-ticket-03-test-net-and-ipad-skip.md) | 03 | done (2026-12-11, on branch `guided-tour-15`, not merged) |
 | 17 | ["+1 nearby" hides fx-close-2 in beat 3 on the close-pass day](issues/17-plus-one-nearby-hides-fx-close-2-in-beat-3.md) | 04 | needs-triage |
 | 18 | [Ring labels missing in beat 3](issues/18-ring-labels-missing-in-beat-3.md) | 04 | needs-triage |
 | 19 | [On a phone in free exploration, "More below" prints over the NEO view's buttons](issues/19-phone-scroll-cue-over-the-buttons.md) | 05 | needs-triage |
