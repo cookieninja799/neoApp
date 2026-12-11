@@ -105,10 +105,17 @@ From lead-coord2, who took over from lead-coord1: guided-tour 26 landed on maste
 
 ## Decided without the user
 
+- About 12:20 EST, ticket 20. The builder (`NEEDS` at `dc20248`, 12:11) found that every move into a NEO view hides the rock until a last-frame jump (`blendPoses` in `neoView.ts`, not this ticket). So a late press can never hold in the browser. Its options:
+  - widen 20 to fix the blend;
+  - give the move its own ticket;
+  - land 20 with the early-press proof and the hold branch tested by unit tests only.
+
+  I picked the third, because under the user's wrap-up a wider 20 is new work. The blend goes under To file. Sent as `briefs/cs20-fix1c.md`, together with the order for Status, `./wf check` and the box.
 - About 11:30 EST, ticket 20: a drag or wheel during the move into a NEO view holds the camera only when the hold leaves a usable view of the rock (within the wheel's 2x range, rock clear of the caption); otherwise the move runs on and the drag turns where it arrives. Builder's options were (a) always hold, (b) always run on, (c) this. Grounds: Slice 10 rule 1 plus ticket 18's budget; easy to walk back.
 
 ## To file
 
+- **Every move into a NEO view hides the rock until a last-frame jump** (`blendPoses` in `src/lib/scene/neoView.ts`). Ticket 20's hold during the move can therefore never apply in the browser. Found by cs20 at `dc20248`.
 - **High priority:** after a turn at a NEO view, the card's Earth sentence is false. It says "Earth is 28 degrees …" while the edge marker says 113. The sentence comes from `NeoViewHud.tsx:353-356`, which computes it from the unturned `stop.pose`. Ticket 20 makes the false number reachable but does not own that file. From cs20-spec1 (finding 2) and cs20-std1 (finding 2).
 - At 390x844 on the far day, Earth can hide under the caption with no edge marker (`neoView.ts:235-242`). From cs20-spec1, finding 3.
 
