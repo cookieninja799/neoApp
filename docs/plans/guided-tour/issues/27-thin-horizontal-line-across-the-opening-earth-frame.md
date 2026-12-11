@@ -39,6 +39,7 @@ Files you own: whichever of `src/components/Scene/MoonOrbitRing.tsx`, `src/lib/s
   - The ruler derives the Moon ring's scale and the camera distance its own way, not as `MoonOrbitRing` reads them; the two must stay in agreement.
   - The ring's material is reached through `group.children[0]`, not a ref on `<Line>`.
   - `MOON_RING_FADE_*` now governs the ruler's rings too; `moonRingScale` names both a function and a parameter.
+- 2026-12-11 second reviews, both Claude Opus, no fix round: `DONE spec-review gt27-spec1: 0 blocking findings, 5 non-blocking`; `DONE standards-review gt27-std1: 0 blocking findings, 2 non-blocking`.
 
 - 2026-12-11 (triage, for the chief of staff): Prototype gap (gap list item 3, coverage row 24). Ready as an investigation with its own exit: disable the layers one at a time in a browser (ring first: `MoonOrbitRing.tsx`, `ringFade.ts`), name the cause, hide or fade it; if it is a software-rendering artifact, close as wontfix saying so. Decided without the user: if the cause is the Moon's ring, the fix is a zero opacity at the opening camera distance, not a new fade curve.
 

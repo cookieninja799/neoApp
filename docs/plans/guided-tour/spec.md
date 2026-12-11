@@ -48,7 +48,7 @@ Cut 2026-12-07 by a researcher for the chief of staff, after the user's 21:18 an
 | 24 | [At a NEO view some rocks are lit head-on and flat, others backlit](issues/24-rock-lighting-at-a-neo-view-is-flat-or-backlit.md) | 05 | ready-for-agent |
 | 25 | [ArrowUp and ArrowDown step between NEOs at a NEO view, beside the arrow keys that turn it](issues/25-arrow-up-and-down-step-between-neos.md) | connected-system 20 | ready-for-agent |
 | 26 | [A single "Next arrival" line in the light beat](issues/26-next-arrival-line-in-the-light-beat.md) | 04 | ready-for-agent |
-| 27 | [A thin horizontal line crosses the opening Earth frame](issues/27-thin-horizontal-line-across-the-opening-earth-frame.md) | 01 | done |
+| 27 | [A thin horizontal line crosses the opening Earth frame](issues/27-thin-horizontal-line-across-the-opening-earth-frame.md) | 01 | done (2026-12-11, on branch `guided-tour-27`, not merged) |
 | 16 | [Ticket 02's non-blocking review notes: four unguarded or stale spots in the captions, and two gaps in its runtime check](issues/16-ticket-02-review-notes.md) | 02 | ready-for-agent |
 
 ## Problem Statement
