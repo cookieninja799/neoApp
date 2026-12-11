@@ -26,12 +26,26 @@ guided-tour 15 (`d7d0b01`), workflow-tooling 26 (`acf04c6`), scene-rebuild 12 (`
 - Mac `w6`: `mac-coord8` (workflow-tooling 32 in review, then 31, then the selftest follow-up; guided-tour 24 held).
 - This session watches the digest with `/tmp/claude-1000/s/266827346537/scratchpad/watch-digest.sh` (wakes on a new NEEDS cell or "Waits on the user" line).
 
-## For the user on return
+## For the user on return (answered about 11:54 EST: permissions.md, "On return, 2026-12-11")
+
+All four answered: 24 side-lit yes (relayed to mac-coord9), click-drag reading confirmed, the `./wf land` docs-only ticket (mac-coord9 files it), and (b) only for cards. The rest of this section is the record of what was asked.
 
 1. Guided-tour 24: the side-lit camera layout at the rocks the sun lights head-on (builder recommends yes; detail in `mac-coord6-report.md`, "Waits on the user"); the fill fix `6724bd9` is held until then.
 2. Confirm the reading of "click drag like prototype": drag orbits, ArrowUp and ArrowDown step NEOs.
 3. Offer: `./wf land` skips re-running the check when only `docs/` commits arrived during it (refused 3 times on guided-tour 27).
 4. Offer: the shared rule `Bash(grep *.env*)` holds read-only greps for `process.env` (a card stuck 11:40 to about 12:05 in `wt32-std2`); and auto mode refuses coordinators' `herdr pane send-keys` to a card, so cards within the grant still need the chief of staff. Both are permission-file changes: the user's.
+
+## Ended at about 12:00 EST (the user: "can we warap up soon its almost 12")
+
+Running at wrap-up, all in Herdr panes, nothing held by this session: `lead-coord2` (main PC `wS:p6`, keeps the digest, starts successors), `pc-coord10` (connected-system 20, fix round 1), `mac-coord9` (Mac `w6:p1P`: workflow-tooling 32 re-review, 31 building, then 33 and the new `./wf land` ticket; guided-tour 24 resumes side-lit after 20 lands). The coordinators are `supervised`: nothing lands until a chief of staff does.
+
+## To do, next session
+
+1. Read the digest's NEEDS column (`briefs-2026-12-11/lead-coord1-digest.md`); land what says `land` through subagents from omarchy (the recipe is in this session's landing briefs: fetch the branch from the Mac clone, `./wf land` here, rerun when master moved). Answer `approval card` NEEDS by `herdr pane send-keys <pane> 1` after reading the card.
+2. The card script `scripts/allow-card-answers.sh` (the user's yes, "On return", item 4) was being written by a subagent at wrap-up. If it is on master, hand the user `! scripts/allow-card-answers.sh` (dry run first), then commit `.claude/settings.json` with their words. If not, rerun it from that permissions entry.
+3. Staff the ready tickets from the triage (`9064cd9`): 22, 21, 10, 19, 20, 16, 08, 17, 13, 23; 25 after connected-system 20.
+4. The retro of this session: `wiki/retro-2026-12-11-thirtyseventh-cos-session.md` (by a subagent at wrap-up); pursue its top fixes.
+5. Unchanged: context-audit to-do 4, handoff retention (the 11c handoff warns too large), the retro of sessions 28 to 30.
 
 ## Judgment calls
 
@@ -49,12 +63,13 @@ guided-tour 15 (`d7d0b01`), workflow-tooling 26 (`acf04c6`), scene-rebuild 12 (`
 - The landing subagent misreported guided-tour 15's hash (gave the gap-ticket commit).
 - The triage subagent closed 25 as `wontfix` on a question already put to the user.
 
-So far; the session still runs.
+Asked "Any staffing or token calls I missed?": "None missed".
 
-Interventions: staffing 1 · guidance 1 · product 1 · reserved 1 · counted yes
+Interventions: staffing 1 · guidance 1 · product 2 · reserved 2 · counted yes
 
 - About 10:00 EST, staffing: the noon staffing grant extended to session end (asked by the chief of staff).
 - About 10:00 EST, guidance: the long-haul shape (lead coordinator starts successors; the chief of staff stays past 150k), written in the cards and `wiki/long-haul-chief-of-staff-2026-12-11.md`.
 - About 10:00 EST, reserved: approval cards within limits (a permission grant).
+- About 11:54 EST, reserved: the card script for coordinators (a permission-file change).
 
-NEEDS chief-of-staff 2026-12-11d: on return, the user answers guided-tour 24's camera layout and confirms the click-drag reading (session still running).
+DONE chief-of-staff 2026-12-11d: docs/agents/handoffs/2026-12-11d-chief-of-staff.md
