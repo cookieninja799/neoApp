@@ -50,7 +50,8 @@ Dispatch accepted the same-provider Sonnet review: "same-provider review: sonnet
 
 ## Waits on the user
 
-- **00:46 EST, 05, on the phone: is it fine for the beat-4 lesson to be partly hidden, so that the rock keeps half the frame?** The caption scrolls inside its own box. At 390x844 the NASA link is cut off; at 390x664 the classification and the link are hidden, with no scroll cue. The builder decided this without the user, and gt05-spec1 calls it a product question. It does not block 05. The fix round will ask for a visible scroll cue either way. If the user would rather the text always shows, even at the cost of a smaller rock, that is a later change.
+- **Answered, 2026-12-11: "keep the rock at half, a scroll cue is fine".** The fix round asks for a visible scroll cue. The builder writes the user's answer under the ticket's `## Comments`, replacing its own "Decided without the user" line on this point.
+- (Asked) **00:46 EST, 05, on the phone: is it fine for the beat-4 lesson to be partly hidden, so that the rock keeps half the frame?** The caption scrolls inside its own box. At 390x844 the NASA link is cut off; at 390x664 the classification and the link are hidden, with no scroll cue. The builder decided this without the user, and gt05-spec1 calls it a product question. It does not block 05. The fix round will ask for a visible scroll cue either way. If the user would rather the text always shows, even at the cost of a smaller rock, that is a later change.
 
 ## Decided without the user
 
