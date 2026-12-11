@@ -8,14 +8,23 @@ Briefs: `/private/tmp/claude-501/s/415707889042/scratchpad/briefs/` on the Mac m
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| 29 | `wt29`, Opus, `w6:pW`, lane C, worktree `~/projects/neoApp-workflow-tooling-29` | fix 2 | `d78ce49` (round 1 `fc618f5`) | round 2: 3 minor, none blocking | round 2: 2 minor, none blocking | fix round 2 sent |
-| 30 | Opus (to come) | | | | | waits on 29 |
+| 29 | `wt29`, Opus, `w6:pW`, lane C, worktree `~/projects/neoApp-workflow-tooling-29` | 3 | `92e22cb` (rebased) | round 3: 1 minor | round 3: 3 judgement calls | ready to land |
+| 30 | `wt30`, Opus, `w6:p1B`, lane C, worktree `~/projects/neoApp-workflow-tooling-30` | 1 | | | | building |
 | 32 | Opus (to come) | | | | | waits on 30 |
 | 31 | Opus (to come) | | | | | waits on 32 |
 
 ## Ready to land
 
-None yet.
+### Workflow tooling 29: `./wf dispatch coordinator` starts a coordinator on Opus
+
+- **Branch** `workflow-tooling-29` at `92e22cb` (four commits: `601373c`, `82b2f60`, `2db1f1a`, `92e22cb`), rebased onto `origin/master` at `7fa206b` (26 there), no conflicts; master has moved since only by this report. Not pushed. Worktree `~/projects/neoApp-workflow-tooling-29`. Ticket Status: done on the branch.
+- **Builder:** `DONE builder workflow-tooling-29: rebased onto origin/master, no conflicts, head 92e22cb (601373c, 82b2f60, 2db1f1a, 92e22cb), selftest 3 known failures (ticket 30), ./wf check green but build (known Mac mini worktree failure)`.
+- **Reviews (Sonnet, same-provider):** round 3, `DONE spec-review wt29-spec3: 1 finding (minor, a stale placement comment in dispatch.mjs); round 2's points are answered`; `DONE standards-review wt29-std3: 3 findings, all non-blocking judgement calls`. The stale comment and `herdr.md:14` were fixed in the wording-only commit `92e22cb` (not reviewed: comment and doc text only). The other two are under "To file". Earlier rounds: 2 + 2 (round 1), 3 + 2 (round 2), all fixed.
+- **Summary:** `./wf dispatch coordinator <name> <brief>` starts a coordinator pane on the coordinator row, labelled `<name>: coordinator (<model>, <rung>)`, in the workspace's first tab that is not a lane (beside the caller when the caller is in that tab), never a lane; `--lane` is refused for it. A model below Opus 5 is refused for the row and for `--row` / `--model`, naming the user's 2026-12-08 grant; `opus`, `claude-opus-5-x` and up, and `claude-fable-x` pass. `--help` and `herdr.md` say so.
+- **Evidence:** dispatch tests (17 coordinator tests; every mutation the standards reviews made was caught). `./wf check`: plans, agents, typecheck, lint, tests (858) pass; build fails with the known Mac mini worktree error, the same on master. `./wf selftest`: only the 3 known failures (ticket 30). Live probe: a real `./wf dispatch coordinator probe …` came up `prompted` on Opus, in tab 1 (ticket Comments); dry runs refuse `--model sonnet`, `--model claude-opus-3` and `--lane A` (exit 2).
+- **Merge danger:** none; no one-way door. Blast radius: `./wf dispatch` (the new role, plus a tab-list call in coordinator placement); other roles' placement unchanged. Revert undoes it.
+- **Behaviour change to know:** Opus 4.x is refused as a coordinator (the floor is Opus 5 and up, and Fable); a future model name outside that pattern is refused until the pattern is updated (ticket Comments say how).
+- **Land from another machine:** `./wf land` runs `./wf check`, whose build step fails in a worktree on the Mac mini.
 
 ## Log
 
@@ -33,6 +42,8 @@ None yet.
 - 10:57 EST: `wt29-std3` (Sonnet) `prompted` first try, `w6:p1A`, moved into lane C; same-provider line as above.
 - 10:58 EST: `DONE standards-review wt29-std3: 3 findings, all non-blocking judgement calls`. (1) `dispatch-core.ts:1113`: the lanes-only refusal comes after `git worktree add` and the trust slot but does not name `--cwd <worktree>` as other late refusals do (read, not run; a coordinator rarely takes `--worktree`). (2) `dispatch.mjs:16-18` stale (as the spec review's), and `herdr.md:14` lacks "that is not a lane". (3) `isLaneTabLabel` (`:1099`) repeats `matchesLaneTab`'s regex (`:573`). Mutation (lane filter dropped) caught by "skips a lane tab that has become the lowest-numbered, and refuses when every tab is a lane". `./wf check` 858, known build failure; selftest 3 known. Scratch delete refused. Pane closed.
 - 10:59 EST: zero blocking; no further fix round. Sent `wt29` (`--resume`, Opus, `…/briefs/wt29-rebase.md`): a wording-only commit for (2), then rebase onto `origin/master`, `./wf check`, `./wf selftest`. (1) and (3) go under "To file".
+- 10:59 EST: `wt29` done (line under "Ready to land"). 29 ready to land at `92e22cb`. `wt29` (`w6:pW`) left open, idle.
+- 10:59 EST: `wt30` (Opus, `--worktree workflow-tooling-30 --lane C`) `prompted` on the first try, `w6:p1B`, tab "Lane C: workflow-tooling 30 (opus)". No capacity refusal, no `--force`. Brief `…/briefs/wt30-builder.md`.
 
 ## Waits on the user
 
