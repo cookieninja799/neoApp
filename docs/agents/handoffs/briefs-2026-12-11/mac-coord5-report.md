@@ -8,7 +8,7 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 2 | `7a8a341` | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: running (`wt26-std2`, `w6:pS`) | round 2 reviews |
+| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 2 | `7a8a341` | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)` | fix round 2 running |
 | 29 | Opus (to come) | | | | | waits on 26 |
 | 30 | Opus (to come) | | | | | waits on 29 |
 | 31 | Opus (to come) | | | | | waits on 30 |
@@ -19,6 +19,8 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 - 09:37 EST: `wt26-spec2` (Sonnet) `prompted` on the first try, `w6:pR`, moved into lane C. `same-provider review: sonnet reviews a build from its own provider (anthropic) because every other provider's spec-review row is paused or out of usage (paused: [2] gemini-4-hydrogen-low until 2026-12-13T00:16:00-05:00, [3] gemini-4-hydrogen-medium until 2026-12-13T00:16:00-05:00; out of usage: [4] grok-4.7)`.
 - 09:38 EST: `DONE spec-review wt26-spec2: no findings`. All five round-1 items hold: implement-ticket commits and finishes the ticket before review (`SKILL.md:15-16`, `builder.md:15`); VISION's "Not doing" and "Open questions" back in `workflow.md:28`, "Vision wins" in `NEOAPP.md:7`; standards-sources line restored (`SKILL.md:16`); wiki split into three indexed pages, cited commits exist, no links to the old page; Status hand-off only in `builder.md` "Hands back". `./wf check`: 73 files, 858 tests pass; build the known worktree failure. Pane closed.
 - 09:38 EST: `wt26-std2` (Sonnet) `prompted` on the first try, `w6:pS`, moved into lane C; same-provider line as above, with `standards-review`.
+- 09:39 EST: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)`. (1) `workflow.md:28`: the product-question test's (b) now counts VISION's "Open questions" as settling a question, against `VISION.md:29` ("An agent that meets one of these asks, it does not pick … Reopening either is the user's call"); I read both and call it blocking. (2) not blocking: `builder.md:5` and `implement-ticket/SKILL.md:3` still summarise the old order (review, then commit). Other round-1 items hold; `./wf check` as the spec review's. Pane closed.
+- 09:39 EST: fix round 2 sent to `wt26` (`--resume`, Opus, `…/briefs/wt26-fix2.md`): (b) keeps "Not doing"; a question on an Open question always goes to the user; both summaries say commit, then review.
 
 ## Waits on the user
 
