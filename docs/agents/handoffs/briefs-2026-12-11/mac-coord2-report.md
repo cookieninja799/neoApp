@@ -8,8 +8,10 @@ Briefs I wrote: `/private/tmp/claude-501/s/678656741870/scratchpad/briefs/` on t
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| 25 | `wt25`, Opus, `w6:p8`, lane C, worktree `~/projects/neoApp-workflow-tooling-25` | 1 | `1704850` | `wt25-spec1` (Sonnet, `w6:p9`) running | | built; reviews next |
+| 25 | `wt25`, Opus, `w6:p8`, lane C, worktree `~/projects/neoApp-workflow-tooling-25` | 1 | `1704850` | `DONE spec-review wt25-spec1: 1 finding (medium: a docs-only commit prefixed <Plan> NN: is refused at land)` | `wt25-std1` (Sonnet, `w6:pA`) running | built; reviews next |
 | 26 | | | | | | waits on 25 |
+| 29 | Sonnet (to come) | | | | | queued after 26: the chief of staff relayed the user's approval, 2026-12-11 ("sonnet for well specified smaller tickets", permissions.md); 29 edits `dispatch-core.ts` (PANE_ENV change landed at `870d355`); reviews per models.md |
+| 30 | Sonnet (to come) | | | | | queued after 29: the chief of staff, 2026-12-11 (selftest failures; `./wf check` does not run `./wf selftest`); ready-for-agent on `master` at `941c009`; reviews per models.md |
 | 27 | | | | | | not built: the chief of staff relayed the user, 2026-12-11, "dont delete 27"; set to wontfix on `master` by the chief of staff; ticket file left alone (28 not built either) |
 
 ## Log
@@ -19,6 +21,8 @@ Briefs I wrote: `/private/tmp/claude-501/s/678656741870/scratchpad/briefs/` on t
 - 01:09 EST: `DONE builder wt25: workflow-tooling 25 committed on workflow-tooling-25 at 1704850; check passes but for build, which fails the same on master on the Mac mini`. The builder logged one `Decided without the user:` in the ticket (the coordinator-report done-line rule starts at `reportLintFrom: 2026-12-12`, so today's reports are not blocked). `./wf selftest` has three failures (`context-size.test.ts` ×2, `h2h-judge.test.ts`) that fail the same on `master`.
 - 01:10 EST, spec-review dispatch: `same-provider review: sonnet reviews a build from its own provider (anthropic) because every other provider's spec-review row is paused or out of usage (paused: [2] gemini-4-hydrogen-low until 2026-12-13T00:16:00-05:00, [3] gemini-4-hydrogen-medium until 2026-12-13T00:16:00-05:00; out of usage: [4] grok-4.7)`. Then refused for capacity: `Insufficient capacity: 1m load 15.56 across 15 CPUs (1.04/CPU) exceeds max 1.00/CPU (… activeAgents=6)`. Retrying every 90 s, no `--force`.
 - 01:09 EST: the retry went through on its first try: `wt25-spec1` `prompted` in `w6:p9` (Sonnet), moved into lane C's tab `w6:t8` beside `wt25`.
+- 01:12 EST: spec review done, 1 finding (medium): `.agents/workflow/land-decision.ts:133,148` treats any `<Plan> NN:` commit subject as building ticket NN, so a docs-only branch that files a ticket or records an answer (as `785a150`, `6ef69f0` on `master`) is refused, against the ticket's "a docs commit lands as today"; reproduced by the reviewer in a scratch clone. The reviewer also notes the builder's `reportLintFrom` sentence misleads (reports are dated by folder, so `briefs-2026-12-11/` reports are never linted), and leaves pointers for 26 (builder.md and coordinator.md still say who sets Status; `zz02`-style branch names escape ticket detection; `--dry-run` ignores open boxes on done tickets). `wt25-spec1`'s pane closed after its report was read. Same-provider line for the standards review is the same as the spec review's, with `standards-review`. `wt25-std1` `prompted` at 01:12 in `w6:pA`, moved into lane C.
+- About 01:12 EST: the chief of staff queued 29 (Sonnet builder) after 26, and 30 (Sonnet builder) after 29.
 
 ## Waits on the user
 
