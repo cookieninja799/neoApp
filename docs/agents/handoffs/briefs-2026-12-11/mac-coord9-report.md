@@ -8,10 +8,11 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/309613779588/
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| workflow-tooling 32 | `wt32`, Opus, `w6:p1H`, lane C, `~/projects/neoApp-workflow-tooling-32` | fix 1 | `50026bc` (on `workflow-tooling-30`, landed) | round 1: none | round 2 `wt32-std2` (`w6:p1M`) held on a card | round-2 review, waits on the user |
+| workflow-tooling 32 | `wt32`, Opus, `w6:p1H`, lane C, `~/projects/neoApp-workflow-tooling-32` | fix 1 | `50026bc` (on `workflow-tooling-30`, landed) | round 1: none | round 2: none | rebase + checks |
 | workflow-tooling 31 | `wt31`, Opus, `w6:p1N`, lane C, `~/projects/neoApp-workflow-tooling-31` | build | `cfd5ee4` | round 1: none | round 1: none | rebase + checks |
 | workflow-tooling 33 | `wt33`, Opus, `w6:p1S`, lane C, `~/projects/neoApp-workflow-tooling-33` | build | | | | building |
-| guided-tour 24 | `gt24`, Sonnet, `w6:p14`, lane A | build 1 | `6724bd9` | | | held: the user's answer and connected-system 20 landing |
+| guided-tour 24 | `gt24`, Sonnet, `w6:p14`, lane A | build 1 | `f2d140f` (answer logged) | | | held: connected-system 20 landing (the user answered: side-lit layout) |
+| workflow-tooling 34 | Sonnet (to come) | | | | | filed, queued after 33 |
 
 ## Log
 
@@ -24,11 +25,13 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/309613779588/
 - 11:49 EST: `DONE spec-review wt31-spec1: none`. Its own live run matched the Comments (`memory_pressure -Q` 94%, snapshot 60.16 GiB, `os.freemem()` 32.33 GiB); accepts `memory_pressure` over `vm_stat`, noting a trade-off the Comments omit: about 14 GiB more lenient than the `vm_stat` sum today. `capacity-check.test.ts` alone 15/16 (a post-slot refusal case fails the same on master without selftest's fixture `WF_CONFIG`; 16/16 with it). `./wf check` all but the known build failure (906 tests); selftest the 3 known (pre-30 base). Pane closed.
 - 11:50 EST: `DONE standards-review wt31-std1: none`. Mutations: parser ignoring the percentage, always null, and memory_pressure on linux each caught (2 tests fail per mutation). Darwin reader: `/usr/bin/memory_pressure -Q` via `execFileSync`, no shell, 5 s timeout; empty output, exit 1, missing binary and a hang each fall back to `os.freemem()` without throwing. No assertion loosened. Scratch delete refused: `/private/tmp/claude-501/s/019414357536/scratchpad/` (`mut.3pAwNF`, `mutate.mjs`, `reader.mjs`). Pane closed.
 - 11:52 EST: zero blocking on 31. Sent `wt31` (`--resume`, Opus, `…/briefs/wt31-rebase.md`): rebase onto `origin/master`, `./wf check`, `./wf selftest`. The first send went into Claude Code's "Teach auto mode" dialog (selected Yes); I cancelled it with Escape and resent: `prompted`.
+- 11:54 EST: from `cos37`, the user's answers ([permissions.md](../../permissions.md), "On return, 2026-12-11"). (1) Guided-tour 24: "Yes, side-lit layout"; logged in the ticket's Comments on its branch (`f2d140f` on `guided-tour-24`, not pushed). Still held: connected-system 20 has not landed. (2) Filed [workflow-tooling 34](../../../plans/workflow-tooling/issues/34-land-rebases-past-docs-only-commits.md) (`ready-for-agent`, queued after 33, Sonnet builder): after its check, `./wf land` rebases past new `origin/master` commits that `codeFiles()` finds docs-only, reruns only the plan check, at most 3 looks; otherwise refuses as today.
+- 11:55 EST: `wt32-std2`'s card was answered by `cos37`: `DONE standards-review wt32-std2: no findings` (tests reach no real `herdr`; `./wf check` all but the known build failure, workflow step 897; note: the builder's "31 pass" in a stubbed rerun was 26 for the reviewer). Pane closed. Zero blocking: sent `wt32` (`--resume`, Opus, `…/briefs/wt32-rebase.md`): rebase onto `origin/master`, `./wf check`, `./wf selftest`, correct the 31/26 figure.
 - 11:49 EST: cleanup: removed worktrees `neoApp-workflow-tooling-30`, `-25`, `-26` (clean; all landed, 26 after a rebase, same subjects on master). Branches kept.
 
 ## Waits on the user
 
-- **`wt32-std2` (`w6:p1M`) approval card:** `grep -nE "spawnSync|…|process\.env|PATH" .agents/workflow/tests/context-size.test.ts .agents/workflow/tests/preflight.test.ts`, read-only, inside the worktree, caught by the shared rule `Bash(grep *.env*)`. Within permissions item 4, but auto mode refused my `herdr pane send-keys` Yes (as it did for `mac-coord8` and `lead-coord2`). Answer 1 (Yes) in that pane.
+- ~~`wt32-std2` approval card~~: answered by `cos37` at about 11:50.
 - **`neoApp-scene-rebuild-12` worktree:** landed; holds untracked reviewer screenshots (`docs/plans/scene-rebuild/runtime-checks/2026-12-11-ticket-12/shots-spec1/`). `git worktree remove --force` was refused by auto mode. Remove it, or say to keep the screenshots.
 
 ## Decided without the user
