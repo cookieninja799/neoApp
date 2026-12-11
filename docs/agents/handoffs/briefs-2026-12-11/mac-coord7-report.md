@@ -8,7 +8,7 @@ Briefs: `/private/tmp/claude-501/s/415707889042/scratchpad/briefs/` on the Mac m
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| 29 | `wt29`, Opus, `w6:pW`, lane C, worktree `~/projects/neoApp-workflow-tooling-29` | fix 1 | `fc618f5` | round 1: 2 low | round 1: 2 judgement calls | fix round 1 sent |
+| 29 | `wt29`, Opus, `w6:pW`, lane C, worktree `~/projects/neoApp-workflow-tooling-29` | fix 1 | `d78ce49` (round 1 `fc618f5`) | round 1: 2 low; round 2 running | round 1: 2 judgement calls | round-2 reviews |
 | 30 | Opus (to come) | | | | | waits on 29 |
 | 32 | Opus (to come) | | | | | waits on 30 |
 | 31 | Opus (to come) | | | | | waits on 32 |
@@ -21,6 +21,8 @@ None yet.
 
 - About 10:45 EST: preflight OK, pulled to `da57eb8`. Pane labelled. `w6` panes as the brief says; `wt29` (`w6:pW`) idle.
 - About 10:46 EST: fix round 1 sent to `wt29` (`--resume`, Opus, `…/briefs/wt29-fix1.md`): `prompted`, working. Fix rounds: 1 of 6.
+- 10:50 EST: `DONE builder workflow-tooling-29: fix round 1 committed at d78ce49 on workflow-tooling-29, all four findings fixed, selftest 3 known failures (ticket 30), ./wf check green but build (known Mac mini worktree failure), live probe landed in tab 1 on Opus`.
+- About 10:52 EST: `wt29-spec2` (Sonnet) `prompted` first try, `w6:p17`, moved into lane C (`w6:t8`). Same-provider line as `mac-coord5`'s (Gemini rows paused to 2026-12-13 00:16, Grok out of usage). Brief `…/briefs/wt29-spec2.md` reviews only `d78ce49`.
 
 ## Waits on the user
 
@@ -36,7 +38,7 @@ None yet.
 
 ## Friction
 
-None yet.
+- 10:50 EST: `wt29`'s pane is narrow (lane tab split), so its done line wraps at about 20 columns and `wait.sh` printed only `DONE builder workfl`. `wait.sh` now prints 15 lines after the match; read the pane when a line looks cut.
 
 ## Models that ran
 
