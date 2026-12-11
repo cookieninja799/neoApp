@@ -44,6 +44,8 @@ Briefs: `/private/tmp/claude-501/s/415707889042/scratchpad/briefs/` on the Mac m
 - 10:59 EST: zero blocking; no further fix round. Sent `wt29` (`--resume`, Opus, `…/briefs/wt29-rebase.md`): a wording-only commit for (2), then rebase onto `origin/master`, `./wf check`, `./wf selftest`. (1) and (3) go under "To file".
 - 10:59 EST: `wt29` done (line under "Ready to land"). 29 ready to land at `92e22cb`. `wt29` (`w6:pW`) left open, idle.
 - 10:59 EST: `wt30` (Opus, `--worktree workflow-tooling-30 --lane C`) `prompted` on the first try, `w6:p1B`, tab "Lane C: workflow-tooling 30 (opus)". No capacity refusal, no `--force`. Brief `…/briefs/wt30-builder.md`.
+- 11:04 EST: `DONE builder wt30: Workflow tooling 30 committed on workflow-tooling-30 at 1ff9fad, selftest 871/871 green, ./wf check runs it and passes every step but build (fails in a worktree on this Mac mini, same on master)`. `./wf check` about 16 s longer. Builder notes: ticket 13 asks for the same check step and is still `ready-for-agent` (left: the summary naming the failing file, its Removes line); the kit's copies of the tests (`.agents/skills/workflow-setup/kit/workflow/tests/`) untouched.
+- 11:05 EST: `wt30-spec1` (Sonnet) `prompted` first try, `w6:p1C`, moved into `wt30`'s lane tab; same-provider line as 29's.
 
 ## Waits on the user
 
