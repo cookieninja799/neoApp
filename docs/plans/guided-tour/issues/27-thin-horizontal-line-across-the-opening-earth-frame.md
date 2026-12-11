@@ -20,15 +20,19 @@ Wanted: find what draws the line (disable the layers one at a time in a browser,
 
 **Size:** S.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-11, on branch guided-tour-27, not merged)
 
 Files you own: whichever of `src/components/Scene/MoonOrbitRing.tsx`, `src/lib/scene/ringFade.ts` and `ringFade.test.ts`, `src/components/Scene/NeoTrail.tsx`, `src/components/Scene/earthShaders.ts` the cause turns out to be; say which.
 
-- [ ] Tests first, seen failing (if the cause is the ring's fade): a pure test that the opacity at the opening camera distance is zero, or whatever the cause needs.
-- [ ] Runtime check: the opening frame, beat 1, at 1280 by 800 and 390 by 844 on both fixture days, with no horizontal line across Earth; the cause named in the README of `docs/plans/guided-tour/runtime-checks/` for this ticket, with the before and after shots.
-- [ ] `./wf check` passes.
+- [x] Tests first, seen failing (if the cause is the ring's fade): a pure test that the opacity at the opening camera distance is zero, or whatever the cause needs.
+- [x] Runtime check: the opening frame, beat 1, at 1280 by 800 and 390 by 844 on both fixture days, with no horizontal line across Earth; the cause named in the README of `docs/plans/guided-tour/runtime-checks/` for this ticket, with the before and after shots.
+- [x] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-11 (builder gt27): **Cause:** the light ruler's rings at 10 and 100 lunar distances (`RulerLayer.tsx`), drawn at 0.28 at every camera distance and seen edge-on from the opening camera. Not the Moon's ring (already at 0 there). Real, not a software artifact: ANGLE Metal on an Apple M5 Pro draws it too. Fix: they take the Moon ring's fade (`rulerRingOpacity`, `ringFade.ts`). Files: `ringFade.ts`, `ringFade.test.ts`, `RulerLayer.tsx`. Runtime check: [2026-12-11-ticket-27](../runtime-checks/2026-12-11-ticket-27/README.md), 37 passed (before the fix: 18 failed). The three new tests were seen failing first.
+- Decided without the user: the 10 and 100 rings use the Moon ring's curve and distances (hidden within 12 Earth radii, full from 36), so the three come in together; as a result they are also hidden at the Earth stop in free exploration, like the Moon's ring.
+- Decided without the user: the "10 lunar distances" and "100 lunar distances" labels hide while their rings are hidden. The Moon's label stays: the Moon is still drawn.
 
 - 2026-12-11 (triage, for the chief of staff): Prototype gap (gap list item 3, coverage row 24). Ready as an investigation with its own exit: disable the layers one at a time in a browser (ring first: `MoonOrbitRing.tsx`, `ringFade.ts`), name the cause, hide or fade it; if it is a software-rendering artifact, close as wontfix saying so. Decided without the user: if the cause is the Moon's ring, the fix is a zero opacity at the opening camera distance, not a new fade curve.
 

@@ -21,6 +21,7 @@ import {
   pickRingLabelSpot,
   ringLabelSpotPoints,
 } from "@/lib/scene/ruler";
+import { RULER_RING_OPACITY, rulerRingOpacity } from "@/lib/scene/ringFade";
 import { rulerController } from "@/lib/scene/rulerController";
 import {
   PULSE_FEATHER_SHARE,
@@ -62,6 +63,11 @@ function ringPoints(radius: number): [number, number, number][] {
 }
 
 const UNIT_RING = ringPoints(1);
+
+/** How large the Moon's ring is drawn against its true size: 1 true, smaller compressed. */
+function moonRingScale(layout: number, farthest: number): number {
+  return drawnRadiusEarthRadii(1, layout, farthest) / drawnRadiusEarthRadii(1, 0, farthest);
+}
 
 interface Label {
   readonly el: HTMLDivElement;
@@ -105,6 +111,8 @@ interface FrameFacts {
   readonly runHolds: boolean;
   readonly revealed: string | null;
   readonly showRingLabels: boolean;
+  /** The 10 and 100 rings are drawn (not faded out, close in): their labels wait for them. */
+  readonly farRingsDrawn: boolean;
 }
 
 function setWords(label: Label, text: string): void {
@@ -155,7 +163,8 @@ function placeRingLabel(
   facts: FrameFacts,
 ): void {
   label.rect = null;
-  if (!facts.showRingLabels || facts.inNeoView) {
+  // The Moon's label (1 lunar distance) names the Moon, which is always drawn.
+  if (!facts.showRingLabels || facts.inNeoView || (label.lunar > 1 && !facts.farRingsDrawn)) {
     label.el.classList.add("hidden");
     return;
   }
@@ -402,6 +411,10 @@ export function RulerLayer() {
     for (const [lunar, group] of ringGroupsRef.current) {
       group.scale.setScalar(drawnRadiusEarthRadii(lunar, layout, farthest));
     }
+    const ringOpacity = rulerRingOpacity(
+      state.camera.position.length(),
+      moonRingScale(layout, farthest),
+    );
 
     const pulse = pulseRef.current;
     if (pulse) {
@@ -426,6 +439,7 @@ export function RulerLayer() {
       runHolds: rulerHoldsLine(ruler),
       revealed: revealed === EARTH_TARGET ? null : revealed,
       showRingLabels: sceneLabelShared.visibility?.showRulerRingLabels ?? true,
+      farRingsDrawn: ringOpacity > 0,
     };
     for (const label of labelsRef.current) {
       if (label.kind === "neo") updateArrival(label, facts);
@@ -433,6 +447,24 @@ export function RulerLayer() {
     }
     declutter(labelsRef.current, state.size);
   }, -3);
+
+  // The rings' fade, after the track has placed the camera for this frame (priority 0, as
+  // `MoonOrbitRing`'s).
+  useFrame((state) => {
+    const distance = state.camera.position.length();
+    const scene = sceneStore.getState();
+    const layout = scene.track
+      ? effectiveLayout(scene.track, scene.trackPosition, scene.distanceMode, scene.neoViewTarget)
+      : 0;
+    const farthest = fitRef.current?.farthest ?? MOON_ORBIT_RADIUS;
+    const opacity = rulerRingOpacity(distance, moonRingScale(layout, farthest));
+    for (const group of ringGroupsRef.current.values()) {
+      const ring = group.children[0] as THREE.Mesh | undefined;
+      if (!ring) continue;
+      (ring.material as THREE.Material).opacity = opacity;
+      ring.visible = opacity > 0;
+    }
+  });
 
   return (
     <group name="ruler-layer">
@@ -452,7 +484,7 @@ export function RulerLayer() {
               color={SCENE_COLORS.moonOrbitRing}
               lineWidth={1}
               transparent
-              opacity={0.28}
+              opacity={RULER_RING_OPACITY}
               depthWrite={false}
             />
           </group>

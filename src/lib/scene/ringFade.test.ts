@@ -4,7 +4,27 @@ import {
   MOON_RING_FADE_START_EARTH_RADII,
   MOON_RING_OPACITY,
   moonRingOpacity,
+  rulerRingOpacity,
 } from "@/lib/scene/ringFade";
+
+describe("the ruler's rings at 10 and 100 lunar distances fade with the Moon's (ticket 27)", () => {
+  it("is 0 at the opening camera distance, desktop (3.02 Earth radii) and phone (6.53)", () => {
+    expect(rulerRingOpacity(3.02)).toBe(0);
+    expect(rulerRingOpacity(6.53)).toBe(0);
+  });
+
+  it("is the full 0.28 from 36 Earth radii", () => {
+    for (const d of [36, 924, 22443]) {
+      expect(rulerRingOpacity(d)).toBe(0.28);
+    }
+  });
+
+  it("follows the Moon ring's curve and its drawn scale", () => {
+    for (const [d, scale] of [[13, 1], [24, 1], [35, 1], [2.4, 0.1], [32.67, 0.0994]]) {
+      expect(rulerRingOpacity(d, scale) / 0.28).toBeCloseTo(moonRingOpacity(d, scale) / 0.55, 12);
+    }
+  });
+});
 
 describe("the Moon ring fades in as the camera pulls back (ticket 15)", () => {
   it("names the prototype's numbers: hidden within 12 Earth radii, 0.55 from 36", () => {
