@@ -42,4 +42,6 @@ Interventions: staffing 1 · guidance 0 · product 0 · reserved 1 · counted ye
 
 Staffing: the user proposed the Mac for the eval (I had the laptop, then the PC). Reserved: the trust dialog.
 
-NEEDS user: land branch `context-checks` on `master`?
+Update 20:50 EST: the user said yes to landing `context-checks`.
+
+NEEDS chief-of-staff 2026-12-10b: apply the scorecard's four to-dos, and land guided-tour 04 and 05 as `pc-coord8` calls each ready to land.
