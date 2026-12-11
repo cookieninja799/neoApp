@@ -57,6 +57,8 @@ Superseded and used-up grants, and how the grants came about: [permissions-histo
   3. Asked whether to file a ticket so that `./wf land`, when only `docs/` commits arrived during its check, rebases and pushes without rerunning it: "Yes, file it".
   4. Asked which approval-card fix to script, (a) narrowing `Bash(grep *.env*)` or (b) letting coordinators answer cards within the grant (auto mode refuses their `herdr pane send-keys`): "(b) coordinators answer cards". Reading: a one-time yes to a script the user runs that changes `.claude/settings.json` so coordinator panes may run `herdr pane send-keys`, used only within item 4's limits above; (a) stays as is.
 
+- **A work-until time binds every agent.** The user, 2026-12-11 about 12:37 EST, relayed by cos37 to `lead-coord3` as the user ended the day: "when the user gives a work-until time, it applies to every agent, not only the chief of staff." Reading: a time the user sets to stop work (such as "keep working until noon") holds for every coordinator, builder and reviewer, not only the chief of staff. The chief of staff passes the time on in every brief, and when it is reached, agents finish what is in flight and start nothing new. These are cos37's words for the rule, not the user's exact quote.
+
 ## Found by the 2026-12-07 sweep
 
 Said by the user on 2026-12-06 and found again by a researcher (`docs/research/2026-12-07-standing-permissions/findings.md` on the branch `research-permissions`). Each quote was checked against the source named, by a second model. The times are as the source gives them. The user has not been asked whether each still stands.
