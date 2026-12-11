@@ -8,10 +8,24 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/828006073717/
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| workflow-tooling 30 | `wt30`, Opus, `w6:p1B`, lane C, `~/projects/neoApp-workflow-tooling-30` | fix 1 | `ecf3f94` | round 2: none | round 2 running (`wt30-std2`, `w6:p1G`) | in review |
+| workflow-tooling 30 | `wt30`, Opus, `w6:p1B`, lane C, `~/projects/neoApp-workflow-tooling-30` | fix 1 | `ecf3f94` | round 2: none | round 2: none | **ready to land** (selftest on the main PC first) |
 | workflow-tooling 32 | Opus (to come) | | | | | waits on 30 |
 | workflow-tooling 31 | Opus (to come) | | | | | waits on 32 |
 | guided-tour 24 | `gt24`, Sonnet, `w6:p14`, lane A, `~/projects/neoApp-guided-tour-24` | build 1 | `6724bd9` | | | held: the user's answer and connected-system 20 landing |
+
+## Ready to land
+
+### Workflow tooling 30: the self-tests pass, and `./wf check` runs them
+
+- **Merge danger first: run `./wf selftest` on the main PC before landing.** Once landed, every `./wf check` (and so `./wf land`) runs the self-tests; ticket 20 records failures on the main PC (WSL2, git 2.25). The fix made `git init -b` portable in the tests, but nothing was run on the main PC. If it is red there, the main PC's `./wf check` goes red until fixed.
+- **Branch** `workflow-tooling-30` at `ecf3f94` (three commits: `54864b9`, `addb894`, `ecf3f94`), rebased onto `origin/master` after 29 landed; master has since moved only by handoff Markdown (`git diff --stat workflow-tooling-30...origin/master`: five files under `docs/agents/handoffs/`). Not pushed. Worktree `~/projects/neoApp-workflow-tooling-30`. Ticket Status: done on the branch.
+- **Builder:** `DONE builder wt30: fix round 1 committed on workflow-tooling-30 at ecf3f94; rebase onto origin/master had one conflict (spec table, rows 29–30); selftest 894/894; ./wf check passes every step but build (fails in a worktree on this Mac mini, same on master)`.
+- **Reviews (Sonnet, same-provider):** round 2, `DONE spec-review wt30-spec2: none`; `DONE standards-review wt30-std2: no findings` (every mutation of the proof rule, the step and `cli.mjs`'s no-tests check was caught; no `init -b`, `--initial-branch` or `git restore` left in `.agents/workflow/tests/`). Round 1: 1 + 3 (1 blocking, the stub), all fixed.
+- **Summary:** the two stale `context-size.test.ts` tests now match the user's approved `.claude/settings.json` (unchanged); the macOS `h2h-judge` path test compares real paths; `config.json`'s `check.steps` gains a `workflow` step (`./wf selftest`, after `test`, not pre-commit) with a new `proof` field: an exit 0 fails unless the output matches `^wf selftest: [1-9]\d* tests passed, 0 failed$`; `./wf selftest` prints that line and fails when no test ran. `preflight.test.ts`'s `git init -b` calls are now `git init` + `git symbolic-ref`, with a guard test.
+- **Evidence:** selftest 894/894; `./wf check` passes every step but build (known Mac mini worktree failure, same on master); scratch-branch proof in ticket Comments (a broken self-test fails `./wf check` at `workflow`).
+- **Blast radius:** every `./wf check` and `./wf land` on every machine (about 16 s longer; red if a self-test fails); `check.mjs`/`check-summary.ts` (the new optional `proof` field). No one-way door; revert undoes it.
+- **For the chief of staff:** ticket 13 (`ready-for-agent`) asks for the same check step; what is left of it is a summary naming the failing test file and its Removes line. Ticket 20's item 1 is done here (`Decided without the user`, `mac-coord7`'s report). The workflow-setup kit's copies of the tests (`.agents/skills/workflow-setup/kit/workflow/tests/`) still have `init -b` (untouched; not this ticket's).
+- **Land from another machine:** `./wf land` runs `./wf check`, whose build step fails in a worktree on the Mac mini.
 
 ## Log
 
@@ -20,10 +34,12 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/828006073717/
 - About 11:23 EST: cleanup. Worktrees removed: `neoApp-guided-tour-26`, `neoApp-guided-tour-27`, `neoApp-workflow-tooling-29`. Branches deleted (`git cherry origin/master` all `-`): `guided-tour-27`, `workflow-tooling-29`. Panes closed: `w6:p0` (gt26), `w6:pZ` (gt27), `w6:p5` (sr12). Kept: branch `guided-tour-26` (one commit, `6c7b360`, shows `+` under `git cherry`: it landed as `8950a5d` after a rebase, so not patch-equal); worktree `neoApp-scene-rebuild-12`, which holds untracked reviewer screenshots (`docs/plans/scene-rebuild/runtime-checks/2026-12-11-ticket-12/shots-spec1/`) that never landed; `neoApp-workflow-tooling-25` and `-26` (not named in my brief).
 - 11:25 EST: `DONE spec-review wt30-spec2: none`. All four round-1 points hold: the `workflow` step now needs `^wf selftest: [1-9]\d* tests passed, 0 failed$` in its output (`config.json:32`, `check-summary.ts:74`), so a silent exit 0 fails, and `./wf selftest` fails when no test ran (tested: empty output, 0 passed, 1 failed); `pre-commit.mjs` ignores the proof rule, harmless while `workflow` is not a pre-commit step. Both `git init -b` calls in `preflight.test.ts` are now `git init` + `git symbolic-ref`, none left in the kit's tests; fix stays in tests, logged as `Decided without the user:`. Both comments now true. Comments say plainly nothing ran on the main PC and `./wf selftest` still needs a run there. Selftest 894/0; `./wf check` all but the known build failure. Pane closed.
 - 11:26 EST: `wt30-std2` (Sonnet) `prompted` first try, `w6:p1G`, moved into lane C; same-provider line as above, with `standards-review`.
+- 11:30 EST: `DONE standards-review wt30-std2: no findings`. Mutations all caught: stub back, zero passed, failures allowed, pattern unanchored, proof removed from `config.json`, `stepResult` ignoring proof, `check.mjs` not passing it, `cli.mjs` allowing a run with no tests or counting empty files. No `init -b`, `--initial-branch` or `git restore` in `.agents/workflow/tests/`; `git switch` (`baseline.test.ts:154`) and `branch --show-current` are in git since 2.23 and 2.22. The kit copy still has `init -b` (not this ticket's). Selftest 894/0; `./wf check` all but the known build failure. Scratch delete refused (under "Waits on the user"). Pane closed.
+- 11:31 EST: zero blocking: 30 ready to land at `ecf3f94` (above). Fix rounds: 1 of 6.
 
 ## Waits on the user
 
-None new. Carried: `mac-coord7`'s and `mac-coord6`'s lists (guided-tour 24's camera layout question is there).
+Carried: `mac-coord7`'s and `mac-coord6`'s lists (guided-tour 24's camera layout question is there). New scratch copies a reviewer could not delete (`wt30-std2`): `/private/tmp/claude-501/s/111711910728/scratchpad/wt30-copy`, `…/wt30.tar`, `…/mutate.py`.
 
 ## Decided without the user
 
