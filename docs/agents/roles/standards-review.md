@@ -24,7 +24,7 @@ The [done line](README.md#the-done-line). The one line is the finding count, or 
 ## May not touch
 
 - The tree: a reviewer reads and reports, and leaves the files and the git history as it found them ([models.md](../models.md), "How to set the model").
-- The ticket's Status line and checkboxes are not a finding in a local flow: the chief of staff sets them at merge ([builder.md](builder.md), "May not touch").
+- The ticket's Status line and checkboxes: not a finding in a local flow ([builder.md](builder.md), "May not touch").
 - The [guardrails](README.md#guardrails).
 
 ## Capabilities needed

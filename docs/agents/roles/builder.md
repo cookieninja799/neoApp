@@ -28,7 +28,7 @@ The [done line](README.md#the-done-line). The one line names the ticket, the bra
 
 ## Capabilities needed
 
-Edits files, runs shell commands (the repo's own test commands, `./wf check`), commits with git, and starts the two review rows the Assignment allows for this build, as subagents or headless processes ([models.md](../models.md), "How to set the model"). In a local session, a builder below `trusted` does not start its own reviews: the chief of staff starts them in visible panes in the builder's lane tab ([chief-of-staff.md](chief-of-staff.md), "Work the user can see"). Who may review a build is the [shared rules](README.md#shared-rules). To compare against `master`, run `./wf baseline -- <command>`; never make and remove a worktree by hand.
+Edits files, runs shell commands (the repo's own test commands, `./wf check`), commits with git, and starts the two review rows the Assignment allows for this build ([shared rules](README.md#shared-rules)), as subagents or headless processes ([models.md](../models.md), "How to set the model"); in a local session below `trusted`, the chief of staff starts them instead. To compare against `master`, run `./wf baseline -- <command>`; never make and remove a worktree by hand.
 
 ## Skills
 

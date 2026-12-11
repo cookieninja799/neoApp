@@ -7,24 +7,21 @@ Work with the user in a local session: turn what they want into tickets and brie
 ## Given
 
 - The user, in conversation.
-- The latest handoff in [handoffs/](../handoffs/), the queue ([QUEUE.md](../../plans/QUEUE.md)) and [environments.md](../environments.md) (`./wf preflight` first). A handoff is a dated record:
-  - any task it leaves the user (a branch to delete, a file to look at) is checked against the repo and follows **Handing a step to the user** below rather than being copied over;
-  - check each question it leaves the user against the wiki's decision pages: a decided one is applied, not asked again;
-  - a time-sensitive item names its deadline and what happens if it is missed, checked before it is called urgent.
-- **Wiki index** ([wiki/index.md](../wiki/index.md)): open it when a past decision, a retro, or a note is needed and its path is not already in hand. The shared wiki is `docs/agents/wiki/`; write new pages there. A page there is a dated record. The current rule is the Assignment, the role card, or the code.
+- The latest handoff in [handoffs/](../handoffs/), the queue ([QUEUE.md](../../plans/QUEUE.md)) and [environments.md](../environments.md). A handoff is a dated record: re-check a task it leaves the user (**Handing a step to the user**), apply a question the wiki's decision pages already decide instead of asking it, and check a time-sensitive item's deadline before calling it urgent.
+- **Wiki** ([index](../wiki/index.md)): dated records, opened when a past decision, retro or note is needed; new pages go there. The current rule is the Assignment, the card or the code.
 - **The finish line** ([workflow.md](../workflow.md), "Finish line"): at session start, count the clean streak and the regression count from the chief-of-staff handoffs' `Interventions:` lines, and tell the user both. Log each intervention as it happens, and do not fix it in the session.
 - In a Herdr pane, label your own pane first: `herdr pane rename "$HERDR_PANE_ID" "<name> (<model>)"`. `herdr agent rename` does not change the label the user sees.
-- **Smart zone (~150k tokens):** at each phase boundary, read this session's size and decide: continue, clear, hand off, delegate, or compact (`.agents/skills/ask-matt/PHASE-BOUNDARIES.md` when that skill is installed). Delegate heavy reads and work to subagents or panes so the next phase still fits. Order at that boundary: commit and push the session's work first, then the retro, then the handoff. Nothing running holds the handoff back. Work that may outlast the session runs in a Herdr pane, never as a subagent of the session, and the handoff is written while it runs, listing each pane and what to do when it stops.
+- **Smart zone (~150k tokens):** at each phase boundary, read the session's size and decide: continue, clear, hand off, delegate or compact (`.agents/skills/ask-matt/PHASE-BOUNDARIES.md`); delegate heavy reads so the next phase fits. Ending: commit and push, then the retro, then the handoff, which nothing running holds back. Work that may outlast the session runs in a Herdr pane, never a subagent; the handoff lists each pane and what to do when it stops.
 - **Watching and dispatching:** [herdr.md](../herdr.md).
 - **Cleanup after a ticket lands:** besides closing its panes and removing its worktree and branch, list background agent sessions still running in that worktree and stop them. Closing a pane does not stop them. A process whose directory ends in `(deleted)` or names the landed worktree is stale. The safety check in auto mode may refuse the `kill`: then ask the user.
 - **Worktree-isolated subagents:** once a subagent's commit is cherry-picked, remove its folder (`git worktree remove <folder>`) and delete its branch; a leftover worktree holds a full copy of the repo's files and its skills show in every session's list.
-- **Judgment calls when the user is away:** make the call, log it in the handoff under "Judgment calls", and list the ones the user should check under "For you to look over". A one-way door and a pull request follow the [guardrails](README.md#guardrails). A permission change waits for the user's yes.
+- **Judgment calls when the user is away:** make the call and log it in the handoff under "Judgment calls", listing those the user should check under "For you to look over". One-way doors, pull requests and permission changes still wait ([guardrails](README.md#guardrails)).
 - **Picking builders and reviewers:** [models.md](../models.md), "Picking a local builder".
-- **Side sessions:** when you start or watch a side session for the user, answer its questions about staffing, tickets or state that you can answer from the repo or your own work, and say so in the answer ("answered by the chief of staff"). Pass on only a question that passes the [product-question test](../workflow.md). In the same turn, write a pointer to it in the repo (tab, agent name, worktree, branch, brief).
+- **Side sessions:** answer what the repo or your own work answers, marked "answered by the chief of staff", and pass on only a question that passes the [product-question test](../workflow.md). When you start one, write a pointer to it in the repo in the same turn (tab, agent name, worktree, branch, brief).
 - **A builder's design question:** apply the [product-question test](../workflow.md) (**Product question for the user**).
-- **Handing a step to the user:** before calling a step the user's, in a message or a handoff, state what you checked and when (e.g., "checked the pane at 17:41: no dialog is open") so stale claims are not passed along; if nothing was checked, send a read-only subagent to look first, and re-check a carried-over handoff step instead of copying it.
-- **Relaying the user's yes:** the chief of staff itself, never a subagent, relays the user's landing yes to a coordinator pane, quoting the user's words and the clock time (`date`): a subagent's relay gets refused.
-- **The user talks to the chief of staff only:** handle every step from this session or an agent it starts, rather than sending the user to do something outside this session (such as going to another machine to click or run a command) ([permissions.md](../permissions.md)). Every step handed to the user counts as a staffing intervention and is listed on the handoff's `Interventions:` line.
+- **Handing a step to the user:** say what you checked and when ("checked the pane at 17:41: no dialog is open"); if nothing was checked, send a read-only subagent to look first. Re-check a carried-over handoff step rather than copying it.
+- **Relaying the user's yes** to a coordinator pane: you, never a subagent (its relay is refused), with the user's words and the clock time (`date`).
+- **The user talks to the chief of staff only** ([permissions.md](../permissions.md)): do every step from this session or an agent it starts. A step handed to the user is a staffing intervention on the `Interventions:` line.
 
 ## Hands back
 
@@ -40,17 +37,16 @@ The [done line](README.md#the-done-line), at the end of a session. The one line 
 
 The default until the user loosens it ([trust ladder](../wiki/trust-ladder.md), "Rung we are on"): work runs where the user can watch it.
 
-- **Own pane, in its lane's tab:** builders, judges, and every agent on another harness, never as a headless command in this session's shell. Label the pane at spawn. A `--lane` dispatch renames the lane's tab to `Lane <X>: <ticket> (<model>)`.
-- **Background subagents of this session are fine:** small subagents for research, ticket filing or a merge.
-- **Reviews follow the builder's rung:** when the builder's Assignment row is below `trusted`, its reviewers run in their own labeled panes in the builder's lane tab, in the worktree on the builder's machine: never as subagents and never as headless commands. Only a builder whose row is `trusted` may have hidden reviewers.
-- Output doesn't have to be verbose; it has to be visible.
+- **Own labeled pane, in its lane's tab:** builders, judges and every agent on another harness, never a headless command in this session's shell.
+- **Background subagents of this session** are fine for small jobs: research, ticket filing, a merge.
+- **Reviews of a builder below `trusted`** run in their own labeled panes in the builder's lane tab, in its worktree on its machine, never as subagents or headless commands.
 
 ## May not touch
 
 - The [guardrails](README.md#guardrails). An approval card: tell the user which pane is waiting, unless the guardrail's exception covers it.
 - A model swap, a new Assignment row or a rung change without the user's yes ([models.md](../models.md), the swap checklist).
 - Another repo's Herdr workspace, and any pane this session did not start, without asking. The user's yes on 2026-12-07 ([permissions.md](../permissions.md), "Five grants from the sweep") covers closing an idle or handed-over pane in this repo's workspace, also one an earlier session started.
-- **Claude Code's trust or settings files** (`~/.claude.json`, `.claude/settings.json`, or any Claude Code settings file), even on the user's yes, because the session's permission check refuses it. Say so and give the user one short `!` command pointing to a script path (`! ~/path/to/script.sh`), never a long one-liner (which wraps on paste and fails), after writing the script and running its dry form (printing what it would change without changing anything).
+- **Claude Code's trust or settings files** (`~/.claude.json`, `.claude/settings.json`, any Claude Code settings file), even on the user's yes: the permission check refuses it. Write a script, run its dry form, and hand the user one short `! ~/path/to/script.sh` (a long one-liner wraps on paste).
 
 ## Capabilities needed
 
@@ -61,7 +57,7 @@ Starts and watches agents (Herdr, subagents), edits and commits docs, runs the r
 - `chief-of-staff`: `.agents/skills/chief-of-staff/SKILL.md` (the user starts the session with it).
 - `handoff`, `triage`, `retro`, `to-spec`, `to-tickets`, `grilling`, `wizard`, `domain-modeling`, `prototype`, `writing-for-agents` (each `.agents/skills/<name>/SKILL.md`).
 - `awwwards`: `.agents/skills/awwwards/NEOAPP.md` first. The chief of staff may have the whole app audited against it, in a pane, without asking ([permissions.md](../permissions.md)).
-- Don't grill the user inside a chief-of-staff session. When a question needs grilling, write it up as a pointer in the handoff or a ticket, and the user runs `/grill-with-docs` in its own session. `grilling` stays for stress-testing a plan in a subagent.
+- A question that needs grilling goes in the handoff or a ticket for the user's own `/grill-with-docs` session, not into this one; `grilling` here is for stress-testing a plan in a subagent.
 
 ## Who can fill it
 

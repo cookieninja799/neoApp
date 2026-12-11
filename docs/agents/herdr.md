@@ -1,8 +1,6 @@
 # Herdr: running agents side by side
 
-Local agents run in Herdr panes: one pane per agent, each in its own worktree, all in this repo's workspace. Herdr is what lets the chief of staff start several builders and reviewers on different harnesses at once, see which is working, blocked or done, and send a fix round back to the same builder. A scheduled routine does not use it.
-
-The command syntax is Herdr's own: `herdr --help`, and the `herdr` skill its integration installs. This page is how this repo uses it. Dated traps are in the wiki ([carried-over-lessons.md](wiki/carried-over-lessons.md), the three Herdr sections).
+How this repo runs local agents in Herdr panes, one per agent, each in its own worktree. Syntax: `herdr --help` and the `herdr` skill; dated traps: [carried-over-lessons.md](wiki/carried-over-lessons.md), the Herdr sections.
 
 ## Set up, once per machine
 
@@ -17,9 +15,9 @@ The command syntax is Herdr's own: `herdr --help`, and the `herdr` skill its int
 
 ## Watch
 
-Start a wait in the same turn as the dispatch, as a background command, for every pane you start: `herdr agent wait <name>`. No polling timers. When it returns, read the end of the pane (`herdr agent read <name> --source recent-unwrapped --lines 120`) and look for the done line: `idle` alone is not proof, since some harnesses show idle while a sub-task runs. On an agent already idle (one waiting on the user), `herdr agent wait` returns at once: run `herdr agent wait <name> --until working`, then `herdr agent wait <name>`. Start the wait again after each wake while the session is open. A `blocked` agent is showing an approval or a question: read it, and answer only what a chief of staff at your rung may answer ([roles/chief-of-staff.md](roles/chief-of-staff.md)).
+Start `herdr agent wait <name>` as a background command in the same turn as each dispatch, and again after each wake; no polling timers. On an agent already idle, run `herdr agent wait <name> --until working` first. `idle` is not done: read the pane's end (`herdr agent read <name> --source recent-unwrapped --lines 120`) for the done line. A `blocked` agent shows an approval or a question: answer only what a chief of staff at your rung may ([roles/chief-of-staff.md](roles/chief-of-staff.md)).
 
-A fix round goes to the same builder: `./wf dispatch --resume <name> <role> <brief-file>`. A builder's pane stays open until its reviews pass or its ticket lands. A reviewer's pane closes at its done line.
+A fix round goes to the same builder (`./wf dispatch --resume <name> <role> <brief-file>`). A builder's pane stays open until its reviews pass or its ticket lands; a reviewer's closes at its done line.
 
 ## Never
 

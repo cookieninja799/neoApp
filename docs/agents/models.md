@@ -6,9 +6,9 @@ The rules for [the Assignment](assignment.json) that its loader (`.agents/workfl
 
 ## The starting Assignment
 
-With one provider, reviews run on a different model of that provider than the builder. Add a second provider as soon as there is one: a review on another provider catches what the builder's family misses, and spreading builders across subscriptions saves usage on each.
+Keep a second provider: a review on another provider catches what the builder's family misses, and builds spread across subscriptions. With one provider, reviews run on a different model than the builder.
 
-To add a harness: pass the onboarding checklist in [wiki/trust-ladder.md](wiki/trust-ladder.md), add its rows at `trial`, and record the user's yes there.
+A new harness passes the onboarding checklist in [wiki/trust-ladder.md](wiki/trust-ladder.md), enters at `trial`, and its user's yes is recorded there.
 
 ## Picking a local builder
 
@@ -18,13 +18,13 @@ The chief of staff picks the first row in this order that has usage left, withou
 2. A row marked `chiefMayPick`.
 3. A `supervised` row, narrow tickets only (ones that name exact files and steps).
 
-A row marked `userPick` is only the user's pick. In parallel work, don't stack one model: one builder up on a row means the next builder goes to another row when there is one. Narrow tickets go to the cheaper row; broad or risky tickets (a one-way door, a migration) go to the strongest. A builder already running is not swapped for this.
+A row marked `userPick` is only the user's pick. In parallel work, the next builder goes to another row than the one already building, when there is one. Narrow tickets go to the cheaper row, broad or risky ones (a one-way door, a migration) to the strongest; a running builder is not swapped for this.
 
 Dispatch runs the `balance` check itself. Override its refusal (`--balance-ok "<reason>"`) only when the ticket needs the heavier row (a one-way door).
 
 A fix commit is reviewed: when a fix round commits code after a build's reviews, that commit gets one more review before landing, on a different model than the builder. A fix that changes only docs or comments is exempt.
 
-A chief of staff's own general-purpose subagents default to the cheaper model of its harness; another model needs a reason from the subagent's purpose. This covers a fork too, which runs on the chief of staff's own model with its whole context: the retro and handoff go to a cheap subagent with pointers, or the chief of staff writes them itself.
+A chief of staff's subagents run on its harness's cheaper model unless their purpose gives a reason. A fork runs on the chief's own model with its whole context, so the retro and handoff go to a cheap subagent with pointers, or the chief writes them itself.
 
 ## Pausing a row
 
@@ -63,12 +63,10 @@ The Assignment is only a plan until a run shows it was followed. So:
 
 ## A review that refuses
 
-A "reviewed, land it" claim has to be checkable later, so a refusal and anything that overrides it leave their findings in the repo:
-
-- **The refusal.** Whoever started the reviewer (builder or coordinator) pastes its findings list verbatim (model and axis on the first line, then each finding as the reviewer wrote it) under the ticket's `## Comments`. A one-line summary is not the record.
-- **An audit** (another model reading the diff and the refusal) may clear a finding only by answering it. Its verdict goes under the refusal, verbatim: each refused finding, and for each, why it doesn't hold. The coordinator's RUNS.md entry says the landing was on an audit, names the auditor's model, and points at that comment.
-- **A broken written rule goes to the user.** An audit can't clear a finding that cites a written rule the work breaks ([standards.md](standards.md), `GLOSSARY.md`, [issue-tracker.md](issue-tracker.md)), and can't land work it sees breaking one. Leave the ticket off `master` and write the finding as an `Open question (user):` line with your recommended fix.
+- **The refusal:** whoever started the reviewer pastes its findings verbatim under the ticket's `## Comments` (model and axis first, then each finding as written), not a summary.
+- **An audit** (another model) clears a finding only by answering it, verbatim under the refusal; the RUNS.md entry says the landing was on an audit, names the auditor's model and points at that comment.
+- **A broken written rule goes to the user:** an audit cannot clear a finding citing a written rule ([standards.md](standards.md), `GLOSSARY.md`, [issue-tracker.md](issue-tracker.md)) nor land work breaking one; leave the ticket off `master` with an `Open question (user):` line and your recommended fix.
 
 ## If a cheaper reviewer isn't good enough
 
-A review that misses a spec finding or a clear bug weakens the standing permission to land, which relies on the review. If a landed ticket turns out to have a problem its review should have caught, record the escape in [wiki/trust-ladder.md](wiki/trust-ladder.md), move that row up a model in the Assignment (the swap checklist) and say so in the plan's RUNS.md.
+When a landed ticket has a problem its review should have caught, record the escape in [wiki/trust-ladder.md](wiki/trust-ladder.md), move that row up a model (the swap checklist) and say so in RUNS.md.

@@ -23,10 +23,9 @@ The [done line](README.md#the-done-line). The one line names the ticket and the 
 ## May not touch
 
 - The [guardrails](README.md#guardrails). This role is the one that lands.
-- A refused review: it is cleared only as [models.md](../models.md) "A review that refuses" says; a broken written rule goes to the user.
-- A ticket flagged by the plan check, and any finding QUEUE.md says to skip.
+- A refused review, except as [models.md](../models.md), "A review that refuses", says; a ticket the plan check flags; any finding QUEUE.md says to skip.
 - A ticket whose new test was not seen failing on `master` and passing on the branch (`./wf baseline -- <the test command>`).
-- A ticket that gives the user an action whose way back or other half is in a ticket that has not landed: hold the landing, or build the companion first and land them together, and tell the user.
+- A ticket that gives the user an action whose way back or other half is in an unlanded ticket: hold it, or land the two together, and tell the user.
 - Push only with `./wf push` ([shared rules](README.md#shared-rules)).
 
 ## Capabilities needed
@@ -37,7 +36,7 @@ Everything the Builder has, plus starting other agents (subagents, or Herdr pane
 
 - `code-review`: `.agents/skills/code-review/SKILL.md` (when it starts the reviews itself).
 - [merge-danger.md](../merge-danger.md) (Evidence and Merge danger, for RUNS.md).
-- `awwwards`: `.agents/skills/awwwards/NEOAPP.md` first. When the chief of staff sends it on a whole-app audit, the coordinator staffs the audit (a researcher for the measuring, in a pane) and files what it finds as tickets for triage ([permissions.md](../permissions.md)). It changes no app code and adds no dependency by this skill.
+- `awwwards`: `.agents/skills/awwwards/NEOAPP.md` first. Sent on a whole-app audit ([permissions.md](../permissions.md)), it staffs a researcher in a pane for the measuring and files findings as tickets for triage; no app code, no dependency.
 
 ## Who can fill it
 

@@ -2,7 +2,7 @@
 
 A **role** is a fixed piece of the development workflow, with one card in this folder. Any agent, on any harness, or a human can fill a role from its card alone; who fills it today is its row in [the Assignment](../assignment.json). Each local row carries a rung on the [trust ladder](../wiki/trust-ladder.md); each active card's **Rungs** section says what each rung means for that role.
 
-Brief templates for the roles a chief of staff starts most are in [briefs/](briefs/): fill in the blanks and save the brief in the repo's handoffs or `.git/briefs/`. A harness-private scratchpad sits outside another harness's workspace trust root and triggers extra approval prompts, and a temp folder alone loses the briefs in a crash.
+Brief templates are in [briefs/](briefs/); save a brief in the repo's handoffs or `.git/briefs/`, never a harness's scratchpad (other harnesses' trust prompts) or a bare temp folder (lost in a crash).
 
 ## Every card's sections
 

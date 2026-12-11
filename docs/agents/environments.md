@@ -15,9 +15,9 @@ The steps are `check.steps` in `.agents/workflow/config.json`; run one alone by 
 How to run this project for real and look at it (a dev server and a browser, a device, a CLI session). The Runtime check role ([roles/runtime-check.md](roles/runtime-check.md)) follows this section.
 
 - **Needs:** network access: the server fetches `api.nasa.gov`.
-- **Start:** `npm run dev`, as a background command. It prints `Local: http://localhost:3000` when ready. If 3000 is busy Next picks the next port: read the line, do not assume.
-- **Look at:** open `/` in a real browser. The page is one screen: the dashboard (summary and the day's NEO list, `src/components/Dashboard/`) and the 3D Scene (`src/components/Scene/`). The Scene is WebGL, so `curl` only proves the status code; a check that says the Scene works needs a browser screenshot.
-- **Stop:** end the `npm run dev` process you started, then confirm port 3000 is free.
+- **Start:** `npm run dev` in the background; read the port from its `Local:` line (Next moves off a busy 3000).
+- **Look at:** `/` in a real browser: one screen, the dashboard (`src/components/Dashboard/`) and the WebGL Scene (`src/components/Scene/`). `curl` proves only the status code; saying the Scene works needs a screenshot.
+- **Stop:** end the server you started and confirm its port is free.
 
 **Audit tool:** `chrome-devtools-axi`, which the `awwwards` skill's audit page uses, is installed outside the repo on omarchy and on the main PC, pinned, with install scripts off: `~/.local/share/chrome-devtools-axi/node_modules/.bin/chrome-devtools-axi` (call it by that path). It needs a Chrome to drive: omarchy has `/usr/bin/chromium`. On the main PC no `chromium`, `chromium-browser` or `google-chrome` is on the WSL PATH: set `CHROME_DEVTOOLS_AXI_EXECUTABLE_PATH=~/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome` (Playwright's Chromium) and `CHROME_DEVTOOLS_AXI_CHROME_ARGS="--no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist"` (software rendering: frame rate measured this way says nothing about a real device). A reduced-motion check needs its own session started with `--force-prefers-reduced-motion`; `run` reads its script from standard input, so on Claude Code, where the one-command hook refuses a heredoc, put the script in a file. The first agent to use it on omarchy writes its setting here.
 
@@ -27,7 +27,7 @@ While a routine run is active, keep pushes small (docs, findings, tooling). App 
 
 ## Cloud session
 
-A cloud or scheduled session has no secrets file and cannot reach the user's machines or start a local session. What it needs from a local machine comes back as a handoff: [handoffs/README.md](handoffs/README.md).
+A cloud or scheduled session has no secrets file and cannot reach the user's machines; what it needs from one comes back as a [handoff](handoffs/README.md).
 
 ## Machines
 
@@ -43,14 +43,15 @@ One section per machine the user works on. `./wf preflight` names the machine it
 
 WSL2 on the user's Windows PC, zsh. Clone: `~/projects/neoApp` (the old copy of the app is legacy and is not here).
 
-- **Reached from omarchy:** `ssh pc "zsh -lic '<command>'"`. No password. Tools (node via nvm, `gh`, `herdr`, the harnesses) are on the login shell's PATH only, hence `zsh -lic`. Example: `ssh pc "zsh -lic 'cd ~/projects/neoApp && ./wf preflight'"`. ssh prints a post-quantum warning on stderr: for quick reads ignore it (`2>/dev/null`), but keep stderr for `./wf dispatch`: the `2>/dev/null` hides dispatch's own message.
+- **Reached from omarchy:** `ssh pc "zsh -lic 'cd ~/projects/neoApp && <command>'"` (no password; node, `gh`, `herdr` and the harnesses are on the login shell's PATH only). Drop ssh's post-quantum warning with `2>/dev/null` on quick reads, never on `./wf dispatch`: it hides dispatch's own message.
 - **Harnesses on the PATH:** `claude`, `agy`, `grok`, `cursor`, `cursor-agent`, `gh`; `codex` is missing. Herdr 0.9.5. Hooks current for `claude`, `cursor`, `antigravity-cli`, `grok` (installed 2026-12-06). The Herdr workspace `neoApp` exists (other workspaces there belong to other repos: never touch them).
 - **Can run:** `./wf check` in about 20 s. `.env.local` was copied from omarchy with `scp` (never print it).
 - **Git:** `gh` is signed in over https as the repo owner. A plain `git push` has no credentials; `./wf push` and `./wf pull` go through the Windows Credential Manager.
 - **Trap:** `claude` in a clone it has never run in ignores `.claude/settings.json` permissions until the workspace is trusted (`claude -p` prints "this workspace has not been trusted"). A headless probe from `/tmp` avoids the noise.
-- **Dispatch from omarchy:** `ssh pc "zsh -lic 'cd ~/projects/neoApp && ./wf dispatch <role> <name> /tmp/<brief>.md --worktree <branch>'"` then `ssh pc "zsh -lic 'herdr agent wait <name> --timeout 240000'"` and `herdr agent read <name> --source recent-unwrapped --lines 60` the same way. A brief must exist on the main PC (the repo's own files, or `scp` it to `/tmp`).
+- **Dispatch from omarchy:** run `./wf dispatch`, then `herdr agent wait <name> --timeout 240000` and `herdr agent read <name> --source recent-unwrapped --lines 60`, that way. The brief must be on the main PC (in the repo, or `scp` it to `/tmp`).
 - **Claude trust:** the user's one-time step under "Start of every session" is done here.
-- **Trap:** an `agy` run in a fresh worktree prints `./wf preflight` as failed there (no `node_modules`); a reviewer reads git, so it does not matter.
+- **Trap:** an `agy` run in a fresh worktree reports `./wf preflight` failed (no `node_modules`); a reviewer reads git, so ignore it.
+
 ## Which tasks go where
 
 | Local | Cloud |
@@ -67,6 +68,6 @@ Add a row when a session loses time to something that will happen again.
 |---|---|---|
 | A command sent to a Herdr pane hangs on `(END)` | `git log` (and other paged git commands) in a `herdr pane run` opens `less`; anything chained after it waits. | `git --no-pager …` in panes; `herdr pane send-keys <pane> q` to free one. |
 | The build fails with `window is not defined` while prerendering `/` | A browser-only library (Three.js, anything WebGL) was imported at the top of a module the server renders. `'use client'` does not prevent it. | Load it with `next/dynamic` and `ssr: false` inside a Client Component, as `src/components/Scene/SceneLoader.tsx` does. |
-| `next dev` answers 500 with `ENOENT … open '<a file that exists>'` under `./src/app/globals.css` | The dev build cache in `.next/dev` holds a stale error, and a fresh `next dev` reads it back. Touching the stylesheet and restarting does not clear it. | Stop the server, delete `.next/dev` (a cache; the `rm -rf` is the user's to run), start again. |
-| The Chrome extension's browser is on another machine | The connected Chrome is the Windows main PC's, so `localhost:3000` there is not omarchy's server. By network address the page loads but the Scene stays on "Loading": Next blocks dev resources for an origin not in `allowedDevOrigins`. | From omarchy, `ssh -N -R 3000:localhost:3000 pc` as a background command; the PC's Chrome then opens `http://localhost:3000`. Check `list_connected_browsers` first. |
+| `next dev` answers 500 with `ENOENT … open '<a file that exists>'` under `./src/app/globals.css` | A stale error in the dev cache `.next/dev`; restarting does not clear it. | Stop the server, have the user delete `.next/dev`, start again. |
+| The Chrome extension's browser is on another machine | The connected Chrome is the main PC's: its `localhost:3000` is not omarchy's server, and by network address the Scene stays on "Loading" (`allowedDevOrigins`). | Check `list_connected_browsers`; from omarchy run `ssh -N -R 3000:localhost:3000 pc` in the background, then open `http://localhost:3000` there. |
 | The main PC clone's `node_modules` is empty | Seen 2026-12-08: the first `./wf land workflow-tooling-19` on the main PC was refused because `~/projects/neoApp/node_modules` was an empty directory (dated 11:14, the minute the `proto-art` builder ran `npm ci` in its own worktree; the cause was not looked into). | `npm ci` in `~/projects/neoApp` (over ssh: `ssh pc "zsh -lic 'cd ~/projects/neoApp && npm ci'"`), then land again. Check `ls node_modules` there before a landing. |
