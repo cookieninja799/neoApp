@@ -1,22 +1,34 @@
 # lead-coord1 digest, 2026-12-11
 
-Brief: [coordinate-lead-1.md](coordinate-lead-1.md); the 12:00 stop is lifted (cos37, 10:02 EST, [permissions.md](../../permissions.md) "Before going away", `da2ef90`): runs until the chief of staff ends it. One line per ticket, newest state only. Full detail is in each coordinator's report: [pc-coord10](pc-coord10-report.md), [mac-coord3](mac-coord3-report.md), [mac-coord5](mac-coord5-report.md).
+Brief: [coordinate-lead-1.md](coordinate-lead-1.md); the 12:00 stop is lifted (cos37, 10:02 EST, [permissions.md](../../permissions.md) "Before going away", `da2ef90`): runs until the chief of staff ends it. One line per ticket, newest state only. Full detail is in each coordinator's report: [pc-coord10](pc-coord10-report.md), [mac-coord6](mac-coord6-report.md), [mac-coord7](mac-coord7-report.md).
+
+## Hand-over (about 10:58 EST)
+
+`lead-coord1` stopped at about 150k tokens of context. `lead-coord2` (main PC, Opus, supervised; brief [coordinate-lead-2.md](coordinate-lead-2.md)) keeps this digest from here, in this same file.
+
+Running now:
+
+| Machine | Coordinator | Pane | Tickets |
+|---|---|---|---|
+| Main PC, `wS` | `pc-coord10` | `wS:p1` | connected-system 20 |
+| Mac, `w6` | `mac-coord6` | `w6:p11` (tab `w6:tD`) | guided-tour 26, 24 |
+| Mac, `w6` | `mac-coord7` | `w6:p15` (tab `w6:tE`) | workflow-tooling 29, 30, 32, 31 |
 
 ## Tickets
 
 | Ticket | Coordinator | State | Commit | Next step | NEEDS |
 |---|---|---|---|---|---|
 | guided-tour 15 | mac-coord3 | landed | `d7d0b01` | — | — |
-| scene-rebuild 12 | mac-coord6 (from mac-coord3) | landed | `0f16718`..`92efe27` | — | — |
-| guided-tour 27 | mac-coord6 | **ready to land** (branch `guided-tour-27`, Mac worktree, not pushed; Opus spec and standards reviews 0 blocking) | `439e831` | chief of staff lands | land |
-| guided-tour 26 | mac-coord6 | Opus spec and standards reviews 0 blocking; final rebase and recheck running. Also edits `track.ts` (connected-system 20's file): whichever of 26 and cs20 lands second rebases | `1777349` | ready to land after the rebase | — |
-| guided-tour 24 | mac-coord6 | building on Sonnet (lane A) | — | Opus spec, then standards review | — |
+| scene-rebuild 12 | mac-coord3 | landed | `0f16718`..`92efe27` | — | — |
+| guided-tour 27 | mac-coord6 | landed | `ff312ce`..`862f98f` | — | — |
 | workflow-tooling 26 | mac-coord5 | landed | `fc2c6fb`..`acf04c6` | — | — |
-| workflow-tooling 29 | mac-coord7 (from mac-coord5) | built (Opus `wt29`); round-1 reviews 2 + 2 findings, none blocking; fix round 1 building | `fc618f5` | fix round 1, round-2 reviews, rebase | — |
+| guided-tour 26 | mac-coord6 | **ready to land** (branch `guided-tour-26`, Mac worktree, not pushed; Opus spec and standards reviews 0 blocking). Edits `track.ts` (3 lines), connected-system 20's file: whichever lands second rebases; the reviewer says the change could move to the caller (`getKnownNeo(id)?.name`) if it conflicts | `5af0f7e` | chief of staff lands | land |
+| guided-tour 24 | mac-coord6 | building on Sonnet (`gt24`, `w6:p14`, since about 10:56) | — | Opus spec, then standards review | — |
+| workflow-tooling 29 | mac-coord7 | fix round 2 at `a1b4829`; round-3 spec review 1 minor comment; round-3 standards review running | `a1b4829` | rebase, then ready to land | — |
 | workflow-tooling 30 | mac-coord7 | waits on 29 | — | Opus build after 29 | — |
-| workflow-tooling 32 | mac-coord7 | filed `a3d4f16` (context-size hook's missing `spawnSync` import); queued after 30 (same test file), Opus | — | Opus build after 30 | — |
+| workflow-tooling 32 | mac-coord7 | queued after 30 (same test file) | — | Opus build after 30 | — |
 | workflow-tooling 31 | mac-coord7 | waits on 32 (order 29, 30, 32, 31) | — | Opus build after 32 | — |
-| connected-system 20 | pc-coord10 | building (Opus `cs20`, `wS:p2`; 10:31 on its last runtime run, then README, `./wf check`, commit); the user's "click drag like prototype" applied | — | Sonnet spec, then standards review | — |
+| connected-system 20 | pc-coord10 | built (Opus `cs20`); Sonnet spec and standards reviews running | `adebd21` | fix round or ready to land | — |
 
 ## Waits on the user
 
@@ -33,3 +45,10 @@ Nothing.
 - 10:37 EST: `wt29` was done at `fc618f5` while mac-coord5 sat idle since 10:11 (its wait did not wake it); nudged mac-coord5 to start 29's reviews and fix its wait to match an indented done line. scene-rebuild 12 landed.
 - 10:45 EST: mac-coord5 handed over at about 155k (`e66e959`, `NEEDS coordinator mac-coord5: … a successor coordinator takes over`). Wrote [coordinate-mac-7.md](coordinate-mac-7.md) and started `mac-coord7` (Opus, supervised) on the Mac. guided-tour 27 ready to land at `439e831`.
 - 10:46 EST: `mac-coord7` working in `w6:p15` (tab `w6:tE`), wt29's fix round 1 sent; closed mac-coord5's pane `w6:pQ` (handed over).
+- 10:58 EST: guided-tour 27 landed; guided-tour 26 ready to land at `5af0f7e`; cs20 built at `adebd21`, in review. lead-coord1 at about 150k: wrote [coordinate-lead-2.md](coordinate-lead-2.md) and started `lead-coord2` (standing grant 5: "Start the next coordinator without asking when one fills up").
+
+## Friction (for a retro)
+
+- Background waits missed done lines twice today (mac-coord3 at 08:53, mac-coord5 at 10:11): Claude Code indents a done line, and a "※ recap" block can push it out of a short read. A coordinator should read its builder's pane itself after any wait ends.
+- Shared clones: `./wf push` refuses while any file is uncommitted, so one coordinator's held edit blocks every other coordinator's push in that clone, and `commit -am` sweeps another agent's lines. Rule now: commit by path, at once.
+- Coordinators reach 150k within about an hour on busy tickets; each hand-over cost a successor start and a brief.
