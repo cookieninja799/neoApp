@@ -560,8 +560,18 @@ export function foldAcrossLayout(
 export function commitLineFit(
   measured: { readonly room: number; readonly need: number },
   env: {
-    /** `measured`: a measurement has been committed (the first one finds the layout; it moves nothing). */
-    readonly live: { compact: boolean; fold: DimLineFold | null; held: string | null; measured: boolean };
+    /**
+     * `measured`: a measurement has been committed on the settled line (the first one finds the
+     * layout; it moves nothing). `settling`: the tour's end is still settling the layout, and
+     * with it what the line holds (the distance control comes after); no measurement then counts.
+     */
+    readonly live: {
+      compact: boolean;
+      fold: DimLineFold | null;
+      held: string | null;
+      measured: boolean;
+      settling: boolean;
+    };
     readonly place: () => FocusPlace;
     readonly setFit: (update: (prev: { room: number; need: number }) => { room: number; need: number }) => void;
     readonly setFold: (fold: DimLineFold | null) => void;
@@ -572,12 +582,14 @@ export function commitLineFit(
   const { room, need } = measured;
   const toCompact = need > room + 0.5;
   // The first measurement is the line finding its layout (it was drawn full until measured), not
-  // a change under the visitor: it opens and clears nothing.
+  // a change under the visitor: it opens and clears nothing. So is every one while the tour's end
+  // settles, and the first after: the line's content changes then (after Skip on a coarse pointer
+  // at 1024 px the distance control's arrival folds the line), and nothing the visitor did caused it.
   const across =
     env.live.measured && toCompact !== env.live.compact
       ? foldAcrossLayout(env.live.fold, toCompact, env.place(), env.live.held)
       : null;
-  env.live.measured = true;
+  env.live.measured = !env.live.settling;
   env.flush(() => {
     env.setFit((prev) =>
       Math.abs(prev.room - room) <= 0.5 && Math.abs(prev.need - need) <= 0.5 ? prev : { room, need },
@@ -680,11 +692,15 @@ export function DimLine({
   });
   const [fit, setFit] = useState({ room: Number.POSITIVE_INFINITY, need: 0 });
   const compact = fit.need > fit.room + 0.5;
+  // The tour's end is still settling the layout (and what the line holds): the line is still
+  // finding its own (`commitLineFit`).
+  const settling = tour.layoutSettling;
   // What the measuring reads when it commits (kept current after each render).
-  const live = useRef({ compact, fold, held: null as string | null, measured: false });
-  useLayoutEffect(() => {
+  const live = useRef({ compact, fold, held: null as string | null, measured: false, settling });
+  useLayoutEffect(function keepLineFitLive() {
     live.current.compact = compact;
     live.current.fold = fold;
+    live.current.settling = settling;
   });
 
   // The line fades in when the tour has ended (none under reduced motion).
@@ -694,9 +710,10 @@ export function DimLine({
   }, []);
 
   // Measure the room and the full line's width (a measuring copy) whenever the window, the row
-  // or what the line holds changes. The observer reports before the frame is painted, and
-  // `flushSync` folds the line in that same frame. Folding or unfolding changes classes only
-  // (one tree), so nothing is mounted again.
+  // or what the line holds changes, and once the tour's end has settled (the line finds its
+  // layout then, even when what it holds is the same). The observer reports before the frame is
+  // painted, and `flushSync` folds the line in that same frame. Folding or unfolding changes
+  // classes only (one tree), so nothing is mounted again.
   useLayoutEffect(
     function measureLineFit() {
       const row = rowRef.current;
@@ -718,7 +735,7 @@ export function DimLine({
           }),
       });
     },
-    [key, touch],
+    [key, touch, settling],
   );
 
   // Where focus is: in the line, or not. A control hidden while focused (folded into More, or

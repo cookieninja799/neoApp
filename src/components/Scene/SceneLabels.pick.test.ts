@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FAR_DAY } from "@/lib/scene/space.fixtures";
 import { scenePicks } from "@/lib/scene/scenePicks";
 import { neoClickHandler } from "@/components/Scene/NeoObject";
-import { readReveal } from "@/components/Scene/SceneLabels";
+import { attachRevealPointer, readReveal } from "@/components/Scene/SceneLabels";
 
 /**
  * The pill a tap shows, through the code the components run: the Scene's click handler records
@@ -49,6 +49,31 @@ describe("a tap on a NEO, through the Scene's click and the label layer's frame"
     scenePicks.noteDown("touch");
     neoClickHandler(a, () => {})(click(""));
     expect(readReveal(l, []).tapped).toBe(a.id);
+  });
+
+  it("the label layer hears every press's pointer type, so a click with none after a finger's press is a tap", () => {
+    const heard = new Map<string, (event: unknown) => void>();
+    vi.stubGlobal("window", {
+      addEventListener: (type: string, fn: (event: unknown) => void) => heard.set(type, fn),
+      removeEventListener: () => {},
+    });
+    try {
+      const l = layer(null, null);
+      const host = {
+        addEventListener() {},
+        removeEventListener() {},
+        getBoundingClientRect: () => ({ left: 0, top: 0 }),
+      } as unknown as HTMLElement;
+      const stop = attachRevealPointer(host, l.pointer as Parameters<typeof attachRevealPointer>[1]);
+      // The last press was a mouse's; now a finger presses, and the click that follows has no type.
+      scenePicks.noteDown("mouse");
+      heard.get("pointerdown")!({ pointerType: "touch", clientX: 10, clientY: 10, timeStamp: 0, pointerId: 1 });
+      neoClickHandler(b, () => {})(click(""));
+      expect(readReveal(l, []).tapped).toBe(b.id);
+      stop();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("a mouse click, or a selection with no pick (a key), leaves what is tapped alone", () => {

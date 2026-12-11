@@ -1,0 +1,129 @@
+--- phone-far
+PASS [phone far] after Skip, focus is on something drawn in the line (More) | {"id":"dim-line-more","drawn":true,"inLine":true,"inLightFold":false}
+PASS [phone far] no NEO pill at rest | visible: none
+PASS [phone far] no Earth label at rest
+PASS [phone far] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [phone far] one Start the tour again, in the line
+PASS [phone far] at rest: no two pieces of the line's text overlap
+PASS [phone far] at rest: no text on the line runs off either edge |  (width 390)
+PASS [phone far] at rest: every control on the line is inside the screen
+PASS [phone far] at rest: every aria-controls names an element in the page
+PASS [phone far] at rest: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [phone far] at rest: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [phone far] the line's layout: compact; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
+PASS [phone far] the line is compact on the phone | compact
+INFO [phone far] line controls: Earth · Moon's orbit · All of today's NEOs · More
+PASS [phone far] no two HUD parts overlap at Today
+INFO [phone far] HUD height at Today, from the bottom edge: 50 px (the line's row 44 px)
+PASS [phone far] every button on the line has a 44 px tap area | [{"t":"Earth","h":44,"w":105.328125},{"t":"Moon's orbit","h":44,"w":105.34375},{"t":"All of today's NEOs","h":44,"w":105.328125},{"t":"More","h":44,"w":44}]
+INFO [phone far] shot phone-far-1-today-at-rest.png
+PASS [phone far] NEO markers on screen to tap | fx-far-1, fx-far-2, fx-far-3, fx-far-4
+INFO [phone far] shot phone-far-2-neo-tapped.png
+PASS [phone far] fx-far-1: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its close button, the pill is seen, not covered | panel for fx-far-1; visible after the tap: fx-far-1; closed by a tap on neo-panel-close; seen true 
+INFO [phone far] shot phone-far-3-pill-seen-after-close.png
+PASS [phone far] fx-far-1: the next tap elsewhere hides it
+PASS [phone far] fx-far-2: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its backdrop, the pill is seen, not covered | panel for fx-far-2; visible after the tap: fx-far-2; closed by a tap on neo-panel-backdrop; seen true 
+PASS [phone far] fx-far-2: the next tap elsewhere hides it
+INFO [phone far] fx-far-3: the tap at its marker centre opened fx-far-4's panel (the Scene's pick: fx-far-4's hit area is in front there)
+PASS [phone far] fx-far-3: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its close button, the pill is seen, not covered | panel for fx-far-4; visible after the tap: fx-far-4; closed by a tap on neo-panel-close; seen true 
+PASS [phone far] fx-far-3: the next tap elsewhere hides it
+PASS [phone far] fx-far-4: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its backdrop, the pill is seen, not covered | panel for fx-far-4; visible after the tap: fx-far-4; closed by a tap on neo-panel-backdrop; seen true 
+PASS [phone far] fx-far-4: the next tap elsewhere hides it
+PASS [phone far] a tap on Earth shows Earth's label (before a tap on empty space)
+PASS [phone far] a tap on empty space hides Earth's label
+PASS [phone far] a tap on Earth shows Earth's label (before a tap on the current stop)
+PASS [phone far] a tap on the current stop hides Earth's label
+PASS [phone far] a tap on Earth shows Earth's label (before a tap on More)
+PASS [phone far] a tap on More hides Earth's label
+PASS [phone far] a tap on Earth shows Earth's label (before a tap on the title card)
+PASS [phone far] a tap on the title card hides Earth's label
+PASS [phone far] one tap (More) shows the distance from Earth (compressed view: the compression named) and Closest today | Distance from Earth to your view /  / Distances compressed · rings: Earth at the center, the Moon's orbit /  / All of today's NEOs /  / Scroll or pinch to travel. Space plays or pauses, [ and ] step between stops, Esc goes back. /  / Closes
+PASS [phone far] the same tap shows every legend line: layout, trails, Moon's orbit, Potentially hazardous
+PASS [phone far] More then holds Light speed, Distances, View from a NEO, Start the tour again
+PASS [phone far] More fits the phone (both edges and the top) and overlaps nothing | {"x0":26,"y0":259.75,"x1":378,"y1":786} 
+PASS [phone far] every control in More has a 44 px tap area (tall, and buttons and labels wide) | []
+INFO [phone far] shot phone-far-4-more-numbers-one-tap.png
+INFO [phone far] shot phone-far-5-more-controls.png
+PASS [phone far] Light speed in More opens the strip, closes More, and moves focus into the strip | {"strip":true,"moreOpen":"false"} focus {"id":"ruler-play","drawn":true,"inLine":true,"inLightFold":true}
+PASS [phone far] the light strip fits the phone and overlaps nothing | {"x0":12,"y0":649.5,"x1":378,"y1":786} 
+PASS [phone far] the light strip's buttons are 44 px | []
+INFO [phone far] shot phone-far-5a-light-strip.png
+PASS [phone far] a tap on the Earth stop (focus left on it) does not show Earth's label | {"id":"stop-earth","drawn":true,"inLine":true,"inLightFold":false}
+PASS [phone far] at the Earth stop, with the note: no two pieces of the line's text overlap
+PASS [phone far] at the Earth stop, with the note: no text on the line runs off either edge |  (width 390)
+PASS [phone far] at the Earth stop, with the note: every control on the line is inside the screen
+PASS [phone far] at the Earth stop, with the note: every aria-controls names an element in the page
+PASS [phone far] at the Earth stop, with the note: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [phone far] at the Earth stop, with the note: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+PASS [phone far] at the Earth stop nothing touches Earth's disc | disc r 158 at 195,422; touching: none
+PASS [phone far] at the Earth stop no two HUD parts overlap
+INFO [phone far] shot phone-far-5b-earth-stop.png
+PASS [phone far] View from a NEO enters a NEO view
+PASS [phone far] after choosing a NEO in More, focus is in the view's card (More closed around the picker) | {"id":"neo-view-toggle","inCard":true}
+PASS [phone far] at a NEO view: no two HUD parts overlap
+INFO [phone far] shot phone-far-6-neo-view.png
+--- phone-close
+PASS [phone close] after Skip, focus is on something drawn in the line (More) | {"id":"dim-line-more","drawn":true,"inLine":true,"inLightFold":false}
+PASS [phone close] no NEO pill at rest | visible: none
+PASS [phone close] no Earth label at rest
+PASS [phone close] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [phone close] one Start the tour again, in the line
+PASS [phone close] at rest: no two pieces of the line's text overlap
+PASS [phone close] at rest: no text on the line runs off either edge |  (width 390)
+PASS [phone close] at rest: every control on the line is inside the screen
+PASS [phone close] at rest: every aria-controls names an element in the page
+PASS [phone close] at rest: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [phone close] at rest: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [phone close] the line's layout: compact; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
+PASS [phone close] the line is compact on the phone | compact
+INFO [phone close] line controls: Earth · Closest NEO · Moon's orbit · All of today's NEOs · More
+PASS [phone close] no two HUD parts overlap at Today
+INFO [phone close] HUD height at Today, from the bottom edge: 50 px (the line's row 44 px)
+PASS [phone close] every button on the line has a 44 px tap area | [{"t":"Earth","h":44,"w":78.5},{"t":"Closest NEO","h":44,"w":78.5},{"t":"Moon's orbit","h":44,"w":78.5},{"t":"All of today's NEOs","h":44,"w":78.5},{"t":"More","h":44,"w":44}]
+INFO [phone close] shot phone-close-1-today-at-rest.png
+PASS [phone close] NEO markers on screen to tap | fx-close-1, fx-close-2, fx-close-3, fx-close-4
+INFO [phone close] shot phone-close-2-neo-tapped.png
+PASS [phone close] fx-close-1: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its close button, the pill is seen, not covered | panel for fx-close-1; visible after the tap: fx-close-1; closed by a tap on neo-panel-close; seen true 
+INFO [phone close] shot phone-close-3-pill-seen-after-close.png
+PASS [phone close] fx-close-1: the next tap elsewhere hides it
+PASS [phone close] fx-close-2: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its backdrop, the pill is seen, not covered | panel for fx-close-2; visible after the tap: fx-close-2; closed by a tap on neo-panel-backdrop; seen true 
+PASS [phone close] fx-close-2: the next tap elsewhere hides it
+PASS [phone close] fx-close-3: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its close button, the pill is seen, not covered | panel for fx-close-3; visible after the tap: fx-close-3; closed by a tap on neo-panel-close; seen true 
+PASS [phone close] fx-close-3: the next tap elsewhere hides it
+PASS [phone close] fx-close-4: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its backdrop, the pill is seen, not covered | panel for fx-close-4; visible after the tap: fx-close-4; closed by a tap on neo-panel-backdrop; seen true 
+PASS [phone close] fx-close-4: the next tap elsewhere hides it
+PASS [phone close] a tap on Earth shows Earth's label (before a tap on empty space)
+PASS [phone close] a tap on empty space hides Earth's label
+PASS [phone close] a tap on Earth shows Earth's label (before a tap on the current stop)
+PASS [phone close] a tap on the current stop hides Earth's label
+PASS [phone close] a tap on Earth shows Earth's label (before a tap on More)
+PASS [phone close] a tap on More hides Earth's label
+PASS [phone close] a tap on Earth shows Earth's label (before a tap on the title card)
+PASS [phone close] a tap on the title card hides Earth's label
+PASS [phone close] one tap (More) shows the distance from Earth (compressed view: the compression named) and Closest today | Distance from Earth to your view /  / Distances compressed · rings: Earth at the center, the Moon's orbit /  / All of today's NEOs /  / Scroll or pinch to travel. Space plays or pauses, [ and ] step between stops, Esc goes back. /  / Closes
+PASS [phone close] the same tap shows every legend line: layout, trails, Moon's orbit, Potentially hazardous
+PASS [phone close] More then holds Light speed, Distances, View from a NEO, Start the tour again
+PASS [phone close] More fits the phone (both edges and the top) and overlaps nothing | {"x0":26,"y0":259.75,"x1":378,"y1":786} 
+PASS [phone close] every control in More has a 44 px tap area (tall, and buttons and labels wide) | []
+INFO [phone close] shot phone-close-4-more-numbers-one-tap.png
+INFO [phone close] shot phone-close-5-more-controls.png
+PASS [phone close] Light speed in More opens the strip, closes More, and moves focus into the strip | {"strip":true,"moreOpen":"false"} focus {"id":"ruler-play","drawn":true,"inLine":true,"inLightFold":true}
+PASS [phone close] the light strip fits the phone and overlaps nothing | {"x0":12.7578125,"y0":701.5,"x1":377.2421875,"y1":786} 
+PASS [phone close] the light strip's buttons are 44 px | []
+INFO [phone close] shot phone-close-5a-light-strip.png
+PASS [phone close] a tap on the Earth stop (focus left on it) does not show Earth's label | {"id":"stop-earth","drawn":true,"inLine":true,"inLightFold":false}
+PASS [phone close] at the Earth stop, with the note: no two pieces of the line's text overlap
+PASS [phone close] at the Earth stop, with the note: no text on the line runs off either edge |  (width 390)
+PASS [phone close] at the Earth stop, with the note: every control on the line is inside the screen
+PASS [phone close] at the Earth stop, with the note: every aria-controls names an element in the page
+PASS [phone close] at the Earth stop, with the note: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [phone close] at the Earth stop, with the note: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+PASS [phone close] at the Earth stop nothing touches Earth's disc | disc r 158 at 195,422; touching: none
+PASS [phone close] at the Earth stop no two HUD parts overlap
+INFO [phone close] shot phone-close-5b-earth-stop.png
+PASS [phone close] View from a NEO enters a NEO view
+PASS [phone close] after choosing a NEO in More, focus is in the view's card (More closed around the picker) | {"id":"neo-view-toggle","inCard":true}
+PASS [phone close] at a NEO view: no two HUD parts overlap
+INFO [phone close] shot phone-close-6-neo-view.png
+PASS [page] no page errors
+TOTAL 103 passed, 0 failed

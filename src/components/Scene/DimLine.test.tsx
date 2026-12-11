@@ -41,6 +41,7 @@ import {
   attachLineFit,
   commitLineFit,
   foldAcrossLayout,
+  focusPlace,
   fullLineWidth,
   type DimLineBarProps,
   type DimLineFold,
@@ -481,7 +482,10 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
       const log: string[] = [];
       let inFlush = false;
       commitLineFit(fit, {
-        live: Object.assign(live, { measured: live.measured ?? true }) as typeof live & { measured: boolean },
+        live: Object.assign(live, { measured: live.measured ?? true, settling: false }) as typeof live & {
+          measured: boolean;
+          settling: boolean;
+        },
         place: () => place,
         setFit: () => log.push(`fit${inFlush ? " (in the commit)" : ""}`),
         setFold: (f) => log.push(`fold ${f}${inFlush ? " (in the commit)" : ""}`),
@@ -516,6 +520,123 @@ describe("DimLine (guided-tour 03): one dim line of controls on the bottom edge"
     expect(run({ compact: false, fold: null, held: null, measured: false }, "piece", { room: 366, need: 990 })).toEqual(["fit (in the commit)"]);
     // No crossing (the same layout): the fold and focus are left alone.
     expect(run({ compact: false, fold: "readout", held: null }, "readout", { room: 1280, need: 990 })).toEqual(["fit (in the commit)"]);
+  });
+
+  it("the line's measurements in a row, on one live object: the first finds the layout, a later one across the fold point is the visitor's", () => {
+    const log: string[] = [];
+    const live = { compact: false, fold: "readout" as DimLineFold | null, held: null as string | null, measured: false, settling: false };
+    const env = {
+      live,
+      place: () => "readout" as const,
+      setFit: () => log.push("fit"),
+      setFold: (f: DimLineFold | null) => log.push(`fold ${f}`),
+      flush: (fn: () => void) => fn(),
+      focus: (id: string) => log.push(`focus ${id}`),
+    };
+    // The first: the full line fits. It is the line finding its layout, and it says so.
+    commitLineFit({ room: 1000, need: 990 }, env);
+    expect(live.measured).toBe(true);
+    // The second crosses the fold point under the held slider: More opens around it.
+    commitLineFit({ room: 1000, need: 1086 }, env);
+    expect(log).toEqual(["fit", "fit", "fold more"]);
+  });
+
+  it("while the tour's end settles the layout, and at the first measurement after, the line is still finding its layout: More never opens by itself after Skip", () => {
+    const log: string[] = [];
+    // After Skip at 1024 px on a coarse pointer, close day: focus on Start the tour again.
+    const live = { compact: false, fold: null as DimLineFold | null, held: null as string | null, measured: false, settling: true };
+    const env = {
+      live,
+      place: () => "piece" as const,
+      setFit: () => log.push("fit"),
+      setFold: (f: DimLineFold | null) => log.push(`fold ${f}`),
+      flush: (fn: () => void) => fn(),
+      focus: (id: string) => log.push(`focus ${id}`),
+    };
+    commitLineFit({ room: 1000, need: 990 }, env);
+    // A resize while it settles crosses, and opens nothing.
+    commitLineFit({ room: 900, need: 990 }, env);
+    expect(live.measured).toBe(false);
+    expect(log).toEqual(["fit", "fit"]);
+    // Settled: the distance control is in, and the line no longer fits. That measurement finds
+    // the layout too (the tour's end changed what the line holds, not the visitor).
+    live.settling = false;
+    commitLineFit({ room: 1000, need: 1086 }, env);
+    expect(log).toEqual(["fit", "fit", "fit"]);
+    expect(live.measured).toBe(true);
+    // From then on a crossing is the visitor's (here the window widened, the full line back).
+    live.compact = true;
+    live.fold = "more";
+    commitLineFit({ room: 1200, need: 1086 }, env);
+    expect(log).toEqual(["fit", "fit", "fit", "fit", "fold null"]);
+  });
+
+  it("where focus is, read from the line's own tree: the readout's and the legend's parts, the stops, the strip, the toggles, More", () => {
+    // A small tree of the line's real elements (no DOM library): attribute selectors only.
+    type Node = { props: Record<string, unknown>; parent: Node | null };
+    const nodes: Node[] = [];
+    const build = (node: ReactNode, parent: Node | null) => {
+      if (Array.isArray(node)) {
+        for (const child of node) build(child, parent);
+        return;
+      }
+      if (!isValidElement(node)) return;
+      const me: Node = { props: node.props as Record<string, unknown>, parent };
+      nodes.push(me);
+      build((node.props as { children?: ReactNode }).children, me);
+    };
+    const matches = (n: Node, selector: string) => {
+      const m = selector.match(/^\[([\w-]+)(?:="([^"]*)")?\]$/);
+      if (!m) throw new Error(`selector ${selector}`);
+      const value = n.props[m[1]];
+      return value !== undefined && (m[2] === undefined || String(value) === m[2]);
+    };
+    const el = (n: Node | null): Element | null =>
+      n &&
+      ({
+        getAttribute: (k: string) => (n.props[k] === undefined ? null : String(n.props[k])),
+        closest: (selector: string) => {
+          for (let at: Node | null = n; at; at = at.parent) if (matches(at, selector)) return el(at);
+          return null;
+        },
+        contains: (other: Element & { node?: Node }) => {
+          for (let at = other.node ?? null; at; at = at.parent) if (at === n) return true;
+          return false;
+        },
+        node: n,
+      } as unknown as Element);
+    const placeOf = (over: Partial<DimLineBarProps>, testId: string) => {
+      nodes.length = 0;
+      build(
+        DimLineBar(
+          props({
+            ...over,
+            slots: {
+              ...SLOTS,
+              readout: <input data-testid="slot-slider" />,
+              legend: <button type="button" data-testid="slot-legend-line" />,
+              ruler: <button type="button" data-testid="slot-run" />,
+            },
+          }),
+        ),
+        null,
+      );
+      const row = nodes.find((n) => n.props["data-testid"] === "dim-line-row");
+      const active = nodes.find((n) => n.props["data-testid"] === testId);
+      expect(active, testId).toBeDefined();
+      return focusPlace(el(row!)!, el(active!));
+    };
+    expect(placeOf({ fold: "readout" }, "slot-slider")).toBe("readout");
+    expect(placeOf({ compact: true, fold: "more" }, "slot-slider")).toBe("readout");
+    expect(placeOf({ fold: "key" }, "slot-legend-line")).toBe("legend");
+    expect(placeOf({ compact: true, fold: "more" }, "slot-legend-line")).toBe("legend");
+    expect(placeOf({}, "stop-earth")).toBe("stop");
+    expect(placeOf({ fold: "light" }, "slot-run")).toBe("strip");
+    expect(placeOf({}, "tour-restart")).toBe("piece");
+    expect(placeOf({}, "dim-line-readout")).toBe("toggle-readout");
+    expect(placeOf({}, "dim-line-key")).toBe("toggle-key");
+    expect(placeOf({ compact: true }, "dim-line-more")).toBe("more");
+    expect(focusPlace(el(nodes[0])!, null)).toBe("other");
   });
 
   it("the measuring's wiring: it observes the row and the wrapper, measures at each report, and stops", () => {

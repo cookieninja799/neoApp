@@ -386,7 +386,7 @@ function createMoonLabel(host: HTMLElement): MoonLabel {
  * on the canvas is on the Scene; a tap on a NEO's pill keeps that NEO; a tap anywhere else (the
  * title card, a stop, More) hides the pill (`tapTarget`).
  */
-function attachRevealPointer(host: HTMLElement, pointer: PointerState): () => void {
+export function attachRevealPointer(host: HTMLElement, pointer: PointerState): () => void {
   const local = (event: PointerEvent) => {
     const origin = host.getBoundingClientRect();
     return { x: event.clientX - origin.left, y: event.clientY - origin.top };

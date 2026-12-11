@@ -1,0 +1,10 @@
+--- skip-1024-coarse-close
+PASS [Skip on a coarse pointer at 1024 px, close] the page reads a coarse pointer | true
+INFO [Skip on a coarse pointer at 1024 px, close] as it changed (layout/More open/focus/settling/distance control): 13 ms -/-/BODY/false/false; 208 ms -/-/tour-skip/false/false; 213 ms full/false/BODY/true/false; 224 ms full/false/tour-restart/true/false; 1146 ms full/false/tour-restart/false/true; 1151 ms compact/true/tour-restart/false/true
+FAIL [Skip on a coarse pointer at 1024 px, close] More never opened by itself after Skip | {"t":1151,"open":"true","layout":"compact","focus":"tour-restart","settling":false,"distanceControl":true}
+INFO [Skip on a coarse pointer at 1024 px, close] the line's layout once settled: compact
+PASS [Skip on a coarse pointer at 1024 px, close] focus is on tour-restart or dim-line-more, drawn | {"id":"tour-restart","drawn":true,"inLine":true,"inLightFold":false}
+FAIL [Skip on a coarse pointer at 1024 px, close] More is closed | true
+INFO [Skip on a coarse pointer at 1024 px, close] shot skip-1024-coarse-close.png
+PASS [page] no page errors
+TOTAL 3 passed, 2 failed

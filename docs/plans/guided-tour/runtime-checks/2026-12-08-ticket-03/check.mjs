@@ -5,6 +5,8 @@
  * Usage (dev server: `npx next dev -p 3103`):
  *   node check.mjs                      every section; writes output.txt and shots/
  *   node check.mjs --only=desktop-far   one section (see SECTIONS)
+ *   node check.mjs --label=gt15         output-gt15.txt and shots-gt15/: a run on another branch
+ *                                       leaves this folder's committed output alone
  *
  * Every check reads the page from outside the code under test: the tour and Scene state
  * (`window.__tour`, dev only), the camera (`window.__scene`), DOM geometry and computed style.
@@ -42,8 +44,12 @@ const args = Object.fromEntries(
 );
 const BASE = args.base ?? "http://localhost:3103";
 const ONLY = args.only ? new Set(args.only.split(",")) : null;
-const SHOTS = path.join(HERE, "shots");
-const OUTPUT = path.join(HERE, args.only ? `output-${args.only.replaceAll(",", "-")}.txt` : "output.txt");
+const LABEL = args.label ?? null;
+const SHOTS = path.join(HERE, LABEL ? `shots-${LABEL}` : "shots");
+const OUTPUT = path.join(
+  HERE,
+  LABEL ? `output-${LABEL}.txt` : args.only ? `output-${args.only.replaceAll(",", "-")}.txt` : "output.txt",
+);
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const lines = [];
@@ -756,7 +762,9 @@ for (const fixture of ["far", "close"]) {
       await page.click('[data-testid="tour-skip"]');
       await page.waitForFunction(() => window.__tour.getTour().phase === "ended", null, { timeout: 20_000 });
       // Skip moves focus to something drawn: More (Start the tour again is folded inside it).
-      const skipFocus = await until(page, () => focusState(page), (f) => f.inLine, 3000);
+      // Waits for focus to be drawn too, as the width sections do: in the frame focus first enters
+      // the line it can still be on Start the tour again, folded into More (guided-tour 15's run).
+      const skipFocus = await until(page, () => focusState(page), (f) => f.inLine && f.drawn, 3000);
       check(S, "after Skip, focus is on something drawn in the line (More)", skipFocus.drawn && skipFocus.id === "dim-line-more", JSON.stringify(skipFocus));
       await settle(page, S, "rest at Today");
       await page.waitForTimeout(800);
@@ -1278,6 +1286,67 @@ for (const [width, fixture] of [[1024, "far"], [1150, "close"]]) {
       if (!(afterUnfold.same && afterUnfold.drawn)) lostBack.push(`once unfolded: ${JSON.stringify(afterUnfold)}`);
       check(S, "at every press back, and once unfolded, the same slider holds focus, drawn", lostBack.length === 0, lostBack.slice(0, 3).join("; "));
       check(S, "unfolded, its container is open: Distance from Earth", (await expanded(page, "dim-line-readout")) === "true", await expanded(page, "dim-line-readout"));
+    } finally {
+      await ctx.close();
+    }
+  };
+}
+
+// Guided-tour 15: Skip on a coarse pointer at 1024 px (an iPad in landscape). The tour's end
+// changes what the line holds, and the line may fold then. Nothing the visitor did caused that:
+// More stays closed, and focus stays on "Start the tour again" or, folded, on More (ticket 03's
+// words for Skip on the compact line).
+for (const fixture of ["far", "close"]) {
+  SECTIONS[`skip-1024-coarse-${fixture}`] = async () => {
+    const S = `Skip on a coarse pointer at 1024 px, ${fixture}`;
+    SIZES.coarse1024skip = { viewport: { width: 1024, height: 768 }, hasTouch: true };
+    const { ctx, page } = await openPage({ size: "coarse1024skip", fixture });
+    try {
+      const coarse = await page.evaluate(() => window.matchMedia("(pointer: coarse)").matches);
+      check(S, "the page reads a coarse pointer", coarse, String(coarse));
+      // Watch More from before Skip: every change of its state, with the layout and focus then.
+      await page.evaluate(() => {
+        window.__moreLog = [];
+        const read = () => {
+          const more = document.querySelector('[data-testid="dim-line-more"]');
+          const wrap = document.querySelector("[data-dim-line]");
+          const a = document.activeElement;
+          return {
+            open: more?.getAttribute("aria-expanded") ?? null,
+            layout: wrap?.getAttribute("data-layout") ?? null,
+            focus: a?.getAttribute("data-testid") ?? a?.tagName ?? null,
+            settling: window.__tour.getTour().layoutSettling,
+            distanceControl: Boolean(document.querySelector('[data-testid="distance-mode-true"]')),
+          };
+        };
+        let last = "";
+        const t0 = performance.now();
+        const note = () => {
+          const r = read();
+          const key = JSON.stringify(r);
+          if (key === last) return;
+          last = key;
+          window.__moreLog.push({ t: Math.round(performance.now() - t0), ...r });
+        };
+        new MutationObserver(note).observe(document.body, { subtree: true, childList: true, attributes: true });
+        document.addEventListener("focusin", note, true);
+      });
+      await page.tap('[data-testid="tour-skip"]');
+      await page.waitForFunction(() => window.__tour.getTour().phase === "ended", null, { timeout: 20_000 });
+      await page.waitForFunction(() => window.__tour.getTour().layoutSettling === false, null, { timeout: 30_000 });
+      await settle(page, S, "rest at Today");
+      await page.waitForTimeout(1500);
+      const log = await page.evaluate(() => window.__moreLog);
+      info(S, `as it changed (layout/More open/focus/settling/distance control): ${log.map((e) => `${e.t} ms ${e.layout ?? "-"}/${e.open ?? "-"}/${e.focus}/${e.settling}/${e.distanceControl}`).join("; ")}`);
+      const opened = log.filter((e) => e.open === "true");
+      check(S, "More never opened by itself after Skip", opened.length === 0, opened.length ? JSON.stringify(opened[0]) : "");
+      const end = await lineState(page);
+      info(S, `the line's layout once settled: ${end.layout}`);
+      const want = end.layout === "compact" ? ["tour-restart", "dim-line-more"] : ["tour-restart"];
+      const f = await focusState(page);
+      check(S, `focus is on ${want.join(" or ")}, drawn`, want.includes(f.id) && f.drawn, JSON.stringify(f));
+      check(S, "More is closed", (await expanded(page, "dim-line-more")) !== "true", await expanded(page, "dim-line-more"));
+      info(S, `shot ${await shot(page, `skip-1024-coarse-${fixture}`)}`);
     } finally {
       await ctx.close();
     }
