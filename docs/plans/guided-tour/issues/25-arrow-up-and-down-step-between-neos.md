@@ -24,7 +24,9 @@ How they can coexist (the proposal; the user's call, see the question below):
 
 **Size:** S.
 
-**Status:** wontfix (2026-12-11, no change owed: the arrow keys turn the view in connected-system 20; stepping stays on the buttons, `[` and `]`)
+**Status:** ready-for-agent (2026-12-11, reopened on the user's answer below; build after connected-system 20 lands)
+
+**Decided (the user, 2026-12-11 about 10:00 EST),** asked whether the arrow keys should turn the view or step NEOs: "no it should be click drag like prototype". Reading (the chief of staff's): turning the view is click-drag as in the prototype, and connected-system 20 does not bind the arrow keys; bare ArrowUp and ArrowDown step NEOs as prototype C did (Up to the next, Down to the previous, nearest-first order). The proposal above and the Shift variant are superseded. The first test bullet reads with bare arrows, not Shift.
 
 Files you own, if it is built: `src/components/Scene/NeoViewHud.tsx` (the key handler only), `src/lib/scene/copy.view.ts` and `copy.view.test.ts` (the keys hint), a new test beside the handler. Not `NeoViewLayer.tsx`.
 
