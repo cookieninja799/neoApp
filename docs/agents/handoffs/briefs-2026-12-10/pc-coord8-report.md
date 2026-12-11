@@ -2,6 +2,35 @@
 
 Coordinator `pc-coord8`, Claude Opus 5.5, `supervised`, pane `wM:p19`. Brief: [coordinate-pc-8.md](coordinate-pc-8.md). Briefs I write are in my session scratchpad, `/tmp/claude-1000/s/841120578645/scratchpad/briefs/` (lost on reboot; each is summarized below).
 
+## Hand-over (20:14 EST; I stop here at about 150k tokens of context)
+
+Neither ticket is ready to land yet. No pane waits on the user. My background waits end with my session, so the next coordinator starts its own waits (`herdr agent wait <name>`, then look for the done line).
+
+| Pane | Agent | State at 20:14 | Next step |
+|---|---|---|---|
+| `wM:p1A` (lane A tab `wM:tF`) | `gt04`, builder, Opus | idle, after `DONE builder gt04: fix round 1 committed on guided-tour-04 at dfd26e7, ./wf check green, runtime check run3` | Keep it open. Once std2 has zero blocking findings, send it brief step 5: bring the branch up to `origin/master` (`./wf push --dry-run`, then `git rebase origin/master`), run `./wf check` and the runtime check again (label `run4`), and give its done line. Then write ready to land. |
+| `wM:p1G` (lane A) | `gt04-std2`, standards review r2, Hydrogen medium | working since 19:59 | At its done line, have a subagent read the full report, then close the pane. If anything blocks, write fix round 2 to `gt04` with `./wf dispatch --resume gt04 builder <brief> --model opus`, then review again. |
+| `wM:p1C` (lane B tab `wM:tH`) | `gt05`, builder (second session), Opus | working since 18:26, no done line yet | At its done line, start `gt05-spec1`, then `gt05-std1`: `--cwd ~/projects/neoApp-guided-tour-05 --model gemini-4-hydrogen-medium --builder-provider anthropic`, one at a time, and move each into lane B. **The first agy reviewer in the 05 worktree will meet Antigravity's trust dialog, as 04's did.** Write it under "Waits on the user" and push at once (the chief of staff asked for that, about 19:20); once it is trusted, `--resume`. Spec brief: the screenshots and audit lines are in the section "05's review material" below. |
+
+04's round 2 so far: `DONE spec-review gt04-spec2: 0 blocking, 4 other` (20:12; the pane is closed). It numbered five items, and none asks for a fix:
+- fx-close-2 "+1 nearby": ticket 14's layout, spec.md:208.
+- The phone's far day shows 1 of 3 ring labels.
+- The close day shows 1 of 3 ring labels.
+- The glow is paler (rulerPulse peaks 0.55/0.30 against B's 0.92/0.34): a craft note.
+- The builder's missing rerun: settled by the reviewer's own run.
+
+It confirmed both round-1 blockers are fixed. It ran `./wf check` (810 tests) and check `spec2`: 104 passed, 4 failed. Three failures are the "+1 nearby" clustering, and one is a SwiftShader hover timing flake (check.mjs:629). It made no scratch copy. It found the Status line and boxes honest ("Seen beside the prototype" is left unticked), and Vision tension 4 holds. For the ready-to-land line: the unticked "Seen beside the prototype" box and the three non-blocking notes are the user's to look at when they look at 04. Earlier tickets landed "after the user looked".
+
+The worktree `~/projects/neoApp-guided-tour-04` holds uncommitted reviewer output: `output-spec1.txt`, `output-std1.txt`, `output-spec2.txt`, and `shots/spec1`, `shots/std1`, `shots/spec2`, `shots/trial` under `docs/plans/guided-tour/runtime-checks/2026-12-10-ticket-04/`. None of it is to be committed. It goes when the worktree is removed after landing.
+
+### 05's review material (for the spec brief)
+
+S = `docs/research/2026-12-07-prototype-against-build/shots/`. The prototype is `prototype-scale` at `5b93cef`, read with `git show`; the before shots are `master` at `7bc5a46`.
+- Shots: S/full-proto-c-1280_01-t5.png (main), S/full-proto-c-close-1280_01-t3.png (two discs), S/full-proto-c-1280_02-drag-right.png, S/run-proto-c-sweep-1280_s2-after-drag-right-400.png. The phone shot S/full-proto-c-390_01-t3.png is not to be copied.
+- Before: S/full-master-neoview-1280_01-neo-view.png, S/full-master-neoview-1280_02-fold-open.png.
+- Audit lines in `full-audit-check.md`: L16-L19, L32 (minor), L51, L56, L57.
+- The reviewer briefs I used for 04 (`briefs/gt04-spec1.md`, `gt04-std1.md`) are the shape to copy. The reviewer runs the full check itself with its own `--label`, on a port other than 3000 and 3055 (05's builder uses 3055). The standards reviewer mutates each new rule in a scratch copy with no `.env.local`, deleted before its done line.
+
 ## Tickets
 
 | Ticket | Builder (pane, model) | Round | Commit | Spec review | Standards review | State |
@@ -44,3 +73,5 @@ Nothing yet.
 
 - Coordinator: Claude Opus 5.5 (`claude-opus-5-5`).
 - Builders 04, 05: Assignment row `builder` / `claude` / `opus`.
+- Reviews of 04 (rounds 1 and 2): `spec-review` and `standards-review` / `agy` / `gemini-4-hydrogen-medium`.
+- Subagents of mine that read reports and found material: Sonnet.
