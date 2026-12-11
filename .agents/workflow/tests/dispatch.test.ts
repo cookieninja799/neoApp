@@ -21,6 +21,7 @@ import {
   dispatch,
   harnessStartArgs,
   isEscToDismissBanner,
+  isOpusOrStronger,
   isQuotaScreen,
   isTrustingWorkspace,
   isWorkspaceTrustDialog,
@@ -3386,10 +3387,37 @@ describe('dispatch: a coordinator on Opus or stronger, in the chiefs\' tab', () 
     coordinator: { kind: 'claude', model: 'opus', rung: 'supervised' },
   };
 
-  function coordinatorRunner() {
+  // The chiefs' tab (w5:t1) first; a lane tab may follow it, its pane last in Herdr's pane list.
+  const CHIEFS_ONLY = {
+    tabs: [{ tab_id: 'w5:t1', label: 'chiefs', workspace_id: 'w5' }],
+    panes: [{ pane_id: 'w5:p1', tab_id: 'w5:t1', workspace_id: 'w5', cwd: '/work/example-repo' }],
+  };
+  const WITH_LANE_TAB = {
+    tabs: [...CHIEFS_ONLY.tabs, { tab_id: 'w5:t2', label: 'Lane A: workflow-tooling 30 (opus)', workspace_id: 'w5' }],
+    panes: [
+      ...CHIEFS_ONLY.panes,
+      { pane_id: 'w5:p2', tab_id: 'w5:t1', workspace_id: 'w5', cwd: '/work/example-repo' },
+      { pane_id: 'w5:p3', tab_id: 'w5:t2', workspace_id: 'w5', cwd: '/work/example-repo-wt30' },
+    ],
+  };
+
+  function coordinatorRunner(layout: { tabs: unknown[]; panes: unknown[] } = CHIEFS_ONLY) {
     let reads = 0;
     let gets = 0;
     return createFakeRunner(({ command, args }) => {
+      if (command === 'herdr' && args[0] === 'workspace' && args[1] === 'list') {
+        return { ok: true, stdout: JSON.stringify({ result: { workspaces: [{ workspace_id: 'w5', label: 'example-repo' }] } }), stderr: '' };
+      }
+      if (command === 'herdr' && args[0] === 'pane' && args[1] === 'list') {
+        return { ok: true, stdout: JSON.stringify({ result: { panes: layout.panes } }), stderr: '' };
+      }
+      if (command === 'herdr' && args[0] === 'tab' && args[1] === 'list') {
+        return { ok: true, stdout: JSON.stringify({ result: { tabs: layout.tabs } }), stderr: '' };
+      }
+      if (command === 'herdr' && args[0] === 'pane' && args[1] === 'get') {
+        const pane = (layout.panes as { pane_id: string }[]).find((p) => p.pane_id === args[2]);
+        return { ok: true, stdout: JSON.stringify({ result: { pane } }), stderr: '' };
+      }
       if (command === 'herdr' && args[0] === 'pane' && args[1] === 'split') {
         return { ok: true, stdout: JSON.stringify({ result: { pane: { pane_id: 'w5:p7' } } }), stderr: '' };
       }
@@ -3406,10 +3434,13 @@ describe('dispatch: a coordinator on Opus or stronger, in the chiefs\' tab', () 
         };
       }
       return { ok: true, stdout: '{}', stderr: '' };
-    });
+    }, { workspaceList: 'handler' });
   }
 
-  const coordinatorArgs = (extra: Partial<Parameters<typeof dispatch>[0]> = {}) => ({
+  const splitTarget = (calls: CommandCall[]) =>
+    calls.find((c) => c.command === 'herdr' && c.args[0] === 'pane' && c.args[1] === 'split')?.args[2];
+
+  const coordinatorArgs =(extra: Partial<Parameters<typeof dispatch>[0]> = {}) => ({
     role: 'coordinator' as const,
     name: 'mac-coord9',
     briefFile: '/tmp/brief-coord.md',
@@ -3435,6 +3466,39 @@ describe('dispatch: a coordinator on Opus or stronger, in the chiefs\' tab', () 
     expect(() => parseDispatchArgs(['coordinator', 'mac-coord9', 'brief.md', '--lane', 'A'])).toThrow(/chiefs' tab/);
   });
 
+  it('with no caller pane, splits the chiefs\' (first) tab even when a lane tab\'s pane is last', async () => {
+    const { runner, calls } = coordinatorRunner(WITH_LANE_TAB);
+    const result = await dispatch(coordinatorArgs(), env(runner));
+    expect(result.status).toBe('prompted');
+    expect(splitTarget(calls)).toBe('w5:p2');
+    expect(calls.some((c) => c.args[0] === 'tab' && (c.args[1] === 'create' || c.args[1] === 'rename'))).toBe(false);
+  });
+
+  it('takes the lowest-numbered tab as the chiefs\' tab, whatever order Herdr lists them in', async () => {
+    const layout = {
+      tabs: [
+        { tab_id: 'w5:t2', label: 'Lane A: workflow-tooling 30 (opus)', number: 5, workspace_id: 'w5' },
+        { tab_id: 'w5:t1', label: '1', number: 1, workspace_id: 'w5' },
+      ],
+      panes: WITH_LANE_TAB.panes,
+    };
+    const { runner, calls } = coordinatorRunner(layout);
+    await dispatch(coordinatorArgs(), env(runner));
+    expect(splitTarget(calls)).toBe('w5:p2');
+  });
+
+  it('beside a caller pane in the chiefs\' tab, splits right of the caller', async () => {
+    const { runner, calls } = coordinatorRunner(WITH_LANE_TAB);
+    await dispatch(coordinatorArgs(), { ...env(runner), callerPaneId: 'w5:p1' });
+    expect(splitTarget(calls)).toBe('w5:p1');
+  });
+
+  it('from a caller pane in a lane tab, still goes in the chiefs\' tab', async () => {
+    const { runner, calls } = coordinatorRunner(WITH_LANE_TAB);
+    await dispatch(coordinatorArgs(), { ...env(runner), callerPaneId: 'w5:p3' });
+    expect(splitTarget(calls)).toBe('w5:p2');
+  });
+
   it('starts claude with --model opus in a pane split beside the caller, labeled with role, model and rung, with the pane env', async () => {
     const { runner, calls } = coordinatorRunner();
     const result = await dispatch(coordinatorArgs(), env(runner));
@@ -3447,7 +3511,7 @@ describe('dispatch: a coordinator on Opus or stronger, in the chiefs\' tab', () 
       'pane', 'split', 'w5:p1', '--direction', 'right', '--cwd', '/work/example-repo', '--no-focus',
       '--env', 'GIT_PAGER=cat', '--env', 'CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false',
     ]);
-    expect(calls.some((c) => c.command === 'herdr' && c.args[0] === 'tab')).toBe(false);
+    expect(calls.some((c) => c.args[0] === 'tab' && (c.args[1] === 'create' || c.args[1] === 'rename'))).toBe(false);
     expect(calls.find((c) => c.args[0] === 'pane' && c.args[1] === 'rename')?.args).toEqual([
       'pane', 'rename', 'w5:p7', 'mac-coord9: coordinator (opus, supervised)',
     ]);
@@ -3456,6 +3520,15 @@ describe('dispatch: a coordinator on Opus or stronger, in the chiefs\' tab', () 
     ]);
     const prompt = calls.find((c) => c.args[0] === 'agent' && c.args[1] === 'prompt');
     expect(prompt?.args[3]).toContain('docs/agents/roles/coordinator.md');
+  });
+
+  it('holds the floor at Opus 5 and up, and Fable, by name', () => {
+    for (const model of ['opus', 'opus[1m]', 'claude-opus-5-5', 'claude-opus-5', 'claude-opus-6-0', 'claude-fable-5-2', 'fable']) {
+      expect([model, isOpusOrStronger(model)]).toEqual([model, true]);
+    }
+    for (const model of ['opus-mini', 'claude-opus-55', 'claude-opus-3', 'claude-opus-4-1', 'claude-sonnet-5-5', 'sonnet', 'haiku', 'claude-fable', 'fable-lite']) {
+      expect([model, isOpusOrStronger(model)]).toEqual([model, false]);
+    }
   });
 
   it('accepts a Fable row as stronger than Opus', async () => {

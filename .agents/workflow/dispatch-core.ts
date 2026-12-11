@@ -79,9 +79,16 @@ function isReviewRoleName(role: Role): boolean {
   return role === 'standards-review' || role === 'spec-review';
 }
 
-/** Claude Opus or a stronger Claude model (Fable): the floor for a coordinator. */
+/**
+ * Claude Opus or a stronger Claude model: the floor for a coordinator. By name only: the `opus` and `fable` aliases,
+ * `claude-opus-<major>[-<minor>]` with a one-digit major of 5 or more (so `claude-opus-55` is refused), and `claude-fable-<major>[-<minor>]`, each with an optional
+ * context suffix such as `[1m]`. A new model family above Opus needs adding here.
+ */
 export function isOpusOrStronger(model: string): boolean {
-  return /^(?:claude-)?(?:opus|fable)(?:$|[-[])/.test(model);
+  const m = /^(?:(opus|fable)|claude-(opus|fable)-(\d)(?:-\d+)?)(?:\[\w+\])?$/.exec(model);
+  if (m === null) return false;
+  if (m[1] !== undefined || m[2] === 'fable') return true;
+  return Number(m[3]) >= 5;
 }
 
 /**
@@ -1083,6 +1090,29 @@ async function lastPaneInWorkspace(env: DispatchEnv, workspace: string): Promise
   throw new Error(`workspace ${workspace} has no pane to split`);
 }
 
+/**
+ * A coordinator goes in the chiefs' tab, `workspace`'s first tab (lowest Herdr tab number): right of the caller when the caller
+ * pane is in that tab, else right of that tab's last pane. Never a lane tab, wherever dispatch was run from.
+ */
+async function splitInChiefsTab(env: DispatchEnv, cwd: string, workspace: string, fromCaller: boolean): Promise<string> {
+  const scoped = ['--workspace', workspace];
+  const tabsRes = await runOrThrow(env.runner, 'herdr', ['tab', 'list', ...scoped]);
+  // Herdr lists tabs with their `number`; the lowest is the first tab. Without numbers, the list's order.
+  const tabs = parseResultList(tabsRes.stdout, 'tabs');
+  const numbered = tabs.filter((t) => typeof t.number === 'number');
+  const first = numbered.length > 0 ? numbered.reduce((a, b) => ((b.number as number) < (a.number as number) ? b : a)) : tabs[0];
+  const chiefs = first?.tab_id;
+  if (typeof chiefs !== 'string' || chiefs.length === 0) throw new Error(`workspace ${workspace} has no tab to put a coordinator in`);
+  const panesRes = await runOrThrow(env.runner, 'herdr', ['pane', 'list', ...scoped]);
+  const tabPanes = parseResultList(panesRes.stdout, 'panes').filter(
+    (p) => p.tab_id === chiefs && typeof p.pane_id === 'string' && p.pane_id.startsWith(`${workspace}:`),
+  );
+  const caller = fromCaller && env.callerPaneId ? tabPanes.find((p) => p.pane_id === env.callerPaneId) : undefined;
+  const target = caller?.pane_id ?? tabPanes[tabPanes.length - 1]?.pane_id;
+  if (typeof target !== 'string') throw new Error(`the chiefs' tab (${chiefs}) has no pane in workspace ${workspace}`);
+  return splitRight(env.runner, target, cwd);
+}
+
 /** A split with no caller pane targets the last pane in the resolved workspace, never Herdr's focused pane. */
 async function splitInResolvedWorkspace(
   env: DispatchEnv,
@@ -1805,6 +1835,8 @@ async function startSelected(args: ParsedDispatchArgs, env: DispatchEnv, selecti
         );
         paneId = placed.paneId;
         laneTab = placed.tab;
+      } else if (args.role === 'coordinator') {
+        paneId = await splitInChiefsTab(env, targetCwd, workspaceId, fromCaller);
       } else {
         paneId = await splitInResolvedWorkspace(env, targetCwd, workspaceId, fromCaller);
       }
