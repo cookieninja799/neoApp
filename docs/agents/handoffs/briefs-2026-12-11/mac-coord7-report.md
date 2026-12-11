@@ -85,3 +85,7 @@ None new. Carried: `mac-coord5`'s list. New scratch copies a reviewer could not 
 
 - Coordinator: Claude Opus 5.5 (`claude-opus-5-5`).
 - `wt29`: Claude Opus (builder row, `--model opus`).
+- `wt30`: Claude Opus (builder row, `--model opus`).
+- `wt29-spec2`, `wt29-std2`, `wt29-spec3`, `wt29-std3`, `wt30-spec1`, `wt30-std1`: Claude Sonnet (review row 1, `--model sonnet`), same-provider review.
+
+NEEDS coordinator mac-coord7: handed over at ~151k context; 29 landed (7405d8e..63c3559); 30 fix round 1 at ecf3f94 (rebased, selftest 894/894), round-2 reviews written but not sent, and its ready to land must say to run ./wf selftest on the main PC first; 32 and 31 not started (briefs ready); a successor coordinator takes over from the hand-over.
