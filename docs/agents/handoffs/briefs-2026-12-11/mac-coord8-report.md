@@ -4,13 +4,26 @@ Coordinator, Claude Opus (`claude-opus-5-5`), `supervised`. Brief: [coordinate-m
 
 Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/828006073717/scratchpad/` on the Mac mini (lost on reboot), copied from `mac-coord7`'s; builder briefs renamed to `mac-coord8`.
 
+## Hand-over (about 11:45 EST)
+
+I stopped at about 155k tokens of context (the hook's 150k line).
+
+- **30: landed** (`4022d04`, by `cos37`). On the main PC at `4022d04` `./wf selftest`: 890 passed, 4 failed (more than 20 before 30). Pane `w6:p1B` (`wt30`, idle) and worktree `~/projects/neoApp-workflow-tooling-30` can go (cleanup).
+- **33: filed** on `cos37`'s request ([33](../../../plans/workflow-tooling/issues/33-selftest-four-failures-left-on-the-main-pc.md), `ready-for-agent`): the 4 main-PC failures, reproduced over `ssh pc` in a detached temp worktree of `origin/master`. Queued after 31; builder **Opus** (my call: diagnosis across two machines, causes unknown); its review runs on the main PC. No brief written yet.
+- **32:** fix round 1 at `50026bc` (on `workflow-tooling-30`, which has now landed: the builder should rebase onto `origin/master`, expecting no conflict). Round-2 standards review `wt32-std2` (`w6:p1M`, lane C tab `w6:t8`) is **held on an approval card** (a read-only `grep` the shared rule `Bash(grep *.env*)` catches; my Yes was refused, see "Waits on the user"). Once answered: wait (`…/wait.sh wt32-std2`), read, close; at zero blocking, send `wt32` (`w6:p1H`, `--resume`, Opus) a rebase onto `origin/master` + `./wf check` + `./wf selftest`, then ready to land. Spec review 1 had none; no spec re-review (see "Decided without the user"). Fix rounds: 1 of 6.
+- **31:** `wt31` (Opus, `w6:p1N`, its own lane C tab, worktree `~/projects/neoApp-workflow-tooling-31`) building since 11:40 EST; a background wait of mine is on it but dies with this session: the successor reads the pane. Review briefs not written; copy the shape of `wt32-spec1.md` / `wt32-std1.md` (range `origin/master..HEAD`; the spec one checks the live `vm_stat` / `memory_pressure -Q` figures in Comments). After 31 is ready to land, stop using `--force` (the grant ends when 31 lands).
+- **Guided-tour 24:** held, unchanged (my brief's step 2). Do not resume until `lead-coord2` says both the user's answer and connected-system 20 are in.
+- **Briefs and scripts:** `/private/tmp/claude-501/s/828006073717/scratchpad/` (`briefs/`, `retry-dispatch.sh`, `wait.sh`); copy them first.
+- **Cleanup left:** `neoApp-scene-rebuild-12` worktree (untracked reviewer screenshots), branch `guided-tour-26` (landed after a rebase, `git cherry` shows one `+`), `neoApp-workflow-tooling-25`/`-26` worktrees, and now 30's.
+
 ## Tickets
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| workflow-tooling 30 | `wt30`, Opus, `w6:p1B`, lane C, `~/projects/neoApp-workflow-tooling-30` | fix 1 | `ecf3f94` | round 2: none | round 2: none | **ready to land** (selftest on the main PC first) |
+| workflow-tooling 30 | `wt30`, Opus, `w6:p1B`, lane C, `~/projects/neoApp-workflow-tooling-30` | fix 1 | `ecf3f94` | round 2: none | round 2: none | **landed** (`4022d04`) |
 | workflow-tooling 32 | `wt32`, Opus, `w6:p1H`, lane C, `~/projects/neoApp-workflow-tooling-32` | fix 1 | `5d77557` (on `workflow-tooling-30`) | round 1: none | round 1: 1 blocking (tests reach real `herdr`); round 2 at `50026bc` held on a card | round-2 review |
 | workflow-tooling 31 | `wt31`, Opus, `w6:p1N`, lane C, `~/projects/neoApp-workflow-tooling-31` | build | | | | building |
+| workflow-tooling 33 | Opus (to come) | | | | | filed, queued after 31 |
 | guided-tour 24 | `gt24`, Sonnet, `w6:p14`, lane A, `~/projects/neoApp-guided-tour-24` | build 1 | `6724bd9` | | | held: the user's answer and connected-system 20 landing |
 
 ## Ready to land
@@ -47,6 +60,8 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/828006073717/
 - 11:39 EST: `wt32-std2` (Sonnet) `prompted` first try, `w6:p1M`, beside `wt32`; same-provider line as above.
 - 11:40 EST: `wt32-std2` stopped on an approval card: a read-only `grep -nE "spawnSync|…|process\.env|PATH"` over `context-size.test.ts` and `preflight.test.ts`, caught by the shared settings rule `Bash(grep *.env*)`. My Yes (`herdr pane send-keys`) was refused by my own auto-mode check; under "Waits on the user".
 - 11:40 EST: `wt31` (Opus, `--worktree workflow-tooling-31 --lane C`) `prompted` on the first try, `w6:p1N`, tab "Lane C: workflow-tooling 31 (opus)", while 32's review waits. Independent of 30 and 32 (from master). No `--force`.
+- About 11:44 EST: from `cos37`: 30 landed (`4022d04`); main-PC selftest at `4022d04`: 890 passed, 4 failed (land.mjs end-to-end, branch names a ticket it lacks / builds a ticket; preflight.mjs, git identity FAIL locally / WARN in cloud; refuses a test hook env var outside `os.tmpdir()`; `scripts/push.mjs` end-to-end). Filed as workflow-tooling 33, queued after 31, Opus builder, review on the main PC. Retried the Yes on `wt32-std2`'s card: refused again.
+- About 11:45 EST: hand-over at about 155k tokens (above).
 
 ## Waits on the user
 
@@ -56,13 +71,20 @@ Carried: `mac-coord7`'s and `mac-coord6`'s lists (guided-tour 24's camera layout
 
 ## Decided without the user
 
+- 11:40 EST: started 31 while 32's review waits on a card (not in strict 30, 32, 31 order): 31 is independent and from master.
+- 11:44 EST: 33 on the Opus builder row (diagnosis across two machines, causes unknown).
 - 11:38 EST: 32's fix round 1 gets a standards re-review only, not a spec one: spec review 1 had no findings and the fix changes only the test file's environment.
 
 ## To file
 
 ## Friction
 
+- 11:40 EST: a coordinator cannot answer a reviewer's approval card with `herdr pane send-keys`: my auto-mode check refuses it as undermining oversight, although `permissions.md` item 4 ("Before going away") grants it. Either the grant needs a mechanism the check accepts, or such cards go to the user.
+
 ## Models that ran
 
 - Coordinator: Claude Opus 5.5 (`claude-opus-5-5`).
-- `wt30-spec2`: Claude Sonnet (review row 1, `--model sonnet`), same-provider review.
+- `wt30-spec2`, `wt30-std2`, `wt32-spec1`, `wt32-std1`, `wt32-std2`: Claude Sonnet (review row 1, `--model sonnet`), same-provider review.
+- `wt32`, `wt31`: Claude Opus (builder row, `--model opus`).
+
+NEEDS coordinator mac-coord8: handed over at ~155k context; 30 landed (4022d04); 33 filed (main-PC selftest, 4 failures), queued after 31 on Opus; 32 fix round 1 at 50026bc, its round-2 standards review held on an approval card the user must answer (w6:p1M); 31 building (wt31, w6:p1N); guided-tour 24 held; a successor coordinator takes over from the hand-over.

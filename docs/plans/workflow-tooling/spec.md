@@ -42,6 +42,7 @@ Built blockers-first. The build order and which tickets can run at once are unde
 | 30 | [Two self-tests fail on master, and `./wf check` does not run the self-tests](issues/30-selftest-fails-and-the-gate-does-not-run-it.md) | - | done |
 | 31 | [Dispatch's capacity check reads macOS memory correctly](issues/31-capacity-check-reads-macos-memory.md) | - | ready-for-agent |
 | 32 | [The context-size hook never detects a chief of staff, and its test file's amend test fails](issues/32-context-size-hook-chief-detection-and-its-test-file.md) | - | ready-for-agent |
+| 33 | [`./wf selftest` still fails 4 tests on the main PC after 30](issues/33-selftest-four-failures-left-on-the-main-pc.md) | - | ready-for-agent |
 
 ## Problem Statement
 
