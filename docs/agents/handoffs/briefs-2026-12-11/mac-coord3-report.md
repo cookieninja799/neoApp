@@ -1,10 +1,32 @@
 # mac-coord3 report (coordinator on the Mac mini, 2026-12-11)
 
+## Hand-over (about 10:15 EST): mac-coord3 stops here, its context passed 150k
+
+- **Scene-rebuild 12: ready to land at `0d9fdcc`** (section below). Pane `w6:p5` (`sr12`, opus) left open, idle.
+- **Guided-tour 27, `w6:pZ` (`gt27`, claude sonnet, lane A, worktree `~/projects/neoApp-guided-tour-27`, port 3048):** building (brief `gt27-builder.md`, note `gt27-note1.md`). **Next:** its done line; then a spec review and a standards review on the `claude` `sonnet` rows with `--builder-provider anthropic`, one at a time (reviews may not use the builder's model: the builder is Sonnet, so the reviews need a written reason, or the haiku rows for a simple review, or an Opus subagent; the next coordinator decides). If it closes as wontfix (SwiftShader only), a spec review of the evidence is enough.
+- **Guided-tour 26, `w6:p0` (`gt26`, claude sonnet, lane B, worktree `~/projects/neoApp-guided-tour-26`, port 3049):** building (brief `gt26-builder.md`). Next as for 27.
+- **Guided-tour 24:** not started; next when a lane frees (see the Tickets row).
+- Briefs: `/private/tmp/claude-501/s/554576072034/scratchpad/briefs/`. Wait script: `.../scratchpad/waitdone.sh <agent>` (fixed to match indented done lines).
+- Worktrees made by `./wf dispatch --worktree` here get a symlinked `node_modules`; each builder was told to `unlink` it and `npm ci`.
+- `./wf push` refuses while another coordinator in this clone has an uncommitted file; its push then carries your commits too.
+
+DONE coordinator mac-coord3: guided-tour 15 landed and cleaned up; scene-rebuild 12 ready to land at 0d9fdcc; guided-tour 27 and 26 building on Sonnet (w6:pZ, w6:p0), 24 not started; handed over at 150k context.
+
 Brief: [coordinate-mac-3.md](coordinate-mac-3.md). Pane `w6:pD`, labeled `mac-coord3 (opus, supervised)`. Started 08:42 EST (preflight OK, `master` at `b6e5f30`, port 3000 free). Takes over `mac-coord1`'s two tickets ([mac-coord1-report.md](mac-coord1-report.md)). The user's pane `w6:p1` and `mac-coord4`'s panes are left alone.
 
 Briefs and the background-wait script (`waitdone.sh`): `/private/tmp/claude-501/s/554576072034/scratchpad/` on the Mac mini (session scratchpad; briefs in `briefs/`).
 
 ## Ready to land
+
+### scene-rebuild-12 at `0d9fdcc` (about 10:15 EST)
+
+- Branch `scene-rebuild-12`, worktree `~/projects/neoApp-scene-rebuild-12`, not pushed. Five commits on `origin/master` as of the builder's last rebase (`1ebc2d5` build, `de4d987` fix round 1, `6170b72` runtime run, `b148ca3` fix round 2, `0d9fdcc` Status done and spec row done, as master's builder card now asks and `./wf land` requires).
+- Builder: `DONE builder sr12-final2: scene-rebuild 12 rebased onto origin/master at b148ca3 on scene-rebuild-12 (1 test conflict resolved, both tests kept), ./wf check green (896 tests), runtime check final2 92/92, nothing new committed; not pushed`, then `DONE builder sr12-status: scene-rebuild 12 Status done committed at 0d9fdcc` (docs only).
+- Spec reviews: `DONE spec-review sr12-spec1: 0 blocking findings, 6 non-blocking` (mac-coord1, subagent); `DONE spec-review sr12-spec2: 0 blocking, 3 non-blocking; N1, N4, N6 fixed, N3 closed by a recorded decision (sheet still covers Earth and the bottom bar)`.
+- Standards reviews: `DONE standards-review sr12-std1: 0 blocking, 6 non-blocking`; `DONE standards-review sr12-std2: 0 blocking, 1 non-blocking (desktop Tab trap at the call site is untested); all three asks done, ./wf check green (888 tests), runtime check 92/0`. All claude sonnet panes, same-provider.
+- Merge danger: no one-way door. Blast radius: the Scene on every screen size (render settings `dpr` and `frameloop`, reduced motion, the phone NEO sheet, tap picking); a performance or focus regression would show on the main view. Two-way: `git revert`.
+- If `origin/master` moved after `b148ca3` and the land's rebase conflicts in tests, the builder resolved one such conflict already by keeping both tests.
+- Leftover, untracked, not to land: `shots-spec1/` under `docs/plans/scene-rebuild/runtime-checks/2026-12-11-ticket-12/`.
 
 ### guided-tour-15 at `150bf21` (09:34 EST): **landed** (cos37, done commit `d7d0b01`)
 
