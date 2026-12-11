@@ -25,7 +25,7 @@ Running now:
 | guided-tour 24 | mac-coord9 (held) | **stopped** at about 10:58: fill fix committed (branch `guided-tour-24`, Mac worktree, not reviewed); runtime check 69 pass, 4 fail, all at rocks the sun lights head-on | `6724bd9` | resume `gt24` (`w6:p14`) once the user answers and connected-system 20 lands (`track.ts`); then Opus spec and standards reviews | waits on the user, and on cs20 |
 | workflow-tooling 29 | mac-coord7 | landed | `7405d8e`..`63c3559` | — | — |
 | workflow-tooling 30 | mac-coord8 | landed (by cos37). Main-PC selftest at `4022d04`: 890 passed, 4 failed (filed as 33) | `77cfeae`..`4022d04` | — | — |
-| workflow-tooling 32 | mac-coord9 | fix round 1 at `50026bc`; round-2 standards review `wt32-std2` (`w6:p1M`) held on an approval card (see "Waits on the user") | `50026bc` | card answered, then rebase onto master, `./wf check`, `./wf selftest`, ready to land | approval card |
+| workflow-tooling 32 | mac-coord9 | fix round 1 at `50026bc`; round-2 standards review `wt32-std2` (`w6:p1M`) running again (cos37 answered its approval card) | `50026bc` | then rebase onto master, `./wf check`, `./wf selftest`, ready to land | — |
 | workflow-tooling 31 | mac-coord9 | building on Opus (`wt31`, `w6:p1N`, since 11:40) | — | spec and standards reviews | — |
 | workflow-tooling 33 | mac-coord9 | filed (`d70fc71`, `ready-for-agent`): the 4 self-test failures left on the main PC | — | Opus build after 31; review on the main PC | — |
 | connected-system 20 | pc-coord10 | spec review 1: 0 blocking; standards review 1: 1 blocking; fix round 1 at `a51889d`, the last part still running on Opus `cs20` (more tests, trackpad pinch as strong as on the track, ignore only the click that ends a drag, then rebase onto guided-tour 26 and rerun the checks). Two filed: the card's Earth sentence after a turn (high), Earth under the phone caption on the far-pass day | `adebd21` | round-2 reviews, then ready to land | — |
@@ -33,7 +33,6 @@ Running now:
 ## Waits on the user
 
 - **Guided-tour 24 (rock lighting at a NEO view).** Once connected-system 20 lands, may `track.ts` pick the other, more side-lit camera layout at the rocks the sun lights head-on? On desktop the sun angle then goes from 21° to 57° at `fx-far-1`, and from 33-45° to 71-82° at `fx-close-1`, `-2` and `-4`. The cost: **`fx-far-1` stays nearly flat on phones** (36° → 43°), and on desktop the caption card moves to the other side at those views. The ticket's triage note makes this the user's call; the builder recommends yes. Detail: [mac-coord6-report.md](mac-coord6-report.md), "Waits on the user". Until then the chief of staff can land the fill fix (`6724bd9`) alone as a partial, or hold it.
-- **Approval card in `wt32-std2`'s pane (`w6:p1M`, Mac lane C), since 11:40 EST.** It is a read-only `grep -nE "spawnSync|…|process\.env|PATH"` of two test files in the worktree. The shared rule `Bash(grep *.env*)` holds it only because the pattern contains `process\.env`. It is within grant item 4, but auto mode refused `herdr pane send-keys` to the card for both mac-coord8 and lead-coord2. Answer 1 (Yes) in that pane, or allow lead-coord2's send-keys.
 
 ## Log
 
@@ -53,6 +52,7 @@ Running now:
 - 11:30 EST: cos37 (relayed by lead-coord1) answered pc-coord10's scratch-copy question: leave them, a reboot clears them. Taken off "Waits on the user". From cos37: a lead coordinator answers a question that small (cheap, reversible) itself; only product calls and things past the grants go under "Waits on the user".
 - 11:40 EST: workflow-tooling 30 ready to land at `ecf3f94` (`b93c40b`); its selftest has to run on the main PC before landing. wt32 built at `5d77557`, in review. cs20 fix round 1 still running (runtime run7). Nothing idle.
 - 11:55 EST: workflow-tooling 30 landed (cos37); the main-PC selftest left 4 failures, filed as workflow-tooling 33. mac-coord8 handed over at about 155k after only about 25 minutes (`d70fc71`); wt32's round-2 standards review is held on an approval card that auto mode will not let a coordinator answer (see "Waits on the user"). Wrote [coordinate-mac-9.md](coordinate-mac-9.md) (`6d14054`) and started `mac-coord9` (Opus, supervised) in `w6:p1P`.
+- 12:00 EST: cos37 answered Yes on the `wt32-std2` card (`w6:p1M`); the reviewer is working again. Cleared from "Waits on the user". From cos37: when auto mode refuses send-keys to a card, put it in the NEEDS column as "approval card" with the pane id, and cos37 answers it.
 
 ## Friction (for a retro)
 
