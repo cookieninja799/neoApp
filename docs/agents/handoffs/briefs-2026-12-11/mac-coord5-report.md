@@ -1,0 +1,41 @@
+# mac-coord5 report (Mac mini, `ai-server`, workspace `w6`, pane `w6:pQ`)
+
+Coordinator, Claude Opus (`claude-opus-5-5`), `supervised`. Brief: [coordinate-mac-5.md](coordinate-mac-5.md). Takes over from [mac-coord4-report.md](mac-coord4-report.md). Started 2026-12-11 09:35 EST.
+
+Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac mini (lost on reboot), copied from `mac-coord4`'s with 29-31's briefs edited for an Opus builder. Scripts: `…/scratchpad/retry-dispatch.sh`, `…/scratchpad/wait.sh` (`mac-coord4`'s).
+
+## Tickets
+
+| Ticket | Builder | Round | Commit | Spec review | Standards review | State |
+|---|---|---|---|---|---|---|
+| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 2 | `7a8a341` | round 2: running (`wt26-spec2`, `w6:pR`) | round 2: waits | round 2 reviews |
+| 29 | Opus (to come) | | | | | waits on 26 |
+| 30 | Opus (to come) | | | | | waits on 29 |
+| 31 | Opus (to come) | | | | | waits on 30 |
+
+## Log
+
+- 09:35 EST: preflight OK, `master` at `71301ce`: 25 has landed (`a52ef50`, `052fcfc`, `71301ce`), so `wt26` rebases onto `origin/master` at zero blocking. `w6` panes: `p1` (user), `p5` (`sr12`), `pP` (`sr12-std1`), `p6` (`gt15`), `p8` (`wt25`, done), `pK` (`wt26`, done), `pD` (`mac-coord3`), `pE` (`mac-coord4`).
+- 09:37 EST: `wt26-spec2` (Sonnet) `prompted` on the first try, `w6:pR`, moved into lane C. `same-provider review: sonnet reviews a build from its own provider (anthropic) because every other provider's spec-review row is paused or out of usage (paused: [2] gemini-4-hydrogen-low until 2026-12-13T00:16:00-05:00, [3] gemini-4-hydrogen-medium until 2026-12-13T00:16:00-05:00; out of usage: [4] grok-4.7)`.
+
+## Waits on the user
+
+None new. Carried from `mac-coord4`: the scratch folders reviewers could not delete (its report).
+
+## Decided without the user
+
+- 29, 30, 31 build on Opus with Sonnet reviews: the chief of staff's call (2026-12-11 about 09:40 EST, in my brief), answering `mac-coord4`'s question.
+
+## To file
+
+None yet.
+
+## Friction
+
+None yet.
+
+## Models that ran
+
+- Coordinator: Claude Opus 5.5 (`claude-opus-5-5`).
+- `wt26`: Claude Opus (builder row, `--model opus`).
+- `wt26-spec2`: Claude Sonnet (review row 1, `--model sonnet`), same-provider review.
