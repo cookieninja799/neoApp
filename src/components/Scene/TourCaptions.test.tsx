@@ -134,6 +134,22 @@ describe("TourCaptionsView", () => {
     expect(line).toContain("whitespace-nowrap");
   });
 
+  it("prints the next arrival in the clock's own place, on desktop and phone, never read aloud (guided-tour 26)", () => {
+    const line = "Next to be reached: (2016 NV), in 13.7 s";
+    const clock = { heading: "Light time", amount: "4.6 s · 1x light speed" };
+    for (const phone of [false, true]) {
+      const html = render({ phone, distance: clock, lineKind: "clock", nextArrival: line });
+      // Inside the clock's group, after the amount: no surface of its own.
+      expect(html).toMatch(
+        /data-testid="tour-light-clock".*?data-testid="tour-light-clock-amount".*?data-testid="tour-next-arrival"[^>]*>Next to be reached: \(2016 NV\), in 13\.7 s<\/span><\/div>/,
+      );
+      expect(liveRegions(html).join(" ")).not.toContain("Next to be reached");
+    }
+    expect(render({ distance: clock, lineKind: "clock", nextArrival: null })).not.toContain(
+      "tour-next-arrival",
+    );
+  });
+
   it("draws no distance line when there is none (the picture drawn compressed)", () => {
     const html = render({ phone: true, distance: null });
     expect(html).not.toContain("tour-distance-line");

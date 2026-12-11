@@ -12,7 +12,10 @@
  * Any input stops a visitor's run (spec Slice 10, rule 1); the HUD wires that. Under reduced
  * motion nothing travels on its own: neither starts.
  */
+import { nextArrivalLine } from "@/lib/scene/copy.ruler";
+import { formatLightSeconds } from "@/lib/scene/copy.tourLight";
 import {
+  arrivalState,
   dayPaceMultiple,
   lightSecondsAtEarthRadii,
   multipleAtTraveled,
@@ -22,8 +25,10 @@ import {
   type LightRatePlan,
 } from "@/lib/scene/ruler";
 import { sceneStore, type SceneStore } from "@/lib/scene/sceneState";
+import { EARTH_RADIUS_KM, lightTravelSeconds } from "@/lib/scene/space";
 import { getTodayStop } from "@/lib/scene/track";
 import { sceneController } from "@/lib/scene/trackController";
+import { rulerHoldsLine } from "@/lib/scene/tourVisibility";
 
 /** A frame longer than this (a hidden tab) counts as this long. */
 export const MAX_FRAME_SECONDS = 0.1;
@@ -43,6 +48,53 @@ export const INITIAL_RULER_STATE: RulerState = {
   multiple: 1,
   traveledLightSeconds: 0,
 };
+
+export interface NextArrival {
+  readonly name: string;
+  readonly remainingSeconds: number;
+}
+
+/**
+ * The NEO the light reaches next, once it has traveled `traveledLightSeconds`: the nearest one not
+ * yet reached (a tie goes to the lower id), or null when none is left. Its seconds are the ones its
+ * own countdown shows (`arrivalState`).
+ */
+export function nextArrival(
+  neos: readonly {
+    readonly neoId: string;
+    readonly name: string;
+    /** From Earth's center, in Earth radii. */
+    readonly neoDistance: number;
+  }[],
+  traveledLightSeconds: number,
+): NextArrival | null {
+  const nearestFirst = [...neos].sort(
+    (a, b) => a.neoDistance - b.neoDistance || a.neoId.localeCompare(b.neoId),
+  );
+  for (const neo of nearestFirst) {
+    const state = arrivalState(
+      lightTravelSeconds(neo.neoDistance * EARTH_RADIUS_KM),
+      traveledLightSeconds,
+    );
+    if (state.kind === "countdown") {
+      return { name: neo.name, remainingSeconds: state.remainingSeconds };
+    }
+  }
+  return null;
+}
+
+/**
+ * The next-arrival line under the clock, or null: only while a run holds the line (playing, or
+ * paused on its way) and a NEO is still ahead of the light.
+ */
+export function nextArrivalWords(
+  ruler: Pick<RulerState, "status" | "traveledLightSeconds">,
+  neos: Parameters<typeof nextArrival>[0],
+): string | null {
+  if (!rulerHoldsLine(ruler)) return null;
+  const next = nextArrival(neos, ruler.traveledLightSeconds);
+  return next && nextArrivalLine(next.name, formatLightSeconds(next.remainingSeconds));
+}
 
 export interface RulerController {
   getState(): RulerState;

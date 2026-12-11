@@ -24,6 +24,7 @@ export function toTrackInput(
     aspect,
     neos: ordered.map((value) => ({
       id: value.id,
+      name: value.name,
       distance: value.distance,
       radius: value.radius,
       direction: value.invented.direction,

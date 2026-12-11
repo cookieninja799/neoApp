@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { createSceneStore } from "@/lib/scene/sceneState";
-import { createRulerController, MAX_FRAME_SECONDS } from "@/lib/scene/rulerController";
+import {
+  createRulerController,
+  MAX_FRAME_SECONDS,
+  nextArrival,
+  nextArrivalWords,
+} from "@/lib/scene/rulerController";
 import {
   RUN_END_PAST_FARTHEST,
   dayPaceMultiple,
@@ -10,6 +15,7 @@ import {
 import { CLOSE_PASS_DAY, FAR_DAY } from "@/lib/scene/space.fixtures";
 import {
   EARTH_RADII_PER_LUNAR_DISTANCE,
+  EARTH_RADIUS_KM,
   LIGHT_SECONDS_PER_LUNAR_DISTANCE,
   TRUE_LAYOUT,
   mapNeosToSpace,
@@ -240,5 +246,51 @@ describe("ruler controller: the tour's light beat", () => {
     expect(ruler.getState().multiple).not.toBe(200);
     ruler.reset();
     expect(ruler.getState()).toEqual({ status: "idle", multiple: 200, traveledLightSeconds: 0 });
+  });
+});
+
+describe("the next NEO the light reaches (guided-tour 26)", () => {
+  /** A NEO `seconds` of light from Earth (light covers 299,792.458 km a second). */
+  function neoAt(neoId: string, seconds: number) {
+    return { neoId, name: `(${neoId})`, neoDistance: (seconds * 299792.458) / EARTH_RADIUS_KM };
+  }
+  const day = [neoAt("c", 150), neoAt("a", 18), neoAt("b", 35)];
+
+  it("is the nearest NEO not yet reached, with its seconds left", () => {
+    const first = nextArrival(day, 4.3);
+    expect(first?.name).toBe("(a)");
+    expect(first?.remainingSeconds).toBeCloseTo(13.7, 6);
+
+    const second = nextArrival(day, 20);
+    expect(second?.name).toBe("(b)");
+    expect(second?.remainingSeconds).toBeCloseTo(15, 6);
+  });
+
+  it("is none once every NEO is reached, and on a day with no NEOs", () => {
+    expect(nextArrival(day, 151)).toBeNull();
+    expect(nextArrival([], 0)).toBeNull();
+  });
+
+  it("has words only while a run holds the line, and none once all are reached", () => {
+    const words = (status: "idle" | "running" | "paused", traveledLightSeconds: number) =>
+      nextArrivalWords({ status, traveledLightSeconds }, day);
+    expect(words("running", 0)).toBe("Next to be reached: (a), in 18 s");
+    expect(words("paused", 4.3)).toBe("Next to be reached: (a), in 13.7 s");
+    expect(words("running", 151)).toBeNull();
+    // Stopped, or never started: the light is not on its way to anything.
+    expect(words("idle", 4.3)).toBeNull();
+    expect(words("paused", 0)).toBeNull();
+  });
+
+  it("names the NEO as the day names it, not by its id, on the Scene's own track", () => {
+    const stops = dayTrack(FAR_DAY).neoStops;
+    expect(nextArrivalWords({ status: "running", traveledLightSeconds: 0 }, stops)).toContain(
+      "Next to be reached: (fixture far 1), in ",
+    );
+  });
+
+  it("breaks a tie by id, whatever order the day lists them in", () => {
+    expect(nextArrival([neoAt("y", 40), neoAt("x", 40)], 0)?.name).toBe("(x)");
+    expect(nextArrival([neoAt("x", 40), neoAt("y", 40)], 0)?.name).toBe("(x)");
   });
 });

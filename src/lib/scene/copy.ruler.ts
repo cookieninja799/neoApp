@@ -29,6 +29,11 @@ export function clockLine(multiple: number, lightSecondsTraveled: number): strin
   return `${rateLabel(multiple)} · light time traveled ${formatDuration(lightSecondsTraveled)}`;
 }
 
+// Under the clock while the light is on its way: "Next to be reached: (2016 NV), in 13.7 s"
+export function nextArrivalLine(name: string, timeLeft: string): string {
+  return `Next to be reached: ${name}, in ${timeLeft}`;
+}
+
 // Beside a NEO's marker: "light takes 2 min 8 s to reach it"
 export function arrivalLine(seconds: number): string {
   return lightTravelTimeLine(seconds);

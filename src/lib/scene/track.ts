@@ -259,6 +259,8 @@ export interface TrackVec3 {
 
 export interface TrackNeoInput {
   readonly id: string;
+  /** What the NEO's stop is called (defaults to its id). */
+  readonly name?: string;
   /** Distance from Earth's center in Earth radii. */
   readonly distance: number;
   /** True NEO radius in Earth radii. */
@@ -658,7 +660,7 @@ function buildNeoViewStop(
     id: `neo:${neo.id}`,
     kind: "neo",
     neoId: neo.id,
-    name: neo.id,
+    name: neo.name ?? neo.id,
     captionId: `stop.neo.${neo.id}`,
     neoDistance: neo.distance,
     neoRadius: neo.radius,

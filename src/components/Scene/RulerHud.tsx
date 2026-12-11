@@ -11,7 +11,7 @@ import {
   rateLabel,
 } from "@/lib/scene/copy.ruler";
 import { dayPaceMultiple, rulerRates } from "@/lib/scene/ruler";
-import { rulerController } from "@/lib/scene/rulerController";
+import { nextArrivalWords, rulerController } from "@/lib/scene/rulerController";
 import { tourController } from "@/lib/scene/tourController";
 import { tourInputOwner } from "@/lib/scene/tourInput";
 import { useRulerState } from "@/lib/scene/useRulerState";
@@ -89,6 +89,7 @@ export function RulerHud() {
   const dayMultiple = today ? dayPaceMultiple(today.distance) : null;
   const rates = rulerRates(dayMultiple ?? 20);
   const running = ruler.status === "running";
+  const nextArrival = nextArrivalWords(ruler, track.neoStops);
 
   return (
     <section
@@ -138,6 +139,11 @@ export function RulerHud() {
       </div>
       <p data-testid="ruler-clock" className="mt-1.5 leading-snug text-slate-200">
         {clockLine(ruler.multiple, ruler.traveledLightSeconds)}
+        {nextArrival && (
+          <span data-testid="ruler-next-arrival" className="block tabular-nums">
+            {nextArrival}
+          </span>
+        )}
       </p>
     </section>
   );

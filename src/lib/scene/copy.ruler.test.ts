@@ -7,6 +7,7 @@ import {
   RULER_REGION_LABEL,
   arrivalLine,
   clockLine,
+  nextArrivalLine,
   rateLabel,
   ringLabel,
 } from "@/lib/scene/copy.ruler";
@@ -32,6 +33,7 @@ function everyString(): string[] {
     clockLine(1e300, 1e300),
     arrivalLine(0),
     arrivalLine(128),
+    nextArrivalLine("(2016 NV)", "13.7 s"),
     ringLabel(1, 1.28),
     ringLabel(10, 12.8),
     ringLabel(100, 128.2),
@@ -77,6 +79,10 @@ describe("copy.ruler", () => {
     expect(ringLabel(1, 1.28)).not.toContain("1 lunar distances");
     expect(ringLabel(10, 12.8)).toContain("10 lunar distances");
     expect(ringLabel(100, 128.2)).toContain("2 min 8 s");
+  });
+
+  it("the next-arrival line names the NEO and the time left", () => {
+    expect(nextArrivalLine("(2016 NV)", "13.7 s")).toBe("Next to be reached: (2016 NV), in 13.7 s");
   });
 
   it("has the NASA tag and the worked-from note", () => {

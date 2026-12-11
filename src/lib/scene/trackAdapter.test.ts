@@ -14,6 +14,7 @@ describe("toTrackInput", () => {
     space.forEach((value, index) => {
       expect(input.neos[index]).toEqual({
         id: value.id,
+        name: value.name,
         distance: value.distance,
         radius: value.radius,
         direction: value.invented.direction,

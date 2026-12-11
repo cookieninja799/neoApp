@@ -20,15 +20,22 @@ If at triage this is judged redundant with the per-NEO countdowns (the HUD verdi
 
 **Size:** S.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-11, on branch guided-tour-26, not merged)
 
 Files you own: `src/lib/scene/copy.ruler.ts` and `copy.ruler.test.ts`, `src/lib/scene/rulerController.ts` and its test (only the pure "next arrival" pick), `src/components/Scene/RulerHud.tsx` or `TourHud.tsx` (where the clock line is printed).
 
-- [ ] Tests first, seen failing: the pure pick returns the nearest NEO not yet reached and its seconds left for a day with several NEOs, returns none when all are reached, and ties break by id.
-- [ ] Runtime check, far and close day, 1280 by 800 and 390 by 844: the line names the right NEO as the front crosses the rings, counts down, and goes when the last NEO is reached; seen beside prototype B's `full-proto-b-1280_01-t5.png`.
-- [ ] `./wf check` passes.
+- [x] Tests first, seen failing: the pure pick returns the nearest NEO not yet reached and its seconds left for a day with several NEOs, returns none when all are reached, and ties break by id.
+- [x] Runtime check, far and close day, 1280 by 800 and 390 by 844: the line names the right NEO as the front crosses the rings, counts down, and goes when the last NEO is reached; seen beside prototype B's `full-proto-b-1280_01-t5.png`.
+- [x] `./wf check` passes.
 
 ## Comments
+
+- 2026-12-11 (builder): Built. `nextArrival` and `nextArrivalWords` in `rulerController.ts`; the words in `copy.ruler.ts`; printed inside the clock block in `TourCaptions.tsx` (beat 3) and `RulerHud.tsx` (the ruler). [Runtime check](../runtime-checks/2026-12-11-ticket-26/README.md): 119 of 119. The `prototype-scale` ref is not on this Mac or on origin, so prototype B was read from its shot in `docs/research/2026-12-07-prototype-against-build/shots/`.
+- 2026-12-11 (builder): The runtime check found that a track stop's `name` was the NEO's id, so the line printed ids. Fixed outside the files this ticket owns: `space.ts` (`NeoSpaceValue.name`), `trackAdapter.ts`, `track.ts` (`name: neo.name ?? neo.id`). The countdown labels' screen-reader note, which reads the same field, now says the name too. `trackAdapter.test.ts`'s exact match gained the `name` field.
+- Decided without the user: the line is added under the clock, which stays (it must always name the rate's multiple); on a phone it takes its own row at the clock's size.
+- Decided without the user: the words are "Next to be reached: NAME, in 13.7 s" (this ticket's example), with the time written as the NEO's own countdown writes it.
+- Decided without the user: no NASA tag or live-region reading on the line; the clock has neither, and the NEO's countdown carries the tag.
+- Decided without the user: no line when the ruler is stopped or under reduced motion, since no light is on its way.
 
 - 2026-12-11 (triage, for the chief of staff): Prototype gap (coverage row 13). Decided without the user: build it, in the clock line's place and no new surface (the ticket's own rule), so it is not judged redundant: it is the one line prototype B printed and the connected-system spec kept. Steps as written: a pure pick in `src/lib/scene/copy.ruler.ts` (or `rulerController.ts`) of the nearest not-yet-reached NEO and its seconds left, printed where `RulerHud.tsx:140` prints `clockLine`; tests first.
 

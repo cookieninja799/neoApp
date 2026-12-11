@@ -3,6 +3,7 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { effectiveLayout } from "@/lib/scene/compressedFit";
 import { sceneStore as sharedSceneStore, type SceneStore } from "@/lib/scene/sceneState";
+import { nextArrivalWords } from "@/lib/scene/rulerController";
 import { useRulerState } from "@/lib/scene/useRulerState";
 import {
   lightBeatCaption,
@@ -95,6 +96,8 @@ export interface TourCaptionsViewProps {
   readonly distance: PullbackDistanceLine | null;
   /** What the line on the bottom edge is: beat 2's distance line, or beat 3's light clock. */
   readonly lineKind?: "distance" | "clock";
+  /** Under beat 3's clock: the NEO the light reaches next (guided-tour 26). */
+  readonly nextArrival?: string | null;
   /** The polite live region's text (`liveCaptionText`). */
   readonly liveText: string;
   readonly slotRef?: (id: PullbackCaptionId, el: HTMLParagraphElement | null) => void;
@@ -115,6 +118,7 @@ export function TourCaptionsView({
   still,
   distance,
   lineKind = "distance",
+  nextArrival = null,
   liveText,
   slotRef,
   distanceRef,
@@ -162,7 +166,7 @@ export function TourCaptionsView({
       data-testid={lineKind === "clock" ? "tour-light-clock" : "tour-distance-line"}
       className={
         phone
-          ? "pointer-events-none flex max-w-full items-baseline justify-center gap-1.5 whitespace-nowrap leading-tight"
+          ? "pointer-events-none flex max-w-full flex-wrap items-baseline justify-center gap-x-1.5 whitespace-nowrap leading-tight"
           : "pointer-events-none fixed bottom-4 right-[calc(50%+9.75rem)] z-20 flex h-11 flex-col items-end justify-center leading-tight"
       }
     >
@@ -178,6 +182,15 @@ export function TourCaptionsView({
       >
         {distance.amount}
       </span>
+      {nextArrival && (
+        <span
+          data-testid="tour-next-arrival"
+          // Its own row under the clock on a phone, at the clock's own size.
+          className={`${phone ? "w-full text-center text-[11px]" : "text-xs"} tabular-nums text-slate-200`}
+        >
+          {nextArrival}
+        </span>
+      )}
     </div>
   );
 
@@ -333,6 +346,9 @@ export function TourCaptions({
       ? pullbackDistanceLine(track, u, drawnCompressed)
       : null;
 
+  const nextArrival =
+    inBeat3 && !still && track ? nextArrivalWords(ruler, track.neoStops) : null;
+
   // Place each caption on screen beside its thing, from its measured size, before paint. A
   // caption fading out is placed too, so it stays with its thing as the camera moves on.
   const slots = useRef(new Map<PullbackCaptionId, HTMLParagraphElement>());
@@ -359,6 +375,7 @@ export function TourCaptions({
       still={mode.viewStill}
       distance={distance}
       lineKind={inBeat3 ? "clock" : "distance"}
+      nextArrival={nextArrival}
       liveText={liveText}
       slotRef={(id, el) => {
         if (el) slots.current.set(id, el);

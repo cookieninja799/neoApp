@@ -1,0 +1,188 @@
+INFO [beat3 desktop far] the day, nearest first (light seconds from the track's distances): fx-far-1 134.11; fx-far-2 134.58; fx-far-3 137.62; fx-far-4 158.71
+PASS [beat3 desktop far] no line before beat 3
+INFO [beat3 desktop far] mid-run frame held: clock "4.4 s · 79x light speed", line "Next to be reached: (fixture far 1), in 2 min 10 s" (next NEO's pill: "(fixture far 1)"); countdowns fx-far-1=light reaches it in 2 min 10 s | fx-far-2=light reaches it in 2 min 10 s | fx-far-3=light reaches it in 2 min 13 s | fx-far-4=light reaches it in 2 min 34 s
+PASS [beat3 desktop far] mid-run: the line is drawn inside the clock block, for the next NEO, with its countdown's time | "Next to be reached: fx-far-1, in 2 min 10 s" vs "Next to be reached: fx-far-1, in 2 min 10 s"
+INFO [beat3 desktop far] shot beat3-desktop-far-mid.png
+PASS [beat3 desktop far] beat 3 mid-run: the line can be measured in the shot's frame
+INFO [beat3 desktop far] beat 3 mid-run: line words [236,768,505,783] (font 12 px, line height 16 px, box height 16 px), clock block [236,740,505,784] (without the line [379,740,505,784])
+PASS [beat3 desktop far] beat 3 mid-run: the line's words are inside the 1280x800 viewport | [236,768,505,783]
+PASS [beat3 desktop far] beat 3 mid-run: the line is on one row | words 15 px tall
+PASS [beat3 desktop far] beat 3 mid-run: the line overlaps none of caption, skip, next, clockHeading, clockAmount
+INFO [beat3 desktop far] beat 3 mid-run: with the pill's name instead ("Next to be reached: (fixture far 1), in 2 min 10 s") the words would be [236,768,505,783]
+INFO [beat3 desktop far] beat 3 mid-run (desktop), Scene labels: under the line none; under the clock block with the line none; under it without the line none
+INFO [beat3 desktop far] beat 3 mid-run (desktop), caption [512,646,768,732] (without the line [512,646,768,732]); labels under it: none (without: none)
+PASS [beat3 desktop far] after the last NEO is reached the line is gone, the clock still there | beat light, clock "2 min 57 s · 79x light speed", line null
+INFO [beat3 desktop far] shot beat3-desktop-far-end.png
+INFO [beat3 desktop far] beat 3: 132 frames sampled; 80 with the line
+PASS [beat3 desktop far] beat 3: the line writes the NEO's name as its own pill does
+PASS [beat3 desktop far] beat 3: every frame that has the line names the nearest NEO whose countdown is not at zero, with that countdown's time | e.g. "Next to be reached: fx-far-1, in 2 min 14 s"
+PASS [beat3 desktop far] beat 3: the time shown is the NEO's light time (from the day's data) minus the clock's light time | within rounding
+PASS [beat3 desktop far] beat 3: the line is there on every running frame while some NEO is still ahead
+PASS [beat3 desktop far] beat 3: the time counts down and never up for the same NEO | 28 decreases; increases: none
+PASS [beat3 desktop far] beat 3: the names come nearest first, ending on the farthest | fx-far-1 > fx-far-3 > fx-far-4
+PASS [beat3 desktop far] beat 3: once every NEO is reached the line is gone | 41 sampled frames with every NEO reached; with the line: 0
+INFO [ruler desktop far] the day, nearest first (light seconds from the track's distances): fx-far-1 134.11; fx-far-2 134.58; fx-far-3 137.62; fx-far-4 158.71
+PASS [ruler desktop far] no line before Play
+PASS [ruler desktop far] paused mid-run: the line stays, inside the clock, and matches the countdown | play "Run at light speed", clock "1x light speed · light time traveled 0.21 sNext to be reached: (fixture far 1), in 2 min 14 s"
+INFO [ruler desktop far] shot ruler-desktop-far-paused.png
+PASS [ruler desktop far] ruler panel: the line can be measured in the shot's frame
+INFO [ruler desktop far] ruler panel: line words [471,725,740,740] (font 12 px, line height 16.5 px, box height 17 px), clock block [471,708,809,741] (without the line [471,725,809,741])
+PASS [ruler desktop far] ruler panel: the line's words are inside the 1280x800 viewport | [471,725,740,740]
+PASS [ruler desktop far] ruler panel: the line is on one row | words 15 px tall
+PASS [ruler desktop far] ruler panel: the line overlaps none of playButton, ruler-rate-1, ruler-rate-20, ruler-rate-79, ruler-rate-200, dimLine
+PASS [ruler desktop far] ruler panel: the line is inside the ruler panel, and the panel inside the viewport | panel [454,649,826,750] (without the line [454,666,826,750])
+INFO [ruler desktop far] ruler panel: with the pill's name instead ("Next to be reached: (fixture far 1), in 2 min 14 s") the words would be [471,725,740,740]
+INFO [ruler desktop far] ruler panel (desktop), Scene labels: under the line none; under the clock block with the line none; under it without the line none
+INFO [ruler desktop far] resumed at 20x
+PASS [ruler desktop far] after the run ends the line is gone, the panel's clock still there | play "Run at light speed", clock "20x light speed · light time traveled 2 min 55 s"
+INFO [ruler desktop far] shot ruler-desktop-far-end.png
+INFO [ruler desktop far] ruler panel: 162 frames sampled; 131 with the line
+PASS [ruler desktop far] ruler panel: the line writes the NEO's name as its own pill does
+PASS [ruler desktop far] ruler panel: every frame that has the line names the nearest NEO whose countdown is not at zero, with that countdown's time | e.g. "Next to be reached: fx-far-1, in 2 min 14 s"
+PASS [ruler desktop far] ruler panel: the time shown is the NEO's light time (from the day's data) minus the clock's light time | within rounding
+PASS [ruler desktop far] ruler panel: the line is there on every running frame while some NEO is still ahead
+PASS [ruler desktop far] ruler panel: the time counts down and never up for the same NEO | 103 decreases; increases: none
+PASS [ruler desktop far] ruler panel: the names come nearest first, ending on the farthest | fx-far-1 > fx-far-3 > fx-far-4
+PASS [ruler desktop far] ruler panel: once every NEO is reached the line is gone | 9 sampled frames with every NEO reached; with the line: 0
+INFO [beat3 desktop close] the day, nearest first (light seconds from the track's distances): fx-close-1 0.38; fx-close-2 2.31; fx-close-3 5.64; fx-close-4 10.51
+PASS [beat3 desktop close] no line before beat 3
+INFO [beat3 desktop close] mid-run frame held: clock "3 s · 1x light speed", line "Next to be reached: (fixture close 3), in 2.6 s" (next NEO's pill: "(fixture close 3)"); countdowns fx-close-1=light has reached it | fx-close-2=light has reached it | fx-close-3=light reaches it in 2.6 s | fx-close-4=light reaches it in 7.5 s
+PASS [beat3 desktop close] mid-run: the line is drawn inside the clock block, for the next NEO, with its countdown's time | "Next to be reached: fx-close-3, in 2.6 s" vs "Next to be reached: fx-close-3, in 2.6 s"
+INFO [beat3 desktop close] shot beat3-desktop-close-mid.png
+PASS [beat3 desktop close] beat 3 mid-run: the line can be measured in the shot's frame
+INFO [beat3 desktop close] beat 3 mid-run: line words [252,768,505,783] (font 12 px, line height 16 px, box height 16 px), clock block [252,740,505,784] (without the line [398,740,505,784])
+PASS [beat3 desktop close] beat 3 mid-run: the line's words are inside the 1280x800 viewport | [252,768,505,783]
+PASS [beat3 desktop close] beat 3 mid-run: the line is on one row | words 15 px tall
+PASS [beat3 desktop close] beat 3 mid-run: the line overlaps none of caption, skip, next, clockHeading, clockAmount
+INFO [beat3 desktop close] beat 3 mid-run: with the pill's name instead ("Next to be reached: (fixture close 3), in 2.6 s") the words would be [252,768,505,783]
+INFO [beat3 desktop close] beat 3 mid-run (desktop), Scene labels: under the line none; under the clock block with the line none; under it without the line none
+INFO [beat3 desktop close] beat 3 mid-run (desktop), caption [369,285,625,371] (without the line [369,285,625,371]); labels under it: none (without: none)
+PASS [beat3 desktop close] after the last NEO is reached the line is gone, the clock still there | beat light, clock "11.6 s · 1x light speed", line null
+INFO [beat3 desktop close] shot beat3-desktop-close-end.png
+INFO [beat3 desktop close] beat 3: 174 frames sampled; 133 with the line
+PASS [beat3 desktop close] beat 3: the line writes the NEO's name as its own pill does
+PASS [beat3 desktop close] beat 3: every frame that has the line names the nearest NEO whose countdown is not at zero, with that countdown's time | e.g. "Next to be reached: fx-close-1, in 0.3 s"
+PASS [beat3 desktop close] beat 3: the time shown is the NEO's light time (from the day's data) minus the clock's light time | within rounding
+PASS [beat3 desktop close] beat 3: the line is there on every running frame while some NEO is still ahead
+PASS [beat3 desktop close] beat 3: the time counts down and never up for the same NEO | 102 decreases; increases: none
+PASS [beat3 desktop close] beat 3: the names come nearest first, ending on the farthest | fx-close-1 > fx-close-2 > fx-close-3 > fx-close-4
+PASS [beat3 desktop close] beat 3: once every NEO is reached the line is gone | 41 sampled frames with every NEO reached; with the line: 0
+INFO [ruler desktop close] the day, nearest first (light seconds from the track's distances): fx-close-1 0.38; fx-close-2 2.31; fx-close-3 5.64; fx-close-4 10.51
+PASS [ruler desktop close] no line before Play
+PASS [ruler desktop close] paused mid-run: the line stays, inside the clock, and matches the countdown | play "Run at light speed", clock "1x light speed · light time traveled 0.24 sNext to be reached: (fixture close 1), in 0.1 s"
+INFO [ruler desktop close] shot ruler-desktop-close-paused.png
+PASS [ruler desktop close] ruler panel: the line can be measured in the shot's frame
+INFO [ruler desktop close] ruler panel: line words [470,725,722,740] (font 12 px, line height 16.5 px, box height 17 px), clock block [470,708,811,741] (without the line [470,725,811,741])
+PASS [ruler desktop close] ruler panel: the line's words are inside the 1280x800 viewport | [470,725,722,740]
+PASS [ruler desktop close] ruler panel: the line is on one row | words 15 px tall
+PASS [ruler desktop close] ruler panel: the line overlaps none of playButton, ruler-rate-1, ruler-rate-5.300000000000001, ruler-rate-20, ruler-rate-200, dimLine
+PASS [ruler desktop close] ruler panel: the line is inside the ruler panel, and the panel inside the viewport | panel [453,649,828,750] (without the line [453,666,828,750])
+INFO [ruler desktop close] ruler panel: with the pill's name instead ("Next to be reached: (fixture close 1), in 0.1 s") the words would be [470,725,722,740]
+INFO [ruler desktop close] ruler panel (desktop), Scene labels: under the line none; under the clock block with the line none; under it without the line none
+INFO [ruler desktop close] resumed at 1x
+PASS [ruler desktop close] after the run ends the line is gone, the panel's clock still there | play "Run at light speed", clock "1x light speed · light time traveled 12 s"
+INFO [ruler desktop close] shot ruler-desktop-close-end.png
+INFO [ruler desktop close] ruler panel: 178 frames sampled; 145 with the line
+PASS [ruler desktop close] ruler panel: the line writes the NEO's name as its own pill does
+PASS [ruler desktop close] ruler panel: every frame that has the line names the nearest NEO whose countdown is not at zero, with that countdown's time | e.g. "Next to be reached: fx-close-1, in 0.3 s"
+PASS [ruler desktop close] ruler panel: the time shown is the NEO's light time (from the day's data) minus the clock's light time | within rounding
+PASS [ruler desktop close] ruler panel: the line is there on every running frame while some NEO is still ahead
+PASS [ruler desktop close] ruler panel: the time counts down and never up for the same NEO | 99 decreases; increases: none
+PASS [ruler desktop close] ruler panel: the names come nearest first, ending on the farthest | fx-close-1 > fx-close-2 > fx-close-3 > fx-close-4
+PASS [ruler desktop close] ruler panel: once every NEO is reached the line is gone | 13 sampled frames with every NEO reached; with the line: 0
+PASS [reduced desktop far] reduced motion, beat 3: no next-arrival line
+INFO [beat3 phone far] the day, nearest first (light seconds from the track's distances): fx-far-1 134.11; fx-far-2 134.58; fx-far-3 137.62; fx-far-4 158.71
+PASS [beat3 phone far] no line before beat 3
+INFO [beat3 phone far] mid-run frame held: clock "4.4 s · 160x light speed", line "Next to be reached: (fixture far 1), in 2 min 10 s" (next NEO's pill: "(fixture far 1)"); countdowns fx-far-1=light reaches it in 2 min 10 s | fx-far-2=light reaches it in 2 min 10 s | fx-far-3=light reaches it in 2 min 13 s | fx-far-4=light reaches it in 2 min 34 s
+PASS [beat3 phone far] mid-run: the line is drawn inside the clock block, for the next NEO, with its countdown's time | "Next to be reached: fx-far-1, in 2 min 10 s" vs "Next to be reached: fx-far-1, in 2 min 10 s"
+INFO [beat3 phone far] shot beat3-phone-far-mid.png
+PASS [beat3 phone far] beat 3 mid-run: the line can be measured in the shot's frame
+INFO [beat3 phone far] beat 3 mid-run: line words [72,761,319,775] (font 11 px, line height 13.75 px, box height 14 px), clock block [12,749,378,776] (without the line [105,762,285,776])
+PASS [beat3 phone far] beat 3 mid-run: the line's words are inside the 390x844 viewport | [72,761,319,775]
+PASS [beat3 phone far] beat 3 mid-run: the line is on one row | words 14 px tall
+PASS [beat3 phone far] beat 3 mid-run: the line overlaps none of caption, skip, next, clockHeading, clockAmount
+INFO [beat3 phone far] beat 3 mid-run: with the pill's name instead ("Next to be reached: (fixture far 1), in 2 min 10 s") the words would be [72,761,319,775]
+INFO [beat3 phone far] beat 3 mid-run (phone), Scene labels: under the line none; under the clock block with the line none; under it without the line none
+INFO [beat3 phone far] beat 3 mid-run (phone), caption [63,718,327,743] (without the line [63,732,327,756]); labels under it: none (without: none)
+PASS [beat3 phone far] after the last NEO is reached the line is gone, the clock still there | beat light, clock "2 min 56 s · 160x light speed", line null
+INFO [beat3 phone far] shot beat3-phone-far-end.png
+INFO [beat3 phone far] beat 3: 389 frames sampled; 236 with the line
+PASS [beat3 phone far] beat 3: the line writes the NEO's name as its own pill does
+PASS [beat3 phone far] beat 3: every frame that has the line names the nearest NEO whose countdown is not at zero, with that countdown's time | e.g. "Next to be reached: fx-far-1, in 2 min 14 s"
+PASS [beat3 phone far] beat 3: the time shown is the NEO's light time (from the day's data) minus the clock's light time | within rounding
+PASS [beat3 phone far] beat 3: the line is there on every running frame while some NEO is still ahead
+PASS [beat3 phone far] beat 3: the time counts down and never up for the same NEO | 44 decreases; increases: none
+PASS [beat3 phone far] beat 3: the names come nearest first, ending on the farthest | fx-far-1 > fx-far-3 > fx-far-4
+PASS [beat3 phone far] beat 3: once every NEO is reached the line is gone | 153 sampled frames with every NEO reached; with the line: 0
+INFO [ruler phone far] the day, nearest first (light seconds from the track's distances): fx-far-1 134.11; fx-far-2 134.58; fx-far-3 137.62; fx-far-4 158.71
+PASS [ruler phone far] no line before Play
+PASS [ruler phone far] paused mid-run: the line stays, inside the clock, and matches the countdown | play "Run at light speed", clock "1x light speed · light time traveled 0.1 sNext to be reached: (fixture far 1), in 2 min 14 s"
+INFO [ruler phone far] shot ruler-phone-far-paused.png
+PASS [ruler phone far] ruler panel: the line can be measured in the shot's frame
+INFO [ruler phone far] ruler panel: line words [25,761,295,776] (font 12 px, line height 16.5 px, box height 17 px), clock block [25,744,365,777] (without the line [25,761,365,777])
+PASS [ruler phone far] ruler panel: the line's words are inside the 390x844 viewport | [25,761,295,776]
+PASS [ruler phone far] ruler panel: the line is on one row | words 15 px tall
+PASS [ruler phone far] ruler panel: the line overlaps none of playButton, ruler-rate-1, ruler-rate-20, ruler-rate-160, ruler-rate-200, dimLine
+PASS [ruler phone far] ruler panel: the line is inside the ruler panel, and the panel inside the viewport | panel [12,633,378,786] (without the line [12,650,378,786])
+INFO [ruler phone far] ruler panel: with the pill's name instead ("Next to be reached: (fixture far 1), in 2 min 14 s") the words would be [25,761,295,776]
+INFO [ruler phone far] ruler panel (phone), Scene labels: under the line none; under the clock block with the line none; under it without the line none
+INFO [ruler phone far] resumed at 20x
+PASS [ruler phone far] after the run ends the line is gone, the panel's clock still there | play "Run at light speed", clock "20x light speed · light time traveled 2 min 55 s"
+INFO [ruler phone far] shot ruler-phone-far-end.png
+INFO [ruler phone far] ruler panel: 567 frames sampled; 441 with the line
+PASS [ruler phone far] ruler panel: the line writes the NEO's name as its own pill does
+PASS [ruler phone far] ruler panel: every frame that has the line names the nearest NEO whose countdown is not at zero, with that countdown's time | e.g. "Next to be reached: fx-far-1, in 2 min 14 s"
+PASS [ruler phone far] ruler panel: the time shown is the NEO's light time (from the day's data) minus the clock's light time | within rounding
+PASS [ruler phone far] ruler panel: the line is there on every running frame while some NEO is still ahead
+PASS [ruler phone far] ruler panel: the time counts down and never up for the same NEO | 264 decreases; increases: none
+PASS [ruler phone far] ruler panel: the names come nearest first, ending on the farthest | fx-far-1 > fx-far-2 > fx-far-3 > fx-far-4
+PASS [ruler phone far] ruler panel: once every NEO is reached the line is gone | 42 sampled frames with every NEO reached; with the line: 0
+INFO [beat3 phone close] the day, nearest first (light seconds from the track's distances): fx-close-1 0.38; fx-close-2 2.31; fx-close-3 5.64; fx-close-4 10.51
+PASS [beat3 phone close] no line before beat 3
+INFO [beat3 phone close] mid-run frame held: clock "3 s · 1x light speed", line "Next to be reached: (fixture close 3), in 2.7 s" (next NEO's pill: "(fixture close 3)"); countdowns fx-close-1=light has reached it | fx-close-2=light has reached it | fx-close-3=light reaches it in 2.7 s | fx-close-4=light reaches it in 7.6 s
+PASS [beat3 phone close] mid-run: the line is drawn inside the clock block, for the next NEO, with its countdown's time | "Next to be reached: fx-close-3, in 2.7 s" vs "Next to be reached: fx-close-3, in 2.7 s"
+INFO [beat3 phone close] shot beat3-phone-close-mid.png
+PASS [beat3 phone close] beat 3 mid-run: the line can be measured in the shot's frame
+INFO [beat3 phone close] beat 3 mid-run: line words [79,761,311,775] (font 11 px, line height 13.75 px, box height 14 px), clock block [12,749,378,776] (without the line [117,762,273,776])
+PASS [beat3 phone close] beat 3 mid-run: the line's words are inside the 390x844 viewport | [79,761,311,775]
+PASS [beat3 phone close] beat 3 mid-run: the line is on one row | words 14 px tall
+PASS [beat3 phone close] beat 3 mid-run: the line overlaps none of caption, skip, next, clockHeading, clockAmount
+INFO [beat3 phone close] beat 3 mid-run: with the pill's name instead ("Next to be reached: (fixture close 3), in 2.7 s") the words would be [79,761,311,775]
+INFO [beat3 phone close] beat 3 mid-run (phone), Scene labels: under the line none; under the clock block with the line none; under it without the line none
+INFO [beat3 phone close] beat 3 mid-run (phone), caption [68,718,322,743] (without the line [68,732,322,756]); labels under it: none (without: none)
+PASS [beat3 phone close] after the last NEO is reached the line is gone, the clock still there | beat light, clock "11.6 s · 1x light speed", line null
+INFO [beat3 phone close] shot beat3-phone-close-end.png
+INFO [beat3 phone close] beat 3: 673 frames sampled; 518 with the line
+PASS [beat3 phone close] beat 3: the line writes the NEO's name as its own pill does
+PASS [beat3 phone close] beat 3: every frame that has the line names the nearest NEO whose countdown is not at zero, with that countdown's time | e.g. "Next to be reached: fx-close-1, in 0.4 s"
+PASS [beat3 phone close] beat 3: the time shown is the NEO's light time (from the day's data) minus the clock's light time | within rounding
+PASS [beat3 phone close] beat 3: the line is there on every running frame while some NEO is still ahead
+PASS [beat3 phone close] beat 3: the time counts down and never up for the same NEO | 105 decreases; increases: none
+PASS [beat3 phone close] beat 3: the names come nearest first, ending on the farthest | fx-close-1 > fx-close-2 > fx-close-3 > fx-close-4
+PASS [beat3 phone close] beat 3: once every NEO is reached the line is gone | 155 sampled frames with every NEO reached; with the line: 0
+INFO [ruler phone close] the day, nearest first (light seconds from the track's distances): fx-close-1 0.38; fx-close-2 2.31; fx-close-3 5.64; fx-close-4 10.51
+PASS [ruler phone close] no line before Play
+PASS [ruler phone close] paused mid-run: the line stays, inside the clock, and matches the countdown | play "Run at light speed", clock "1x light speed · light time traveled 0.11 sNext to be reached: (fixture close 1), in 0.3 s"
+INFO [ruler phone close] shot ruler-phone-close-paused.png
+PASS [ruler phone close] ruler panel: the line can be measured in the shot's frame
+INFO [ruler phone close] ruler panel: line words [26,761,279,776] (font 12 px, line height 16.5 px, box height 17 px), clock block [26,744,364,777] (without the line [26,761,364,777])
+PASS [ruler phone close] ruler panel: the line's words are inside the 390x844 viewport | [26,761,279,776]
+PASS [ruler phone close] ruler panel: the line is on one row | words 15 px tall
+PASS [ruler phone close] ruler panel: the line overlaps none of playButton, ruler-rate-1, ruler-rate-11, ruler-rate-20, ruler-rate-200, dimLine
+PASS [ruler phone close] ruler panel: the line is inside the ruler panel, and the panel inside the viewport | panel [13,685,377,786] (without the line [13,702,377,786])
+INFO [ruler phone close] ruler panel: with the pill's name instead ("Next to be reached: (fixture close 1), in 0.3 s") the words would be [26,761,279,776]
+INFO [ruler phone close] ruler panel (phone), Scene labels: under the line none; under the clock block with the line none; under it without the line none
+INFO [ruler phone close] resumed at 1x
+PASS [ruler phone close] after the run ends the line is gone, the panel's clock still there | play "Run at light speed", clock "1x light speed · light time traveled 12 s"
+INFO [ruler phone close] shot ruler-phone-close-end.png
+INFO [ruler phone close] ruler panel: 696 frames sampled; 555 with the line
+PASS [ruler phone close] ruler panel: the line writes the NEO's name as its own pill does
+PASS [ruler phone close] ruler panel: every frame that has the line names the nearest NEO whose countdown is not at zero, with that countdown's time | e.g. "Next to be reached: fx-close-1, in 0.4 s"
+PASS [ruler phone close] ruler panel: the time shown is the NEO's light time (from the day's data) minus the clock's light time | within rounding
+PASS [ruler phone close] ruler panel: the line is there on every running frame while some NEO is still ahead
+PASS [ruler phone close] ruler panel: the time counts down and never up for the same NEO | 105 decreases; increases: none
+PASS [ruler phone close] ruler panel: the names come nearest first, ending on the farthest | fx-close-1 > fx-close-2 > fx-close-3 > fx-close-4
+PASS [ruler phone close] ruler panel: once every NEO is reached the line is gone | 54 sampled frames with every NEO reached; with the line: 0
+PASS [reduced phone far] reduced motion, beat 3: no next-arrival line
+PASS [all] no page errors
+TOTAL: 119 passed, 0 failed, of 119 (201 s)

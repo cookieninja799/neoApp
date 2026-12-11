@@ -140,6 +140,8 @@ export interface NeoInventedValues {
 /** What the space module knows about one NEO. Ordered by Miss distance then id. */
 export interface NeoSpaceValue {
   readonly id: string;
+  /** The NEO's name, as NASA gives it. */
+  readonly name: string;
   /** Position distance from Earth's center in Earth radii, in the chosen layout. */
   readonly distance: number;
   /** Position distance in Earth radii in the true layout, whatever the layout. */
@@ -483,6 +485,7 @@ export function mapNeosToSpace(
     const real = trueDistance(neo.missDistanceLunar);
     return {
       id: neo.id,
+      name: neo.name,
       distance: blendedDistance(neo.missDistanceLunar, layout),
       trueDistance: real,
       radius: trueRadius(neo),
