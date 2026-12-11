@@ -9,7 +9,7 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
 | 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 3 | `19f7b4b` (round 3; round 2 `7a8a341`) | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)` | round 3: spec `DONE spec-review wt26-spec3: none`; standards `DONE standards-review workflow-tooling-26: no findings` | landed (`fc2c6fb`..`acf04c6`) from ready to land at `113bc65` (below) |
-| 29 | `wt29`, Opus, `w6:pW`, lane C (`w6:t8`), worktree `~/projects/neoApp-workflow-tooling-29`, from master | 1 | `fc618f5` | round 1: running (`wt29-spec1`, `w6:p12`) | round 1: waits | round 1 reviews |
+| 29 | `wt29`, Opus, `w6:pW`, lane C (`w6:t8`), worktree `~/projects/neoApp-workflow-tooling-29`, from master | 1 | `fc618f5` | round 1: `DONE spec-review wt29-spec1: 2 findings, both low` | round 1: running (`wt29-std1`, `w6:p13`) | round 1 reviews |
 | 30 | Opus (to come) | | | | | waits on 29 |
 | 32 | Opus (to come) | | | | | waits on 30 (same test file) |
 | 31 | Opus (to come) | | | | | waits on 32 |
@@ -47,6 +47,8 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 - About 10:30 EST: from `cos37`, under the staffing grant (`da2ef90`): workflow-tooling 32 (ticket at `a3d4f16`) joins my queue right after 30 (both touch `context-size.test.ts`). Order now 29, 30, 32, 31. Brief `…/briefs/wt32-builder.md` (branches from `workflow-tooling-30` if 30 has not landed).
 - 09:51 EST (seen 10:34, from `lead-coord1`): `DONE builder workflow-tooling-29: 29 committed at fc618f5 on workflow-tooling-29, selftest 1043 pass / 6 fail (same on master), ./wf check green but build (known Mac mini worktree failure), live probe prompted on Opus`. No memory refusal, no `--force`; probe pane, worktree and branch removed; JSON in the ticket's Comments. Not shown at runtime: a refused coordinator start on a real machine (tests only). Selftest says 6 failures on master, not the 3 known: the reviews check it.
 - 10:34 EST: `wt29-spec1` (Sonnet) `prompted` first try, `w6:p12`, moved into lane C; same-provider line as above.
+- 10:35 EST: `DONE spec-review wt29-spec1: 2 findings, both low`. (1) `dispatch-core.ts:494`, `:1093` (and `herdr.md:14`): with no caller pane, `splitInResolvedWorkspace` splits the last pane, which may be in a lane tab, so a coordinator is not sure to land in the chiefs' tab that `--help` and ticket item 3 promise (read, not run). (2) The ticket's Comments (line 52) misname which selftest files fail. Items 2-6 hold. Refusals: `--model sonnet` → "refused: a coordinator runs on Claude Opus or stronger (Opus, Fable), not sonnet: the user's grant in docs/agents/permissions.md, 2026-12-08" (exit 2); `--lane A` → "--lane places builder panes only; a coordinator pane goes in the chiefs' tab" (exit 2). `./wf check` 858 tests, known build failure; selftest only the 3 known failures (the builder's "6" counted parent suites). Pane closed.
+- 10:35 EST: `wt29-std1` (Sonnet) `prompted` first try, `w6:p13`, moved into lane C. Closed `wt25` (`w6:p8`) and `wt26` (`w6:pK`): both tickets landed.
 
 ## Waits on the user
 
