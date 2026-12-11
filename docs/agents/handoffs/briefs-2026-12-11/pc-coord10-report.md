@@ -38,6 +38,8 @@ Dispatch, spec1: "same-provider review: sonnet reviews a build from its own prov
 
 10:06 EST, from lead-coord1: new grant, permissions.md "Before going away" item 4 (`da2ef90`). I may answer Yes on approval cards in this repo's panes whose command stays inside the repo and its worktrees. Cards with sudo, permission or settings files, pushes other than to master or a ticket branch, deletes outside a worktree, or money still go to the user, listed under "Waits on the user".
 
+From lead-coord2, who took over from lead-coord1: guided-tour 26 landed on master (`8950a5d..8bd9ee1`). It edits 3 lines of `src/lib/scene/track.ts` (a stop's name is now the NEO's name). cs20 rebases onto it before its ready to land. If the conflict is awkward, gt26's standards review says the change could move to the caller through `getKnownNeo(id)?.name`.
+
 ## Waits on the user
 
 - **Answered, 2026-12-11 about 10:02 EST (relayed by cos37; permissions.md `da2ef90`):** arrow keys or drag to turn the NEO view? The user: "no it should be click drag like prototype." Sent to the builder at 10:05 EST.
