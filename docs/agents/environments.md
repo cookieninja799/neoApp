@@ -52,6 +52,18 @@ WSL2 on the user's Windows PC, zsh. Clone: `~/projects/neoApp` (the old copy of 
 - **Claude trust:** the user's one-time step under "Start of every session" is done here.
 - **Trap:** an `agy` run in a fresh worktree reports `./wf preflight` failed (no `node_modules`); a reviewer reads git, so ignore it.
 
+### ai-server (the Mac mini)
+
+The user's Mac mini (Apple Silicon M5 Pro, 15 CPUs, 64 GiB, macOS, zsh), host `ai-server.local`. Clone: `~/projects/neoApp` (set up 2026-12-11). The rest of its home (`campaign-lab`, `lifting-experiments`, `context-eval`, ...) belongs to other projects: never touch it. Earlier use: the context eval under Herdr profile `ai-server` (see the handoff 2026-12-10b-chief-of-staff).
+
+- **Reached from omarchy:** `ssh macadmin@100.88.49.9 "zsh -lic 'cd ~/projects/neoApp && <command>'"` (no password; `node` is at `/opt/homebrew/bin`, `claude` and `herdr` at `~/.local/bin`, all on the login shell's PATH only). Add `2>/dev/null` on quick reads, never on `./wf dispatch`.
+- **Harnesses on the PATH:** `claude`, `herdr`. Missing: `gh`, `agy`, `grok`, `cursor-agent`, `codex`. So this machine can run Claude roles only, until the others are installed. Herdr has one workspace, `~` (not neoApp); none was made for neoApp and no hooks were checked.
+- **Can run:** `./wf check` in about 20 s once the case trap below is fixed (plans, agents, lint and test pass; typecheck and build fail on it). `.env.local` was copied from omarchy with `scp` (never print it).
+- **Git:** the clone uses https with `osxkeychain` as the credential helper; fetch works (public repo). No credentials for push were set up: `./wf push` will not work until the user signs in. `git config --global user.name` and `user.email` are unset, so `./wf preflight` FAILs on git identity; the user (or a session they approve) sets them.
+- **Trap (case-insensitive filesystem):** `src/components/Scene/` has both `SceneLights.tsx` and `sceneLights.ts`. On macOS `./wf check` fails typecheck with TS2305/TS1149 ("File name ... SceneLights.ts differs from already included file name ... sceneLights.ts only in casing") and so the build fails. Linux is fine. It needs a repo fix (rename one of the files), not a Mac fix.
+- **Trap:** `npm ci` warns that `fsevents` has install scripts not covered by `allowScripts`; harmless so far.
+- **Claude trust:** NOT yet done. The user's one-time step under "Start of every session" (run `claude` once in `~/projects/neoApp` and accept the trust prompt) is still to do; until then `claude` here ignores `.claude/settings.json` permissions.
+
 ## Which tasks go where
 
 | Local | Cloud |

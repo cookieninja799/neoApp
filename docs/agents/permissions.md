@@ -35,6 +35,8 @@ Superseded and used-up grants, and how the grants came about: [permissions-histo
 
 - **A 48-hour Antigravity pause.** The user, 2026-12-11 about 00:15 EST (thirty-fourth chief-of-staff session): "hey we need to stop agy usage for 48hrs plz". Reading: `pausedUntil: "2026-12-13T00:16:00-05:00"` on every `agy` row of the Assignment; work that would go to those rows moves to the next row, as with the 2026-12-08 Gemini pause.
 
+- **The Mac mini as a neoApp machine.** Asked "Should I set up the Mac mini for neoApp work this way, and stop keeping our work to `~/context-eval/` on it?" (a clone at `~/projects/neoApp`, `npm ci`, `.env.local` by scp, preflight and check, a section in `environments.md` and a capacity line in the Assignment, the user's one-time Claude trust step), the user, 2026-12-11 about 00:45 EST: "yes set up the mac". Reading: the setup above on `macadmin@100.88.49.9`; other folders there (`campaign-lab`, `lifting-experiments`, …) stay untouched.
+
 ## Found by the 2026-12-07 sweep
 
 Said by the user on 2026-12-06 and found again by a researcher (`docs/research/2026-12-07-standing-permissions/findings.md` on the branch `research-permissions`). Each quote was checked against the source named, by a second model. The times are as the source gives them. The user has not been asked whether each still stands.

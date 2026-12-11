@@ -351,6 +351,17 @@
         "minAvailableAfterStartGiB": 3,
         "maxLoadPerCpu": 1
       }
+    },
+    "ai-server": {
+      "note": "macOS (Apple Silicon M5 Pro, the user's Mac mini, host ai-server.local), 15 CPUs, 64 GiB RAM. Reached from omarchy with ssh macadmin@100.88.49.9. Shares the machine with the user's other projects.",
+      "dispatch": {
+        "trustSlotWaitMs": 60000,
+        "trustingTimeoutMs": 30000
+      },
+      "capacity": {
+        "minAvailableAfterStartGiB": 6,
+        "maxLoadPerCpu": 1
+      }
     }
   }
 }
