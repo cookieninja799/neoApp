@@ -29,6 +29,8 @@ None yet.
 - 10:54 EST: zero blocking, but both reviews flag a refusal message that now says the wrong thing, so fix round 2 sent to `wt29` (`--resume`, Opus, `…/briefs/wt29-fix2.md`): the wording, skip lane tabs (refuse if only lanes are left), reuse `panesInWorkspace`. Opus floor left as is. Fix rounds: 2 of 6.
 - 10:55 EST: `DONE builder workflow-tooling-29: fix round 2 committed at a1b4829 on workflow-tooling-29, all three findings fixed, selftest 3 known failures (ticket 30), ./wf check green but build (known Mac mini worktree failure)`.
 - 10:56 EST: `wt29-spec3` (Sonnet) `prompted` first try, `w6:p19`, moved into lane C; same-provider line as above. Briefs `wt29-spec3.md`, `wt29-std3.md` review only `a1b4829`.
+- 10:56 EST: `DONE spec-review wt29-spec3: 1 finding (minor, a stale placement comment in dispatch.mjs); round 2's points are answered`. `dispatch.mjs:16-18` still says other roles split right of the caller in the chiefs' tab. Lane tabs dropped before the lowest number is taken, refusal when only lanes remain (`dispatch-core.ts:1097-1119`), tested; `panesInWorkspace` reused (`:1122`). `--lane A` dry run (exit 2): "--lane places builder panes only; a coordinator pane goes in the chiefs' tab, the workspace's first tab that is not a lane, wherever dispatch runs from". `./wf check` 858/858, known build failure; selftest 3 known. Pane closed.
+- 10:57 EST: `wt29-std3` (Sonnet) `prompted` first try, `w6:p1A`, moved into lane C; same-provider line as above.
 
 ## Waits on the user
 
