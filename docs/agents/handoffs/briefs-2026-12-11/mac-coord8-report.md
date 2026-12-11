@@ -9,7 +9,7 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/828006073717/
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
 | workflow-tooling 30 | `wt30`, Opus, `w6:p1B`, lane C, `~/projects/neoApp-workflow-tooling-30` | fix 1 | `ecf3f94` | round 2: none | round 2: none | **ready to land** (selftest on the main PC first) |
-| workflow-tooling 32 | `wt32`, Opus, `w6:p1H`, lane C, `~/projects/neoApp-workflow-tooling-32` | build | | | | building |
+| workflow-tooling 32 | `wt32`, Opus, `w6:p1H`, lane C, `~/projects/neoApp-workflow-tooling-32` | build | `5d77557` (on `workflow-tooling-30`) | round 1 running | | in review |
 | workflow-tooling 31 | Opus (to come) | | | | | waits on 32 |
 | guided-tour 24 | `gt24`, Sonnet, `w6:p14`, lane A, `~/projects/neoApp-guided-tour-24` | build 1 | `6724bd9` | | | held: the user's answer and connected-system 20 landing |
 
@@ -37,6 +37,8 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/828006073717/
 - 11:30 EST: `DONE standards-review wt30-std2: no findings`. Mutations all caught: stub back, zero passed, failures allowed, pattern unanchored, proof removed from `config.json`, `stepResult` ignoring proof, `check.mjs` not passing it, `cli.mjs` allowing a run with no tests or counting empty files. No `init -b`, `--initial-branch` or `git restore` in `.agents/workflow/tests/`; `git switch` (`baseline.test.ts:154`) and `branch --show-current` are in git since 2.23 and 2.22. The kit copy still has `init -b` (not this ticket's). Selftest 894/0; `./wf check` all but the known build failure. Scratch delete refused (under "Waits on the user"). Pane closed.
 - 11:31 EST: zero blocking: 30 ready to land at `ecf3f94` (above). Fix rounds: 1 of 6. `wt30` (`w6:p1B`) left open, idle, until 30 lands.
 - 11:31 EST: `wt32` (Opus, `--worktree workflow-tooling-32 --lane C`) `prompted` on the first try, `w6:p1H`, tab "Lane C: workflow-tooling 32 (opus)". No capacity refusal, no `--force`. Brief `…/briefs/wt32-builder.md` (branch from `workflow-tooling-30` while 30 is not landed). Review briefs written: `wt32-spec1.md`, `wt32-std1.md`.
+- 11:33 EST: `DONE builder wt32-builder: 32 committed on workflow-tooling-32 at 5d77557 (built on workflow-tooling-30, since 30 is not on master); context-size test file 26/26, ./wf check green except the build step, which is the known worktree failure on this Mac`. `spawnSync` imported; amend test computes its author as `author-check.mjs` does (unchanged); 2 s timeout kept. Seen failing first: the cos37 end-to-end test and the amend test (expected "Test User", got "cookieninja799"). `./wf check`: test 906, workflow (selftest) 897. Not run: a real Herdr pane, only the stub. Must land after 30.
+- 11:34 EST: `wt32-spec1` (Sonnet) `prompted` first try, `w6:p1J`, beside `wt32` in lane C (`w6:t8`); same-provider line as above.
 
 ## Waits on the user
 
