@@ -27,6 +27,7 @@ By builder gt15 on the Mac mini (ai-server), branch `guided-tour-15`, dev server
 - `output-gt15-before.txt`: the close day on the code before the fix, **failing**. The line is drawn full; about 0.9 s later the tour's end settles, the distance control mounts, the line folds, and More opens with focus on "Start the tour again". The far day's line still fits at 1024 px here (passed in an earlier run of the same code).
 - Run 1 (output not kept): every section on the fixed code, **557 passed, 1 failed**. The failure was `phone close` "after Skip, focus is on something drawn in the line (More)", read in the frame focus first entered the line, still on "Start the tour again" folded into More. Rerun alone, both phone sections passed (103 passed). The check now waits up to 3 s for focus to be drawn as well, as the width sections already did; what it asserts is unchanged.
 - `output-gt15.txt`: every section again, after that change: **558 passed, 0 failed**. Of its shots, `shots-gt15/` keeps only the two new steps'; the rest repeat round 5's `shots/`.
+- `output-gt15-final.txt`: every section after the reviews' trim and the rebase onto `origin/master`, Turbopack dev server on 3044: **558 passed, 0 failed** (shots not kept).
 - Mutations: the ticket's Comments name each, and the unit test that fails against it.
 
 ## Fix round 5 (on `51bf361`'s re-reviews): two full runs on the final code

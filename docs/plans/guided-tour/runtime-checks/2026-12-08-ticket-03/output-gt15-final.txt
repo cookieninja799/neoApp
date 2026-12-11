@@ -1,0 +1,706 @@
+--- desktop-far
+INFO [desktop far] the tour ended 1070 ms after the fourth Next (beat 5's own end)
+INFO [desktop far] line just after the end: wrap opacity 0, transition 0.7s
+PASS [desktop far] the line fades in (a transition on its opacity) | 0.7s
+INFO [desktop far] shot desktop-far-1-line-appearing.png
+PASS [desktop far] no NEO pill at rest | visible: none
+PASS [desktop far] no Earth label at rest
+PASS [desktop far] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [desktop far] one Start the tour again, in the line
+PASS [desktop far] at rest: no two pieces of the line's text overlap
+PASS [desktop far] at rest: no text on the line runs off either edge |  (width 1280)
+PASS [desktop far] at rest: every control on the line is inside the screen
+PASS [desktop far] at rest: every aria-controls names an element in the page
+PASS [desktop far] at rest: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [desktop far] at rest: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [desktop far] the line's layout: full; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
+PASS [desktop far] the line is quiet at rest (the light strip is not left open by the tour) | data-lit false
+PASS [desktop far] the full line fits at 1280 px | full
+PASS [desktop far] the light strip is closed at rest
+INFO [desktop far] line controls: Earth · Moon's orbit · All of today's NEOs · Light speed · distance-mode-true · distance-mode-compressed · View from a NEO…(fixture far 1)(fixture far 2)(fixture far 3)(fixture far 4) · Distance from Earth · Key · Start the tour again
+PASS [desktop far] no two HUD parts overlap at Today
+INFO [desktop far] shot desktop-far-2-today-at-rest.png
+PASS [desktop far] the line comes to full brightness on hover (slate-200) | a stop's color rgb(226, 232, 240)
+INFO [desktop far] 4 NEO markers on screen: fx-far-1@640,673 fx-far-2@457,247 fx-far-3@906,518 fx-far-4@953,536
+PASS [desktop far] a NEO marker is on screen to hover
+PASS [desktop far] hovering a NEO shows its pill, and only its | hovered fx-far-1; visible fx-far-1
+INFO [desktop far] shot desktop-far-3-neo-hovered.png
+PASS [desktop far] the pill stays while the pointer moves onto it
+PASS [desktop far] the pill hides when the pointer leaves
+PASS [desktop far] hovering Earth shows Earth's label
+INFO [desktop far] shot desktop-far-4-earth-hovered.png
+PASS [desktop far] Earth's label hides when the pointer leaves
+PASS [desktop far] Tab reaches a NEO marker
+PASS [desktop far] the focused NEO shows its pill, and only its | focused fx-far-1; visible fx-far-1
+INFO [desktop far] shot desktop-far-5-neo-focused.png
+PASS [desktop far] the Earth stop focused shows Earth's label
+PASS [desktop far] no NEO pill while the Earth stop has focus
+INFO [desktop far] shot desktop-far-5b-earth-stop-focused.png
+INFO [desktop far] Tab order in the line: stop-earth → stop-moon → stop-today → dim-line-light → distance-mode-true → neo-picker → dim-line-readout → dim-line-key → tour-restart
+PASS [desktop far] Tab reaches every control in the line, ending at Start the tour again | stop-earth,stop-moon,stop-today,dim-line-light,distance-mode-true,neo-picker,dim-line-readout,dim-line-key,tour-restart
+PASS [desktop far] Distance from Earth opens the readout: distance, light line, Closest today | Distance from Earth to your view143 million km, 372 lunar distancesLight from Earth takes 7 min 57 s to reach your viewAll of today's NEOsScroll or pinch to tra
+PASS [desktop far] no overlap with the readout open
+PASS [desktop far] nothing in the readout runs past its card | []
+INFO [desktop far] shot desktop-far-6-numbers-summoned-readout.png
+PASS [desktop far] Esc closes the fold
+PASS [desktop far] Esc returns focus to the fold's button | {"id":"dim-line-readout","drawn":true,"inLine":true,"inLightFold":false}
+PASS [desktop far] Key opens the legend: layout line, trails, Moon's orbit, Potentially hazardous | Distances in true proportion; markers drawn larger than true sizedrawnTrails are drawn behind each rock; a trail's length is stretched so it can be seendrawnMoo
+INFO [desktop far] shot desktop-far-7-key.png
+PASS [desktop far] Light speed opens the ruler's controls
+PASS [desktop far] the light run plays, its clock naming the rate | 1x light speed · light time traveled 1.26 s
+INFO [desktop far] shot desktop-far-8-light-run.png
+PASS [desktop far] the light run pauses, and its strip stays with the clock | Run at light speed
+PASS [desktop far] Light speed says it is expanded while its strip shows | aria-expanded true
+PASS [desktop far] Key pressed while the light strip is held: the Key alone above the line, Light speed collapsed | key true strip false light aria-expanded false 
+PASS [desktop far] Compressed draws the compressed view, labeled
+INFO [desktop far] compressed view: camera at u 1.000 (stops earth@0.010 moon@0.465 today@1.000), mode 1; every NEO projects to fx-far-1@640,1071 fx-far-2@297,114 fx-far-3@1229,662 fx-far-4@1235,658
+PASS [desktop far] the compressed view's shot has NEO markers on screen | 3 markers: fx-far-2@297,114 fx-far-3@1229,662 fx-far-4@1235,658
+INFO [desktop far] shot desktop-far-9-compressed.png
+PASS [desktop far] True takes the label away once the picture is true
+PASS [desktop far] at the Earth stop the distance control gives way to its note | {"control":false,"note":"Earth and NEO views are always in true proportion"}
+PASS [desktop far] a click on the Earth stop (focus left on it, not by keyboard) does not show Earth's label | focus stop-earth
+PASS [desktop far] at the Earth stop, with the note: no two pieces of the line's text overlap
+PASS [desktop far] at the Earth stop, with the note: no text on the line runs off either edge |  (width 1280)
+PASS [desktop far] at the Earth stop, with the note: every control on the line is inside the screen
+PASS [desktop far] at the Earth stop, with the note: every aria-controls names an element in the page
+PASS [desktop far] at the Earth stop, with the note: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [desktop far] at the Earth stop, with the note: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+PASS [desktop far] at the Earth stop nothing touches Earth's disc | disc r 339 at 640,400; touching: none
+INFO [desktop far] shot desktop-far-10-earth-stop.png
+PASS [desktop far] stop moon moves the camera there | u 0.465 vs 0.465
+PASS [desktop far] stop today moves the camera there | u 1.000 vs 1.000
+PASS [desktop far] View from a NEO enters a NEO view | view fx-far-1
+PASS [desktop far] after choosing a NEO, focus is in the view's card | {"id":"neo-view-toggle","inCard":true}
+PASS [desktop far] at a NEO view: no light run and no picker in the line | Earth · Moon's orbit · All of today's NEOs · Distance from Earth · Key · Start the tour again
+PASS [desktop far] at a NEO view: the card and the line do not overlap
+PASS [desktop far] at a NEO view: no NEO pill and no Earth label
+INFO [desktop far] shot desktop-far-11-neo-view.png
+PASS [desktop far] a click on a NEO's marker opens its panel | NEOWhat is a NEO?+(fixture far 1)CloseView from hereMiss distanceNASAAbout Miss distance+104.59 lunar distancesWhat is a
+INFO [desktop far] shot desktop-far-12-neo-panel.png
+PASS [desktop far] Start the tour again returns to beat 1 | intro
+PASS [desktop far] the line is gone while the tour runs
+PASS [desktop far] focus goes to Skip | tour-skip
+--- phone-far
+PASS [phone far] after Skip, focus is on something drawn in the line (More) | {"id":"dim-line-more","drawn":true,"inLine":true,"inLightFold":false}
+PASS [phone far] no NEO pill at rest | visible: none
+PASS [phone far] no Earth label at rest
+PASS [phone far] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [phone far] one Start the tour again, in the line
+PASS [phone far] at rest: no two pieces of the line's text overlap
+PASS [phone far] at rest: no text on the line runs off either edge |  (width 390)
+PASS [phone far] at rest: every control on the line is inside the screen
+PASS [phone far] at rest: every aria-controls names an element in the page
+PASS [phone far] at rest: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [phone far] at rest: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [phone far] the line's layout: compact; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
+PASS [phone far] the line is compact on the phone | compact
+INFO [phone far] line controls: Earth · Moon's orbit · All of today's NEOs · More
+PASS [phone far] no two HUD parts overlap at Today
+INFO [phone far] HUD height at Today, from the bottom edge: 50 px (the line's row 44 px)
+PASS [phone far] every button on the line has a 44 px tap area | [{"t":"Earth","h":44,"w":105.328125},{"t":"Moon's orbit","h":44,"w":105.34375},{"t":"All of today's NEOs","h":44,"w":105.328125},{"t":"More","h":44,"w":44}]
+INFO [phone far] shot phone-far-1-today-at-rest.png
+PASS [phone far] NEO markers on screen to tap | fx-far-1, fx-far-2, fx-far-3, fx-far-4
+INFO [phone far] shot phone-far-2-neo-tapped.png
+PASS [phone far] fx-far-1: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its close button, the pill is seen, not covered | panel for fx-far-1; visible after the tap: fx-far-1; closed by a tap on neo-panel-close; seen true 
+INFO [phone far] shot phone-far-3-pill-seen-after-close.png
+PASS [phone far] fx-far-1: the next tap elsewhere hides it
+PASS [phone far] fx-far-2: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its backdrop, the pill is seen, not covered | panel for fx-far-2; visible after the tap: fx-far-2; closed by a tap on neo-panel-backdrop; seen true 
+PASS [phone far] fx-far-2: the next tap elsewhere hides it
+INFO [phone far] fx-far-3: the tap at its marker centre opened fx-far-4's panel (the Scene's pick: fx-far-4's hit area is in front there)
+PASS [phone far] fx-far-3: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its close button, the pill is seen, not covered | panel for fx-far-4; visible after the tap: fx-far-4; closed by a tap on neo-panel-close; seen true 
+PASS [phone far] fx-far-3: the next tap elsewhere hides it
+PASS [phone far] fx-far-4: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its backdrop, the pill is seen, not covered | panel for fx-far-4; visible after the tap: fx-far-4; closed by a tap on neo-panel-backdrop; seen true 
+PASS [phone far] fx-far-4: the next tap elsewhere hides it
+PASS [phone far] a tap on Earth shows Earth's label (before a tap on empty space)
+PASS [phone far] a tap on empty space hides Earth's label
+PASS [phone far] a tap on Earth shows Earth's label (before a tap on the current stop)
+PASS [phone far] a tap on the current stop hides Earth's label
+PASS [phone far] a tap on Earth shows Earth's label (before a tap on More)
+PASS [phone far] a tap on More hides Earth's label
+PASS [phone far] a tap on Earth shows Earth's label (before a tap on the title card)
+PASS [phone far] a tap on the title card hides Earth's label
+PASS [phone far] one tap (More) shows the distance from Earth (compressed view: the compression named) and Closest today | Distance from Earth to your view /  / Distances compressed · rings: Earth at the center, the Moon's orbit /  / All of today's NEOs /  / Scroll or pinch to travel. Space plays or pauses, [ and ] step between stops, Esc goes back. /  / Closes
+PASS [phone far] the same tap shows every legend line: layout, trails, Moon's orbit, Potentially hazardous
+PASS [phone far] More then holds Light speed, Distances, View from a NEO, Start the tour again
+PASS [phone far] More fits the phone (both edges and the top) and overlaps nothing | {"x0":26,"y0":259.75,"x1":378,"y1":786} 
+PASS [phone far] every control in More has a 44 px tap area (tall, and buttons and labels wide) | []
+INFO [phone far] shot phone-far-4-more-numbers-one-tap.png
+INFO [phone far] shot phone-far-5-more-controls.png
+PASS [phone far] Light speed in More opens the strip, closes More, and moves focus into the strip | {"strip":true,"moreOpen":"false"} focus {"id":"ruler-play","drawn":true,"inLine":true,"inLightFold":true}
+PASS [phone far] the light strip fits the phone and overlaps nothing | {"x0":12,"y0":649.5,"x1":378,"y1":786} 
+PASS [phone far] the light strip's buttons are 44 px | []
+INFO [phone far] shot phone-far-5a-light-strip.png
+PASS [phone far] a tap on the Earth stop (focus left on it) does not show Earth's label | {"id":"stop-earth","drawn":true,"inLine":true,"inLightFold":false}
+PASS [phone far] at the Earth stop, with the note: no two pieces of the line's text overlap
+PASS [phone far] at the Earth stop, with the note: no text on the line runs off either edge |  (width 390)
+PASS [phone far] at the Earth stop, with the note: every control on the line is inside the screen
+PASS [phone far] at the Earth stop, with the note: every aria-controls names an element in the page
+PASS [phone far] at the Earth stop, with the note: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [phone far] at the Earth stop, with the note: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+PASS [phone far] at the Earth stop nothing touches Earth's disc | disc r 158 at 195,422; touching: none
+PASS [phone far] at the Earth stop no two HUD parts overlap
+INFO [phone far] shot phone-far-5b-earth-stop.png
+PASS [phone far] View from a NEO enters a NEO view
+PASS [phone far] after choosing a NEO in More, focus is in the view's card (More closed around the picker) | {"id":"neo-view-toggle","inCard":true}
+PASS [phone far] at a NEO view: no two HUD parts overlap
+INFO [phone far] shot phone-far-6-neo-view.png
+--- desktop-close
+INFO [desktop close] the tour ended 1048 ms after the fourth Next (beat 5's own end)
+INFO [desktop close] line just after the end: wrap opacity 0, transition 0.7s
+PASS [desktop close] the line fades in (a transition on its opacity) | 0.7s
+PASS [desktop close] no NEO pill at rest | visible: none
+PASS [desktop close] no Earth label at rest
+PASS [desktop close] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [desktop close] one Start the tour again, in the line
+PASS [desktop close] at rest: no two pieces of the line's text overlap
+PASS [desktop close] at rest: no text on the line runs off either edge |  (width 1280)
+PASS [desktop close] at rest: every control on the line is inside the screen
+PASS [desktop close] at rest: every aria-controls names an element in the page
+PASS [desktop close] at rest: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [desktop close] at rest: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [desktop close] the line's layout: full; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
+PASS [desktop close] the line is quiet at rest (the light strip is not left open by the tour) | data-lit false
+PASS [desktop close] the full line fits at 1280 px | full
+PASS [desktop close] the light strip is closed at rest
+INFO [desktop close] line controls: Earth · Closest NEO · Moon's orbit · All of today's NEOs · Light speed · distance-mode-true · distance-mode-compressed · View from a NEO…(fixture close 1)(fixture close 2)(fixture close 3)(fixture close 4) · Distance from Earth · Key · Start the tour again
+PASS [desktop close] no two HUD parts overlap at Today
+INFO [desktop close] shot desktop-close-2-today-at-rest.png
+PASS [desktop close] the line comes to full brightness on hover (slate-200) | a stop's color rgb(226, 232, 240)
+INFO [desktop close] 4 NEO markers on screen: fx-close-1@640,409 fx-close-2@627,450 fx-close-3@641,275 fx-close-4@395,302
+PASS [desktop close] a NEO marker is on screen to hover
+PASS [desktop close] hovering a NEO shows its pill, and only its | hovered fx-close-1; visible fx-close-1
+INFO [desktop close] shot desktop-close-3-neo-hovered.png
+PASS [desktop close] the pill stays while the pointer moves onto it
+PASS [desktop close] the pill hides when the pointer leaves
+PASS [desktop close] hovering Earth's point names fx-close-1, drawn in front of Earth within the hit radius | fx-close-1
+INFO [desktop close] shot desktop-close-4-earth-hovered.png
+PASS [desktop close] Earth's label hides when the pointer leaves
+PASS [desktop close] Tab reaches a NEO marker
+PASS [desktop close] the focused NEO shows its pill, and only its | focused fx-close-1; visible fx-close-1
+INFO [desktop close] shot desktop-close-5-neo-focused.png
+PASS [desktop close] the Earth stop focused shows Earth's label
+PASS [desktop close] no NEO pill while the Earth stop has focus
+INFO [desktop close] shot desktop-close-5b-earth-stop-focused.png
+INFO [desktop close] Tab order in the line: stop-earth → stop-nearest → stop-moon → stop-today → dim-line-light → distance-mode-true → neo-picker → dim-line-readout → dim-line-key → tour-restart
+PASS [desktop close] Tab reaches every control in the line, ending at Start the tour again | stop-earth,stop-nearest,stop-moon,stop-today,dim-line-light,distance-mode-true,neo-picker,dim-line-readout,dim-line-key,tour-restart
+PASS [desktop close] Distance from Earth opens the readout: distance, light line, Closest today | Distance from Earth to your view9.5 million km, 24.6 lunar distancesLight from Earth takes 32 s to reach your viewAll of today's NEOsScroll or pinch to travel. 
+PASS [desktop close] no overlap with the readout open
+PASS [desktop close] nothing in the readout runs past its card | []
+INFO [desktop close] shot desktop-close-6-numbers-summoned-readout.png
+PASS [desktop close] Esc closes the fold
+PASS [desktop close] Esc returns focus to the fold's button | {"id":"dim-line-readout","drawn":true,"inLine":true,"inLightFold":false}
+PASS [desktop close] Key opens the legend: layout line, trails, Moon's orbit, Potentially hazardous | Distances in true proportion; markers drawn larger than true sizedrawnTrails are drawn behind each rock; a trail's length is stretched so it can be seendrawnMoo
+INFO [desktop close] shot desktop-close-7-key.png
+PASS [desktop close] Light speed opens the ruler's controls
+PASS [desktop close] the light run plays, its clock naming the rate | 1x light speed · light time traveled 1.29 s
+INFO [desktop close] shot desktop-close-8-light-run.png
+PASS [desktop close] the light run pauses, and its strip stays with the clock | Run at light speed
+PASS [desktop close] Light speed says it is expanded while its strip shows | aria-expanded true
+PASS [desktop close] Key pressed while the light strip is held: the Key alone above the line, Light speed collapsed | key true strip false light aria-expanded false 
+PASS [desktop close] Compressed draws the compressed view, labeled
+INFO [desktop close] compressed view: camera at u 1.000 (stops earth@0.015 nearest@0.474 moon@0.666 today@1.000), mode 1; every NEO projects to fx-close-1@640,546 fx-close-2@550,742 fx-close-3@642,156 fx-close-4@357,287
+PASS [desktop close] the compressed view's shot has NEO markers on screen | 4 markers: fx-close-1@640,546 fx-close-2@550,742 fx-close-3@642,156 fx-close-4@357,287
+INFO [desktop close] shot desktop-close-9-compressed.png
+PASS [desktop close] True takes the label away once the picture is true
+PASS [desktop close] at the Earth stop the distance control gives way to its note | {"control":false,"note":"Earth and NEO views are always in true proportion"}
+PASS [desktop close] a click on the Earth stop (focus left on it, not by keyboard) does not show Earth's label | focus stop-earth
+PASS [desktop close] at the Earth stop, with the note: no two pieces of the line's text overlap
+PASS [desktop close] at the Earth stop, with the note: no text on the line runs off either edge |  (width 1280)
+PASS [desktop close] at the Earth stop, with the note: every control on the line is inside the screen
+PASS [desktop close] at the Earth stop, with the note: every aria-controls names an element in the page
+PASS [desktop close] at the Earth stop, with the note: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [desktop close] at the Earth stop, with the note: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+PASS [desktop close] at the Earth stop nothing touches Earth's disc | disc r 339 at 640,400; touching: none
+INFO [desktop close] shot desktop-close-10-earth-stop.png
+PASS [desktop close] stop moon moves the camera there | u 0.666 vs 0.666
+PASS [desktop close] stop nearest moves the camera there | u 0.474 vs 0.474
+PASS [desktop close] stop today moves the camera there | u 1.000 vs 1.000
+PASS [desktop close] View from a NEO enters a NEO view | view fx-close-1
+PASS [desktop close] after choosing a NEO, focus is in the view's card | {"id":"neo-view-toggle","inCard":true}
+PASS [desktop close] at a NEO view: no light run and no picker in the line | Earth · Closest NEO · Moon's orbit · All of today's NEOs · Distance from Earth · Key · Start the tour again
+PASS [desktop close] at a NEO view: the card and the line do not overlap
+PASS [desktop close] at a NEO view: no NEO pill and no Earth label
+INFO [desktop close] shot desktop-close-11-neo-view.png
+PASS [desktop close] a click on a NEO's marker opens its panel | NEOWhat is a NEO?+(fixture close 1)CloseView from hereMiss distanceNASAAbout Miss distance+0.30 lunar distancesWhat is a
+INFO [desktop close] shot desktop-close-12-neo-panel.png
+PASS [desktop close] Start the tour again returns to beat 1 | intro
+PASS [desktop close] the line is gone while the tour runs
+PASS [desktop close] focus goes to Skip | tour-skip
+--- phone-close
+PASS [phone close] after Skip, focus is on something drawn in the line (More) | {"id":"dim-line-more","drawn":true,"inLine":true,"inLightFold":false}
+PASS [phone close] no NEO pill at rest | visible: none
+PASS [phone close] no Earth label at rest
+PASS [phone close] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [phone close] one Start the tour again, in the line
+PASS [phone close] at rest: no two pieces of the line's text overlap
+PASS [phone close] at rest: no text on the line runs off either edge |  (width 390)
+PASS [phone close] at rest: every control on the line is inside the screen
+PASS [phone close] at rest: every aria-controls names an element in the page
+PASS [phone close] at rest: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [phone close] at rest: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [phone close] the line's layout: compact; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
+PASS [phone close] the line is compact on the phone | compact
+INFO [phone close] line controls: Earth · Closest NEO · Moon's orbit · All of today's NEOs · More
+PASS [phone close] no two HUD parts overlap at Today
+INFO [phone close] HUD height at Today, from the bottom edge: 50 px (the line's row 44 px)
+PASS [phone close] every button on the line has a 44 px tap area | [{"t":"Earth","h":44,"w":78.5},{"t":"Closest NEO","h":44,"w":78.5},{"t":"Moon's orbit","h":44,"w":78.5},{"t":"All of today's NEOs","h":44,"w":78.5},{"t":"More","h":44,"w":44}]
+INFO [phone close] shot phone-close-1-today-at-rest.png
+PASS [phone close] NEO markers on screen to tap | fx-close-1, fx-close-2, fx-close-3, fx-close-4
+INFO [phone close] shot phone-close-2-neo-tapped.png
+PASS [phone close] fx-close-1: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its close button, the pill is seen, not covered | panel for fx-close-1; visible after the tap: fx-close-1; closed by a tap on neo-panel-close; seen true 
+INFO [phone close] shot phone-close-3-pill-seen-after-close.png
+PASS [phone close] fx-close-1: the next tap elsewhere hides it
+PASS [phone close] fx-close-2: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its backdrop, the pill is seen, not covered | panel for fx-close-2; visible after the tap: fx-close-2; closed by a tap on neo-panel-backdrop; seen true 
+PASS [phone close] fx-close-2: the next tap elsewhere hides it
+PASS [phone close] fx-close-3: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its close button, the pill is seen, not covered | panel for fx-close-3; visible after the tap: fx-close-3; closed by a tap on neo-panel-close; seen true 
+PASS [phone close] fx-close-3: the next tap elsewhere hides it
+PASS [phone close] fx-close-4: a tap opens a NEO's panel and shows that NEO's pill (only it); the panel closed by its backdrop, the pill is seen, not covered | panel for fx-close-4; visible after the tap: fx-close-4; closed by a tap on neo-panel-backdrop; seen true 
+PASS [phone close] fx-close-4: the next tap elsewhere hides it
+PASS [phone close] a tap on Earth shows Earth's label (before a tap on empty space)
+PASS [phone close] a tap on empty space hides Earth's label
+PASS [phone close] a tap on Earth shows Earth's label (before a tap on the current stop)
+PASS [phone close] a tap on the current stop hides Earth's label
+PASS [phone close] a tap on Earth shows Earth's label (before a tap on More)
+PASS [phone close] a tap on More hides Earth's label
+PASS [phone close] a tap on Earth shows Earth's label (before a tap on the title card)
+PASS [phone close] a tap on the title card hides Earth's label
+PASS [phone close] one tap (More) shows the distance from Earth (compressed view: the compression named) and Closest today | Distance from Earth to your view /  / Distances compressed · rings: Earth at the center, the Moon's orbit /  / All of today's NEOs /  / Scroll or pinch to travel. Space plays or pauses, [ and ] step between stops, Esc goes back. /  / Closes
+PASS [phone close] the same tap shows every legend line: layout, trails, Moon's orbit, Potentially hazardous
+PASS [phone close] More then holds Light speed, Distances, View from a NEO, Start the tour again
+PASS [phone close] More fits the phone (both edges and the top) and overlaps nothing | {"x0":26,"y0":259.75,"x1":378,"y1":786} 
+PASS [phone close] every control in More has a 44 px tap area (tall, and buttons and labels wide) | []
+INFO [phone close] shot phone-close-4-more-numbers-one-tap.png
+INFO [phone close] shot phone-close-5-more-controls.png
+PASS [phone close] Light speed in More opens the strip, closes More, and moves focus into the strip | {"strip":true,"moreOpen":"false"} focus {"id":"ruler-play","drawn":true,"inLine":true,"inLightFold":true}
+PASS [phone close] the light strip fits the phone and overlaps nothing | {"x0":12.7578125,"y0":701.5,"x1":377.2421875,"y1":786} 
+PASS [phone close] the light strip's buttons are 44 px | []
+INFO [phone close] shot phone-close-5a-light-strip.png
+PASS [phone close] a tap on the Earth stop (focus left on it) does not show Earth's label | {"id":"stop-earth","drawn":true,"inLine":true,"inLightFold":false}
+PASS [phone close] at the Earth stop, with the note: no two pieces of the line's text overlap
+PASS [phone close] at the Earth stop, with the note: no text on the line runs off either edge |  (width 390)
+PASS [phone close] at the Earth stop, with the note: every control on the line is inside the screen
+PASS [phone close] at the Earth stop, with the note: every aria-controls names an element in the page
+PASS [phone close] at the Earth stop, with the note: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [phone close] at the Earth stop, with the note: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+PASS [phone close] at the Earth stop nothing touches Earth's disc | disc r 158 at 195,422; touching: none
+PASS [phone close] at the Earth stop no two HUD parts overlap
+INFO [phone close] shot phone-close-5b-earth-stop.png
+PASS [phone close] View from a NEO enters a NEO view
+PASS [phone close] after choosing a NEO in More, focus is in the view's card (More closed around the picker) | {"id":"neo-view-toggle","inCard":true}
+PASS [phone close] at a NEO view: no two HUD parts overlap
+INFO [phone close] shot phone-close-6-neo-view.png
+--- width-800-far
+PASS [800 px far] after Skip, focus is on something drawn in the line | {"id":"dim-line-more","drawn":true,"inLine":true,"inLightFold":false}
+PASS [800 px far] once the line has settled its layout, focus is still on something drawn in it | {"id":"dim-line-more","drawn":true,"inLine":true,"inLightFold":false}
+PASS [800 px far] no NEO pill at rest | visible: none
+PASS [800 px far] no Earth label at rest
+PASS [800 px far] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [800 px far] one Start the tour again, in the line
+PASS [800 px far] at rest: no two pieces of the line's text overlap
+PASS [800 px far] at rest: no text on the line runs off either edge |  (width 800)
+PASS [800 px far] at rest: every control on the line is inside the screen
+PASS [800 px far] at rest: every aria-controls names an element in the page
+PASS [800 px far] at rest: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [800 px far] at rest: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [800 px far] the line's layout: compact; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
+INFO [800 px far] line controls: Earth · Moon's orbit · All of today's NEOs · More
+PASS [800 px far] no two HUD parts overlap at Today
+INFO [800 px far] shot w800-far-1-today-at-rest.png
+PASS [800 px far] the compact line: every button has a 44 px tap area | []
+PASS [800 px far] one press of More shows the distance from Earth, Closest today and the Key
+PASS [800 px far] More fits the screen and overlaps nothing | {"x0":432,"y0":182,"x1":784,"y1":742} 
+INFO [800 px far] shot w800-far-2-more.png
+PASS [800 px far] every control in More is 44 px tall (and buttons and labels 44 px wide) | []
+PASS [800 px far] Esc closes More and returns focus to it | {"id":"dim-line-more","drawn":true,"inLine":true,"inLightFold":false}
+PASS [800 px far] the light strip's buttons are 44 px | []
+PASS [800 px far] at the Earth stop, with the note: no two pieces of the line's text overlap
+PASS [800 px far] at the Earth stop, with the note: no text on the line runs off either edge |  (width 800)
+PASS [800 px far] at the Earth stop, with the note: every control on the line is inside the screen
+PASS [800 px far] at the Earth stop, with the note: every aria-controls names an element in the page
+PASS [800 px far] at the Earth stop, with the note: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [800 px far] at the Earth stop, with the note: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [800 px far] the line's layout at the Earth stop: compact
+INFO [800 px far] shot w800-far-3-earth-stop.png
+PASS [800 px far] back at Today the line is compact again, as when it first came to rest there | at rest compact; at the Earth stop compact; back at Today compact
+PASS [800 px far] back at Today: no two pieces of the line's text overlap
+PASS [800 px far] back at Today: no text on the line runs off either edge |  (width 800)
+PASS [800 px far] back at Today: every control on the line is inside the screen
+PASS [800 px far] back at Today: every aria-controls names an element in the page
+PASS [800 px far] back at Today: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [800 px far] back at Today: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [800 px far] shot w800-far-4-today-again.png
+--- width-800-close
+PASS [800 px close] after Skip, focus is on something drawn in the line | {"id":"dim-line-more","drawn":true,"inLine":true,"inLightFold":false}
+PASS [800 px close] once the line has settled its layout, focus is still on something drawn in it | {"id":"dim-line-more","drawn":true,"inLine":true,"inLightFold":false}
+PASS [800 px close] no NEO pill at rest | visible: none
+PASS [800 px close] no Earth label at rest
+PASS [800 px close] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [800 px close] one Start the tour again, in the line
+PASS [800 px close] at rest: no two pieces of the line's text overlap
+PASS [800 px close] at rest: no text on the line runs off either edge |  (width 800)
+PASS [800 px close] at rest: every control on the line is inside the screen
+PASS [800 px close] at rest: every aria-controls names an element in the page
+PASS [800 px close] at rest: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [800 px close] at rest: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [800 px close] the line's layout: compact; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
+INFO [800 px close] line controls: Earth · Closest NEO · Moon's orbit · All of today's NEOs · More
+PASS [800 px close] no two HUD parts overlap at Today
+INFO [800 px close] shot w800-close-1-today-at-rest.png
+PASS [800 px close] the compact line: every button has a 44 px tap area | []
+PASS [800 px close] one press of More shows the distance from Earth, Closest today and the Key
+PASS [800 px close] More fits the screen and overlaps nothing | {"x0":432,"y0":182,"x1":784,"y1":742} 
+INFO [800 px close] shot w800-close-2-more.png
+PASS [800 px close] every control in More is 44 px tall (and buttons and labels 44 px wide) | []
+PASS [800 px close] Esc closes More and returns focus to it | {"id":"dim-line-more","drawn":true,"inLine":true,"inLightFold":false}
+PASS [800 px close] the light strip's buttons are 44 px | []
+PASS [800 px close] at the Earth stop, with the note: no two pieces of the line's text overlap
+PASS [800 px close] at the Earth stop, with the note: no text on the line runs off either edge |  (width 800)
+PASS [800 px close] at the Earth stop, with the note: every control on the line is inside the screen
+PASS [800 px close] at the Earth stop, with the note: every aria-controls names an element in the page
+PASS [800 px close] at the Earth stop, with the note: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [800 px close] at the Earth stop, with the note: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [800 px close] the line's layout at the Earth stop: compact
+INFO [800 px close] shot w800-close-3-earth-stop.png
+PASS [800 px close] back at Today the line is compact again, as when it first came to rest there | at rest compact; at the Earth stop compact; back at Today compact
+PASS [800 px close] back at Today: no two pieces of the line's text overlap
+PASS [800 px close] back at Today: no text on the line runs off either edge |  (width 800)
+PASS [800 px close] back at Today: every control on the line is inside the screen
+PASS [800 px close] back at Today: every aria-controls names an element in the page
+PASS [800 px close] back at Today: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [800 px close] back at Today: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [800 px close] shot w800-close-4-today-again.png
+--- width-1024-far
+PASS [1024 px far] after Skip, focus is on something drawn in the line | {"id":"tour-restart","drawn":true,"inLine":true,"inLightFold":false}
+PASS [1024 px far] once the line has settled its layout, focus is still on something drawn in it | {"id":"tour-restart","drawn":true,"inLine":true,"inLightFold":false}
+PASS [1024 px far] no NEO pill at rest | visible: none
+PASS [1024 px far] no Earth label at rest
+PASS [1024 px far] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [1024 px far] one Start the tour again, in the line
+PASS [1024 px far] at rest: no two pieces of the line's text overlap
+PASS [1024 px far] at rest: no text on the line runs off either edge |  (width 1024)
+PASS [1024 px far] at rest: every control on the line is inside the screen
+PASS [1024 px far] at rest: every aria-controls names an element in the page
+PASS [1024 px far] at rest: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [1024 px far] at rest: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [1024 px far] the line's layout: full; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
+INFO [1024 px far] line controls: Earth · Moon's orbit · All of today's NEOs · Light speed · distance-mode-true · distance-mode-compressed · View from a NEO…(fixture far 1)(fixture far 2)(fixture far 3)(fixture far 4) · Distance from Earth · Key · Start the tour again
+PASS [1024 px far] no two HUD parts overlap at Today
+INFO [1024 px far] shot w1024-far-1-today-at-rest.png
+PASS [1024 px far] the full line fits at Today here | full
+PASS [1024 px far] readout: its fold fits the screen and overlaps nothing | {"x0":384,"y0":510.75,"x1":640,"y1":718} 
+INFO [1024 px far] shot w1024-far-2-readout.png
+PASS [1024 px far] key: its fold fits the screen and overlaps nothing | {"x0":352,"y0":565.5,"x1":672,"y1":718} 
+PASS [1024 px far] light: its fold fits the screen and overlaps nothing | {"x0":325.7578125,"y0":633.5,"x1":698.2421875,"y1":718} 
+PASS [1024 px far] the light strip's buttons are 44 px | []
+PASS [1024 px far] at the Earth stop, with the note: no two pieces of the line's text overlap
+PASS [1024 px far] at the Earth stop, with the note: no text on the line runs off either edge |  (width 1024)
+PASS [1024 px far] at the Earth stop, with the note: every control on the line is inside the screen
+PASS [1024 px far] at the Earth stop, with the note: every aria-controls names an element in the page
+PASS [1024 px far] at the Earth stop, with the note: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [1024 px far] at the Earth stop, with the note: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [1024 px far] the line's layout at the Earth stop: compact
+INFO [1024 px far] shot w1024-far-3-earth-stop.png
+PASS [1024 px far] back at Today the line is full again, as when it first came to rest there | at rest full; at the Earth stop compact; back at Today full
+PASS [1024 px far] back at Today: no two pieces of the line's text overlap
+PASS [1024 px far] back at Today: no text on the line runs off either edge |  (width 1024)
+PASS [1024 px far] back at Today: every control on the line is inside the screen
+PASS [1024 px far] back at Today: every aria-controls names an element in the page
+PASS [1024 px far] back at Today: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [1024 px far] back at Today: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [1024 px far] shot w1024-far-4-today-again.png
+--- width-1024-close
+PASS [1024 px close] after Skip, focus is on something drawn in the line | {"id":"dim-line-more","drawn":true,"inLine":true,"inLightFold":false}
+PASS [1024 px close] once the line has settled its layout, focus is still on something drawn in it | {"id":"dim-line-more","drawn":true,"inLine":true,"inLightFold":false}
+PASS [1024 px close] no NEO pill at rest | visible: none
+PASS [1024 px close] no Earth label at rest
+PASS [1024 px close] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [1024 px close] one Start the tour again, in the line
+PASS [1024 px close] at rest: no two pieces of the line's text overlap
+PASS [1024 px close] at rest: no text on the line runs off either edge |  (width 1024)
+PASS [1024 px close] at rest: every control on the line is inside the screen
+PASS [1024 px close] at rest: every aria-controls names an element in the page
+PASS [1024 px close] at rest: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [1024 px close] at rest: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [1024 px close] the line's layout: compact; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
+INFO [1024 px close] line controls: Earth · Closest NEO · Moon's orbit · All of today's NEOs · More
+PASS [1024 px close] no two HUD parts overlap at Today
+INFO [1024 px close] shot w1024-close-1-today-at-rest.png
+PASS [1024 px close] the compact line: every button has a 44 px tap area | []
+PASS [1024 px close] one press of More shows the distance from Earth, Closest today and the Key
+PASS [1024 px close] More fits the screen and overlaps nothing | {"x0":656,"y0":172.40625,"x1":1008,"y1":710} 
+INFO [1024 px close] shot w1024-close-2-more.png
+PASS [1024 px close] every control in More is 44 px tall (and buttons and labels 44 px wide) | []
+PASS [1024 px close] Esc closes More and returns focus to it | {"id":"dim-line-more","drawn":true,"inLine":true,"inLightFold":false}
+PASS [1024 px close] the light strip's buttons are 44 px | []
+PASS [1024 px close] at the Earth stop, with the note: no two pieces of the line's text overlap
+PASS [1024 px close] at the Earth stop, with the note: no text on the line runs off either edge |  (width 1024)
+PASS [1024 px close] at the Earth stop, with the note: every control on the line is inside the screen
+PASS [1024 px close] at the Earth stop, with the note: every aria-controls names an element in the page
+PASS [1024 px close] at the Earth stop, with the note: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [1024 px close] at the Earth stop, with the note: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [1024 px close] the line's layout at the Earth stop: compact
+INFO [1024 px close] shot w1024-close-3-earth-stop.png
+PASS [1024 px close] back at Today the line is compact again, as when it first came to rest there | at rest compact; at the Earth stop compact; back at Today compact
+PASS [1024 px close] back at Today: no two pieces of the line's text overlap
+PASS [1024 px close] back at Today: no text on the line runs off either edge |  (width 1024)
+PASS [1024 px close] back at Today: every control on the line is inside the screen
+PASS [1024 px close] back at Today: every aria-controls names an element in the page
+PASS [1024 px close] back at Today: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [1024 px close] back at Today: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [1024 px close] shot w1024-close-4-today-again.png
+--- width-1150-far
+PASS [1150 px far] after Skip, focus is on something drawn in the line | {"id":"tour-restart","drawn":true,"inLine":true,"inLightFold":false}
+PASS [1150 px far] once the line has settled its layout, focus is still on something drawn in it | {"id":"tour-restart","drawn":true,"inLine":true,"inLightFold":false}
+PASS [1150 px far] no NEO pill at rest | visible: none
+PASS [1150 px far] no Earth label at rest
+PASS [1150 px far] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [1150 px far] one Start the tour again, in the line
+PASS [1150 px far] at rest: no two pieces of the line's text overlap
+PASS [1150 px far] at rest: no text on the line runs off either edge |  (width 1150)
+PASS [1150 px far] at rest: every control on the line is inside the screen
+PASS [1150 px far] at rest: every aria-controls names an element in the page
+PASS [1150 px far] at rest: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [1150 px far] at rest: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [1150 px far] the line's layout: full; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
+INFO [1150 px far] line controls: Earth · Moon's orbit · All of today's NEOs · Light speed · distance-mode-true · distance-mode-compressed · View from a NEO…(fixture far 1)(fixture far 2)(fixture far 3)(fixture far 4) · Distance from Earth · Key · Start the tour again
+PASS [1150 px far] no two HUD parts overlap at Today
+INFO [1150 px far] shot w1150-far-1-today-at-rest.png
+PASS [1150 px far] readout: its fold fits the screen and overlaps nothing | {"x0":447,"y0":542.75,"x1":703,"y1":750} 
+INFO [1150 px far] shot w1150-far-2-readout.png
+PASS [1150 px far] key: its fold fits the screen and overlaps nothing | {"x0":415,"y0":597.5,"x1":735,"y1":750} 
+PASS [1150 px far] light: its fold fits the screen and overlaps nothing | {"x0":388.7578125,"y0":665.5,"x1":761.2421875,"y1":750} 
+PASS [1150 px far] the light strip's buttons are 44 px | []
+PASS [1150 px far] at the Earth stop, with the note: no two pieces of the line's text overlap
+PASS [1150 px far] at the Earth stop, with the note: no text on the line runs off either edge |  (width 1150)
+PASS [1150 px far] at the Earth stop, with the note: every control on the line is inside the screen
+PASS [1150 px far] at the Earth stop, with the note: every aria-controls names an element in the page
+PASS [1150 px far] at the Earth stop, with the note: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [1150 px far] at the Earth stop, with the note: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [1150 px far] the line's layout at the Earth stop: full
+INFO [1150 px far] shot w1150-far-3-earth-stop.png
+PASS [1150 px far] back at Today the line is full again, as when it first came to rest there | at rest full; at the Earth stop full; back at Today full
+PASS [1150 px far] back at Today: no two pieces of the line's text overlap
+PASS [1150 px far] back at Today: no text on the line runs off either edge |  (width 1150)
+PASS [1150 px far] back at Today: every control on the line is inside the screen
+PASS [1150 px far] back at Today: every aria-controls names an element in the page
+PASS [1150 px far] back at Today: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [1150 px far] back at Today: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [1150 px far] shot w1150-far-4-today-again.png
+--- width-1150-close
+PASS [1150 px close] after Skip, focus is on something drawn in the line | {"id":"tour-restart","drawn":true,"inLine":true,"inLightFold":false}
+PASS [1150 px close] once the line has settled its layout, focus is still on something drawn in it | {"id":"tour-restart","drawn":true,"inLine":true,"inLightFold":false}
+PASS [1150 px close] no NEO pill at rest | visible: none
+PASS [1150 px close] no Earth label at rest
+PASS [1150 px close] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [1150 px close] one Start the tour again, in the line
+PASS [1150 px close] at rest: no two pieces of the line's text overlap
+PASS [1150 px close] at rest: no text on the line runs off either edge |  (width 1150)
+PASS [1150 px close] at rest: every control on the line is inside the screen
+PASS [1150 px close] at rest: every aria-controls names an element in the page
+PASS [1150 px close] at rest: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [1150 px close] at rest: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [1150 px close] the line's layout: full; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
+INFO [1150 px close] line controls: Earth · Closest NEO · Moon's orbit · All of today's NEOs · Light speed · distance-mode-true · distance-mode-compressed · View from a NEO…(fixture close 1)(fixture close 2)(fixture close 3)(fixture close 4) · Distance from Earth · Key · Start the tour again
+PASS [1150 px close] no two HUD parts overlap at Today
+INFO [1150 px close] shot w1150-close-1-today-at-rest.png
+PASS [1150 px close] the full line fits at Today here | full
+PASS [1150 px close] readout: its fold fits the screen and overlaps nothing | {"x0":446.984375,"y0":542.75,"x1":702.984375,"y1":750} 
+INFO [1150 px close] shot w1150-close-2-readout.png
+PASS [1150 px close] key: its fold fits the screen and overlaps nothing | {"x0":414.984375,"y0":597.5,"x1":734.984375,"y1":750} 
+PASS [1150 px close] light: its fold fits the screen and overlaps nothing | {"x0":387.4921875,"y0":665.5,"x1":762.4765625,"y1":750} 
+PASS [1150 px close] the light strip's buttons are 44 px | []
+PASS [1150 px close] at the Earth stop, with the note: no two pieces of the line's text overlap
+PASS [1150 px close] at the Earth stop, with the note: no text on the line runs off either edge |  (width 1150)
+PASS [1150 px close] at the Earth stop, with the note: every control on the line is inside the screen
+PASS [1150 px close] at the Earth stop, with the note: every aria-controls names an element in the page
+PASS [1150 px close] at the Earth stop, with the note: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [1150 px close] at the Earth stop, with the note: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [1150 px close] the line's layout at the Earth stop: compact
+INFO [1150 px close] shot w1150-close-3-earth-stop.png
+PASS [1150 px close] back at Today the line is full again, as when it first came to rest there | at rest full; at the Earth stop compact; back at Today full
+PASS [1150 px close] back at Today: no two pieces of the line's text overlap
+PASS [1150 px close] back at Today: no text on the line runs off either edge |  (width 1150)
+PASS [1150 px close] back at Today: every control on the line is inside the screen
+PASS [1150 px close] back at Today: every aria-controls names an element in the page
+PASS [1150 px close] back at Today: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [1150 px close] back at Today: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [1150 px close] shot w1150-close-4-today-again.png
+--- resize
+PASS [resize 390 → 1280 → 390] at 390 px the line is compact | compact
+PASS [resize 390 → 1280 → 390] widened to 1280 px, the full line comes back | full
+PASS [resize 390 → 1280 → 390] at 1280 px: no two pieces of the line's text overlap
+PASS [resize 390 → 1280 → 390] at 1280 px: no text on the line runs off either edge |  (width 1280)
+PASS [resize 390 → 1280 → 390] at 1280 px: every control on the line is inside the screen
+PASS [resize 390 → 1280 → 390] at 1280 px: every aria-controls names an element in the page
+PASS [resize 390 → 1280 → 390] at 1280 px: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [resize 390 → 1280 → 390] at 1280 px: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [resize 390 → 1280 → 390] shot resize-1-widened.png
+PASS [resize 390 → 1280 → 390] narrowed to 390 px again, it folds again | compact
+PASS [resize 390 → 1280 → 390] back at 390 px: no two pieces of the line's text overlap
+PASS [resize 390 → 1280 → 390] back at 390 px: no text on the line runs off either edge |  (width 390)
+PASS [resize 390 → 1280 → 390] back at 390 px: every control on the line is inside the screen
+PASS [resize 390 → 1280 → 390] back at 390 px: every aria-controls names an element in the page
+PASS [resize 390 → 1280 → 390] back at 390 px: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [resize 390 → 1280 → 390] back at 390 px: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+--- light-run-keys-w390
+PASS [light run by keys, 390 px far] the line is folded here | compact
+PASS [light run by keys, 390 px far] Light speed moves focus to Run at light speed | {"id":"ruler-play","drawn":true,"inLine":true,"inLightFold":true}
+PASS [light run by keys, 390 px far] Enter runs the light run | true
+PASS [light run by keys, 390 px far] through 6 s of the run, focus stays on the same Run button (never mounted again)
+PASS [light run by keys, 390 px far] and Earth's label does not show (no stop took focus)
+PASS [light run by keys, 390 px far] the next Enter pauses the run, and the camera does not fly to Earth | running false; u 1.000 then 1.000
+--- light-run-keys-w800
+PASS [light run by keys, 800 px far] the line is folded here | compact
+PASS [light run by keys, 800 px far] Light speed moves focus to Run at light speed | {"id":"ruler-play","drawn":true,"inLine":true,"inLightFold":true}
+PASS [light run by keys, 800 px far] Enter runs the light run | true
+PASS [light run by keys, 800 px far] through 6 s of the run, focus stays on the same Run button (never mounted again)
+PASS [light run by keys, 800 px far] and Earth's label does not show (no stop took focus)
+PASS [light run by keys, 800 px far] the next Enter pauses the run, and the camera does not fly to Earth | running false; u 1.000 then 1.000
+--- slider-keys-w390
+PASS [slider by PageDown, 390 px far] PageDown takes the slider from Today toward Earth | u 1.000 to 0.000 in 10 presses
+PASS [slider by PageDown, 390 px far] at every press focus stays on the same slider (never mounted again)
+PASS [slider by PageDown, 390 px far] Earth's label does not show (no stop took focus)
+--- phone-pick
+PASS [phone far, a drifted tap and a keyboard selection] fx-far-1 and fx-far-2 are on screen | [{"id":"fx-far-1","x":383.5240018462168,"y":488.9543867424119},{"id":"fx-far-2","x":7.949004960045758,"y":486.9125919132964},{"id":"fx-far-3","x":339.1783269499595,"y":320.8183789456223},{"id":"fx-far-4","x":338.6147939733402,"y":319.34077065160324}]
+PASS [phone far, a drifted tap and a keyboard selection] a tap opens a panel; closed, its NEO's pill is up | panel fx-far-1; visible fx-far-1
+PASS [phone far, a drifted tap and a keyboard selection] the drifted tap opens a panel (the Scene counts it) | panel fx-far-2
+PASS [phone far, a drifted tap and a keyboard selection] a drifted tap that opens a panel shows that panel's NEO's pill (only it) | panel fx-far-2; visible fx-far-2
+PASS [phone far, a drifted tap and a keyboard selection] closing that panel leaves its NEO's pill seen | panel fx-far-2
+PASS [phone far, a drifted tap and a keyboard selection] a keyboard selection (Closest today, Enter) shows no pill, nor once its panel closes | panel fx-far-1; visible while open none, after none
+--- coarse-1024
+PASS [coarse pointer at 1024 px] the page reads a coarse pointer | true
+INFO [coarse pointer at 1024 px] the line's layout: full
+PASS [coarse pointer at 1024 px] every control on the line has a 44 px tap area | []
+--- coarse-1280
+PASS [coarse pointer at 1280 px] the page reads a coarse pointer | true
+INFO [coarse pointer at 1280 px] the line's layout: full
+PASS [coarse pointer at 1280 px] every control on the line has a 44 px tap area | []
+--- cross-fold-1024-far
+PASS [across the fold by keys, 1024 px far] full at Today | full
+PASS [across the fold by keys, 1024 px far] the slider in Distance from Earth takes focus
+PASS [across the fold by keys, 1024 px far] PageDown to Earth folds the line | compact; u 0.000
+PASS [across the fold by keys, 1024 px far] at every press, and once folded, the same slider holds focus, drawn
+PASS [across the fold by keys, 1024 px far] folded, its container is open: More | true
+PASS [across the fold by keys, 1024 px far] PageUp back to Today unfolds the line | full
+PASS [across the fold by keys, 1024 px far] at every press back, and once unfolded, the same slider holds focus, drawn
+PASS [across the fold by keys, 1024 px far] unfolded, its container is open: Distance from Earth | true
+--- cross-fold-1150-close
+PASS [across the fold by keys, 1150 px close] full at Today | full
+PASS [across the fold by keys, 1150 px close] the slider in Distance from Earth takes focus
+PASS [across the fold by keys, 1150 px close] PageDown to Earth folds the line | compact; u 0.000
+PASS [across the fold by keys, 1150 px close] at every press, and once folded, the same slider holds focus, drawn
+PASS [across the fold by keys, 1150 px close] folded, its container is open: More | true
+PASS [across the fold by keys, 1150 px close] PageUp back to Today unfolds the line | full
+PASS [across the fold by keys, 1150 px close] at every press back, and once unfolded, the same slider holds focus, drawn
+PASS [across the fold by keys, 1150 px close] unfolded, its container is open: Distance from Earth | true
+--- skip-1024-coarse-far
+PASS [Skip on a coarse pointer at 1024 px, far] the page reads a coarse pointer | true
+INFO [Skip on a coarse pointer at 1024 px, far] as it changed (layout/More open/focus/settling/distance control): 10 ms -/-/BODY/false/false; 161 ms -/-/tour-skip/false/false; 166 ms full/false/BODY/true/false; 179 ms full/false/tour-restart/true/false; 1071 ms full/false/tour-restart/false/true
+PASS [Skip on a coarse pointer at 1024 px, far] More never opened by itself after Skip
+INFO [Skip on a coarse pointer at 1024 px, far] the line's layout once settled: full
+PASS [Skip on a coarse pointer at 1024 px, far] focus is on tour-restart, drawn | {"id":"tour-restart","drawn":true,"inLine":true,"inLightFold":false}
+PASS [Skip on a coarse pointer at 1024 px, far] More is closed | false
+INFO [Skip on a coarse pointer at 1024 px, far] shot skip-1024-coarse-far.png
+--- skip-1024-coarse-close
+PASS [Skip on a coarse pointer at 1024 px, close] the page reads a coarse pointer | true
+INFO [Skip on a coarse pointer at 1024 px, close] as it changed (layout/More open/focus/settling/distance control): 14 ms -/-/BODY/false/false; 193 ms -/-/tour-skip/false/false; 198 ms full/false/BODY/true/false; 205 ms full/false/tour-restart/true/false; 1087 ms full/false/tour-restart/false/true; 1090 ms compact/false/tour-restart/false/true; 1104 ms compact/false/BODY/false/true; 1105 ms compact/false/dim-line-more/false/true
+PASS [Skip on a coarse pointer at 1024 px, close] More never opened by itself after Skip
+INFO [Skip on a coarse pointer at 1024 px, close] the line's layout once settled: compact
+PASS [Skip on a coarse pointer at 1024 px, close] focus is on tour-restart or dim-line-more, drawn | {"id":"dim-line-more","drawn":true,"inLine":true,"inLightFold":false}
+PASS [Skip on a coarse pointer at 1024 px, close] More is closed | false
+INFO [Skip on a coarse pointer at 1024 px, close] shot skip-1024-coarse-close.png
+--- key-cleared-1150-close
+PASS [Key, then Earth, then Today, 1150 px close] Key opens
+PASS [Key, then Earth, then Today, 1150 px close] at the Earth stop the line is compact, no Key fold | compact
+PASS [Key, then Earth, then Today, 1150 px close] back at Today (full), Key stays closed: it does not reopen by itself | layout full; Key fold false
+--- resize-held-1024-far
+PASS [resize to 800 and back with a control held, 1024 px far] dim-line-light: at 800 px the same control holds focus, in More, open | {"id":"dim-line-light","same":true,"drawn":true}; More open true
+PASS [resize to 800 and back with a control held, 1024 px far] dim-line-light: back at 1024 px the same control holds focus, drawn | {"id":"dim-line-light","same":true,"drawn":true}
+PASS [resize to 800 and back with a control held, 1024 px far] distance-mode-true: at 800 px the same control holds focus, in More, open | {"id":"distance-mode-true","same":true,"drawn":true}; More open true
+PASS [resize to 800 and back with a control held, 1024 px far] distance-mode-true: back at 1024 px the same control holds focus, drawn | {"id":"distance-mode-true","same":true,"drawn":true}
+PASS [resize to 800 and back with a control held, 1024 px far] neo-picker: at 800 px the same control holds focus, in More, open | {"id":"neo-picker","same":true,"drawn":true}; More open true
+PASS [resize to 800 and back with a control held, 1024 px far] neo-picker: back at 1024 px the same control holds focus, drawn | {"id":"neo-picker","same":true,"drawn":true}
+PASS [resize to 800 and back with a control held, 1024 px far] tour-restart: at 800 px the same control holds focus, in More, open | {"id":"tour-restart","same":true,"drawn":true}; More open true
+PASS [resize to 800 and back with a control held, 1024 px far] tour-restart: back at 1024 px the same control holds focus, drawn | {"id":"tour-restart","same":true,"drawn":true}
+PASS [resize to 800 and back with a control held, 1024 px far] dim-line-readout: at 800 px (no such toggle on the compact line) More takes focus, open | {"id":"dim-line-more","same":false,"drawn":true}; More open true
+PASS [resize to 800 and back with a control held, 1024 px far] dim-line-readout: back at 1024 px the same control holds focus, drawn | {"id":"dim-line-readout","same":true,"drawn":true}
+PASS [resize to 800 and back with a control held, 1024 px far] dim-line-key: at 800 px (no such toggle on the compact line) More takes focus, open | {"id":"dim-line-more","same":false,"drawn":true}; More open true
+PASS [resize to 800 and back with a control held, 1024 px far] dim-line-key: back at 1024 px the same control holds focus, drawn | {"id":"dim-line-key","same":true,"drawn":true}
+--- resize-held-1150-close
+PASS [resize to 800 and back with a control held, 1150 px close] dim-line-light: at 800 px the same control holds focus, in More, open | {"id":"dim-line-light","same":true,"drawn":true}; More open true
+PASS [resize to 800 and back with a control held, 1150 px close] dim-line-light: back at 1150 px the same control holds focus, drawn | {"id":"dim-line-light","same":true,"drawn":true}
+PASS [resize to 800 and back with a control held, 1150 px close] distance-mode-true: at 800 px the same control holds focus, in More, open | {"id":"distance-mode-true","same":true,"drawn":true}; More open true
+PASS [resize to 800 and back with a control held, 1150 px close] distance-mode-true: back at 1150 px the same control holds focus, drawn | {"id":"distance-mode-true","same":true,"drawn":true}
+PASS [resize to 800 and back with a control held, 1150 px close] neo-picker: at 800 px the same control holds focus, in More, open | {"id":"neo-picker","same":true,"drawn":true}; More open true
+PASS [resize to 800 and back with a control held, 1150 px close] neo-picker: back at 1150 px the same control holds focus, drawn | {"id":"neo-picker","same":true,"drawn":true}
+PASS [resize to 800 and back with a control held, 1150 px close] tour-restart: at 800 px the same control holds focus, in More, open | {"id":"tour-restart","same":true,"drawn":true}; More open true
+PASS [resize to 800 and back with a control held, 1150 px close] tour-restart: back at 1150 px the same control holds focus, drawn | {"id":"tour-restart","same":true,"drawn":true}
+PASS [resize to 800 and back with a control held, 1150 px close] dim-line-readout: at 800 px (no such toggle on the compact line) More takes focus, open | {"id":"dim-line-more","same":false,"drawn":true}; More open true
+PASS [resize to 800 and back with a control held, 1150 px close] dim-line-readout: back at 1150 px the same control holds focus, drawn | {"id":"dim-line-readout","same":true,"drawn":true}
+PASS [resize to 800 and back with a control held, 1150 px close] dim-line-key: at 800 px (no such toggle on the compact line) More takes focus, open | {"id":"dim-line-more","same":false,"drawn":true}; More open true
+PASS [resize to 800 and back with a control held, 1150 px close] dim-line-key: back at 1150 px the same control holds focus, drawn | {"id":"dim-line-key","same":true,"drawn":true}
+--- coarse-1280-readout
+PASS [coarse pointer at 1280 px, Distance from Earth open] every control in the fold (the slider, Closest today) has a 44 px tap area | []
+--- phone-no-pointer-type
+PASS [phone far, clicks without a pointer type (iOS Safari before 18.2)] a click's pointer type reads empty here | ""
+PASS [phone far, clicks without a pointer type (iOS Safari before 18.2)] fx-far-1 is on screen
+PASS [phone far, clicks without a pointer type (iOS Safari before 18.2)] a tap on a NEO still shows its pill (the press's pointer type says touch) | panel fx-far-1; visible fx-far-1
+PASS [phone far, clicks without a pointer type (iOS Safari before 18.2)] closed, that pill is seen
+--- measuring-copy
+PASS [the measuring copy, caught as it is added] the line measured itself on the resizes | 2 copies
+PASS [the measuring copy, caught as it is added] every copy: aria-hidden, inert, no id, name or test id inside, holding pieces | [{"ariaHidden":"true","inert":true,"ids":0,"names":0,"testIds":0,"pieces":12},{"ariaHidden":"true","inert":true,"ids":0,"names":0,"testIds":0,"pieces":12}]
+PASS [the measuring copy, caught as it is added] and none is left in the row | 0 left
+--- phone-tap-repeat
+PASS [phone far, tap and close, 20 times] fx-far-3's marker is on screen | {"id":"fx-far-3","x":339.1783269499595,"y":320.8183789456223}
+PASS [phone far, tap and close, 20 times] #1: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #2: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #3: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #4: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #5: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #6: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #7: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #8: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #9: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #10: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #11: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #12: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #13: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #14: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #15: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #16: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #17: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #18: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #19: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] #20: the panel's NEO's pill shows (only it) and is seen after the close button | panel for fx-far-4; visible: fx-far-4; seen true
+PASS [phone far, tap and close, 20 times] 20 in a row | 20 / 20
+--- reduced-desktop
+PASS [reduced desktop] the line appears with no fade (no opacity transition, fully there at once) | opacity 1 transition 0s
+PASS [reduced desktop] no NEO pill at rest | visible: none
+PASS [reduced desktop] no Earth label at rest
+PASS [reduced desktop] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [reduced desktop] one Start the tour again, in the line
+PASS [reduced desktop] at rest: no two pieces of the line's text overlap
+PASS [reduced desktop] at rest: no text on the line runs off either edge |  (width 1280)
+PASS [reduced desktop] at rest: every control on the line is inside the screen
+PASS [reduced desktop] at rest: every aria-controls names an element in the page
+PASS [reduced desktop] at rest: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [reduced desktop] at rest: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [reduced desktop] the line's layout: full; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
+PASS [reduced desktop] a hovered pill shows with no fade | {"t":"0s","o":"1"}
+INFO [reduced desktop] shot reduced-desktop-ended.png
+--- reduced-phone
+PASS [reduced phone] the line appears with no fade (no opacity transition, fully there at once) | opacity 1 transition 0s
+PASS [reduced phone] no NEO pill at rest | visible: none
+PASS [reduced phone] no Earth label at rest
+PASS [reduced phone] the dim line is there; no readout card, no legend, no stops column | {"readout":false,"legend":false,"stopsColumn":false,"oldRestart":1}
+PASS [reduced phone] one Start the tour again, in the line
+PASS [reduced phone] at rest: no two pieces of the line's text overlap
+PASS [reduced phone] at rest: no text on the line runs off either edge |  (width 390)
+PASS [reduced phone] at rest: every control on the line is inside the screen
+PASS [reduced phone] at rest: every aria-controls names an element in the page
+PASS [reduced phone] at rest: the line is at rest (not lit) while its contrast is read | data-lit false
+PASS [reduced phone] at rest: every word on the line at rest is at least 4.5:1 on the Scene | least 5.56:1
+INFO [reduced phone] the line's layout: compact; a stop's color at rest (nothing focused or hovered): rgb(122, 136, 158)
+INFO [reduced phone] shot reduced-phone-ended.png
+PASS [page] no page errors
+TOTAL 558 passed, 0 failed
