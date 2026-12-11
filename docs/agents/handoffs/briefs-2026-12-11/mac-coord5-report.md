@@ -58,7 +58,7 @@ None yet.
 
 ## Friction
 
-None yet.
+- 10:06 EST: I left a report edit uncommitted in the shared Mac clone, which blocked `mac-coord3`'s `./wf push` (`lead-coord1` caught it). From then on: commit at once, by path (`git commit -- <my report>`), never `-a`.
 
 ## Models that ran
 
