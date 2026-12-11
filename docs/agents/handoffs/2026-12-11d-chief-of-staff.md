@@ -48,3 +48,13 @@ guided-tour 15 (`d7d0b01`), workflow-tooling 26 (`acf04c6`), scene-rebuild 12 (`
 - The digest watch woke on wording changes until narrowed to NEEDS cells and added lines.
 - The landing subagent misreported guided-tour 15's hash (gave the gap-ticket commit).
 - The triage subagent closed 25 as `wontfix` on a question already put to the user.
+
+So far; the session still runs.
+
+Interventions: staffing 1 · guidance 1 · product 1 · reserved 1 · counted yes
+
+- About 10:00 EST, staffing: the noon staffing grant extended to session end (asked by the chief of staff).
+- About 10:00 EST, guidance: the long-haul shape (lead coordinator starts successors; the chief of staff stays past 150k), written in the cards and `wiki/long-haul-chief-of-staff-2026-12-11.md`.
+- About 10:00 EST, reserved: approval cards within limits (a permission grant).
+
+NEEDS chief-of-staff 2026-12-11d: on return, the user answers guided-tour 24's camera layout and confirms the click-drag reading (session still running).
