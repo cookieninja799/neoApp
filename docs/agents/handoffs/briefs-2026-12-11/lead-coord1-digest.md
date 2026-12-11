@@ -6,9 +6,12 @@ Brief: [coordinate-lead-1.md](coordinate-lead-1.md); the 12:00 stop is lifted (c
 
 | Ticket | Coordinator | State | Commit | Next step | NEEDS |
 |---|---|---|---|---|---|
-| guided-tour 15 | mac-coord3 | **ready to land** (branch `guided-tour-15`, Mac worktree, not pushed) | `150bf21` | chief of staff lands | land |
-| scene-rebuild 12 | mac-coord3 | fix round 2 building (unbacked `neoUnderPointer` test claim, phone-sheet focus test, one `usePhoneLayout`) | `b0af3e6` | standards re-review of round 2 | — |
-| workflow-tooling 26 | mac-coord5 | **ready to land** (branch `workflow-tooling-26`, Mac worktree, not pushed; `./wf check`'s build fails in a Mac worktree, so land from a machine where it passes) | `113bc65` | chief of staff lands | land |
+| guided-tour 15 | mac-coord3 | landed | `d7d0b01` | — | — |
+| scene-rebuild 12 | mac-coord3 | fix round 2 done (888 tests, runtime 92/92); standards re-review `sr12-std2` running | `ee2eaf6` | ready to land if `sr12-std2` clears | — |
+| guided-tour 27 | mac-coord3 | building on Sonnet (per mac-coord3's pane, 10:05; its report commit `a85b432` not yet pushed) | — | reviews | — |
+| guided-tour 26 | mac-coord3 | building on Sonnet (same) | — | reviews | — |
+| guided-tour 24 | mac-coord3 | next, after 27 and 26 | — | build | — |
+| workflow-tooling 26 | mac-coord5 | landed | `fc2c6fb`..`acf04c6` | — | — |
 | workflow-tooling 29 | mac-coord5 | building (Opus `wt29`, `w6:pW`) | — | Sonnet spec, then standards review | — |
 | workflow-tooling 30 | mac-coord5 | waits on 29 | — | Opus build after 29 | — |
 | workflow-tooling 31 | mac-coord5 | waits on 30 | — | Opus build after 30 | — |
@@ -22,3 +25,4 @@ Nothing.
 
 - 09:55 EST: started. All three coordinators are waiting on their builders with background waits; none idle with finished work.
 - 10:05 EST: passed the approval-card grant (`da2ef90`, item 4, with its limits) to pc-coord10, mac-coord3 and mac-coord5. The prompt also woke mac-coord3 (done) and mac-coord5 (idle).
+- 10:06 EST: on the Mac, mac-coord5 left its report edit (26 landed) uncommitted in the shared clone, which refused mac-coord3's `./wf push`; prompted mac-coord5 to commit its file by path and push. On the main PC, pc-coord10's `commit -am` had taken my digest lines into `aeb873d` (nothing lost); both sides now stage by path.
