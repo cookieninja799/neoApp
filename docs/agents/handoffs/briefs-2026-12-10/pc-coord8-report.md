@@ -4,7 +4,21 @@ Coordinator `pc-coord8`, Claude Opus 5.5, `supervised`, pane `wM:p19`. Brief: [c
 
 ## Hand-over (20:14 EST; I stop here at about 150k tokens of context)
 
-**20:20 EST: the review rounds are capped.** The user, relayed by the chief of staff: "at some point we will have to stop sending it back to reviewers until we get more usage", and "try to stay cheap the tokens are running low rn". The chief of staff reads this as below; the user has not confirmed it:
+**20:25 EST: the user, relayed by the chief of staff: "skip it all together no landing get picking it back up next cos session".** This replaces the 20:20 cap below. Nothing lands tonight. 05 gets no review and there are no fix rounds. The running 04 reviews finish, and gt05 finishes its commit.
+
+**04 final state, from both round-2 reviews:** 0 blocking.
+- `DONE spec-review gt04-spec2: 0 blocking, 4 other` (summarized below).
+- `DONE standards-review gt04-std2: 0 blocking, 3 other` (about 20:28; pane closed). Its three notes:
+  - Check std2 got 105 passed, 3 failed. All three failures are the fx-close-2 "+1 nearby" case.
+  - `RING_LABEL_ANGLES_DEG` (`RulerLayer.tsx:87`) has no unit test.
+  - The pulse falloff is written twice in TS and GLSL (no fix asked).
+- Mutations: all 4 caught. It ran `./wf check` (810 tests, build green). Its scratch copy `/tmp/std2-scratch` is confirmed deleted.
+
+Next session, for 04: step 5 of the brief. The builder (`wM:p1A`, still open) rebases `guided-tour-04` (`dfd26e7`) onto `origin/master`, then reruns `./wf check` and the runtime check. Then write ready to land with the merge-danger lines (the builder says none: UI and logic only, a revert undoes it). Optional before landing: a test for `RING_LABEL_ANGLES_DEG`. For the user to look at: fx-close-2 "+1 nearby", 1 of 3 ring labels on the phone's far day and on the close day, and the paler glow.
+
+**05, next session:** both reviews (spec and standards, Hydrogen, `--builder-provider anthropic`), with the material under "05's review material" below. The 05 worktree will first need the user's Antigravity Trust answer. 05's commit is in the ticket row once gt05 finishes.
+
+**20:20 EST (overtaken): the review rounds are capped.** The user, relayed by the chief of staff: "at some point we will have to stop sending it back to reviewers until we get more usage", and "try to stay cheap the tokens are running low rn". The chief of staff reads this as below; the user has not confirmed it:
 - Finish 04's round 2, and give 05 one review round only.
 - 0 blocking means ready to land.
 - Blocking findings get one fix from the builder. Then the ticket is parked with its open findings listed here, and is not reviewed again.
