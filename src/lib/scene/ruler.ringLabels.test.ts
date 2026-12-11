@@ -36,19 +36,32 @@ describe("ring label spots get round the NEO stacks (guided-tour 04, the phone's
   const track = createCameraTrack(toTrackInput(space, viewport.width / viewport.height));
   const farthest = compressedFarthestForStops(track.neoStops, viewport.width / viewport.height);
 
-  // Each NEO drawn at its compressed radius along its direction; its stack (name pill, the arrival
-  // line under it) about 260 px wide at a phone's label size, from just above the marker to two
-  // rows below it.
-  const stacks: ScreenRect[] = track.neoStops.flatMap((stop) => {
+  // The NEOs' name pills and the arrival lines under them, as the browser placed them (runtime
+  // check run4, the phone's far day, beat 3 at 0.5 s: getBoundingClientRect, rounded).
+  const rect = ([x0, y0, x1, y1]: readonly [number, number, number, number]): ScreenRect => ({ x0, y0, x1, y1 });
+  const stacks: ScreenRect[] = (
+    [
+      [115, 465, 374, 487], // neo-label-fx-far-1
+      [168, 490, 326, 512], // ruler-arrival-fx-far-1
+      [4, 407, 208, 429], // neo-label-fx-far-2
+      [4, 432, 163, 454], // ruler-arrival-fx-far-2
+      [125, 297, 329, 319], // neo-label-fx-far-3
+      [123, 322, 282, 344], // ruler-arrival-fx-far-3
+      [177, 239, 382, 262], // neo-label-fx-far-4
+      [177, 264, 357, 287], // ruler-arrival-fx-far-4
+    ] as const
+  ).map(rect);
+  // The NEOs drawn at their compressed radii: the recorded stacks sit by them.
+  const markers = track.neoStops.flatMap((stop) => {
     const { x, y, z } = stop.neoCenter;
     const length = Math.hypot(x, y, z);
     const r = drawnRadiusEarthRadii(length / EARTH_RADII_PER_LUNAR_DISTANCE, 1, farthest);
     const at = toScreen({ x: (x / length) * r, y: (y / length) * r, z: (z / length) * r });
-    return at ? [{ x0: at.x - 130, x1: at.x + 130, y0: at.y - 16, y1: at.y + 44 }] : [];
+    return at ? [at] : [];
   });
 
   it("puts the Moon's ring label (257 px wide) somewhere clear, on screen and above the controls", () => {
-    expect(stacks.length).toBeGreaterThan(0);
+    expect(markers).toHaveLength(4);
     const radius = drawnRadiusEarthRadii(1, 1, farthest);
     const spots = ringLabelSpotPoints(camera.position.x, camera.position.z, radius)
       .map(toScreen)

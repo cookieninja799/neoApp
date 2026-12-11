@@ -111,3 +111,12 @@ Scene: distanceMode 1, trackPosition 1, canvas 390x844, camera (0, 26.76, 18.74)
 - `ruler-ring-label-100`: (b) `opacity-0`, same reason, width 256, parked at (195, 22).
 
 So the earlier all-hidden result was spots, not an early return; none is `hidden`. The two outer rings cannot fit a 220 to 260 px label on the screen. By eye (reduced-phone-far.png): the Moon label shows under the ring at about y 593, clear of Earth, the stacks and Skip/Next.
+
+## Run4 (after rebase onto origin/master): 106 passed, 2 failed
+
+`node check.mjs --label run4` (486 s), `output-run4.txt`, `shots/run4/`. Full run, both days, both sizes, no expectation changed. Earlier runs untouched.
+
+**Did not hold**
+1. Phone close day: `ruler-arrival-fx-close-2` not shown (3/4 at every moment), and in reduced motion (`fx-close-2: hidden`). Same cause as run2 and run3: folded into fx-close-1's "+1 nearby" stack.
+
+**Held, better than run3**: the ring-label "at least 1 of 3" check passes everywhere, including the phone far day (1 of 3: `ring-1` under Earth, as in run3b; `ring-10` and `-100` stay `opacity-0`). No overlaps, no page errors. Desktop close shows fx-close-2's arrival line.
