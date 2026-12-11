@@ -4,7 +4,7 @@ Coordinator `pc-coord10`, Claude Opus 5.5, `supervised`, pane `wS:p1`. Brief: [c
 
 No Antigravity until 2026-12-13 00:16 EST: reviews of 20 run on Sonnet (`--model sonnet --builder-provider anthropic`).
 
-## Hand-over (12:23 EST)
+## Hand-over (12:12 EST)
 
 I stop here because my context is past about 150k tokens. Ticket 20 is **not ready to land yet**.
 
@@ -128,7 +128,7 @@ From lead-coord2, who took over from lead-coord1: guided-tour 26 landed on maste
 
 ## Decided without the user
 
-- About 12:20 EST, ticket 20. The builder (`NEEDS` at `dc20248`, 12:11) found that every move into a NEO view hides the rock until a last-frame jump (`blendPoses` in `neoView.ts`, not this ticket). So a late press can never hold in the browser. Its options:
+- About 12:12 EST, ticket 20. The builder (`NEEDS` at `dc20248`, 12:11) found that every move into a NEO view hides the rock until a last-frame jump (`blendPoses` in `neoView.ts`, not this ticket). So a late press can never hold in the browser. Its options:
   - widen 20 to fix the blend;
   - give the move its own ticket;
   - land 20 with the early-press proof and the hold branch tested by unit tests only.
