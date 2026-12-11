@@ -12,7 +12,7 @@ No Antigravity until 2026-12-13 00:16 EST: reviews of 20 run on Sonnet (`--model
 
 | Ticket | Builder (pane, model) | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|
-| connected-system 20, drag orbits the rock | `cs20`, `wS:p2` (tab "Lane A: connected-system 20 (opus)"), Opus; dispatch gave rung `trusted` | `adebd21` | `cs20-spec1`, Sonnet, `wS:p4` (moved into the lane tab), `briefs/cs20-spec1.md`: running | not yet | 09:47 EST: building (`briefs/cs20-build.md`). Built: see below. Spec review 1 started |
+| connected-system 20, drag orbits the rock | `cs20`, `wS:p2` (tab "Lane A: connected-system 20 (opus)"), Opus; dispatch gave rung `trusted` | `adebd21` | `cs20-spec1`, Sonnet, `wS:p4` (moved into the lane tab), `briefs/cs20-spec1.md`: running | `cs20-std1`, Sonnet, `wS:p5` (moved into the lane tab), `briefs/cs20-std1.md`: running (same-provider line as spec1's) | 09:47 EST: building (`briefs/cs20-build.md`). Built: see below. Spec review 1 started |
 
 **cs20's done line:** `DONE builder cs20: 20 committed on connected-system-20 at adebd21, 879 tests green, runtime run6 124/124; ./wf check fails only at build because of the linked node_modules (same on master); turning is pointer-only by the user's word; fixes after 14bb4aa not yet reviewed`
 
