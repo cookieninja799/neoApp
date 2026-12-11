@@ -12,7 +12,7 @@ No Antigravity until 2026-12-13 00:16 EST: reviews of 20 run on Sonnet (`--model
 
 | Ticket | Builder (pane, model) | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|
-| connected-system 20, drag orbits the rock | `cs20`, `wS:p2` (tab "Lane A: connected-system 20 (opus)"), Opus; dispatch gave rung `trusted` | `adebd21` | `cs20-spec1`, Sonnet, `wS:p4` (moved into the lane tab), `briefs/cs20-spec1.md`: `DONE spec-review cs20-spec1: 4 findings, none blocking (1 should fix, 2 to file, 1 minor)`. Pane closed; findings in `briefs/cs20-spec1-findings.md` | `cs20-std1`, Sonnet, `wS:p5` (moved into the lane tab), `briefs/cs20-std1.md`: running (same-provider line as spec1's) | 09:47 EST: building (`briefs/cs20-build.md`). Built: see below. Spec review 1 started |
+| connected-system 20, drag orbits the rock | `cs20`, `wS:p2` (tab "Lane A: connected-system 20 (opus)"), Opus; dispatch gave rung `trusted` | `adebd21` | `cs20-spec1`, Sonnet, `wS:p4` (moved into the lane tab), `briefs/cs20-spec1.md`: `DONE spec-review cs20-spec1: 4 findings, none blocking (1 should fix, 2 to file, 1 minor)`. Pane closed; findings in `briefs/cs20-spec1-findings.md` | `cs20-std1`, Sonnet, `wS:p5` (moved into the lane tab), `briefs/cs20-std1.md`: `NEEDS standards-review cs20-std1: review complete with 4 findings; may the three scratch items above be deleted, since my delete was denied?` (1 blocking, 3 other). Pane closed; findings in `briefs/cs20-std1-findings.md` | Fix round 1 sent (`briefs/cs20-fix1.md`) | 09:47 EST: building (`briefs/cs20-build.md`). Built: see below. Spec review 1 started |
 
 **cs20's done line:** `DONE builder cs20: 20 committed on connected-system-20 at adebd21, 879 tests green, runtime run6 124/124; ./wf check fails only at build because of the linked node_modules (same on master); turning is pointer-only by the user's word; fixes after 14bb4aa not yet reviewed`
 
@@ -36,6 +36,38 @@ No Antigravity until 2026-12-13 00:16 EST: reviews of 20 run on Sonnet (`--model
 3. To file: at 390x844 on the far day, Earth can hide under the caption with no edge marker (`neoView.ts:235-242`).
 4. Minor: `NeoViewLayer.tsx:329` swallows clicks for 350 ms after any drag, so a quick tap after a touch drag can be lost.
 
+**cs20-std1, in short.** The reviewer ran `./wf check` itself:
+- Tests: 879 passed.
+- Plans: failed, done-with-open-boxes.
+- Build: failed, the symlink error.
+- `next build --webpack` in a scratch copy: passed.
+- Runtime check `std1` on port 3072: 155 passed, 0 failed.
+
+Findings:
+1. **Blocking:** `./wf check` fails, on the plans and build steps.
+2. Other: the card's Earth sentence is false after a turn (`NeoViewHud.tsx:353-356`, computed from the unturned `stop.pose`). This is the same as spec1's finding 2.
+3. Other: the test "a drag does not call exit()" cannot fail (`neoViewOrbit.test.ts:212-225` never passes `control`). Putting `exit()` back in the drag handler, or in the wheel handler, fails no test.
+4. Other: a trackpad pinch is about 10 times weaker at a NEO view (`NeoViewLayer.tsx:367-373` drops ctrlKey and `WHEEL_PINCH_MULTIPLIER`). Its page size also differs from `trackController.ts:53-65`.
+
+No test caught these mutations:
+- A drag or the wheel exiting the view again.
+- Every variant of the re-base during the move in.
+- The click after a drag no longer swallowed.
+- The Earth marker ignoring the caption column.
+- The turn not reset on a new NEO.
+- The pitch and zoom clamps removed at pose level.
+- The drag threshold, the wheel rate, and later drag moves being claimed.
+
+**Fix round 1 (`briefs/cs20-fix1.md`, sent at about 11:00 EST).**
+- B1: give the worktree a real `node_modules` (remove only the symlink, then `npm ci`). `./wf check` must then be green, build included, before the box is ticked.
+- B2: spec1's lurch. A drag during the move in cancels the move and turns from the current pose. This is the ticket's Slice 10 box, so I count it as blocking. Proof: a unit test, and a per-frame step case in the runtime check.
+- B3: make the no-exit test able to fail for the drag and for the wheel.
+- Also asked:
+  - tests for the mutations that survived;
+  - the trackpad pinch through the track's shared wheel normalization;
+  - swallow only the one click after a drag's pointerup.
+- Then rebase onto `origin/master` (gt26), run `./wf check`, and run the runtime check `run7`.
+
 Dispatch, spec1: "same-provider review: sonnet reviews a build from its own provider (anthropic) because every other provider's spec-review row is paused or out of usage (paused: [2] gemini-4-hydrogen-low until 2026-12-13T00:16:00-05:00, [3] gemini-4-hydrogen-medium until 2026-12-13T00:16:00-05:00; out of usage: [4] grok-4.7)"
 
 `briefs/cs20-build.md` in short: the ticket; 05's pose and Comments (wheel decided, the "Earth is off screen" sentence, NeoViewHud.tsx not its file); VariantC's OrbitControls and the drag shots by path; the runtime check at both sizes and both days with a `--label` check.mjs in `runtime-checks/2026-12-06-ticket-20/`; the builder sets Status and ticks boxes; no push.
@@ -48,6 +80,7 @@ From lead-coord2, who took over from lead-coord1: guided-tour 26 landed on maste
 
 ## Waits on the user
 
+- **cs20-std1's scratch copies.** The reviewer's own `rm -rf` was refused, and it asked whether they may be deleted. Deleting outside a worktree is the user's call under the grant, so I left them. They are `/tmp/claude-1000/s/218683222192/scratchpad/copy`, `mut` and `copy.tar`. They were made from tracked files, with no `.env.local`, and `node_modules` is a symlink to the main checkout. A reboot clears them.
 - **Answered, 2026-12-11 about 10:02 EST (relayed by cos37; permissions.md `da2ef90`):** arrow keys or drag to turn the NEO view? The user: "no it should be click drag like prototype." Sent to the builder at 10:05 EST.
 
 ## Decided without the user
@@ -56,7 +89,8 @@ Nothing yet.
 
 ## To file
 
-Nothing yet.
+- **High priority:** after a turn at a NEO view, the card's Earth sentence is false. It says "Earth is 28 degrees …" while the edge marker says 113. The sentence comes from `NeoViewHud.tsx:353-356`, which computes it from the unturned `stop.pose`. Ticket 20 makes the false number reachable but does not own that file. From cs20-spec1 (finding 2) and cs20-std1 (finding 2).
+- At 390x844 on the far day, Earth can hide under the caption with no edge marker (`neoView.ts:235-242`). From cs20-spec1, finding 3.
 
 ## Friction
 
