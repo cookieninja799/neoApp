@@ -10,7 +10,7 @@ Running now:
 
 | Machine | Coordinator | Pane | Tickets |
 |---|---|---|---|
-| Main PC, `wS` | `pc-coord10` | `wS:p1` | connected-system 20 |
+| Main PC, `wS` | `pc-coord11` | `wS:p7` (tab `wS:t5`) | connected-system 20 only (round-2 reviews to ready to land). Took over `pc-coord10` at about 12:40 |
 | Mac, `w6` | `mac-coord9` | `w6:p1P` (tab `w6:tG`) | **done** (about 11:58, wrapped up on the user's word): 31 and 32 ready to land, 33 stopped, 34 filed, guided-tour 24 held |
 
 ## Tickets
@@ -29,7 +29,7 @@ Running now:
 | workflow-tooling 31 | mac-coord9 | **ready to land** (rebased onto `origin/master` about 11:57; selftest 898/898). Land from the main PC | `22f5e86` | chief of staff lands | land |
 | workflow-tooling 33 | mac-coord9 | **stopped**: the Mac cannot `ssh pc`; branch `workflow-tooling-33` at `8d584ce` holds only notes (likely causes). Builder recommends a builder on the main PC from those notes | `8d584ce` | a builder on the main PC (rewrite brief `wt33-builder.md`), or an ssh key from the Mac to the PC (the user only) | builder on the main PC |
 | workflow-tooling 34 | mac-coord9 | filed (`ready-for-agent`, after 33, Sonnet); not started | — | after 33 | — |
-| connected-system 20 | pc-coord10 | fix round 1 committed at `dc20248` (not pushed; `./wf check` box open). Builder stopped at 12:11: `NEEDS builder cs20`: every move into a NEO view hides the rock until a last-frame jump (`blendPoses` in `neoView.ts`, outside the ticket), so a late press can never hold. Options: widen 20, give the move its own ticket, or land 20 with the early-press proof and the hold branch unit-tested only. pc-coord10 decides | `dc20248` | pc-coord10's call, then round-2 reviews or stop | scope call (pc-coord10) |
+| connected-system 20 | pc-coord11 | built at `d5db1e5` (branch `connected-system-20`, main PC worktree, not pushed; `./wf check` green, 938 tests, build included). Scope kept: early-press runs are the runtime proof, the hold branch is unit-tested only, `blendPoses` untouched (the move's blend is outside 20) | `d5db1e5` | round-2 Sonnet reviews (`cs20-spec2`, `cs20-std2`), any fix round, ready to land | — |
 
 ## Waits on the user
 
@@ -57,6 +57,7 @@ Nothing. (Guided-tour 24: the user answered "Yes, side-lit layout", logged on it
 - 12:02 EST: **wrap-up.** The user (via cos37, 11:56 EST): "tell the coordinators to wrap up too and just finish up what they and their sub agents are working on and don't start new work". cos37 told pc-coord10 and mac-coord9 directly. lead-coord2 keeps this digest until both write their done lines, starts a successor only if one fills up before its in-flight work is done, starts nothing else, then pushes a final state and ends.
 - 12:15 EST: mac-coord9 done (`28194bf`): `DONE coordinator mac-coord9: 31 and 32 ready to land (22f5e86, d69bcbf); 33 stopped, NEEDS a builder on the main PC or an ssh key from the Mac; 34 filed; guided-tour 24 held for connected-system 20 (the user's answer logged); wrapped up on the user's word`. pc-coord10 is still finishing cs20's fix round 1 (builder working), then round-2 reviews.
 - 12:28 EST: cs20 stopped at 12:11 with a NEEDS (`dc20248`; the move's blend in `neoView.ts` keeps a late press from ever holding), and pc-coord10 sat idle: its wait missed it again. Prompted pc-coord10 to read the pane and decide (widening 20 counts as new work under the wrap-up), then finish and write its done line. The user ran `scripts/allow-card-answers.sh` (`96592ea`): coordinators may now answer cards with `herdr pane send-keys`.
+- 12:40 EST: pc-coord10 decided to keep 20's scope (fix round 1c), and cs20 finished at `d5db1e5`, check green. pc-coord10 handed over past 150k (12:12 hand-over). On cos37's word, wrote [coordinate-pc-11.md](coordinate-pc-11.md) (`9ab5686`), scoped to 20's round-2 reviews, any fix round, ready to land and the done line, and started `pc-coord11` (Opus, supervised) in `wS:p7`. It is working; closed pc-coord10's pane `wS:p1`.
 
 ## Friction (for a retro)
 
