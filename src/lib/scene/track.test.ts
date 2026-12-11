@@ -182,6 +182,29 @@ describe("track module constants", () => {
     expect(neoViewCaptionCss("bottom")).toEqual({ left: "12px", right: "12px", top: "62%", bottom: "72px" });
   });
 
+  it("renders the caption's CSS to the very box the pose keeps clear, at every size", () => {
+    const resolve = (value: string | undefined, of: number) =>
+      value === undefined ? undefined : value.endsWith("%") ? (parseFloat(value) / 100) * of : parseFloat(value);
+    for (const [width, height] of [[1280, 800], [1877, 1057], [390, 844], [390, 664]]) {
+      for (const side of ["left", "right", "bottom"] as const) {
+        const css = neoViewCaptionCss(side);
+        const left = resolve(css.left, width);
+        const right = resolve(css.right, width);
+        const w = resolve(css.width, width);
+        const box = {
+          left: left ?? width - right! - w!,
+          right: right !== undefined ? width - right : left! + w!,
+          top: resolve(css.top, height)!,
+          bottom: height - resolve(css.bottom, height)!,
+        };
+        const expected = neoViewCaptionBox(side, width, height);
+        for (const key of ["left", "right", "top", "bottom"] as const) {
+          expect(box[key], `${side} ${width}x${height} ${key}`).toBeCloseTo(expected[key], 6);
+        }
+      }
+    }
+  });
+
   it("mirrors the two layouts across the middle, the caption on the other side", () => {
     for (const aspect of [1, 1280 / 800, 1877 / 1057, 390 / 844]) {
       const [first, mirror] = neoViewLayouts(aspect);

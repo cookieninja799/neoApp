@@ -35,7 +35,7 @@ The audience is a visitor standing beside the closest of today's rocks: it fills
 
 **Size:** M to L.
 
-**Status:** done (2026-12-10, on branch `guided-tour-05` at `4052d0e`, not merged; reviews to come)
+**Status:** done (2026-12-11, on branch `guided-tour-05`, round-2 spec and standards reviews 0 blocking; ready to land, not merged)
 
 Builder: the Assignment's `claude` `opus` builder row (a larger ticket; the framing is judgment).
 
@@ -47,7 +47,7 @@ Files you own: `src/lib/scene/track.ts` and `track.test.ts` (the NEO view pose a
 - [ ] Runtime check, on both fixture days at 1280 by 800 and 390 by 844: beat 4 for the closest NEO and, in free exploration, a NEO view of a Potentially hazardous one (`fx-far-2` or `fx-close-3`) and of the farthest: the rock at about half the frame with a lit and a dark side, Earth and the Moon in frame and labeled, the caption beside the rock with the two discs, nothing over Earth; measured: the rock's box, Earth's position, the caption's box. Previous and Next NEO step continuously in free exploration. Reduced motion once per size. The builder says what was not seen.
   - Ran (`../runtime-checks/2026-12-10-ticket-05/`, run1, run2, red1, run3), not ticked because two parts do not hold everywhere: on the close day the Moon is out of frame in beat 4 (its orbit is wider than the room; see Comments), and "a lit and a dark side" does not hold for `fx-far-1` (lit almost head-on, flat grey) or for the backlit `fx-far-2`, `fx-far-3`, `fx-far-4` and `fx-close-3` (numbers in Comments). Everything else in this box held.
 - [x] Screen reader: the caption and the not-to-fear lines read once; the two-disc picture has a text equivalent; how you checked.
-- [ ] Vision tension 2 (spec, "Where it goes against the Vision", 2; not resolved): the reviewer checks that every not-to-fear line is a true number, NASA's classification or a link out, that none says or implies whether anything will or will not hit Earth, and that on the close-pass day the line states the true number even where it is not reassuring by itself.
+- [x] Vision tension 2 (spec, "Where it goes against the Vision", 2; not resolved): the reviewer checks that every not-to-fear line is a true number, NASA's classification or a link out, that none says or implies whether anything will or will not hit Earth, and that on the close-pass day the line states the true number even where it is not reassuring by itself. Holds: spec review gt05-spec2 (Sonnet, on `09a8460`) checked it, as did gt05-spec1.
 - [x] `./wf check` passes.
 
 ## Comments
