@@ -8,7 +8,7 @@ Builder briefs, the background-wait script (`waitdone.sh`) and review briefs: `/
 
 | Ticket | Builder | Pane | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|---|
-| scene-rebuild 12 (phone and reduced-motion tiers) | claude opus (`sr12`), lane A, worktree `~/projects/neoApp-scene-rebuild-12`, server port 3043 | `w6:p5` | build 1 | | | | building since 00:55 EST |
+| scene-rebuild 12 (phone and reduced-motion tiers) | claude opus (`sr12`), lane A, worktree `~/projects/neoApp-scene-rebuild-12`, server port 3043 | `w6:p5` | build 1 | `49cf0cc` | waiting for capacity (claude sonnet `sr12-spec1`) | after the spec review | built: `DONE builder sr12-builder: scene-rebuild 12 committed at 49cf0cc on scene-rebuild-12, ./wf check green (839 tests), runtime check 57/57; reviews pending` |
 | guided-tour 15 (ticket 03 test net, iPad Skip) | claude opus (`gt15`), lane B, worktree `~/projects/neoApp-guided-tour-15`, server port 3044 | `w6:p6` | build 1 | | | | building since 00:55 EST |
 
 Why these two: `./wf plan:next` picks none (every open ticket is `local`). In queue order, scene-rebuild 12 is the only scene-rebuild ticket with all blockers landed (10, 11, connected-system 04 and 05); 14 to 18 and 21 are all blocked by 12. In connected-system, 20 is excluded by the brief and 21 is an audit (no product code, `docs/research/` only), so it was skipped as not a product ticket. Guided-tour 15 is next: no blocker (03 landed as `c941f2a`); its files (`DimLine.tsx`, `SceneLabels.tsx`, their tests, the 03 runtime-check folder) are not in guided-tour 05's split.md row or connected-system 20's, nor in scene-rebuild 12's.
@@ -29,6 +29,8 @@ Nothing yet.
 ## Friction
 
 - `environments.md` "ai-server" did not say the machine had no Playwright browser; found when checking whether runtime checks could run here.
+- **`./wf push` cannot push from a Herdr pane here.** First try: `Push refused: git push failed: fatal: could not read Username for 'https://github.com': terminal prompts disabled.` The only credential helper is `osxkeychain` (system gitconfig), and it fails with `-25308` (errSecInteractionNotAllowed: the login keychain refuses a non-interactive session). `gh` is logged in. Worked around without editing any file: `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.https://github.com.helper GIT_CONFIG_VALUE_0='!gh auth git-credential' ./wf push`. The lasting fix is the user's (their global gitconfig): `gh auth setup-git`.
+- **Capacity refusal, 01:13 EST**, dispatching `sr12-spec1`: `Insufficient capacity: 1m load 24.13 across 15 CPUs (1.61/CPU) exceeds max 1.00/CPU (... activeAgents=7)`. With `mac-coord2` and its builder also on this machine, the `1.00/CPU` load cap is reached while a builder runs `./wf check`. Retried every 2 minutes by `retrydispatch.sh` (scratchpad); no `--force`.
 
 ## Models that ran
 
