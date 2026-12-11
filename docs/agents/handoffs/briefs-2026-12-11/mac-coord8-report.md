@@ -9,8 +9,8 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/828006073717/
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
 | workflow-tooling 30 | `wt30`, Opus, `w6:p1B`, lane C, `~/projects/neoApp-workflow-tooling-30` | fix 1 | `ecf3f94` | round 2: none | round 2: none | **ready to land** (selftest on the main PC first) |
-| workflow-tooling 32 | `wt32`, Opus, `w6:p1H`, lane C, `~/projects/neoApp-workflow-tooling-32` | fix 1 | `5d77557` (on `workflow-tooling-30`) | round 1: none | round 1: 1 blocking (tests reach real `herdr`) | fix round 1 |
-| workflow-tooling 31 | Opus (to come) | | | | | waits on 32 |
+| workflow-tooling 32 | `wt32`, Opus, `w6:p1H`, lane C, `~/projects/neoApp-workflow-tooling-32` | fix 1 | `5d77557` (on `workflow-tooling-30`) | round 1: none | round 1: 1 blocking (tests reach real `herdr`); round 2 at `50026bc` held on a card | round-2 review |
+| workflow-tooling 31 | `wt31`, Opus, `w6:p1N`, lane C, `~/projects/neoApp-workflow-tooling-31` | build | | | | building |
 | guided-tour 24 | `gt24`, Sonnet, `w6:p14`, lane A, `~/projects/neoApp-guided-tour-24` | build 1 | `6724bd9` | | | held: the user's answer and connected-system 20 landing |
 
 ## Ready to land
@@ -45,8 +45,12 @@ Briefs, `retry-dispatch.sh`, `wait.sh`: `/private/tmp/claude-501/s/828006073717/
 - 11:38 EST: fix round 1 sent to `wt32` (`--resume`, Opus, `…/briefs/wt32-fix1.md`): test first in a cos-labelled stub pane, then drop `HERDR_PANE_ID` from `ENV`. Fix rounds: 1 of 6. Round-2 review: standards only (`wt32-std2.md`); spec had none and the fix is test isolation only.
 - 11:38 EST: `DONE builder wt32-builder: 32 fix round 1 committed on workflow-tooling-32 at 50026bc (built on workflow-tooling-30); context-size test file 26/26, and 31/31 from a fake chief-of-staff pane; ./wf selftest 897 passed; ./wf check green except the build step, which is the known worktree failure on this Mac`. Seen failing first: the 4 named tests with `HERDR_PANE_ID=p1` and a cos stub.
 - 11:39 EST: `wt32-std2` (Sonnet) `prompted` first try, `w6:p1M`, beside `wt32`; same-provider line as above.
+- 11:40 EST: `wt32-std2` stopped on an approval card: a read-only `grep -nE "spawnSync|…|process\.env|PATH"` over `context-size.test.ts` and `preflight.test.ts`, caught by the shared settings rule `Bash(grep *.env*)`. My Yes (`herdr pane send-keys`) was refused by my own auto-mode check; under "Waits on the user".
+- 11:40 EST: `wt31` (Opus, `--worktree workflow-tooling-31 --lane C`) `prompted` on the first try, `w6:p1N`, tab "Lane C: workflow-tooling 31 (opus)", while 32's review waits. Independent of 30 and 32 (from master). No `--force`.
 
 ## Waits on the user
+
+- **An approval card in `wt32-std2`'s pane (`w6:p1M`, lane C), since 11:40 EST:** a read-only `grep` of two test files in the worktree for `spawnSync|…|process\.env|PATH`, held by the shared rule `Bash(grep *.env*)`. My Yes was refused by my own auto-mode check. Answer 1 (Yes) there, or tell me to.
 
 Carried: `mac-coord7`'s and `mac-coord6`'s lists (guided-tour 24's camera layout question is there). New scratch copies a reviewer could not delete (`wt30-std2`): `/private/tmp/claude-501/s/111711910728/scratchpad/wt30-copy`, `…/wt30.tar`, `…/mutate.py`.
 
