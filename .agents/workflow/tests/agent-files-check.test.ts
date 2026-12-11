@@ -1,5 +1,14 @@
 import { describe, it, expect } from './_jest.mjs';
-import { checkAgentFiles, HANDOFF_LINT_FROM, parseAllowed, type AgentFiles, type Finding, type SkillEntry } from '../agent-files-check.ts';
+import {
+  agentFileWarnings,
+  checkAgentFiles,
+  HANDOFF_LINT_FROM,
+  HANDOFF_WARN_BYTES,
+  parseAllowed,
+  type AgentFiles,
+  type Finding,
+  type SkillEntry,
+} from '../agent-files-check.ts';
 
 const link = (name: string, target = `../../.agents/skills/${name}`, resolves = true): SkillEntry => ({ name, type: 'symlink', target, resolves });
 
@@ -277,6 +286,32 @@ active
         ],
       };
       expect(checkAgentFiles(files)).toEqual([]);
+    });
+  });
+
+  describe('handoff-too-large (a warning)', () => {
+    const big = 'x'.repeat(HANDOFF_WARN_BYTES) + '\nDONE builder b: done\n';
+    const small = 'State.\n\nDONE builder b: done\n';
+
+    it('warns when the newest handoff is over the budget, and never fails the check', () => {
+      const files = { ...clean(), handoffs: [handoff('2026-12-09-old.md', small), handoff('2026-12-10-new.md', big)] };
+      expect(checkAgentFiles(files)).toEqual([]);
+      const warnings = agentFileWarnings(files);
+      expect(kinds(warnings)).toEqual([['handoff-too-large', 'docs/agents/handoffs/2026-12-10-new.md']]);
+      expect(warnings[0].message).toContain(String(HANDOFF_WARN_BYTES));
+    });
+
+    it('looks at the newest handoff only, counting bytes, not characters', () => {
+      expect(agentFileWarnings({ ...clean(), handoffs: [handoff('2026-12-09-old.md', big), handoff('2026-12-10-new.md', small)] })).toEqual([]);
+      const multibyte = 'é'.repeat(HANDOFF_WARN_BYTES / 2 + 1);
+      expect(kinds(agentFileWarnings({ ...clean(), handoffs: [handoff('2026-12-10-new.md', multibyte)] }))).toEqual([
+        ['handoff-too-large', 'docs/agents/handoffs/2026-12-10-new.md'],
+      ]);
+    });
+
+    it('takes the reader\'s newest handoff, a lettered one included, over the dated list', () => {
+      const files = { ...clean(), handoffs: [handoff('2026-12-10-new.md', big)], newestHandoff: handoff('2026-12-10b-later.md', small) };
+      expect(agentFileWarnings(files)).toEqual([]);
     });
   });
 

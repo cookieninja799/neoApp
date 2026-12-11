@@ -23,6 +23,27 @@ export { ASSIGNMENT_FILE, HANDOFF_LINT_FROM, ROLES_DIR };
 /** The longest a wiki index entry line may be, in characters. */
 export const WIKI_INDEX_LINE_MAX = 160;
 
+/** The newest handoff's budget in bytes: over it, `agentFileWarnings` warns (the next session reads it whole). */
+export const HANDOFF_WARN_BYTES = 6000;
+
+/**
+ * What the check reports without failing: `handoff-too-large` when the newest dated handoff (the last by name) is
+ * over `HANDOFF_WARN_BYTES` bytes.
+ */
+export function agentFileWarnings(files: AgentFiles): Finding[] {
+  const newest = files.newestHandoff ?? [...files.handoffs].sort((a, b) => a.path.localeCompare(b.path)).at(-1);
+  if (newest === undefined) return [];
+  const bytes = new TextEncoder().encode(newest.text).length;
+  if (bytes <= HANDOFF_WARN_BYTES) return [];
+  return [
+    {
+      kind: 'handoff-too-large',
+      path: newest.path,
+      message: `${bytes} bytes, over ${HANDOFF_WARN_BYTES}: the next session reads it whole; move detail to the wiki or a ticket and link it`,
+    },
+  ];
+}
+
 export const FINDING_KINDS = [
   'missing-link',
   'wrong-link',
@@ -35,6 +56,7 @@ export const FINDING_KINDS = [
   'handoff-interventions',
   'model-in-instructions',
   'wiki-index-line',
+  'handoff-too-large',
 ] as const;
 
 export type FindingKind = (typeof FINDING_KINDS)[number];
@@ -67,6 +89,11 @@ export type AgentFiles = {
    * checked.
    */
   handoffs: HandoffFile[];
+  /**
+   * The newest handoff by name, a session letter after the date included (`2026-12-10a-…`), which `handoffs` leaves
+   * out. Undefined falls back to the last of `handoffs`.
+   */
+  newestHandoff?: HandoffFile;
   /** docs/agents/wiki: index.md's text and the other `.md` file names in the folder. Undefined when there is no index. */
   wiki?: { index: string; pages: string[] };
 };

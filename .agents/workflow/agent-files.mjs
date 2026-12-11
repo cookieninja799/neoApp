@@ -52,8 +52,20 @@ export function readAgentFiles(root) {
       .map((d) => ({ name: d.name.slice(0, -3), text: fs.readFileSync(path.join(root, ROLES_DIR, d.name), 'utf8') })),
     rolesReadme: readRolesReadme(root),
     handoffs: readHandoffs(root),
+    newestHandoff: readNewestHandoff(root),
     wiki: readWiki(root),
   };
+}
+
+/** The last `YYYY-MM-DD[letter]-*.md` handoff by name, or undefined when there is none. */
+function readNewestHandoff(root) {
+  const name = list(path.join(root, HANDOFFS_DIR))
+    .filter((d) => d.isFile() && /^\d{4}-\d{2}-\d{2}[a-z]?-.+\.md$/.test(d.name))
+    .map((d) => d.name)
+    .sort()
+    .at(-1);
+  if (name === undefined) return undefined;
+  return { path: `${HANDOFFS_DIR}/${name}`, text: fs.readFileSync(path.join(root, HANDOFFS_DIR, name), 'utf8'), date: name.slice(0, 10) };
 }
 
 /** The wiki index's text and the other top-level `.md` pages; undefined when there is no index. */
