@@ -4,12 +4,22 @@ Coordinator, Claude Opus (`claude-opus-5-5`), `supervised`. Brief: [coordinate-m
 
 Briefs: `/private/tmp/claude-501/s/415707889042/scratchpad/briefs/` on the Mac mini (lost on reboot), copied from `mac-coord5`'s, with its `retry-dispatch.sh` and `wait.sh` (60 lines).
 
+## Hand-over (11:15 EST)
+
+I stopped at about 151k tokens of context, at a phase boundary (30's fix round 1 done, round-2 reviews not sent).
+
+- **29: landed** (`7405d8e`, `f61632a`, `810bee2`, `63c3559`).
+- **30:** `wt30` (Opus, `w6:p1B`, lane C tab `w6:t8`, worktree `~/projects/neoApp-workflow-tooling-30`) committed fix round 1 at `ecf3f94`, rebased onto `origin/master` (29 there; one conflict, the spec table rows 29-30), selftest 894/894, `./wf check` all but the known build failure; idle. **Next:** round-2 reviews, already written, narrow to the fix commit, one at a time: `./wf dispatch spec-review wt30-spec2 /private/tmp/claude-501/s/415707889042/scratchpad/briefs/wt30-spec2.md --cwd /Users/macadmin/projects/neoApp-workflow-tooling-30 --model sonnet --builder-provider anthropic`, then `herdr pane move <pane> --tab w6:t8 --target-pane w6:p1B --split right --no-focus`, wait, read, close; then `standards-review wt30-std2` with `…/briefs/wt30-std2.md`. At zero blocking: ready to land, with this merge-danger line: **run `./wf selftest` on the main PC before landing** (once landed, `./wf check` runs the self-tests, and ticket 20 records main-PC failures; the fix made `git init -b` portable but could not run there). Fix rounds: 1 of 6.
+- **Then 32, then 31**: `zsh /private/tmp/claude-501/s/415707889042/scratchpad/retry-dispatch.sh builder wtNN /private/tmp/claude-501/s/415707889042/scratchpad/briefs/wtNN-builder.md --worktree workflow-tooling-NN --model opus --lane C` (briefs already say `mac-coord7`; a successor edits the name). 32 builds on 30's branch if 30 has not landed. Review briefs: copy the shape of `wt30-spec1.md` / `wt30-std1.md` (the standards one must run the card's stub-checker test on any new check).
+- **Waits:** `/private/tmp/claude-501/s/415707889042/scratchpad/wait.sh <agent>` in the background; it now prints 15 lines after the done line, since narrow lane panes wrap it. If the line still looks cut, `herdr agent read <agent> --source recent-unwrapped --lines 60`.
+- **Open panes I started:** `w6:p1B` (`wt30`, idle). All reviewer panes closed; `wt29`'s pane closed (landed; its worktree `~/projects/neoApp-workflow-tooling-29` and branch remain for cleanup).
+
 ## Tickets
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
 | 29 | `wt29`, Opus, `w6:pW`, lane C, worktree `~/projects/neoApp-workflow-tooling-29` | 3 | `92e22cb` (rebased) | round 3: 1 minor | round 3: 3 judgement calls | landed (`7405d8e`..`63c3559`) |
-| 30 | `wt30`, Opus, `w6:p1B`, lane C, worktree `~/projects/neoApp-workflow-tooling-30` | fix 1 | `1ff9fad` | round 1: 1 (main PC gate) | round 1: 1 blocking (stub), 2 minor | fix round 1 sent |
+| 30 | `wt30`, Opus, `w6:p1B`, lane C, worktree `~/projects/neoApp-workflow-tooling-30` | fix 1 | `ecf3f94` (rebased; round 1 `1ff9fad`) | round 1: 1 (main PC gate) | round 1: 1 blocking (stub), 2 minor | round-2 reviews next (hand-over) |
 | 32 | Opus (to come) | | | | | waits on 30 |
 | 31 | Opus (to come) | | | | | waits on 32 |
 
@@ -51,6 +61,8 @@ Briefs: `/private/tmp/claude-501/s/415707889042/scratchpad/briefs/` on the Mac m
 - 11:07 EST: `wt30-std1` (Sonnet) `prompted` first try, `w6:p1D`, moved into lane C; same-provider line as above. Plan: one fix round after it, which also makes the `git init -b` calls portable (ticket 20's item 1, tests only).
 - 11:10 EST: `DONE standards-review wt30-std1: 3 findings (1 blocking under the stub-checker rule, 2 minor)`. (1) Blocking: `config.json:31`, the `workflow` step passes a stub that exits 0 with empty output ("Check OK: … workflow (0.1s)"); `check.mjs` judges by exit code alone (predates the branch). (2) `context-size.test.ts:41` comment says the tests assert only on deny and ask; the new one asserts on allow (`:125`). (3) `cli.mjs:5-6` says self-tests "pass whatever this repo's config says"; `check.test.ts:157-159` reads the real `config.json`. No test weakened (per-folder `.git/` rules check more; `--dry-run`/`-x` reversed correctly, traced to `6e161ea`). Scratch: a broken self-test fails `./wf check` at `workflow` and names it; dropping `Write(.git/hooks/**)` fails `context-size.test.ts:122`. Selftest 16.3 s; adds about 16 s to check. Scratch copy deleted. Pane closed.
 - 11:12 EST: fix round 1 sent to `wt30` (`--resume`, Opus, `…/briefs/wt30-fix1.md`): rebase onto `origin/master` first (29 landed), the stub-proof workflow step, `git init -b` made portable (`preflight.test.ts:24`, `:205`, as `push.test.ts:79` does), the two comments. Fix rounds: 1 of 6.
+- 11:14 EST: `DONE builder wt30: fix round 1 committed on workflow-tooling-30 at ecf3f94; rebase onto origin/master had one conflict (spec table, rows 29–30); selftest 894/894; ./wf check passes every step but build (fails in a worktree on this Mac mini, same on master)`.
+- 11:15 EST: hand-over at about 151k tokens (above).
 
 ## Waits on the user
 
