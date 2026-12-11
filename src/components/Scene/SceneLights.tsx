@@ -12,7 +12,7 @@ import {
   applyLightRig,
   blendLightRig,
   stepLightBlend,
-} from "./sceneLights";
+} from "./sceneLightRig";
 
 /**
  * The Scene's four lights (ambient, hemisphere, sun key, cool fill). Away from

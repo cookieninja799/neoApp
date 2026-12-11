@@ -7,7 +7,7 @@ import {
   applyLightRig,
   blendLightRig,
   stepLightBlend,
-} from "./sceneLights";
+} from "./sceneLightRig";
 
 describe("blendLightRig", () => {
   it("returns the overview rig at 0 (without a NEO view)", () => {
