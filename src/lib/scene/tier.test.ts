@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  autoMotionDelta,
   DESKTOP_DPR_CAP,
   PHONE_DPR_CAP,
   PHONE_WIDTH_BREAKPOINT_PX,
@@ -160,5 +161,27 @@ describe("resolveSceneTier", () => {
       expect(coarseTier.phone).toBe(true);
       expect(coarseTier.dprCap).toBe(1.5);
     }
+  });
+});
+
+describe("autoMotionDelta", () => {
+  const desktop = resolveSceneTier({ viewportWidth: 1280, pointer: "fine", reducedMotion: false });
+  const still = resolveSceneTier({ viewportWidth: 1280, pointer: "fine", reducedMotion: true });
+  const stillPhone = resolveSceneTier({ viewportWidth: 390, pointer: "coarse", reducedMotion: true });
+
+  it("passes the frame's delta through when the Scene may move on its own", () => {
+    expect(autoMotionDelta(desktop, 0.016)).toBe(0.016);
+  });
+
+  it("is zero under reduced motion, so a frame drawn for a drag spins nothing", () => {
+    expect(autoMotionDelta(still, 0.016)).toBe(0);
+    expect(autoMotionDelta(still, 3)).toBe(0);
+    expect(autoMotionDelta(stillPhone, 0.016)).toBe(0);
+  });
+
+  it("is zero for a delta that is not a finite, positive number", () => {
+    expect(autoMotionDelta(desktop, Number.NaN)).toBe(0);
+    expect(autoMotionDelta(desktop, Number.POSITIVE_INFINITY)).toBe(0);
+    expect(autoMotionDelta(desktop, -0.5)).toBe(0);
   });
 });

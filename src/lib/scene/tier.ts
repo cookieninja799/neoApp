@@ -88,3 +88,13 @@ export function resolveSceneTier(input: SceneTierInput): SceneTier {
     allowsAutoMotion: !reducedMotion,
   };
 }
+
+/**
+ * The part of a frame's `delta` (seconds) that a self-driven motion (Earth's
+ * spin, the Moon's orbit, a NEO's tumble) may advance by. Zero under reduced
+ * motion: a frame drawn on demand for the visitor's drag turns nothing.
+ */
+export function autoMotionDelta(tier: SceneTier, delta: number): number {
+  if (!tier.allowsAutoMotion || !Number.isFinite(delta) || delta <= 0) return 0;
+  return delta;
+}

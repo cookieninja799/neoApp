@@ -62,6 +62,7 @@ The user's Mac mini (Apple Silicon M5 Pro, 15 CPUs, 64 GiB, macOS, zsh), host `a
 - **Trap, in a worktree:** `./wf check`'s `build` step fails (Turbopack loads `next` from the main clone's `node_modules` and cannot find `next/package.json` from the worktree's root). It fails the same on `master` (`./wf baseline -- npm run build`); say so in the done line, and the land's own `./wf check` runs the build.
 - **Git:** https with `osxkeychain` as the credential helper; `gh` is signed in as the repo owner. Trap: over ssh, `gh auth login --web` waits at "Press Enter to open …" and does not poll until Enter is sent; run it in a Herdr pane with `BROWSER=echo` and send `enter` to that pane.
 - **Trap:** `npm ci` warns that `fsevents` has install scripts not covered by `allowScripts`; harmless so far.
+- **Trap (2026-12-11, scene-rebuild 12):** in a worktree whose `node_modules` is the symlink to the main clone's (`./wf worktree:deps`), `./wf check`'s build fails: Turbopack reports "Could not find the Next.js package (next/package.json)", because the package resolves outside the worktree's root. Typecheck, lint and tests pass. Fix in that worktree: `rm node_modules` (removes the link only), then `npm ci` (about 4 s); then `./wf check` is green.
 - **Claude trust:** the user's one-time step under "Start of every session" was done 2026-12-11.
 
 ## Which tasks go where

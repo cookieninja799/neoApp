@@ -203,4 +203,16 @@ describe("AccessibleNeoList rendered output", () => {
     expect(html).toContain('aria-label="Open panel for 433 Eros"');
     expect(html).not.toContain("aria-pressed");
   });
+
+  it("gives the Open panel button a 44 px touch target on a phone (scene-rebuild 12)", () => {
+    const day: NeoDay = {
+      date: "2026-12-06",
+      source: "live",
+      droppedCount: 0,
+      neos: [makeNeo({ id: "2000433", name: "433 Eros" })],
+    };
+    const html = renderToStaticMarkup(<AccessibleNeoList day={day} onSelectNeo={() => {}} />);
+    const button = html.match(/<button[^>]*data-testid="list-open-panel-2000433"[^>]*>/)?.[0] ?? "";
+    expect(button).toMatch(/(^|[\s"])min-h-11([\s"]|$)/);
+  });
 });

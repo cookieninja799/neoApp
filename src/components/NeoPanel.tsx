@@ -3,6 +3,7 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { ValueTagBadge } from "@/components/AccessibleNeoList";
 import { formatDerivedLines } from "@/lib/derived-lines";
+import { containedTabTarget } from "@/lib/focusContain";
 import { formatNeoLines } from "@/lib/neo/format";
 import type { Neo } from "@/lib/neo/types";
 import {
@@ -12,6 +13,11 @@ import {
 import { neoViewControl, registerNeo } from "@/lib/scene/neoViewControl";
 import { useSceneState } from "@/lib/scene/useSceneState";
 import { TERMS, type TermContent, type TermId } from "@/lib/terms";
+
+/** Below Tailwind's `sm` (640 px) the panel is a bottom sheet (its classes below). */
+const SHEET_MEDIA_QUERY = "(max-width: 639.98px)";
+const PANEL_FOCUSABLE =
+  'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export interface NeoPanelProps {
   neo: Neo;
@@ -124,18 +130,46 @@ export default function NeoPanel({
     }
   };
 
+  // On a phone the panel is a sheet over a backdrop: a modal dialog that keeps keyboard focus
+  // inside it (scene-rebuild 12). Above `sm` it is a side panel beside a live Scene.
+  const [isSheet, setIsSheet] = useState(false);
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia(SHEET_MEDIA_QUERY);
+    const update = () => setIsSheet(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         onClose();
+        return;
+      }
+      if (event.key === "Tab" && isSheet && panelRef.current) {
+        const focusables = [
+          ...panelRef.current.querySelectorAll<HTMLElement>(PANEL_FOCUSABLE),
+        ];
+        const active = document.activeElement;
+        const target = containedTabTarget(
+          focusables.length,
+          active instanceof HTMLElement ? focusables.indexOf(active) : -1,
+          event.shiftKey,
+        );
+        if (target !== null) {
+          event.preventDefault();
+          focusables[target]?.focus();
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose]);
+  }, [onClose, isSheet]);
 
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {
@@ -163,25 +197,99 @@ export default function NeoPanel({
 
   const getNoteId = (id: TermId) => `${panelInstanceId}-term-${id}`;
 
+  // Potentially hazardous classification. It leads the details when the NEO is hazardous, so a
+  // phone sheet shows it first (scene-rebuild 12); otherwise it stays after the close approach.
+  const classification = (
+    <div
+      className={
+        lines.classification.isPotentiallyHazardous
+          ? "rounded-lg border border-amber-500/60 bg-amber-950/35 p-3"
+          : "rounded-lg border border-slate-800/90 bg-slate-900/60 p-3"
+      }
+    >
+      <dt className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-300">
+        <span className="inline-flex items-center">
+          <span>Classification</span>
+          <ValueTagBadge tag={lines.classification.tag} />
+        </span>
+        {!lines.classification.isPotentiallyHazardous && (
+          <TermTrigger
+            term={TERMS.potentiallyHazardous}
+            isExpanded={expandedTermId === "potentiallyHazardous"}
+            noteId={getNoteId("potentiallyHazardous")}
+            onToggle={toggleTerm}
+            buttonLabel="About Potentially hazardous"
+          />
+        )}
+      </dt>
+
+      <dd className="mt-1.5">
+        {lines.classification.isPotentiallyHazardous ? (
+          <>
+            <span className="inline-flex items-center gap-1.5 rounded border border-amber-500/70 bg-amber-950 px-2 py-0.5 text-xs font-medium text-amber-200">
+              <span
+                aria-hidden="true"
+                className="inline-block h-2.5 w-2.5 rounded-full border-2 border-[#e5b869]"
+              />
+              <span>{lines.classification.statusLabel}</span>
+            </span>
+            {lines.classification.explanation && (
+              <p
+                data-testid="potentially-hazardous-explanation"
+                className="mt-2 text-xs leading-relaxed text-slate-200"
+              >
+                {lines.classification.explanation}{" "}
+                {lines.classification.linkUrl &&
+                  lines.classification.linkLabel && (
+                    <a
+                      href={lines.classification.linkUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded text-sky-300 underline underline-offset-2 hover:text-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                    >
+                      {lines.classification.linkLabel}
+                    </a>
+                  )}
+              </p>
+            )}
+          </>
+        ) : (
+          <>
+            <span className="text-slate-100">
+              {lines.classification.statusLabel}
+            </span>
+            {expandedTermId === "potentiallyHazardous" && (
+              <TermNote
+                term={TERMS.potentiallyHazardous}
+                noteId={getNoteId("potentiallyHazardous")}
+              />
+            )}
+          </>
+        )}
+      </dd>
+    </div>
+  );
+
   return (
     <>
-      {/* Phone tap-outside backdrop; desktop keeps the Scene directly clickable */}
+      {/* Phone tap-outside backdrop, barely tinted so the Scene above the sheet stays in view;
+          desktop keeps the Scene directly clickable */}
       <div
         aria-hidden="true"
         data-testid="neo-panel-backdrop"
         data-neo-id={neo.id}
         onClick={onClose}
-        className="fixed inset-0 z-20 bg-slate-950/45 sm:hidden"
+        className="fixed inset-0 z-20 bg-slate-950/10 sm:hidden"
       />
 
       <aside
         ref={panelRef}
         role="dialog"
-        aria-modal="false"
+        aria-modal={isSheet}
         aria-labelledby={headingId}
         data-testid="neo-panel"
         data-neo-id={neo.id}
-        className="fixed inset-x-0 bottom-0 z-30 flex max-h-[78dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-700/90 bg-slate-950/95 text-slate-100 shadow-2xl backdrop-blur-md sm:absolute sm:inset-x-auto sm:bottom-24 sm:right-4 sm:top-16 sm:max-h-none sm:w-[26rem] sm:rounded-xl sm:border"
+        className="fixed inset-x-0 bottom-0 z-30 flex max-h-[55dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-700/90 bg-slate-950/95 text-slate-100 shadow-2xl backdrop-blur-md sm:absolute sm:inset-x-auto sm:bottom-24 sm:right-4 sm:top-16 sm:max-h-none sm:w-[26rem] sm:rounded-xl sm:border"
       >
         {/* Decorative bottom-sheet handle on phones */}
         <div
@@ -246,6 +354,8 @@ export default function NeoPanel({
         {/* Scrollable details body */}
         <div className="flex-1 space-y-4 overflow-y-auto px-4 py-3.5">
           <dl className="space-y-3.5 text-sm">
+            {lines.classification.isPotentiallyHazardous && classification}
+
             {/* Miss distance: leads with lunar distances, kilometers below */}
             <div className="rounded-lg border border-slate-800/90 bg-slate-900/60 p-3">
               <dt className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-300">
@@ -385,75 +495,7 @@ export default function NeoPanel({
               </dd>
             </div>
 
-            {/* Potentially hazardous classification */}
-            <div
-              className={
-                lines.classification.isPotentiallyHazardous
-                  ? "rounded-lg border border-amber-500/60 bg-amber-950/35 p-3"
-                  : "rounded-lg border border-slate-800/90 bg-slate-900/60 p-3"
-              }
-            >
-              <dt className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-300">
-                <span className="inline-flex items-center">
-                  <span>Classification</span>
-                  <ValueTagBadge tag={lines.classification.tag} />
-                </span>
-                {!lines.classification.isPotentiallyHazardous && (
-                  <TermTrigger
-                    term={TERMS.potentiallyHazardous}
-                    isExpanded={expandedTermId === "potentiallyHazardous"}
-                    noteId={getNoteId("potentiallyHazardous")}
-                    onToggle={toggleTerm}
-                    buttonLabel="About Potentially hazardous"
-                  />
-                )}
-              </dt>
-
-              <dd className="mt-1.5">
-                {lines.classification.isPotentiallyHazardous ? (
-                  <>
-                    <span className="inline-flex items-center gap-1.5 rounded border border-amber-500/70 bg-amber-950 px-2 py-0.5 text-xs font-medium text-amber-200">
-                      <span
-                        aria-hidden="true"
-                        className="inline-block h-2.5 w-2.5 rounded-full border-2 border-[#e5b869]"
-                      />
-                      <span>{lines.classification.statusLabel}</span>
-                    </span>
-                    {lines.classification.explanation && (
-                      <p
-                        data-testid="potentially-hazardous-explanation"
-                        className="mt-2 text-xs leading-relaxed text-slate-200"
-                      >
-                        {lines.classification.explanation}{" "}
-                        {lines.classification.linkUrl &&
-                          lines.classification.linkLabel && (
-                            <a
-                              href={lines.classification.linkUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="rounded text-sky-300 underline underline-offset-2 hover:text-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-                            >
-                              {lines.classification.linkLabel}
-                            </a>
-                          )}
-                      </p>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <span className="text-slate-100">
-                      {lines.classification.statusLabel}
-                    </span>
-                    {expandedTermId === "potentiallyHazardous" && (
-                      <TermNote
-                        term={TERMS.potentiallyHazardous}
-                        noteId={getNoteId("potentiallyHazardous")}
-                      />
-                    )}
-                  </>
-                )}
-              </dd>
-            </div>
+            {!lines.classification.isPotentiallyHazardous && classification}
           </dl>
 
           {/* NASA JPL external link */}

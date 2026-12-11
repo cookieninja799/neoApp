@@ -104,7 +104,7 @@ export default function AccessibleNeoList({
                       onClick={() => onSelectNeo(item.id)}
                       aria-label={`Open panel for ${item.name}`}
                       data-testid={`list-open-panel-${item.id}`}
-                      className="rounded border border-sky-700/80 bg-sky-950/70 px-2.5 py-1 text-xs font-medium text-sky-200 transition-colors hover:border-sky-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+                      className="inline-flex min-h-11 shrink-0 items-center rounded border border-sky-700/80 bg-sky-950/70 px-2.5 py-1 text-xs sm:min-h-6 font-medium text-sky-200 transition-colors hover:border-sky-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
                     >
                       Open panel
                     </button>

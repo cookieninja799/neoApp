@@ -5,6 +5,8 @@ import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { EARTH_RADIUS } from "@/lib/scene/values";
+import { autoMotionDelta } from "@/lib/scene/tier";
+import { useSceneTier } from "@/lib/scene/useSceneTier";
 import { resolveSkyTint, type SkyTintInput } from "@/lib/scene/sky";
 import { EARTH_ATMOSPHERE_SCALE } from "./artConstants";
 import {
@@ -40,6 +42,7 @@ function useSharedUniforms(tint: SkyTintInput) {
 
 function TexturedEarthSphere({ uniforms }: { uniforms: ReturnType<typeof useSharedUniforms> }) {
   const meshRef = useRef<THREE.Mesh>(null);
+  const tier = useSceneTier();
   const texture = useTexture(EARTH_TEXTURE_PATH, (loaded) => {
     const map = loaded as THREE.Texture;
     map.colorSpace = THREE.SRGBColorSpace;
@@ -53,7 +56,8 @@ function TexturedEarthSphere({ uniforms }: { uniforms: ReturnType<typeof useShar
 
   useFrame((_, delta) => {
     if (meshRef.current) {
-      meshRef.current.rotation.y += delta * EARTH_ROTATION_RAD_PER_SEC;
+      meshRef.current.rotation.y +=
+        autoMotionDelta(tier, delta) * EARTH_ROTATION_RAD_PER_SEC;
     }
   });
 

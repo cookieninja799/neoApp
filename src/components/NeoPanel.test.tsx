@@ -104,6 +104,29 @@ describe("NeoPanel", () => {
     expect(html).toContain(TERMS.potentiallyHazardous.linkLabel);
   });
 
+  it("leads the details with the Potentially hazardous explanation for a hazardous NEO, so a phone sheet shows it first (scene-rebuild 12)", () => {
+    const hazardous = makeNeo({ id: "99942", name: "99942 Apophis", isPotentiallyHazardous: true });
+    const html = renderToStaticMarkup(<NeoPanel neo={hazardous} onClose={() => {}} />);
+    const explanation = html.indexOf('data-testid="potentially-hazardous-explanation"');
+    const missDistance = html.indexOf("About Miss distance");
+    expect(explanation).toBeGreaterThan(-1);
+    expect(missDistance).toBeGreaterThan(-1);
+    expect(explanation).toBeLessThan(missDistance);
+  });
+
+  it("keeps the classification after the close approach for a NEO that is not hazardous", () => {
+    const html = renderToStaticMarkup(<NeoPanel neo={makeNeo()} onClose={() => {}} />);
+    expect(html.indexOf("About Close approach")).toBeLessThan(html.indexOf("About Potentially hazardous"));
+  });
+
+  it("leaves the top of the Scene in view on a phone: a sheet at most 55% of the screen, over a light backdrop (scene-rebuild 12)", () => {
+    const html = renderToStaticMarkup(<NeoPanel neo={makeNeo()} onClose={() => {}} />);
+    const tag = (id: string) => html.match(new RegExp(`<[^>]*data-testid="${id}"[^>]*>`))?.[0] ?? "";
+    expect(tag("neo-panel")).toContain("max-h-[55dvh]");
+    expect(tag("neo-panel")).not.toContain("max-h-[78dvh]");
+    expect(tag("neo-panel-backdrop")).not.toContain("bg-slate-950/45");
+  });
+
   it("renders inline expandable term notes with ticket 08 wording and one NASA link per term", () => {
     const neo = makeNeo();
     const termIds: readonly TermId[] = [

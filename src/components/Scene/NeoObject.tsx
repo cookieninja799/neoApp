@@ -13,6 +13,7 @@ import {
   NEO_SPIN_RATE_RAD_PER_SEC,
   SCENE_COLORS,
 } from "./constants";
+import { autoMotionDelta } from "@/lib/scene/tier";
 import { useSceneTier } from "@/lib/scene/useSceneTier";
 import { getDiscTexture, getRingTexture } from "./markerTextures";
 import { NeoTrail } from "./NeoTrail";
@@ -155,7 +156,7 @@ export function NeoObject({
       if (showMesh) {
         bodyRef.current.rotateOnAxis(
           spinAxis,
-          delta * NEO_SPIN_RATE_RAD_PER_SEC,
+          autoMotionDelta(tier, delta) * NEO_SPIN_RATE_RAD_PER_SEC,
         );
       }
     }

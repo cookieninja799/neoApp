@@ -5,6 +5,8 @@ import { useFrame } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
 import * as THREE from "three";
 import { MOON_RING_OPACITY, moonRingOpacity } from "@/lib/scene/ringFade";
+import { autoMotionDelta } from "@/lib/scene/tier";
+import { useSceneTier } from "@/lib/scene/useSceneTier";
 import {
   MOON_ORBIT_RAD_PER_SEC,
   MOON_ORBIT_RADIUS_TRUE,
@@ -26,6 +28,7 @@ const EARTH_OBJECT_NAMES = ["earth-group", "earth-fallback"] as const;
  */
 export function MoonOrbitRing() {
   const moonPivotRef = useRef<THREE.Group>(null);
+  const tier = useSceneTier();
   const groupRef = useRef<THREE.Group>(null);
   const ringRef = useRef<ComponentRef<typeof Line>>(null);
   const earthRef = useRef<THREE.Object3D | null>(null);
@@ -47,7 +50,8 @@ export function MoonOrbitRing() {
 
   useFrame((state, delta) => {
     if (moonPivotRef.current) {
-      moonPivotRef.current.rotation.y += delta * MOON_ORBIT_RAD_PER_SEC;
+      moonPivotRef.current.rotation.y +=
+        autoMotionDelta(tier, delta) * MOON_ORBIT_RAD_PER_SEC;
     }
 
     const ring = ringRef.current;

@@ -12,8 +12,12 @@ import {
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import type { Neo } from "@/lib/neo/types";
-import type { ClosestNeo } from "@/lib/scene/sceneState";
+import { subscribeDemandFrames } from "@/lib/scene/demandFrames";
+import { rulerController } from "@/lib/scene/rulerController";
+import { sceneStore, type ClosestNeo } from "@/lib/scene/sceneState";
 import { mapNeosToSpace, TRUE_LAYOUT } from "@/lib/scene/space";
+import { tourController } from "@/lib/scene/tourController";
+import { useSceneTier } from "@/lib/scene/useSceneTier";
 import {
   CAMERA_FAR,
   CAMERA_FOV,
@@ -95,6 +99,23 @@ function DevHandle({
   return null;
 }
 
+/**
+ * Under `frameloop="demand"`, draws a frame whenever a Scene store changes
+ * (track position, NEO view, distance mode, the light ruler, the tour), and
+ * once when demand starts, so the Scene is drawn as it stands.
+ */
+function DemandFrames({ demand }: { demand: boolean }) {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    if (!demand) return;
+    return subscribeDemandFrames(
+      [sceneStore, rulerController, tourController],
+      () => invalidate(),
+    );
+  }, [demand, invalidate]);
+  return null;
+}
+
 export default function SceneCanvas({
   neos: dayNeos,
   selectedNeoId,
@@ -103,6 +124,7 @@ export default function SceneCanvas({
 }: SceneCanvasProps) {
   const controlsRef = useRef<ComponentRef<typeof OrbitControls> | null>(null);
   const { neos, pending: fixturePending } = useDevFixtureNeos(dayNeos);
+  const tier = useSceneTier();
 
   const neosById = useMemo(() => {
     const map = new Map<string, Neo>();
@@ -133,7 +155,11 @@ export default function SceneCanvas({
         far: CAMERA_FAR,
       }}
       gl={{ logarithmicDepthBuffer: true, antialias: true }}
-      dpr={[1, 2]}
+      // 1.5 on the phone tier, 2 on desktop (scene-rebuild 12).
+      dpr={[1, tier.dprCap]}
+      // "demand" under reduced motion: a frame is drawn only when asked
+      // (a drag, a prop change, or a store change through `DemandFrames`).
+      frameloop={tier.frameloop}
       onPointerMissed={() => onClearSelection()}
       className="h-full w-full"
     >
@@ -181,6 +207,7 @@ export default function SceneCanvas({
       <SceneLabels neos={neos} space={spaceValues} selectedNeoId={selectedNeoId} onSelectNeo={onSelectNeo} />
 
       <DevHandle controlsRef={controlsRef} />
+      <DemandFrames demand={tier.frameloop === "demand"} />
 
       {/* Dragging rotates the camera around Earth. Zoom is the track's (wheel,
           pinch, slider, keys), so OrbitControls' own zoom and pan are off. */}
@@ -189,7 +216,8 @@ export default function SceneCanvas({
         makeDefault
         enablePan={false}
         enableZoom={false}
-        enableDamping
+        // Under reduced motion the camera stops when the drag stops: no glide.
+        enableDamping={!tier.reducedMotion}
         dampingFactor={0.08}
       />
     </Canvas>
