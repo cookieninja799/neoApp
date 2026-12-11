@@ -8,7 +8,7 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 2 | `7a8a341` | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)` | fix round 2 running |
+| 26 | `wt26`, Opus, `w6:pK`, lane C, worktree `~/projects/neoApp-workflow-tooling-26`, on top of 25's `51d16b9` | 3 | `19f7b4b` (round 3; round 2 `7a8a341`) | round 2: `DONE spec-review wt26-spec2: no findings` | round 2: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)` | round 3 reviews (spec running, `w6:pT`) |
 | 29 | Opus (to come) | | | | | waits on 26 |
 | 30 | Opus (to come) | | | | | waits on 29 |
 | 31 | Opus (to come) | | | | | waits on 30 |
@@ -21,6 +21,8 @@ Briefs: `/private/tmp/claude-501/s/450414427751/scratchpad/briefs/` on the Mac m
 - 09:38 EST: `wt26-std2` (Sonnet) `prompted` on the first try, `w6:pS`, moved into lane C; same-provider line as above, with `standards-review`.
 - 09:39 EST: `DONE standards-review wt26-std2: 2 findings (1 written-rule conflict in workflow.md:28, 1 minor judgement call)`. (1) `workflow.md:28`: the product-question test's (b) now counts VISION's "Open questions" as settling a question, against `VISION.md:29` ("An agent that meets one of these asks, it does not pick … Reopening either is the user's call"); I read both and call it blocking. (2) not blocking: `builder.md:5` and `implement-ticket/SKILL.md:3` still summarise the old order (review, then commit). Other round-1 items hold; `./wf check` as the spec review's. Pane closed.
 - 09:39 EST: fix round 2 sent to `wt26` (`--resume`, Opus, `…/briefs/wt26-fix2.md`): (b) keeps "Not doing"; a question on an Open question always goes to the user; both summaries say commit, then review.
+- 09:40 EST: `DONE builder wt26: workflow-tooling 26 fix round 2 committed 19f7b4b on workflow-tooling-26; ./wf check green but build (fails same on master in a worktree on the Mac mini)`. 4 files, +4 −3. The builder's context is past about 150k tokens: if a further fix round is needed, consider a fresh builder.
+- 09:40 EST: `wt26-spec3` (Sonnet) `prompted` first try, `w6:pT`, moved into lane C; same-provider line as above. Briefs `wt26-spec3.md`, `wt26-std3.md` review only `19f7b4b`.
 
 ## Waits on the user
 
