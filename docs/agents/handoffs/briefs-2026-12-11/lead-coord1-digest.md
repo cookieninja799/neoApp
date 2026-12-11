@@ -1,6 +1,6 @@
-# lead-coord1 digest, 2026-12-11 (until 12:00 EST)
+# lead-coord1 digest, 2026-12-11
 
-Brief: [coordinate-lead-1.md](coordinate-lead-1.md). One line per ticket, newest state only. Full detail is in each coordinator's report: [pc-coord10](pc-coord10-report.md), [mac-coord3](mac-coord3-report.md), [mac-coord5](mac-coord5-report.md).
+Brief: [coordinate-lead-1.md](coordinate-lead-1.md); the 12:00 stop is lifted (cos37, 10:02 EST, [permissions.md](../../permissions.md) "Before going away", `da2ef90`): runs until the chief of staff ends it. One line per ticket, newest state only. Full detail is in each coordinator's report: [pc-coord10](pc-coord10-report.md), [mac-coord3](mac-coord3-report.md), [mac-coord5](mac-coord5-report.md).
 
 ## Tickets
 
@@ -12,7 +12,7 @@ Brief: [coordinate-lead-1.md](coordinate-lead-1.md). One line per ticket, newest
 | workflow-tooling 29 | mac-coord5 | building (Opus `wt29`, `w6:pW`) | — | Sonnet spec, then standards review | — |
 | workflow-tooling 30 | mac-coord5 | waits on 29 | — | Opus build after 29 | — |
 | workflow-tooling 31 | mac-coord5 | waits on 30 | — | Opus build after 30 | — |
-| connected-system 20 | pc-coord10 | building (Opus `cs20`, `wS:p2`) | — | Sonnet spec, then standards review | — |
+| connected-system 20 | pc-coord10 | building (Opus `cs20`, `wS:p2`); 10:05 the user's "click drag like prototype" sent to it (no arrow-key turning) | — | Sonnet spec, then standards review | — |
 
 ## Waits on the user
 

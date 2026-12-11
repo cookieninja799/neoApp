@@ -18,6 +18,8 @@ No Antigravity until 2026-12-13 00:16 EST: reviews of 20 run on Sonnet (`--model
 
 10:05 EST: the user's arrow-key answer sent to `cs20` (`briefs/cs20-arrows.md`, via `./wf dispatch --resume`): turning is click-drag only, no arrow key turns the view, ArrowUp/ArrowDown stay free for NEO stepping (guided-tour 25), the keys hint and the ticket's keyboard bullet and box are edited to match, with the user's words in Comments.
 
+10:06 EST, from lead-coord1: new grant, permissions.md "Before going away" item 4 (`da2ef90`). I may answer Yes on approval cards in this repo's panes whose command stays inside the repo and its worktrees. Cards with sudo, permission or settings files, pushes other than to master or a ticket branch, deletes outside a worktree, or money still go to the user, listed under "Waits on the user".
+
 ## Waits on the user
 
 - **Answered, 2026-12-11 about 10:02 EST (relayed by cos37; permissions.md `da2ef90`):** arrow keys or drag to turn the NEO view? The user: "no it should be click drag like prototype." Sent to the builder at 10:05 EST.
