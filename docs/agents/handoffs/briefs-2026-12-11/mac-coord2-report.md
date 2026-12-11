@@ -4,11 +4,22 @@ Coordinator, Claude Opus (`claude-opus-5-5`), `supervised`. Brief: [coordinate-m
 
 Briefs I wrote: `/private/tmp/claude-501/s/678656741870/scratchpad/briefs/` on the Mac mini (this session's scratchpad, as the pc-coord8 brief says; lost on reboot).
 
+## Hand-over (03:26 EST)
+
+I stopped at about 154k tokens of context, at a phase boundary. Nothing is ready to land.
+
+- **25:** `wt25` (Opus, `w6:p8`, lane C tab `w6:t8`, worktree `~/projects/neoApp-workflow-tooling-25`) finished fix round 2 at `7ae2f67` ("an empty file listing is not docs-only, paths read with -z, cat-file refusals tested"); idle, leave it open. **Next:** round 3 reviews, Sonnet, one at a time, `--cwd ~/projects/neoApp-workflow-tooling-25 --builder-provider anthropic`: a spec review (round 2's two lows: the ticket's `Decided without the user:` line, `-z`) and a standards review (round 2's blocker: stubbed-empty `diff-tree`; and its two test gaps: mixed code+docs commit, `cat-file` refusals), each mutating what changed. Briefs `wt25-spec2.md` / `wt25-std2.md` and the fix briefs `wt25-fix1.md` / `wt25-fix2.md` in the folder above show the shape. Then, at zero blocking: the builder brings the branch up to `origin/master` (`./wf push --dry-run`, then `git rebase origin/master`), reruns `./wf check`, and the coordinator writes ready to land. This is fix round 2 of 6.
+- **26** (Opus, branched from `workflow-tooling-25`), then **29** (Sonnet builder, the user's word via the chief of staff), then **30** (Sonnet builder): not started. 26 is docs-only: build it on the branch `workflow-tooling-26` so 25's land gate finds its ticket by branch name. 29 edits `dispatch-core.ts` (PANE_ENV change at `870d355`). Reviews for a Sonnet build: per models.md (not Sonnet).
+- **27 and 28:** not built, the user's "dont delete 27".
+- **Open panes I started:** `w6:p8` (`wt25`) only. All reviewer panes are closed.
+- **Expect capacity refusals:** see "To file", the macOS memory count, and the `--force` question under "Waits on the user". My retry loop: `/private/tmp/claude-501/s/678656741870/scratchpad/retry-dispatch.sh <dispatch args>` (every 90 s, 40 tries).
+- **Pushing from the Mac mini** needs the per-command credential workaround under "Friction".
+
 ## Tickets
 
 | Ticket | Builder | Round | Commit | Spec review | Standards review | State |
 |---|---|---|---|---|---|---|
-| 25 | `wt25`, Opus, `w6:p8`, lane C, worktree `~/projects/neoApp-workflow-tooling-25` | 2 | `b6f32e7` (round 2; round 1 `1704850`) | round 1: `DONE spec-review wt25-spec1: 1 finding (medium: a docs-only commit prefixed <Plan> NN: is refused at land)` | round 1: `NEEDS standards-review wt25-std1: 2 findings (1 blocking) are reported above; will you delete, or allow me to delete, the scratch folders …/mut and …/tools?` | fix round 1 done 01:20 EST; round 2 reviews: spec 2 low, standards 1 blocking + 2; fix round 2 sent 03:23 EST |
+| 25 | `wt25`, Opus, `w6:p8`, lane C, worktree `~/projects/neoApp-workflow-tooling-25` | 3 | `7ae2f67` (round 3; round 2 `b6f32e7`, round 1 `1704850`) | round 1: `DONE spec-review wt25-spec1: 1 finding (medium: a docs-only commit prefixed <Plan> NN: is refused at land)` | round 1: `NEEDS standards-review wt25-std1: 2 findings (1 blocking) are reported above; will you delete, or allow me to delete, the scratch folders …/mut and …/tools?` | fix round 1 done 01:20 EST; round 2 reviews: spec 2 low, standards 1 blocking + 2; fix round 2 done 03:26 EST at `7ae2f67`; round 3 reviews not started (hand-over) |
 | 26 | | | | | | waits on 25 |
 | 29 | Sonnet (to come) | | | | | queued after 26: the chief of staff relayed the user's approval, 2026-12-11 ("sonnet for well specified smaller tickets", permissions.md); 29 edits `dispatch-core.ts` (PANE_ENV change landed at `870d355`); reviews per models.md |
 | 30 | Sonnet (to come) | | | | | queued after 29: the chief of staff, 2026-12-11 (selftest failures; `./wf check` does not run `./wf selftest`); ready-for-agent on `master` at `941c009`; reviews per models.md |
@@ -58,3 +69,8 @@ None.
 
 - Coordinator: Claude Opus 5.5 (`claude-opus-5-5`).
 - `wt25`: Claude Opus (Assignment builder row 4, `--model opus`).
+- `wt25-spec1`, `wt25-spec2`: Claude Sonnet (spec-review row 1), same-provider review.
+- `wt25-std1`, `wt25-std2`: Claude Sonnet (standards-review row 1), same-provider review.
+- Report extraction: four Claude Haiku subagents of this session.
+
+NEEDS coordinator mac-coord2: handed over at ~154k context with 25 at 7ae2f67 awaiting round-3 reviews and 26, 29, 30 not started; may the next coordinator pass --force to ./wf dispatch on the Mac mini while the capacity check undercounts macOS memory?
