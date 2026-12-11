@@ -41,6 +41,8 @@ Superseded and used-up grants, and how the grants came about: [permissions-histo
 
 - **Sonnet builds well-specified smaller tickets.** The user, 2026-12-11 (thirty-fifth chief-of-staff session), as the coordinator-role dispatch ticket was being sent to the Mac: "we can use sonnet for well spec ed smaller tickets". Reading: a chief of staff or a coordinator puts a small ticket that names its files and steps on the `builder` / `claude` / `sonnet` row without asking, also while Opus is free; broad or risky tickets stay on Opus. The row's text in the Assignment was not changed.
 
+- **A local coordinator row, and workflow-tooling 29 to the Mac.** Asked "Add a coordinator row on Claude Opus at `supervised`, mark ticket 05 `wontfix`, and send ticket 29 to the Mac with a Sonnet builder?", the user, 2026-12-11 (thirty-fifth chief-of-staff session): "yes to all three". Reading: a `coordinator` / `claude` / `opus` row at `supervised` in the Assignment's `local` roles; workflow-tooling 05 is `wontfix` (folded into 29); 29 is `ready-for-agent` and built on the Mac by a Sonnet builder under `mac-coord2`.
+
 ## Found by the 2026-12-07 sweep
 
 Said by the user on 2026-12-06 and found again by a researcher (`docs/research/2026-12-07-standing-permissions/findings.md` on the branch `research-permissions`). Each quote was checked against the source named, by a second model. The times are as the source gives them. The user has not been asked whether each still stands.
