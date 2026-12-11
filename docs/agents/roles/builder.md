@@ -12,7 +12,7 @@ Build one ticket on its own branch, test-first, have it reviewed, and commit it.
 ## Hands back
 
 - Commits on the ticket's branch, each subject starting `<Plan> NN:` ([issue-tracker.md](../issue-tracker.md)).
-- The ticket file finished: notes under `## Comments`, its boxes ticked, `**Status:** done (<date>, on branch <branch>, not merged)`, and its row in the spec's table `done`. `./wf land` refuses the branch until the Status says `done`; the plan check refuses a `done` ticket with an open box.
+- The ticket file finished, committed before the reviews start: notes under `## Comments`, its boxes ticked, `**Status:** done (<date>, on branch <branch>, not merged)`, and its row in the spec's table `done`. `./wf land` refuses the branch until the Status says `done`; the plan check refuses a `done` ticket with an open box. Reviews do not count the Status as a finding. After landing, the Coordinator rewrites it to `done (<date>, merged to master as <sha>)`.
 - A short report: commit hash, test counts, what was built, what was removed, anything left open, the model each reviewer ran on and how it was set ([models.md](../models.md), "Say which model ran"), and **Evidence** and **Merge danger** as [merge-danger.md](../merge-danger.md) says.
 
 ## Done signal

@@ -21,7 +21,7 @@ The [done line](README.md#the-done-line). The one line is the finding count, or 
 ## May not touch
 
 - The tree: a reviewer reads and reports, and leaves the files and the git history as it found them ([models.md](../models.md), "How to set the model").
-- The ticket's Status line: the Builder sets it `done` before review, and `./wf land` holds it; not a finding.
+- The ticket's Status line: not a finding ([builder.md](builder.md), "Hands back").
 - The [guardrails](README.md#guardrails).
 
 ## Capabilities needed

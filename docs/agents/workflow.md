@@ -7,7 +7,7 @@ How neoApp's development work is split so that no part of it depends on one mode
 1. The user says what they want; a chief of staff writes the spec and tickets under `docs/plans/<feature>/` (`to-spec`, `to-tickets`), after a grilling when the design is open.
 2. The user orders [the queue](../plans/QUEUE.md).
 3. A Coordinator (the chief of staff locally, or a scheduled routine) picks the next ticket (`./wf plan:next`) and starts a Builder on the Assignment's row.
-4. The Builder builds it test-first on its own branch (`implement-ticket`) and sets the ticket `done` there; a different model reviews it for standards and spec.
+4. The Builder builds it test-first on its own branch (`implement-ticket`) and sets the ticket `done` there ([builder.md](roles/builder.md), "Hands back"); a different model reviews it for standards and spec.
 5. The Coordinator lands it (`./wf land <branch>`, which runs `./wf check`), records the landing commit in the ticket's Status and the run in `RUNS.md`. A one-way door waits for the user's yes.
 6. The session ends with a retro into the wiki and a handoff; what the retro finds becomes a tooling ticket, a card rule or a check.
 
@@ -25,7 +25,7 @@ Role ([roles/](roles/README.md)), harness, provider, Assignment ([assignment.jso
 - **Product** (what a feature should do) and **Reserved** (a new rung or Assignment row, spending money, a routine's budget) move neither count.
 
 **Product question for the user**:
-A design question goes to the user only when all three hold. (a) A person using the product would notice the answer: what it shows or says, what an action does. (b) Nothing settles it already: not the spec, a written standard ([standards.md](standards.md) lists them), nor an existing pattern that clearly fits. (c) It is hard to walk back or sets a precedent: a new kind of control or surface, data kept or lost, a public contract. Every other design choice is decided by the builder, or by the chief of staff when the builder asks, following the closest existing pattern. The builder logs it as one line under the ticket's `## Comments`, starting `Decided without the user:`, and the user sees those lines when they check the ticket.
+A design question goes to the user only when all three hold. (a) A person using the product would notice the answer: what it shows or says, what an action does. (b) Nothing settles it already: not the spec, [VISION.md](../VISION.md) (its "Not doing" and "Open questions" too), a written standard ([standards.md](standards.md)), nor an existing pattern that clearly fits. (c) It is hard to walk back or sets a precedent: a new kind of control or surface, data kept or lost, a public contract. Every other design choice is decided by the builder, or by the chief of staff when the builder asks, following the closest existing pattern. The builder logs it as one line under the ticket's `## Comments`, starting `Decided without the user:`, and the user sees those lines when they check the ticket.
 _Avoid_: design question (alone), when this test is what is meant
 
 **Finish line**:
