@@ -80,7 +80,7 @@ From lead-coord2, who took over from lead-coord1: guided-tour 26 landed on maste
 
 ## Waits on the user
 
-- **cs20-std1's scratch copies.** The reviewer's own `rm -rf` was refused, and it asked whether they may be deleted. Deleting outside a worktree is the user's call under the grant, so I left them. They are `/tmp/claude-1000/s/218683222192/scratchpad/copy`, `mut` and `copy.tar`. They were made from tracked files, with no `.env.local`, and `node_modules` is a symlink to the main checkout. A reboot clears them.
+- **Answered by cos37: cs20-std1's scratch copies.** The reviewer's own `rm -rf` was refused, and it asked whether `/tmp/claude-1000/s/218683222192/scratchpad/copy`, `mut` and `copy.tar` may be deleted. The chief of staff's answer: leave them alone, a reboot clears them, nothing to ask the user.
 - **Answered, 2026-12-11 about 10:02 EST (relayed by cos37; permissions.md `da2ef90`):** arrow keys or drag to turn the NEO view? The user: "no it should be click drag like prototype." Sent to the builder at 10:05 EST.
 
 ## Decided without the user
