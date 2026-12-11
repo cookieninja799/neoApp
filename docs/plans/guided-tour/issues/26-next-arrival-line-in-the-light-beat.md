@@ -25,7 +25,7 @@ If at triage this is judged redundant with the per-NEO countdowns (the HUD verdi
 Files you own: `src/lib/scene/copy.ruler.ts` and `copy.ruler.test.ts`, `src/lib/scene/rulerController.ts` and its test (only the pure "next arrival" pick), `src/components/Scene/RulerHud.tsx` or `TourHud.tsx` (where the clock line is printed).
 
 - [x] Tests first, seen failing: the pure pick returns the nearest NEO not yet reached and its seconds left for a day with several NEOs, returns none when all are reached, and ties break by id.
-- [x] Runtime check, far and close day, 1280 by 800 and 390 by 844: the line names the right NEO as the front crosses the rings, counts down, and goes when the last NEO is reached; seen beside prototype B's `full-proto-b-1280_01-t5.png`.
+- [x] Runtime check, far and close day, 1280 by 800 and 390 by 844: the line names the right NEO as the front crosses the rings, counts down, and goes when the last NEO is reached; seen beside prototype B's `full-proto-b-1280_01-t5.png`. Evidence: `runtime-checks/2026-12-11-ticket-26/`.
 - [x] `./wf check` passes.
 
 ## Comments
