@@ -193,6 +193,7 @@ const GRANDFATHERED: { plan: string; ticket: string; kinds: FindingKind[]; date:
   { plan: 'guided-tour', ticket: '02', kinds: ['done-with-open-boxes'], date: '2026-12-10' },
   { plan: 'guided-tour', ticket: '03', kinds: ['done-with-open-boxes'], date: '2026-12-10' },
   { plan: 'guided-tour', ticket: '04', kinds: ['done-with-open-boxes'], date: '2026-12-11' },
+  { plan: 'guided-tour', ticket: '05', kinds: ['done-with-open-boxes'], date: '2026-12-11' },
   ...['07', '10', '11'].map((ticket) => ({
     plan: 'scene-rebuild',
     ticket,
