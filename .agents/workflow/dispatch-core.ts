@@ -711,7 +711,11 @@ export function parseDispatchArgs(argv: string[]): ParsedDispatchArgs | Dispatch
   }
 
   if (lane !== undefined && roleRaw !== 'builder') {
-    throw new Error(`--lane places builder panes only; a ${roleRaw} pane goes in the chiefs' tab (the one dispatch runs from)`);
+    throw new Error(
+      roleRaw === 'coordinator'
+        ? "--lane places builder panes only; a coordinator pane goes in the chiefs' tab, the workspace's first tab that is not a lane, wherever dispatch runs from"
+        : `--lane places builder panes only; a ${roleRaw} pane goes in the chiefs' tab (the one dispatch runs from)`,
+    );
   }
 
   const parsed: ParsedDispatchArgs = {
@@ -1090,21 +1094,32 @@ async function lastPaneInWorkspace(env: DispatchEnv, workspace: string): Promise
   throw new Error(`workspace ${workspace} has no pane to split`);
 }
 
+/** Whether a tab's label is any lane's (`matchesLaneTab` for some lane): `Lane A builders`, `Lane B: …`, `lane c`. */
+function isLaneTabLabel(label: unknown): boolean {
+  return typeof label === 'string' && /^lane [A-Za-z0-9]+( builders$|:|$)/i.test(label.trim());
+}
+
 /**
- * A coordinator goes in the chiefs' tab, `workspace`'s first tab (lowest Herdr tab number): right of the caller when the caller
- * pane is in that tab, else right of that tab's last pane. Never a lane tab, wherever dispatch was run from.
+ * A coordinator goes in the chiefs' tab, `workspace`'s first tab that is not a lane (lowest Herdr tab number; the
+ * list's order without numbers): right of the caller when the caller pane is in that tab, else right of that tab's last
+ * pane. Never a lane tab, wherever dispatch was run from; with only lane tabs left, it refuses.
  */
 async function splitInChiefsTab(env: DispatchEnv, cwd: string, workspace: string, fromCaller: boolean): Promise<string> {
-  const scoped = ['--workspace', workspace];
-  const tabsRes = await runOrThrow(env.runner, 'herdr', ['tab', 'list', ...scoped]);
-  // Herdr lists tabs with their `number`; the lowest is the first tab. Without numbers, the list's order.
+  const tabsRes = await runOrThrow(env.runner, 'herdr', ['tab', 'list', '--workspace', workspace]);
   const tabs = parseResultList(tabsRes.stdout, 'tabs');
-  const numbered = tabs.filter((t) => typeof t.number === 'number');
-  const first = numbered.length > 0 ? numbered.reduce((a, b) => ((b.number as number) < (a.number as number) ? b : a)) : tabs[0];
-  const chiefs = first?.tab_id;
+  if (tabs.length === 0) throw new Error(`workspace ${workspace} has no tab to put a coordinator in`);
+  const candidates = tabs.filter((t) => !isLaneTabLabel(t.label));
+  if (candidates.length === 0) {
+    throw new Error(
+      `refused: every tab in workspace ${workspace} is a lane tab, so there is no chiefs' tab for a coordinator. Open a tab for the chiefs and dispatch again.`,
+    );
+  }
+  const numbered = candidates.filter((t) => typeof t.number === 'number');
+  const first =
+    numbered.length > 0 ? numbered.reduce((a, b) => ((b.number as number) < (a.number as number) ? b : a)) : candidates[0];
+  const chiefs = first.tab_id;
   if (typeof chiefs !== 'string' || chiefs.length === 0) throw new Error(`workspace ${workspace} has no tab to put a coordinator in`);
-  const panesRes = await runOrThrow(env.runner, 'herdr', ['pane', 'list', ...scoped]);
-  const tabPanes = parseResultList(panesRes.stdout, 'panes').filter(
+  const tabPanes = (await panesInWorkspace(env, workspace)).filter(
     (p) => p.tab_id === chiefs && typeof p.pane_id === 'string' && p.pane_id.startsWith(`${workspace}:`),
   );
   const caller = fromCaller && env.callerPaneId ? tabPanes.find((p) => p.pane_id === env.callerPaneId) : undefined;
@@ -1820,7 +1835,8 @@ async function startSelected(args: ParsedDispatchArgs, env: DispatchEnv, selecti
         if (postSlotRefusal) return postSlotRefusal;
       }
 
-      // Without a lane (and for every role but builder) the pane splits right of the caller, in the chiefs' tab.
+      // A builder with a lane goes in its lane's tab; a coordinator in the chiefs' tab (the first tab that is not a lane),
+      // wherever dispatch runs from; any other pane splits right of the caller (or the workspace's last pane, with no caller).
       if (args.role === 'builder' && args.lane === undefined) {
         env.log?.(`dispatch: no --lane, so ${args.name} splits into this tab; --lane A would put it in '${laneTabLabel('A')}'`);
       }

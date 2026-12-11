@@ -3463,7 +3463,35 @@ describe('dispatch: a coordinator on Opus or stronger, in the chiefs\' tab', () 
       briefFile: 'brief.md',
       resume: false,
     });
-    expect(() => parseDispatchArgs(['coordinator', 'mac-coord9', 'brief.md', '--lane', 'A'])).toThrow(/chiefs' tab/);
+    expect(() => parseDispatchArgs(['coordinator', 'mac-coord9', 'brief.md', '--lane', 'A'])).toThrow(
+      /a coordinator pane goes in the chiefs' tab, the workspace's first tab that is not a lane, wherever dispatch runs from/,
+    );
+    expect(() => parseDispatchArgs(['coordinator', 'mac-coord9', 'brief.md', '--lane', 'A'])).not.toThrow(/the one dispatch runs from/);
+  });
+
+  it('skips a lane tab that has become the lowest-numbered, and refuses when every tab is a lane', async () => {
+    const laneFirst = {
+      tabs: [
+        { tab_id: 'w5:t2', label: 'Lane A: workflow-tooling 30 (opus)', number: 2, workspace_id: 'w5' },
+        { tab_id: 'w5:t3', label: 'Lane B builders', number: 3, workspace_id: 'w5' },
+        { tab_id: 'w5:t1', label: 'chiefs', number: 4, workspace_id: 'w5' },
+      ],
+      panes: [
+        { pane_id: 'w5:p3', tab_id: 'w5:t2', workspace_id: 'w5', cwd: '/work/example-repo-wt30' },
+        { pane_id: 'w5:p4', tab_id: 'w5:t3', workspace_id: 'w5', cwd: '/work/example-repo' },
+        { pane_id: 'w5:p1', tab_id: 'w5:t1', workspace_id: 'w5', cwd: '/work/example-repo' },
+      ],
+    };
+    const first = coordinatorRunner(laneFirst);
+    await dispatch(coordinatorArgs(), env(first.runner));
+    expect(splitTarget(first.calls)).toBe('w5:p1');
+
+    const lanesOnly = { tabs: laneFirst.tabs.slice(0, 2), panes: laneFirst.panes.slice(0, 2) };
+    const none = coordinatorRunner(lanesOnly);
+    await expect(dispatch(coordinatorArgs(), env(none.runner))).rejects.toThrow(
+      /every tab in workspace w5 is a lane tab.*no chiefs' tab for a coordinator/,
+    );
+    expect(splitTarget(none.calls)).toBeUndefined();
   });
 
   it('with no caller pane, splits the chiefs\' (first) tab even when a lane tab\'s pane is last', async () => {
