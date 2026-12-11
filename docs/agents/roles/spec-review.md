@@ -7,7 +7,7 @@ Read a diff against the ticket and spec it came from, and report what the work m
 ## Given
 
 - The fixed point to review from and the branch, by name.
-- The ticket's path; its parent spec is linked from it.
+- The ticket's path; its parent spec is linked from it. What the spec rests on: [VISION.md](../../VISION.md) and [GLOSSARY.md](../../../GLOSSARY.md).
 - The prompt `code-review` writes for its Spec axis.
 
 ## Hands back
@@ -21,7 +21,7 @@ The [done line](README.md#the-done-line). The one line is the finding count, or 
 ## May not touch
 
 - The tree: a reviewer reads and reports, and leaves the files and the git history as it found them ([models.md](../models.md), "How to set the model").
-- The ticket's Status line and checkboxes: not a finding in a local flow ([builder.md](builder.md), "May not touch").
+- The ticket's Status line: the Builder sets it `done` before review, and `./wf land` holds it; not a finding.
 - The [guardrails](README.md#guardrails).
 
 ## Capabilities needed

@@ -34,12 +34,33 @@ Use the `writing-for-agents` skill for the rewrite.
 
 **Size:** M.
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-11, on branch workflow-tooling-26, not merged)
 
-- [ ] Tests first: `./wf check` (agent files) still passes after the cut; if a card section the check requires would go, the section stays, shortened. Name in the report the byte count of each of the six files before and after.
-- [ ] Every claim deleted is either held by a named check (file and rule) or moved to a named wiki page; the report lists them by file.
-- [ ] The builder card and `implement-ticket` no longer point a builder at `docs/VISION.md`, `GLOSSARY.md` or `domain.md`; the chief-of-staff card and the spec-review card still reach them.
-- [ ] Nothing a coordinator, chief of staff or reviewer still needs is removed from their own path (a search for each deleted rule shows where it now lives).
-- [ ] `./wf check` passes.
+- [x] Tests first: `./wf check` (agent files) still passes after the cut; if a card section the check requires would go, the section stays, shortened. Name in the report the byte count of each of the six files before and after.
+- [x] Every claim deleted is either held by a named check (file and rule) or moved to a named wiki page; the report lists them by file.
+- [x] The builder card and `implement-ticket` no longer point a builder at `docs/VISION.md`, `GLOSSARY.md` or `domain.md`; the chief-of-staff card and the spec-review card still reach them.
+- [x] Nothing a coordinator, chief of staff or reviewer still needs is removed from their own path (a search for each deleted rule shows where it now lives).
+- [x] `./wf check` passes. (Every step but `build`, which fails the same way in a worktree on the Mac mini on `master`: see Comments.)
 
 ## Comments
+
+Built 2026-12-11 by `wt26` (Opus, Mac mini), on ticket 25's head (51d16b9).
+
+Bytes before → after: `roles/builder.md` 3594 → 3227; `workflow.md` 5384 → 5409; `implement-ticket/SKILL.md` 4307 → 2689; `issue-tracker.md` 3338 → 3237; `environments.md` 9573 → 9228; `models.md` 5872 → 5832. The audit's larger cuts (its byte table starts from 7.7 to 11.7 KB per file) were mostly made before this ticket; most of what is left is Etw with no check yet, so it stays.
+
+Deleted, by file, and what holds it now:
+
+- `roles/builder.md`: "the chief of staff or Coordinator sets Status at merge" → `./wf land` refuses a branch whose ticket is not `done` (`ticketNotDoneRefusal`, `land-decision.ts`) and `done-with-open-boxes` (`plan-check.ts`); the old rule → wiki `builder-path-trim-2026-12-11`. "Never make and remove a worktree by hand" → `./wf baseline` (`baseline.mjs`), kept as the positive pointer. "Ask, with your recommended answer, then wait" → `workflow.md`, Product question (pointer kept). "The Vision and the ticket win over the skill" → "The ticket wins". `domain-modeling` dropped from "As the ticket needs" (a planning skill; the chief-of-staff card lists it).
+- `implement-ticket/SKILL.md`: the card rules it restated (commit prefix, report, product-question wording, Status and boxes, reviewer models) → `roles/builder.md`; "`Open question (user):` sets `needs-info`" → `open-question-not-needs-info` (`plan-check.ts`); "`./wf check` once at the end … with a last line naming what failed" → `check.mjs` prints it, and `./wf land` runs `./wf check` (`land.mjs` step 6); the description's "agent may start itself" reason → wiki `builder-path-trim-2026-12-11`. Kept: MIT attribution, the `Stops at` walk, tdd at the Testing Decisions seams with red first, the review fix policy, subagents for wide searches.
+- `issue-tracker.md`: the `**Where:**` line → `missing-where` / `unknown-where` (`plan-check.ts`, whose message lists the values); "`./wf check:plans` holds that" (needs-info) → `open-question-not-needs-info`. Split into "Reading a ticket" (the builder's share) and "Writing a plan" (planning roles).
+- `environments.md`: the ai-server case-insensitive-filesystem note → `src/lib/tracked-file-names.test.ts`, history → wiki; ai-server set-up dates, the context-eval earlier use and the 2026-12-11 sign-in record → wiki. Added: the worktree `build` trap on the Mac mini, so the next builder doesn't spend time on it.
+- `models.md`: "Dispatch runs the `balance` check itself" → `dispatch-core.ts` (`checkBalance`); `GLOSSARY.md` in "A broken written rule" → `standards.md` lists it.
+- `workflow.md`: `GLOSSARY.md` and `VISION.md` in the product-question test → `standards.md` lists both; step 5 "the Coordinator … sets the ticket's status" now matches the land gate.
+
+Pointers: the builder card and `implement-ticket` name none of `VISION.md`, `GLOSSARY.md`, `domain.md`. The chief-of-staff card (Given, "Planning a feature, a spec or tickets") and the spec-review card (Given) now link them; neither named them before, they reached them through `AGENTS.md` and `standards.md`. The upstream `tdd` skill still says "read `GLOSSARY.md` (if it exists)"; it stays as shipped.
+
+Kept though the audit marks it Etw, because no check exists: commit prefix `<Plan> NN:` (no commit-msg hook), "a check keeps its strength", the new test seen failing on `master` (no land gate), `Removes:` targets deleted, the finish-line arithmetic, the swap needing the user's yes, the headless reviewer flags, the cheaper model for a chief of staff's subagents (the subagent-model hook is Claude Code only and only asks for a model), the empty-`node_modules` and `window is not defined` quirks (preflight WARNs only for the clone it runs in; the `three` lint rule covers `src/lib` only).
+
+- Decided without the user: every Builder now sets its ticket `done (…, on branch …, not merged)`, ticks the boxes and marks the table row; the Coordinator records the landing commit. Ticket 25's land gate reads the Status on the branch, so "the Coordinator sets it at merge" could no longer be followed without a commit to the builder's branch. The closest pattern is the routine builder's, and the briefs already asked for it. Changed to match: `coordinator.md` (Hands back), `spec-review.md` and `standards-review.md` (May not touch), `workflow.md` (How work moves), the builder brief template (its "Set the ticket's Status" line went).
+- The kit copies under `.agents/skills/workflow-setup/kit/` are left as shipped (an upstream skill), as in 25.
+- `./wf check`: plans, agents, typecheck, lint and test (73 files, 858 tests) pass; `build` fails in this worktree as it does on `master` (Turbopack finds `next` from the main clone's `node_modules`). This ticket changes only `docs/` and `.agents/skills/implement-ticket/`.

@@ -20,7 +20,7 @@ The chief of staff picks the first row in this order that has usage left, withou
 
 A row marked `userPick` is only the user's pick. In parallel work, the next builder goes to another row than the one already building, when there is one. Narrow tickets go to the cheaper row, broad or risky ones (a one-way door, a migration) to the strongest; a running builder is not swapped for this.
 
-Dispatch runs the `balance` check itself. Override its refusal (`--balance-ok "<reason>"`) only when the ticket needs the heavier row (a one-way door).
+Override dispatch's `balance` refusal (`--balance-ok "<reason>"`) only when the ticket needs the heavier row (a one-way door).
 
 A fix commit is reviewed: when a fix round commits code after a build's reviews, that commit gets one more review before landing, on a different model than the builder. A fix that changes only docs or comments is exempt.
 
@@ -59,7 +59,7 @@ The Assignment is only a plan until a run shows it was followed. So:
 
 - **The refusal:** whoever started the reviewer pastes its findings verbatim under the ticket's `## Comments` (model and axis first, then each finding as written), not a summary.
 - **An audit** (another model) clears a finding only by answering it, verbatim under the refusal; the RUNS.md entry says the landing was on an audit, names the auditor's model and points at that comment.
-- **A broken written rule goes to the user:** an audit cannot clear a finding citing a written rule ([standards.md](standards.md), `GLOSSARY.md`, [issue-tracker.md](issue-tracker.md)) nor land work breaking one; leave the ticket off `master` with an `Open question (user):` line and your recommended fix.
+- **A broken written rule goes to the user:** an audit cannot clear a finding citing a written rule ([standards.md](standards.md), [issue-tracker.md](issue-tracker.md)) nor land work breaking one; leave the ticket off `master` with an `Open question (user):` line and your recommended fix.
 
 ## If a cheaper reviewer isn't good enough
 

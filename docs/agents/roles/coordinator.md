@@ -12,7 +12,7 @@ Take one ticket from the queue to `master`: pick it, start the Builder, check it
 ## Hands back
 
 - The ticket landed on `master`, or left off it with the reason under its `## Comments`.
-- The ticket's `Status:` line, checkboxes and table row set at merge (in a local flow the Builder leaves them).
+- The ticket's `Status:` line naming the landing commit (`done (<date>, merged to master as <sha>)`); the Builder set it `done`, ticked the boxes and marked the table row on its branch, which `./wf land` requires.
 - The plan's RUNS.md entry, with the "Models:" line ([models.md](../models.md), "Say which model ran").
 - The [trust ladder](../wiki/trust-ladder.md) tally, updated for every row below `trusted` that built or reviewed the ticket.
 

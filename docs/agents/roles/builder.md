@@ -7,36 +7,34 @@ Build one ticket on its own branch, test-first, have it reviewed, and commit it.
 ## Given
 
 - The ticket's path (`docs/plans/<feature>/issues/NN-<slug>.md`) and the branch or worktree to build on.
-- The brief, if any, by path. It adds only what this ticket needs: anything said here is not repeated there.
+- The brief, if any, by path: only what this ticket adds to this card.
 
 ## Hands back
 
-- Commits on the ticket's branch, each message starting with the ticket's name as its plan writes it ([issue-tracker.md](../issue-tracker.md)).
+- Commits on the ticket's branch, each subject starting `<Plan> NN:` ([issue-tracker.md](../issue-tracker.md)).
+- The ticket file finished: notes under `## Comments`, its boxes ticked, `**Status:** done (<date>, on branch <branch>, not merged)`, and its row in the spec's table `done`. `./wf land` refuses the branch until the Status says `done`; the plan check refuses a `done` ticket with an open box.
 - A short report: commit hash, test counts, what was built, what was removed, anything left open, the model each reviewer ran on and how it was set ([models.md](../models.md), "Say which model ran"), and **Evidence** and **Merge danger** as [merge-danger.md](../merge-danger.md) says.
 
 ## Done signal
 
-Before asking the user a design question, apply the [product-question test](../workflow.md) (**Product question for the user**). Ask, with your recommended answer, only when it passes, then wait.
-
-The [done line](README.md#the-done-line). The one line names the ticket, the branch and the tests, or the question when that test passes and the ticket leaves the decision open.
+The [done line](README.md#the-done-line), naming the ticket, the branch and the tests. A design question goes to the user only when it passes the [product-question test](../workflow.md); then the done line is `NEEDS` with that question and your recommended answer.
 
 ## May not touch
 
-- The [guardrails](README.md#guardrails). The Coordinator lands: this role leaves `master` and the remote alone.
-- **The ticket's `Status:` line and checkboxes, and its row in the spec's table, in a local flow:** the chief of staff or Coordinator sets them at merge. Write your notes under the ticket's `## Comments`. A brief may say otherwise, and the routine's builder sets them itself (how: `implement-ticket`, "Finish the ticket file").
-- **The strength of a check.** Never weaken a test, a lint rule, a gate script or a formal model to make a build pass. A change to one is named in the report and reviewed as such.
+- The [guardrails](README.md#guardrails). The Coordinator lands: `master` and the remote are its.
+- **The strength of a check.** A test, lint rule, gate script or formal model keeps its strength; a change to one is named in the report and reviewed as such.
 
 ## Capabilities needed
 
-Edits files, runs shell commands (the repo's own test commands, `./wf check`), commits with git, and starts the two review rows the Assignment allows for this build ([shared rules](README.md#shared-rules)), as subagents or headless processes ([models.md](../models.md), "How to set the model"); in a local session below `trusted`, the chief of staff starts them instead. To compare against `master`, run `./wf baseline -- <command>`; never make and remove a worktree by hand.
+Edits files, runs shell commands (the repo's own test commands, `./wf check`), commits with git, and starts the two review rows the Assignment allows for this build ([shared rules](README.md#shared-rules); [models.md](../models.md), "How to set the model"); in a local session below `trusted`, the chief of staff starts them instead. To compare against `master`, run `./wf baseline -- <command>`.
 
 ## Skills
 
 - `implement-ticket`: `.agents/skills/implement-ticket/SKILL.md` (the whole procedure).
 - `tdd`: `.agents/skills/tdd/SKILL.md`.
 - `code-review`: `.agents/skills/code-review/SKILL.md`.
-- `awwwards`: `.agents/skills/awwwards/NEOAPP.md` first, then the pages it says apply, on a ticket that changes what a visitor sees or feels ([permissions.md](../permissions.md)). The Vision and the ticket win over the skill; no new dependency without a ticket and the user's yes.
-- As the ticket needs: `diagnosing-bugs`, `codebase-design`, `domain-modeling`, `prototype`, `writing-for-agents` (each `.agents/skills/<name>/SKILL.md`).
+- `awwwards`: `.agents/skills/awwwards/NEOAPP.md` first, then the pages it says apply, on a ticket that changes what a visitor sees or feels ([permissions.md](../permissions.md)). The ticket wins over the skill; a new dependency needs a ticket and the user's yes.
+- As the ticket needs: `diagnosing-bugs`, `codebase-design`, `prototype`, `writing-for-agents` (each `.agents/skills/<name>/SKILL.md`).
 
 ## Who can fill it
 
